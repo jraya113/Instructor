@@ -24,3 +24,6 @@ CMakeUserPresets.json
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Models of the owner that must not be published
+/samples/private/
