@@ -1,15 +1,19 @@
 #include "main_window.hpp"
 
 #include "instructor/cad/open_model.hpp"
+#include "instructor/publish/publish.hpp"
 #include "media_list.hpp"
 #include "model_tree.hpp"
 #include "step_editor.hpp"
 #include "step_sheet.hpp"
 #include "view_widget.hpp"
 
+#include <QBuffer>
 #include <QCloseEvent>
 #include <QDockWidget>
+#include <QFile>
 #include <QFileDialog>
+#include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMenuBar>
@@ -25,6 +29,7 @@
 #include <QtConcurrentRun>
 
 #include <filesystem>
+#include <numeric>
 #include <utility>
 
 namespace instructor::desktop {
@@ -34,6 +39,13 @@ namespace {
 constexpr int kSliderSteps = 1000;
 constexpr int kMostWarnings = 10;
 constexpr auto kFolderSetting = "lastFolder";
+constexpr auto kPublishSetting = "lastPublishedFolder";
+
+/// The text without what file names forbid
+QString FileName(QString text) {
+    static const QRegularExpression kNotInFileNames(QStringLiteral("[\\\\/:*?\"<>|]"));
+    return text.replace(kNotInFileNames, QStringLiteral("_"));
+}
 
 QString ProjectEnding() {
     return QString::fromUtf8(core::kProjectEnding.data(), static_cast<qsizetype>(core::kProjectEnding.size()));
@@ -78,7 +90,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         arriving_.stop();
         view_->View().SetArrival({}, 1.0);
         play_->setEnabled(steps_->CurrentStep().has_value());
-        stepPicture_->setEnabled(steps_->CurrentStep().has_value());
+        for (auto* action : {stepPicture_, publishFolder_, publishFile_}) {
+            action->setEnabled(steps_->CurrentStep().has_value());
+        }
         UpdateShownParts();
     });
     arriving_.setStartValue(0.0);
@@ -173,6 +187,10 @@ void MainWindow::MakeActions() {
     picture_->setEnabled(false);
     stepPicture_ = make(tr("Save step as p&icture..."), {}, [this] { SaveStepPicture(); });
     stepPicture_->setEnabled(false);
+    publishFolder_ = make(tr("As a &folder..."), {}, [this] { Publish(false); });
+    publishFile_ = make(tr("As &one file, for Android tablets..."), {}, [this] { Publish(true); });
+    publishFolder_->setEnabled(false);
+    publishFile_->setEnabled(false);
     play_ = make(tr("&Play step"), QKeySequence(Qt::Key_F5), [this] { PlayStep(); });
     play_->setObjectName(QStringLiteral("playStep"));
     play_->setEnabled(false);
@@ -182,6 +200,8 @@ void MainWindow::MakeActions() {
     file->addActions({open_, save_, saveAs_});
     file->addSeparator();
     file->addActions({picture_, stepPicture_});
+    auto* publish = file->addMenu(tr("Publish for &browsers"));
+    publish->addActions({publishFolder_, publishFile_});
     file->addSeparator();
     file->addAction(quit);
     menuBar()->addMenu(tr("&View"))->addActions({hide_, showAll, fit, followSteps_, play_});
@@ -387,15 +407,74 @@ QImage MainWindow::StepPicture() {
     if (!step) {
         return {};
     }
+    return MakeStepSheet(project_, *step, ModelIn({*step}).front());
+}
+
+std::vector<QImage> MainWindow::ModelIn(const std::vector<std::size_t>& steps) {
     arriving_.stop();
     auto& view = view_->View();
     view.SetArrival({}, 1.0);
     view.Select({});
-    ShowPartsOf(step);
-    const QImage model = view_->Picture();
+    std::vector<QImage> pictures;
+    for (const auto step : steps) {
+        ShowPartsOf(step);
+        pictures.push_back(view_->Picture());
+    }
     SelectionChanged(); // Back to what the user looked at
     UpdateShownParts();
-    return MakeStepSheet(project_, *step, model);
+    return pictures;
+}
+
+void MainWindow::Publish(bool asOneFile) {
+    QSettings settings;
+    const QString last = settings.value(kPublishSetting, settings.value(kFolderSetting)).toString();
+    const QString name = FileName(project_.title.empty() ? tr("Instruction") : QString::fromStdString(project_.title));
+    QString path;
+    if (asOneFile) {
+        path = QFileDialog::getSaveFileName(this, tr("Publish as one file"), last + QLatin1Char('/') + name + QStringLiteral(".html"), tr("Web page (*.html)"));
+    } else {
+        path = QFileDialog::getExistingDirectory(this, tr("Where to put the folder \"%1\"").arg(name), last);
+        path += path.isEmpty() ? QString() : QLatin1Char('/') + name;
+    }
+    if (path.isEmpty()) {
+        return;
+    }
+    settings.setValue(kPublishSetting, QFileInfo(path).absolutePath());
+
+    QGuiApplication::setOverrideCursor(Qt::WaitCursor);
+    const QString problem = PublishTo(path, asOneFile);
+    QGuiApplication::restoreOverrideCursor();
+    if (!problem.isEmpty()) {
+        QMessageBox::warning(this, tr("Not published"), problem.toHtmlEscaped());
+    } else if (const auto clips = publish::ClipsForFewBrowsers(project_); !clips.empty()) {
+        QStringList names;
+        for (const auto& clip : clips) {
+            names << QString::fromStdString(clip).toHtmlEscaped();
+        }
+        QMessageBox::information(this, tr("Published"), tr("Many browsers cannot play these clips: %1. MP4 works nearly everywhere.").arg(names.join(QStringLiteral(", "))));
+    } else {
+        statusBar()->showMessage(tr("Published %1").arg(QFileInfo(path).fileName()));
+    }
+}
+
+QString MainWindow::PublishTo(const QString& path, bool asOneFile) {
+    std::vector<std::size_t> steps(project_.steps.size());
+    std::iota(steps.begin(), steps.end(), std::size_t{0});
+    std::vector<std::string> views;
+    for (const auto& picture : ModelIn(steps)) {
+        QByteArray bytes;
+        QBuffer buffer(&bytes);
+        picture.save(&buffer, "PNG");
+        views.push_back(bytes.toStdString());
+    }
+    const auto read = [](const char* name) {
+        QFile file(QStringLiteral(":/browser/") + QLatin1String(name));
+        return file.open(QIODevice::ReadOnly) ? file.readAll().toStdString() : std::string();
+    };
+    const publish::ViewerFiles viewer{read("index.html"), read("viewer.css"), read("viewer.js")};
+    const std::filesystem::path to(path.toStdU16String());
+    const auto done = asOneFile ? publish::PublishFile(project_, views, viewer, to) : publish::PublishFolder(project_, views, viewer, to);
+    return done ? QString() : QString::fromStdString(done.error);
 }
 
 void MainWindow::SavePicture() {
@@ -409,10 +488,9 @@ void MainWindow::SaveStepPicture() {
 }
 
 void MainWindow::SaveImage(const QImage& picture, const QString& name) {
-    static const QRegularExpression kNotInFileNames(QStringLiteral("[\\\\/:*?\"<>|]"));
     const QSettings settings;
     const QString suggested =
-        settings.value(kFolderSetting).toString() + QLatin1Char('/') + QString(name).replace(kNotInFileNames, QStringLiteral("_")) + QStringLiteral(".png");
+        settings.value(kFolderSetting).toString() + QLatin1Char('/') + FileName(name) + QStringLiteral(".png");
     const QString path = QFileDialog::getSaveFileName(this, tr("Save picture"), suggested, tr("PNG picture (*.png);;JPEG picture (*.jpg *.jpeg)"));
     if (!path.isEmpty() && !picture.save(path)) {
         QMessageBox::warning(this, tr("Not saved"), tr("The picture cannot be saved there."));

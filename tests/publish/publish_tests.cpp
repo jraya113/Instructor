@@ -1,0 +1,116 @@
+#include "instructor/publish/publish.hpp"
+
+#include "test_files.hpp"
+
+#include <nlohmann/json.hpp>
+
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <string>
+
+namespace {
+
+using instructor::core::MediaKind;
+using instructor::core::NoteKind;
+using instructor::core::Project;
+using instructor::publish::ClipsForFewBrowsers;
+using instructor::publish::PublishFile;
+using instructor::publish::PublishFolder;
+using instructor::publish::ViewerFiles;
+using instructor::test::TestFolder;
+namespace fs = std::filesystem;
+
+const std::string kPng("\x89PNG\r\n\x1a\n\0rest", 13);
+const std::string kAvi = "RIFF1234AVI LIST";
+
+std::string Read(const fs::path& path) {
+    std::ifstream file(path, std::ios::binary);
+    return {std::istreambuf_iterator<char>(file), {}};
+}
+
+ViewerFiles Viewer() {
+    const fs::path folder = INSTRUCTOR_VIEWER_FOLDER;
+    return {Read(folder / "index.html"), Read(folder / "viewer.css"), Read(folder / "viewer.js")};
+}
+
+Project TwoSteps() {
+    Project project;
+    project.title = "Pump";
+    auto& first = project.AddStep(0);
+    first.title = "Put on the </script><b>seal</b>";
+    first.notes = {{NoteKind::Check, "Flat?"}};
+    first.tools = {{"Clamp", "", 2, "clamp.png"}};
+    auto& second = project.AddStep(1);
+    second.title = "Close it";
+    second.attachments = {{MediaKind::Video, "close.avi", "How"}};
+    project.media = {{"clamp.png", kPng}, {"close.avi", kAvi}, {"unused.png", kPng}};
+    return project;
+}
+
+nlohmann::json InstructionIn(const std::string& page) {
+    const std::string start = "var instruction = ";
+    const auto from = page.find(start) + start.size();
+    return nlohmann::json::parse(page.substr(from, page.find(";\n", from) - from));
+}
+
+TEST(Publish, WritesAFolder) {
+    const TestFolder folder;
+    const auto out = folder / "Pump";
+    const auto done = PublishFolder(TwoSteps(), {kPng, ""}, Viewer(), out);
+    ASSERT_TRUE(done) << done.error;
+    EXPECT_EQ(Read(out / "index.html"), Viewer().page);
+    EXPECT_EQ(Read(out / "viewer.js"), Viewer().script);
+    EXPECT_EQ(Read(out / "views" / "1.png"), kPng);
+    EXPECT_EQ(Read(out / "media" / "clamp.png"), kPng);
+    EXPECT_FALSE(fs::exists(out / "media" / "unused.png"));
+    const auto instruction = InstructionIn(Read(out / "instruction.js"));
+    EXPECT_EQ(instruction["title"], "Pump");
+    EXPECT_EQ(instruction["steps"][0]["title"], "Put on the </script><b>seal</b>");
+    EXPECT_EQ(instruction["steps"][0]["view"], "views/1.png");
+    EXPECT_FALSE(instruction["steps"][1].contains("view"));
+    EXPECT_EQ(instruction["media"]["clamp.png"], "media/clamp.png");
+}
+
+TEST(Publish, WritesOneFile) {
+    const TestFolder folder;
+    const auto file = folder / "pump.html";
+    const auto done = PublishFile(TwoSteps(), {kPng, ""}, Viewer(), file);
+    ASSERT_TRUE(done) << done.error;
+    const auto page = Read(file);
+    EXPECT_EQ(page.find("src=\"viewer.js\""), std::string::npos);
+    EXPECT_EQ(page.find("</script><b>"), std::string::npos) << "It would end the script";
+    const auto instruction = InstructionIn(page);
+    EXPECT_EQ(instruction["steps"][0]["title"], "Put on the </script><b>seal</b>");
+    EXPECT_EQ(instruction["steps"][0]["view"], "data:image/png;base64,iVBORw0KGgoAcmVzdA==");
+    EXPECT_EQ(instruction["media"]["close.avi"].get<std::string>().substr(0, 28), "data:video/x-msvideo;base64,");
+}
+
+TEST(Publish, ReplacesOnlyWhatItPublished) {
+    const TestFolder folder;
+    const auto out = folder / "Pump";
+    auto project = TwoSteps();
+    ASSERT_TRUE(PublishFolder(project, {}, Viewer(), out));
+    project.steps[0].tools.clear();
+    ASSERT_TRUE(PublishFolder(project, {}, Viewer(), out));
+    EXPECT_FALSE(fs::exists(out / "media" / "clamp.png")) << "Nothing old is left";
+    EXPECT_FALSE(fs::exists(folder / "Pump.old"));
+
+    fs::create_directories(folder / "Letters");
+    std::ofstream(folder / "Letters/dear.txt") << "Dear";
+    const auto refused = PublishFolder(project, {}, Viewer(), folder / "Letters");
+    ASSERT_FALSE(refused);
+    EXPECT_NE(refused.error.find("other files"), std::string::npos) << refused.error;
+    EXPECT_TRUE(fs::exists(folder / "Letters/dear.txt"));
+
+    fs::create_directories(folder / "Pump.old");
+    EXPECT_FALSE(PublishFolder(project, {}, Viewer(), out)) << "Someone else's folder with that name stays";
+    EXPECT_TRUE(fs::exists(folder / "Pump.old"));
+    EXPECT_TRUE(fs::exists(out / "index.html"));
+}
+
+TEST(Publish, NamesClipsThatFewBrowsersPlay) {
+    EXPECT_EQ(ClipsForFewBrowsers(TwoSteps()), std::vector<std::string>{"close.avi"});
+}
+
+} // namespace

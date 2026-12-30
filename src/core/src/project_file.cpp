@@ -156,6 +156,14 @@ Step StepFrom(const json& j) {
 
 } // namespace
 
+std::string StepsToJson(const std::vector<Step>& steps) {
+    json all = json::array();
+    for (const auto& step : steps) {
+        all.push_back(ToJson(step));
+    }
+    return all.dump();
+}
+
 bool IsReadOnly(const std::filesystem::path& file) {
     using std::filesystem::perms;
     std::error_code failed;

@@ -1,0 +1,264 @@
+// Shows an instruction that src/publish wrote. An ordinary script and not a module, because browsers do not load modules
+// from a disk. All texts go in as text and never as HTML.
+"use strict";
+
+(() => {
+    const kVersion = 1; // The newest version of instruction.js that this viewer knows
+    const kSwipe = 60; // Pixels
+    const kScroll = 120;
+    const kBeforeNote = { warning: "Warning: ", caution: "Caution: ", check: "Check: " };
+
+    const get = (id) => document.getElementById(id);
+    const panel = get("panel");
+    const enlarged = get("enlarged");
+
+    let position = 0;
+    const doneChecks = new Map(); // The places of the ticked checks in the notes, by the ID of the step
+
+    function make(tag, className, ...inside) {
+        const element = document.createElement(tag);
+        element.className = className;
+        element.append(...inside);
+        return element;
+    }
+
+    const step = () => instruction.steps[position];
+    const doneIn = (each) => doneChecks.get(each.id) ?? new Set();
+    const openChecks = () => step().notes.filter((note, i) => note.kind === "check" && !doneIn(step()).has(i)).length;
+
+    /// Such as "2 x Hex bit, 5 mm"
+    function counted(count, texts) {
+        return (count > 1 ? count + " x " : "") + texts.filter((text) => text).join(", ");
+    }
+
+    function enlarge(source, caption) {
+        get("enlargedPicture").src = source;
+        get("enlargedPicture").alt = caption;
+        get("enlargedCaption").textContent = caption;
+        enlarged.showModal();
+    }
+
+    function pictureButton(source, caption) {
+        const picture = make("img", "");
+        picture.src = source;
+        picture.alt = caption || "Picture";
+        const button = make("button", "picture", picture);
+        button.addEventListener("click", () => enlarge(source, caption));
+        return button;
+    }
+
+    function noteElement(note, place) {
+        const text = make("span", "", (kBeforeNote[note.kind] ?? "") + note.text);
+        if (note.kind !== "check") {
+            return make("div", "note " + note.kind, text);
+        }
+        const box = make("span", "box");
+        box.setAttribute("aria-hidden", "true");
+        const button = make("button", "note check", box, text);
+        button.setAttribute("role", "checkbox");
+        const update = () => {
+            const isDone = doneIn(step()).has(place);
+            button.setAttribute("aria-checked", isDone);
+            box.textContent = isDone ? "\u2713" : "";
+            if (isDone) {
+                button.classList.remove("missing");
+            }
+        };
+        button.addEventListener("click", () => {
+            const done = doneIn(step());
+            if (!done.delete(place)) {
+                done.add(place);
+            }
+            doneChecks.set(step().id, done);
+            update();
+            if (openChecks() === 0) {
+                panel.querySelector(".reminder")?.remove();
+            }
+        });
+        update();
+        return button;
+    }
+
+    function toolElement(tool) {
+        const item = make("div", "item");
+        const source = instruction.media[tool.picture];
+        if (source) {
+            item.append(pictureButton(source, tool.name));
+        }
+        item.append(make("span", "", counted(tool.count, [tool.name, tool.setting])));
+        return item;
+    }
+
+    function attachmentElement(each) {
+        const source = instruction.media[each.media];
+        if (!source || !["picture", "video", "audio"].includes(each.kind)) {
+            return null; // Later versions can have other kinds.
+        }
+        const figure = make("figure", "");
+        if (each.kind === "picture") {
+            figure.append(pictureButton(source, each.caption));
+        } else {
+            const clip = make(each.kind, "");
+            clip.src = source;
+            clip.controls = true;
+            clip.preload = "metadata";
+            clip.playsInline = true;
+            clip.addEventListener("error", () => clip.replaceWith(make("p", "", "This browser cannot play " + each.media + ".")));
+            figure.append(clip);
+        }
+        if (each.caption) {
+            figure.append(make("figcaption", "", each.caption));
+        }
+        return figure;
+    }
+
+    function showStep() {
+        const now = step();
+        get("title").textContent = now.title;
+        get("number").textContent = "Step " + (position + 1) + " of " + instruction.steps.length;
+        get("previous").disabled = position === 0;
+        get("next").disabled = position + 1 === instruction.steps.length;
+        get("model").src = now.view ?? "";
+        get("model").alt = now.view ? "The model in this step" : "";
+        get("view").hidden = !now.view;
+
+        const parts = now.notes.map(noteElement);
+        if (now.text) {
+            parts.push(make("p", "", now.text));
+        }
+        if (now.tools.length > 0) {
+            parts.push(make("h3", "", "Tools"), ...now.tools.map(toolElement));
+        }
+        if (now.fasteners.length > 0) {
+            parts.push(make("h3", "", "Fasteners"));
+            parts.push(...now.fasteners.map((each) => make("p", "", counted(each.count, [each.name, each.size, each.torque]))));
+        }
+        parts.push(...now.attachments.map(attachmentElement).filter((each) => each));
+        panel.replaceChildren(...parts);
+        panel.scrollTop = 0;
+    }
+
+    function goTo(wanted) {
+        if (wanted >= 0 && wanted < instruction.steps.length && wanted !== position) {
+            position = wanted;
+            showStep();
+        }
+    }
+
+    /// The operator has to make the checks before going on.
+    function next() {
+        if (openChecks() === 0) {
+            goTo(position + 1);
+            return;
+        }
+        if (!panel.querySelector(".reminder")) {
+            panel.prepend(make("p", "reminder", "Tick the checks before you go on."));
+        }
+        const missing = [...panel.querySelectorAll('[aria-checked="false"]')];
+        missing.forEach((each) => each.classList.add("missing"));
+        missing[0].focus();
+    }
+
+    const previous = () => goTo(position - 1);
+
+    function toggleFullScreen() {
+        const change = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+        change?.catch(() => {}); // Some browsers do not allow it. The page works without it.
+    }
+
+    /// Plays or stops the first clip of the step, or the one that plays already.
+    function toggleClip() {
+        const clips = [...panel.querySelectorAll("video, audio")];
+        const clip = clips.find((each) => !each.paused) ?? clips[0];
+        if (clip?.paused) {
+            clip.play().catch(() => {});
+        } else {
+            clip?.pause();
+        }
+    }
+
+    function onKey(event) {
+        const at = event.target;
+        if (event.ctrlKey || event.altKey || event.metaKey || enlarged.open || at instanceof HTMLMediaElement) {
+            return;
+        }
+        const actions = {
+            ArrowRight: next,
+            PageDown: next,
+            ArrowLeft: previous,
+            PageUp: previous,
+            ArrowDown: () => panel.scrollBy({ top: kScroll }),
+            ArrowUp: () => panel.scrollBy({ top: -kScroll }),
+            f: toggleFullScreen,
+            F: toggleFullScreen,
+        };
+        if (!(at instanceof HTMLButtonElement)) {
+            actions[" "] = toggleClip; // On a button, it presses the button.
+        }
+        const action = actions[event.key];
+        if (action) {
+            event.preventDefault();
+            action();
+        }
+    }
+
+    function listenForSwipes() {
+        let start = null;
+        panel.addEventListener("pointerdown", (event) => {
+            const isOnClip = event.target instanceof HTMLMediaElement; // It has a slider.
+            start = event.pointerType === "mouse" || isOnClip || !event.isPrimary ? null : event;
+        });
+        panel.addEventListener("pointercancel", () => (start = null)); // The browser scrolls.
+        panel.addEventListener("pointerup", (event) => {
+            if (!start || !event.isPrimary) {
+                return;
+            }
+            const right = event.clientX - start.clientX;
+            const isSideways = Math.abs(right) > 2 * Math.abs(event.clientY - start.clientY);
+            start = null;
+            if (isSideways && right < -kSwipe) {
+                next();
+            } else if (isSideways && right > kSwipe) {
+                previous();
+            }
+        });
+    }
+
+    function sayInstead(text) {
+        panel.replaceChildren(make("p", "", text));
+        get("view").hidden = true;
+        get("previous").disabled = true;
+        get("next").disabled = true;
+    }
+
+    function start() {
+        get("large").addEventListener("click", () => {
+            get("large").setAttribute("aria-pressed", document.documentElement.classList.toggle("large"));
+        });
+        get("full").addEventListener("click", toggleFullScreen);
+        get("full").hidden = !document.fullscreenEnabled;
+        if (typeof instruction === "undefined") {
+            sayInstead("The file instruction.js is missing. Copy the whole folder, and not only this page.");
+            return;
+        }
+        if (instruction.version > kVersion) {
+            sayInstead("This instruction needs a newer viewer. Publish it again.");
+            return;
+        }
+        document.title = instruction.title;
+        get("product").textContent = instruction.title;
+        if (instruction.steps.length === 0) {
+            sayInstead("This instruction has no steps.");
+            return;
+        }
+        get("previous").addEventListener("click", previous);
+        get("next").addEventListener("click", next);
+        get("close").addEventListener("click", () => enlarged.close());
+        enlarged.addEventListener("click", (event) => event.target === enlarged && enlarged.close());
+        document.addEventListener("keydown", onKey);
+        listenForSwipes();
+        showStep();
+    }
+
+    start();
+})();

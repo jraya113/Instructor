@@ -31,6 +31,30 @@ instructor_add_tests(instructor_viewer_tests
     LIBRARIES instructor::viewer
 )
 
+instructor_add_tests(instructor_publish_tests
+    SOURCES publish/publish_tests.cpp
+    LIBRARIES instructor::publish nlohmann_json::nlohmann_json
+)
+target_compile_definitions(instructor_publish_tests PRIVATE INSTRUCTOR_VIEWER_FOLDER="${PROJECT_SOURCE_DIR}/apps/browser/viewer")
+
+# Uses the viewer in a real browser, on computers that have Node.js and Chrome or Edge.
+find_program(INSTRUCTOR_NODE node)
+find_program(INSTRUCTOR_CHROME NAMES google-chrome chromium chrome msedge
+    PATHS "$ENV{ProgramFiles}/Google/Chrome/Application" "$ENV{ProgramFiles\(x86\)}/Microsoft/Edge/Application")
+if(INSTRUCTOR_NODE AND INSTRUCTOR_CHROME)
+    foreach(form Sample Sample.html)
+        set(_out "${CMAKE_CURRENT_BINARY_DIR}/${form}")
+        add_test(NAME publish_${form}
+            COMMAND instructor_publish_project "${PROJECT_SOURCE_DIR}/samples/shaft_support.winst" "${PROJECT_SOURCE_DIR}/apps/browser/viewer" "${_out}")
+        if(form STREQUAL "Sample")
+            string(APPEND _out "/index.html")
+        endif()
+        add_test(NAME browser_uses_${form} COMMAND "${INSTRUCTOR_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/browser/viewer_check.mjs" "${_out}")
+        set_tests_properties(publish_${form} PROPERTIES FIXTURES_SETUP "${form}")
+        set_tests_properties(browser_uses_${form} PROPERTIES FIXTURES_REQUIRED "${form}" ENVIRONMENT "CHROME=${INSTRUCTOR_CHROME}" TIMEOUT 60)
+    endforeach()
+endif()
+
 find_package(FFMPEG REQUIRED)
 instructor_add_tests(instructor_media_tests
     SOURCES media/media_tests.cpp
@@ -78,3 +102,15 @@ foreach(app desktop tablet)
     )
     set_tests_properties(app_${app}_opens_sample PROPERTIES TIMEOUT 60 LABELS window)
 endforeach()
+
+# Author publishes the sample with pictures of its real 3D view, and a browser shows them.
+set(_page "${CMAKE_CURRENT_BINARY_DIR}/author.html")
+add_test(NAME app_desktop_publishes
+    COMMAND ${_on_screen} $<TARGET_FILE:instructor_desktop> --self-test "--publish=${_page}" "${PROJECT_SOURCE_DIR}/samples/shaft_support.winst"
+)
+set_tests_properties(app_desktop_publishes PROPERTIES TIMEOUT 60 LABELS window FIXTURES_SETUP author)
+if(INSTRUCTOR_NODE AND INSTRUCTOR_CHROME)
+    add_test(NAME browser_uses_author COMMAND "${INSTRUCTOR_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/browser/viewer_check.mjs" "${_page}")
+    set_tests_properties(browser_uses_author PROPERTIES
+        FIXTURES_REQUIRED author ENVIRONMENT "CHROME=${INSTRUCTOR_CHROME}" TIMEOUT 60 LABELS window)
+endif()

@@ -1,6 +1,6 @@
 # Browser viewer
 
-A small viewer that shows a work instruction in a web browser, so that nothing has to be installed on the device. This is the design. Only the test page for devices is built yet.
+A small viewer that shows a work instruction in a web browser, so that nothing has to be installed on the device. This is the design. Steps, texts and media work already, with a picture of the model for each step. The turning 3D model and sharing on the network do not exist yet.
 
 Author stays the program that writes instructions, and Operator the app for tablets. The browser viewer only shows.
 
@@ -110,12 +110,12 @@ The server is `cpp-httplib` (MIT). Qt's own web server is not possible, because 
 | `apps/browser` | The viewer in TypeScript, packed into one script by esbuild |
 | Author | "Publish" and "Share on the network" |
 
-The packed viewer comes from the build and not from the repository. Its tools (Node.js, TypeScript, esbuild) are only needed to build it, and their versions are pinned.
+For now the viewer is one plain JavaScript file in `apps/browser/viewer`, which needs no tools to build. TypeScript and esbuild come with three.js. Then the packed viewer comes from the build and not from the repository, and the versions of the tools are pinned.
 
 ## Order of work
 
 1. A small test page on a real Android tablet: as one file and as a folder, with a picture, a video and 3D. `node apps/browser/device_test/make_device_test.mjs --check` writes both and tries them in Chrome. They work in Chrome and Edge on Windows, and wait for a real tablet. If neither works well, the Android app of Phase 9 has to come earlier, or the tablet needs a stored page like an iPad.
-2. `src/publish` with steps and media, as a folder and as one file, and the viewer without 3D. Opens from a disk.
+2. `src/publish` with steps and media, as a folder and as one file, and the viewer without 3D. Opens from a disk. **Done**
 3. 3D: meshes, showing the parts of each step, arrival of parts, controls.
 4. Sharing on the network, with code and QR code.
 5. TV layout, light version, and tests on real devices.
@@ -125,6 +125,7 @@ The packed viewer comes from the build and not from the repository. Its tools (N
 
 - GoogleTest for publishing, the triangle limits and the server: wrong code, addresses outside of the folder, requests from outside of the network, parts of a video.
 - Playwright (Apache-2.0) runs the viewer on this project's computer in Chromium, Firefox and WebKit, from a disk and from the server, with touch, mouse and keyboard.
+- Until then, `tests/browser/viewer_check.mjs` uses the viewer in Chrome or Edge, from a disk, in both forms. It runs with the other tests when Node.js and one of these browsers are installed.
 - By hand on real devices: an iPad, an Android tablet and a TV.
 
 To be tested early, because it could change the design: opening the folder on Android, 3D in TV browsers, and whether browsers ask for permission when a page from the shop network loads its own files.

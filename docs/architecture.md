@@ -27,6 +27,7 @@ graph TD
 | `src/spark` | Turns a `.SPARK` file into a model | `spark_model.hpp` |
 | `src/cad` | Picks the reader for a file ending | `open_model.hpp` |
 | `src/viewer` | Shows a model, hides and selects parts, explodes, turns the camera | `model_view.hpp` |
+| `src/publish` | Writes a project for browsers, as a folder or one file | `publish.hpp` |
 | `src/media` | Tells pictures, videos and sounds by their first bytes, and writes WAV files | `media_type.hpp`, `wav.hpp` |
 | `apps/shared` | Qt Multimedia for both apps: plays clips from memory, records, converts to WAV | `clip_player.hpp`, `audio_recorder.hpp` |
 | `apps/desktop` | Qt Widgets. `MainWindow` owns the project, `StepEditor` changes it | `main_window.hpp` |

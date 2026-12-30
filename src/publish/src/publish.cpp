@@ -1,0 +1,210 @@
+#include "instructor/publish/publish.hpp"
+
+#include "instructor/core/project_file.hpp"
+#include "instructor/media/media_type.hpp"
+
+#include <nlohmann/json.hpp>
+
+#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <exception>
+#include <fstream>
+#include <set>
+#include <stdexcept>
+#include <string_view>
+#include <system_error>
+#include <utility>
+
+namespace instructor::publish {
+
+namespace {
+
+using nlohmann::json;
+using Out = core::Result<bool>;
+namespace fs = std::filesystem;
+
+constexpr int kVersion = 1; // Of instruction.js. The viewer refuses newer ones.
+constexpr std::string_view kPage = "index.html";
+constexpr std::string_view kStyle = "viewer.css";
+constexpr std::string_view kScript = "viewer.js";
+constexpr std::string_view kInstruction = "instruction.js"; // Also tells that a folder was published by us
+
+struct WebType {
+    std::string_view ending;
+    std::string_view name;
+    bool isCommon; // Nearly all browsers show it.
+};
+constexpr std::array kWebTypes{
+    WebType{".png", "image/png", true},   WebType{".jpg", "image/jpeg", true},       WebType{".mp4", "video/mp4", true},
+    WebType{".webm", "video/webm", true}, WebType{".mov", "video/quicktime", false}, WebType{".mkv", "video/x-matroska", false},
+    WebType{".avi", "video/x-msvideo", false}, WebType{".wmv", "video/x-ms-wmv", false}, WebType{".wav", "audio/wav", true},
+    WebType{".mp3", "audio/mpeg", true},  WebType{".m4a", "audio/mp4", true},        WebType{".aac", "audio/aac", true},
+    WebType{".flac", "audio/flac", true}, WebType{".ogg", "audio/ogg", false},
+};
+
+const WebType* WebTypeOf(std::string_view bytes) {
+    const auto type = media::TypeOf(bytes);
+    const auto found = type ? std::ranges::find(kWebTypes, type->ending, &WebType::ending) : kWebTypes.end();
+    return found == kWebTypes.end() ? nullptr : &*found;
+}
+
+std::string Base64(std::string_view bytes) {
+    constexpr std::string_view kDigits = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    std::string out;
+    out.reserve((bytes.size() + 2) / 3 * 4);
+    for (std::size_t i = 0; i < bytes.size(); i += 3) {
+        const auto byte = [&](std::size_t at) { return at < bytes.size() ? static_cast<std::uint32_t>(static_cast<unsigned char>(bytes[at])) : 0U; };
+        const std::uint32_t three = byte(i) << 16U | byte(i + 1) << 8U | byte(i + 2);
+        out += kDigits[three >> 18U];
+        out += kDigits[three >> 12U & 63U];
+        out += i + 1 < bytes.size() ? kDigits[three >> 6U & 63U] : '=';
+        out += i + 2 < bytes.size() ? kDigits[three & 63U] : '=';
+    }
+    return out;
+}
+
+std::set<std::string> UsedMedia(const core::Project& project) {
+    std::set<std::string> used;
+    for (const auto& step : project.steps) {
+        for (const auto& each : step.attachments) {
+            used.insert(each.media);
+        }
+        for (const auto& tool : step.tools) {
+            used.insert(tool.picture);
+        }
+    }
+    std::erase_if(used, [&](const auto& name) { return !project.media.contains(name); });
+    return used;
+}
+
+/// The script with the steps. `source` gives where the page finds a file, from its name in the folder and its bytes.
+template <typename Source>
+std::string InstructionScript(const core::Project& project, const std::vector<std::string>& views, const Source& source) {
+    json out{{"version", kVersion}, {"title", project.title}, {"steps", json::parse(core::StepsToJson(project.steps))}};
+    for (std::size_t i = 0; i < project.steps.size() && i < views.size(); ++i) {
+        if (!views[i].empty()) {
+            out["steps"][i]["view"] = source("views/" + std::to_string(i + 1) + ".png", views[i]);
+        }
+    }
+    out["media"] = json::object();
+    for (const auto& name : UsedMedia(project)) {
+        out["media"][name] = source("media/" + name, project.media.at(name));
+    }
+    // A "</script>" in a text would end the script of a page that has everything in one file.
+    std::string text = out.dump(1);
+    for (std::size_t at = 0; (at = text.find('<', at)) != std::string::npos;) {
+        text.replace(at, 1, "\\u003c");
+    }
+    return "var instruction = " + text + ";\n";
+}
+
+void Replace(std::string& text, std::string_view old, std::string_view by) {
+    const auto at = text.find(old);
+    if (at == std::string::npos) {
+        throw std::runtime_error("The page of the viewer has no " + std::string(old));
+    }
+    text.replace(at, old.size(), by);
+}
+
+void Write(const fs::path& path, std::string_view bytes) {
+    std::ofstream file(path, std::ios::binary);
+    file.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+    file.close();
+    if (!file) {
+        throw std::runtime_error("The disk may be full, or nothing may be written there.");
+    }
+}
+
+/// The same place, with something added to the name.
+fs::path Beside(const fs::path& path, const char* added) {
+    fs::path beside = path;
+    beside += added;
+    return beside;
+}
+
+Out Failed(const std::exception& why) {
+    // The text of a file error is for programmers, and can be in another encoding.
+    const bool isFile = dynamic_cast<const fs::filesystem_error*>(&why) != nullptr;
+    return Out::Failure(std::string("The instruction cannot be published. ") +
+                        (isFile ? "It may be open in another program, or nothing may be written there." : why.what()));
+}
+
+} // namespace
+
+core::Result<bool> PublishFolder(const core::Project& project, const std::vector<std::string>& views, const ViewerFiles& viewer, const fs::path& folder) {
+    const fs::path fresh = Beside(folder, ".new");
+    const fs::path old = Beside(folder, ".old");
+    try {
+        const bool isThere = fs::exists(folder);
+        if (isThere && !(fs::is_directory(folder) && (fs::is_empty(folder) || fs::exists(folder / kInstruction)))) {
+            return Out::Failure("This folder has other files in it. Choose an empty or a new folder.");
+        }
+        if (fs::exists(fresh) || fs::exists(old)) {
+            return Out::Failure("Beside this folder is one that ends with .new or .old. Move it away first, or choose another name.");
+        }
+        // Everything is written beside it first, so that a failure leaves the published folder as it was.
+        fs::create_directories(fresh / "media");
+        fs::create_directories(fresh / "views");
+        const auto script = InstructionScript(project, views, [&](const std::string& name, const std::string& bytes) {
+            Write(fresh / name, bytes);
+            return name;
+        });
+        Write(fresh / kInstruction, script);
+        Write(fresh / kStyle, viewer.style);
+        Write(fresh / kScript, viewer.script);
+        Write(fresh / kPage, viewer.page);
+        if (isThere) {
+            fs::rename(folder, old);
+        }
+        try {
+            fs::rename(fresh, folder);
+        } catch (const fs::filesystem_error&) {
+            if (isThere) {
+                fs::rename(old, folder);
+            }
+            throw;
+        }
+        std::error_code ignored; // The new one is in place already.
+        fs::remove_all(old, ignored);
+        return Out::Success(true);
+    } catch (const std::exception& why) {
+        std::error_code ignored;
+        fs::remove_all(fresh, ignored);
+        return Failed(why);
+    }
+}
+
+core::Result<bool> PublishFile(const core::Project& project, const std::vector<std::string>& views, const ViewerFiles& viewer, const fs::path& file) {
+    const fs::path fresh = Beside(file, ".new");
+    try {
+        const auto script = InstructionScript(project, views, [](const std::string&, const std::string& bytes) {
+            const auto* type = WebTypeOf(bytes);
+            return "data:" + std::string(type ? type->name : "application/octet-stream") + ";base64," + Base64(bytes);
+        });
+        std::string page = viewer.page;
+        Replace(page, R"(<link rel="stylesheet" href="viewer.css">)", "<style>\n" + viewer.style + "</style>");
+        Replace(page, R"(<script src="viewer.js"></script>)", "<script>\n" + viewer.script + "</script>");
+        Replace(page, R"(<script src="instruction.js"></script>)", "<script>\n" + script + "</script>");
+        Write(fresh, page);
+        fs::rename(fresh, file);
+        return Out::Success(true);
+    } catch (const std::exception& why) {
+        std::error_code ignored;
+        fs::remove(fresh, ignored);
+        return Failed(why);
+    }
+}
+
+std::vector<std::string> ClipsForFewBrowsers(const core::Project& project) {
+    std::vector<std::string> names;
+    for (const auto& name : UsedMedia(project)) {
+        const auto* type = WebTypeOf(project.media.at(name));
+        if (!type || !type->isCommon) {
+            names.push_back(name);
+        }
+    }
+    return names;
+}
+
+} // namespace instructor::publish

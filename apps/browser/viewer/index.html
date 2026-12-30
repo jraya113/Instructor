@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; media-src 'self' file: data:">
+<title>Work instruction</title>
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+<header>
+<h1 id="product"></h1>
+<button id="large" aria-pressed="false">Large text</button>
+<button id="full">Full screen</button>
+</header>
+<main>
+<section id="view" aria-label="Model"><img id="model" alt=""></section>
+<section id="panel" aria-label="Instruction" tabindex="0"></section>
+</main>
+<footer>
+<button id="previous" class="main">Previous</button>
+<div id="where" aria-live="polite"><h2 id="title"></h2><p id="number"></p></div>
+<button id="next" class="main">Next</button>
+</footer>
+<dialog id="enlarged"><img id="enlargedPicture" alt=""><p id="enlargedCaption"></p><button id="close">Close</button></dialog>
+<noscript>This page needs JavaScript.</noscript>
+<script src="instruction.js"></script>
+<script src="viewer.js"></script>
+</body>
+</html>

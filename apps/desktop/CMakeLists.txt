@@ -29,9 +29,19 @@ target_link_libraries(instructor_desktop_ui
     PRIVATE
         instructor::cad
         instructor::media
+        instructor::publish
         Qt6::Concurrent
         Qt6::MultimediaWidgets
         VTK::RenderingOpenGL2
+)
+
+qt_add_resources(instructor_desktop_ui "browser_viewer"
+    PREFIX "/browser"
+    BASE "${PROJECT_SOURCE_DIR}/apps/browser/viewer"
+    FILES
+        "${PROJECT_SOURCE_DIR}/apps/browser/viewer/index.html"
+        "${PROJECT_SOURCE_DIR}/apps/browser/viewer/viewer.css"
+        "${PROJECT_SOURCE_DIR}/apps/browser/viewer/viewer.js"
 )
 
 qt_add_executable(instructor_desktop src/main.cpp)

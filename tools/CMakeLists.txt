@@ -4,3 +4,6 @@ target_link_libraries(instructor_model_info PRIVATE instructor_compile_options i
 
 add_executable(instructor_make_sample make_sample.cpp)
 target_link_libraries(instructor_make_sample PRIVATE instructor_compile_options instructor::core spark3d::io)
+
+add_executable(instructor_publish_project publish.cpp)
+target_link_libraries(instructor_publish_project PRIVATE instructor_compile_options instructor::publish)

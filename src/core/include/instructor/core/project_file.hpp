@@ -6,7 +6,9 @@
 #include <cstdint>
 #include <filesystem>
 #include <optional>
+#include <string>
 #include <string_view>
+#include <vector>
 
 // Project files are described in docs/project_file.md.
 namespace instructor::core {
@@ -29,6 +31,9 @@ struct FileState {
 
 /// Writes the whole project with its model. A failure leaves the file as it was. Never replaces a read-only file.
 [[nodiscard]] Result<bool> SaveProject(const Project& project, const std::filesystem::path& path);
+
+/// The steps as in a project file, as a JSON list.
+[[nodiscard]] std::string StepsToJson(const std::vector<Step>& steps);
 
 /// The error is a sentence for the user.
 [[nodiscard]] Result<Project> LoadProject(const std::filesystem::path& path);

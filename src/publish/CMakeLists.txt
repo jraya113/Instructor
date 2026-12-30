@@ -1,0 +1,15 @@
+add_library(instructor_publish STATIC
+    include/instructor/publish/publish.hpp
+    src/publish.cpp
+)
+add_library(instructor::publish ALIAS instructor_publish)
+
+target_include_directories(instructor_publish PUBLIC include)
+target_link_libraries(instructor_publish
+    PUBLIC
+        instructor_compile_options
+        instructor::core
+    PRIVATE
+        instructor::media
+        nlohmann_json::nlohmann_json
+)
