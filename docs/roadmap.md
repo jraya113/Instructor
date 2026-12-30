@@ -14,7 +14,7 @@ Each phase ends with a working version, passing tests and a commit.
 3. Check of the build tools, then a report to the owner. **Done, waiting for approval**
 4. Build of both apps, empty, with one local script that builds and tests. No hosted CI.
 5. Desktop: open STEP and `.SPARK` files, assembly tree, 3D view, select and hide parts, explode slider.
-6. Tablet: open the same model, Next and Previous buttons.
+6. Tablet: open the same model, Next and Previous buttons, in the style of Spark3D's tablet mode (see `tablet_design.md`).
 7. Save and load projects (`.winst`) with steps, tool pop-ups and instruction pop-ups. Simple step editor.
    - The project file has a place for pictures, video and audio from the start, so that later phases do not change the format.
 8. Tests for the project file, STEP import and `.SPARK` files, and a sample assembly.

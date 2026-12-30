@@ -1,0 +1,28 @@
+# Design of the tablet app
+
+The tablet app takes the tablet mode of Spark3D v0.8.0-review.13 as its model, so that someone who knows one app finds their way in the other. The screens are written new for Instructor. Spark3D's own tablet code depends on its document module, which cannot be copied here (see `spark3d_review.md`).
+
+## Taken over from Spark3D
+
+- The 3D model fills the screen, and the tools are in light floating panels with round corners.
+- The name of the document is at the top left and opens the file menu. Panels are chosen at the top right and open below. The main menu is a narrow column at the left.
+- Buttons have an icon with a short label. Nothing to tap is smaller than 46 points.
+- The app shows few tools at a time: those that fit what is selected.
+- Numbers are typed on a keypad on the screen.
+- Press and hold a button to see what it does. A button that cannot be used is gray and says why.
+
+| Gesture | What it does |
+| --- | --- |
+| Tap | Select a part |
+| Drag with one finger | Turn the view |
+| Drag or pinch with two fingers | Move and zoom |
+| Swipe left or right with three fingers | Undo or redo, only while editing |
+
+## Different in Instructor
+
+- **Steps come first.** A bar at the bottom shows the title and number of the step, with large Previous and Next buttons.
+- **Swiping between steps** works on that bar and on the instruction panel. On the model, one finger already turns the view.
+- **Larger controls** for operators, who may wear gloves: at least 64 points for Previous, Next and the microphone.
+- **Tools and Instruction** are the two buttons at the top right. Warnings show by themselves when a step opens.
+- **Microphone:** one tap starts listening, and the screen shows what was understood.
+- **Viewing is the normal state.** Editing is switched on, so that nobody changes an instruction by accident.
