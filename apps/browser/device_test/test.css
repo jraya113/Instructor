@@ -1,0 +1,11 @@
+body { font: 18px system-ui, sans-serif; margin: 16px; color: #1c2430; background: #eef1f5; }
+h1 { font-size: 24px; }
+canvas { width: 100%; height: 45vh; display: block; touch-action: none; background: #dde4ee; border-radius: 10px; }
+table { margin: 16px 0; border-collapse: collapse; }
+td { padding: 6px 16px 6px 0; }
+td:last-child { font-weight: 600; }
+.yes { color: #176b2c; }
+.no { color: #b3261e; }
+img, video { width: 160px; vertical-align: top; }
+button { font: inherit; padding: 12px 20px; }
+#device { font-size: 14px; overflow-wrap: anywhere; }

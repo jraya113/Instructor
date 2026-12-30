@@ -1,6 +1,6 @@
 # Browser viewer
 
-A small viewer that shows a work instruction in a web browser, so that nothing has to be installed on the device. This is the design. Nothing of it is built yet.
+A small viewer that shows a work instruction in a web browser, so that nothing has to be installed on the device. This is the design. Only the test page for devices is built yet.
 
 Author stays the program that writes instructions, and Operator the app for tablets. The browser viewer only shows.
 
@@ -114,7 +114,7 @@ The packed viewer comes from the build and not from the repository. Its tools (N
 
 ## Order of work
 
-1. A small test page on a real Android tablet: as one file and as a folder, with a picture, a video and 3D. If neither works well, the Android app of Phase 9 has to come earlier, or the tablet needs a stored page like an iPad.
+1. A small test page on a real Android tablet: as one file and as a folder, with a picture, a video and 3D. `node apps/browser/device_test/make_device_test.mjs --check` writes both and tries them in Chrome. They work in Chrome and Edge on Windows, and wait for a real tablet. If neither works well, the Android app of Phase 9 has to come earlier, or the tablet needs a stored page like an iPad.
 2. `src/publish` with steps and media, as a folder and as one file, and the viewer without 3D. Opens from a disk.
 3. 3D: meshes, showing the parts of each step, arrival of parts, controls.
 4. Sharing on the network, with code and QR code.
