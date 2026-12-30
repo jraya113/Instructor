@@ -13,11 +13,11 @@ Each phase ends with a working version, passing tests and a commit.
 2. Review of Spark3D. **Done**
 3. Check of the build tools, then a report to the owner. **Done, waiting for approval**
 4. Build of both apps, empty, with one local script that builds and tests. No hosted CI.
-5. Desktop: open STEP and `.SPARK` files, assembly tree, 3D view, select and hide parts, explode slider.
+5. Desktop: open STEP, IGES, BREP and `.SPARK` files (see [Import formats](#import-formats)), assembly tree, 3D view, select and hide parts, explode slider.
 6. Tablet: open the same model, Next and Previous buttons, in the style of Spark3D's tablet mode (see `tablet_design.md`).
 7. Save and load projects (`.winst`) with steps, tool pop-ups and instruction pop-ups. Simple step editor.
    - The project file has a place for pictures, video and audio from the start, so that later phases do not change the format.
-8. Tests for the project file, STEP import and `.SPARK` files, and a sample assembly.
+8. Tests for the project file, for import with every file ending of Phase 1, and for `.SPARK` files, and a sample assembly.
 9. `architecture.md` and an updated roadmap.
 
 ## Phase 2: steps, pictures and playback
@@ -60,6 +60,21 @@ Each phase ends with a working version, passing tests and a commit.
 - The tablet app for Android. It has a lower priority than Windows and Linux, and nothing is built for it before.
 - Spark3D already runs on Android with the same main libraries, so its build setup is the starting point.
 - What keeps this possible until then: the tablet app uses Qt Quick only, `src/` has no Qt, files are opened through an interface, and no feature of the tablet app depends on starting another program.
+
+## Import formats
+
+Capital and small letters in a file ending are the same, so `.STP` works like `.stp`.
+
+| Format | File endings | What is kept | Phase |
+| --- | --- | --- | --- |
+| STEP | `.step`, `.stp` | Assembly structure, part names, colors | 1 |
+| IGES | `.iges`, `.igs` | Shapes, and names and colors where the file has them | 1 |
+| BREP | `.brep`, `.brp` | Shapes | 1 |
+| Spark3D | `.SPARK` and its older endings | Assembly structure, names, presentation steps | 1 |
+| Meshes | `.stl`, `.obj`, `.gltf`, `.glb`, `.3mf` | Shape | 2 |
+| FBX | `.fbx` | Shape | 2 |
+| Pictures | `.png`, `.jpg`, `.jpeg` | | 2 |
+| Drawings | `.pdf`, `.dxf`, `.svg` | | 3 |
 
 ## How it is tested
 
