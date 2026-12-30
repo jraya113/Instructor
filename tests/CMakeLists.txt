@@ -18,9 +18,10 @@ instructor_add_tests(instructor_spark_tests
     LIBRARIES instructor::spark spark3d::kernel spark3d::package nlohmann_json::nlohmann_json
 )
 instructor_add_tests(instructor_cad_tests
-    SOURCES cad/open_model_tests.cpp
+    SOURCES cad/open_model_tests.cpp cad/sample_tests.cpp
     LIBRARIES instructor::cad spark3d::io
 )
+target_compile_definitions(instructor_cad_tests PRIVATE INSTRUCTOR_SAMPLES="${PROJECT_SOURCE_DIR}/samples")
 
 instructor_add_tests(instructor_viewer_tests
     SOURCES viewer/model_view_tests.cpp
@@ -41,11 +42,21 @@ target_include_directories(instructor_tablet_tests PRIVATE support)
 target_link_libraries(instructor_tablet_tests PRIVATE instructor_tablet_ui Qt6::Test GTest::gtest)
 gtest_discover_tests(instructor_tablet_tests DISCOVERY_MODE PRE_TEST PROPERTIES TIMEOUT 60)
 
-# Both apps start, show their window and end. "offscreen" needs no screen.
+# Both apps start, show their window and end. "offscreen" needs no screen, but it cannot draw 3D.
+# So the sample opens in a real window, and on Linux on a virtual screen when there is one.
+find_program(INSTRUCTOR_XVFB xvfb-run)
+set(_on_screen "")
+if(INSTRUCTOR_XVFB AND NOT WIN32)
+    set(_on_screen "${INSTRUCTOR_XVFB}" -a -s "-screen 0 1600x1000x24")
+endif()
 foreach(app desktop tablet)
     add_test(NAME app_${app}_starts COMMAND instructor_${app} --self-test)
     set_tests_properties(app_${app}_starts PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
         TIMEOUT 60
     )
+    add_test(NAME app_${app}_opens_sample
+        COMMAND ${_on_screen} $<TARGET_FILE:instructor_${app}> --self-test "${PROJECT_SOURCE_DIR}/samples/shaft_support.winst"
+    )
+    set_tests_properties(app_${app}_opens_sample PROPERTIES TIMEOUT 60)
 endforeach()

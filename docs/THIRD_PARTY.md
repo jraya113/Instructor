@@ -2,7 +2,7 @@
 
 Every library, tool and model that Instructor uses or plans to use. Update this file in the same commit that adds one.
 
-Versions come from the vcpkg baseline `2b79905aad2ce7189465c685f90636347f3ba767`, the one that Spark3D pins. Nothing is linked yet.
+Versions come from the vcpkg baseline `2b79905aad2ce7189465c685f90636347f3ba767`, the one that Spark3D pins. Phase 1 links those that say 1 in the last column.
 
 ## The same as in Spark3D
 
@@ -21,6 +21,8 @@ Versions come from the vcpkg baseline `2b79905aad2ce7189465c685f90636347f3ba767`
 | Whisper model `small.en` | small.en-q5_1 | MIT | Speech recognition, English | 3 |
 | cadmpeg, run as a separate program | 0.7.15 | Apache-2.0 | Reads files of Alibre and Inventor | 2 |
 | QtKeychain | 0.18.0 | BSD-3-Clause | Stores AI keys | 7 |
+
+The modules `package`, `kernel`, `io`, `process` and `assembly` of Spark3D itself are copied into `third_party/spark3d`. The owner of this project also owns them. `COMMIT` there says which version.
 
 ## Not in Spark3D
 

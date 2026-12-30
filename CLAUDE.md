@@ -59,8 +59,15 @@ Libraries in `src/` must not include Qt headers, so both apps can share them. Pa
 
 ## Build and test
 
-There is no build yet. It comes with step 4 of Phase 1, with one script that builds and runs all tests on this computer.
+One script configures, builds and runs all tests:
+
+- Windows: `powershell -ExecutionPolicy Bypass -File scripts\build_and_test.ps1`
+- Linux: `scripts/build_and_test.sh`
+
+Look at the exit code of the script, not at the last line of its output. The first build takes longer, because vcpkg builds the libraries. The programs are in `build/<preset>/bin`. Start one with `--self-test --picture=file.png samples/shaft_support.winst` to get a picture of its window.
+
+`docs/architecture.md` explains how the parts fit together. `src/spark`, `src/cad`, `src/viewer` and `src/core` exist. The other folders of the layout come with later phases.
 
 ## Status
 
-Phase 1: steps 1 to 3 are done. Step 4 starts when the owner approves the tool report. See `docs/roadmap.md`.
+Phase 1 is done on Windows. The Linux build is still being checked. Next is Phase 2, and first the steps of Spark3D presentations and its standard parts. See `docs/roadmap.md`.

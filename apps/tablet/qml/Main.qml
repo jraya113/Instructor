@@ -24,12 +24,12 @@ Window {
 
     ModelItem {
         id: model
-        anchors.fill: parent
+        anchors { left: parent.left; right: parent.right; top: parent.top; bottom: steps.top; bottomMargin: Theme.gap }
         visible: player.hasProject
         player: player
     }
     GestureSurface {
-        anchors.fill: parent
+        anchors.fill: model
         enabled: player.hasProject
         view: model
     }

@@ -9,6 +9,7 @@
 #include <vtkCamera.h>
 #include <vtkCellArray.h>
 #include <vtkFloatArray.h>
+#include <vtkLight.h>
 #include <vtkMath.h>
 #include <vtkNew.h>
 #include <vtkPointData.h>
@@ -21,6 +22,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 namespace instructor::viewer {
 
@@ -69,6 +71,14 @@ ModelView::ModelView() : renderer_(vtkSmartPointer<vtkRenderer>::New()) {
     renderer_->SetBackground(0.86, 0.89, 0.93);
     renderer_->SetBackground2(0.97, 0.98, 0.99);
     renderer_->GradientBackgroundOn();
+    // One light at the camera and one above it. With only the first, faces that are seen at a slant are dark.
+    for (const auto& [height, strength] : {std::pair{0.0, 0.9}, std::pair{2.0, 0.4}}) {
+        const vtkNew<vtkLight> light;
+        light->SetLightTypeToCameraLight();
+        light->SetPosition(0.0, height, 1.0);
+        light->SetIntensity(strength);
+        renderer_->AddLight(light);
+    }
 }
 
 ModelView::~ModelView() = default;

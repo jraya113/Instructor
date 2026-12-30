@@ -11,17 +11,18 @@ Each phase ends with a working version, passing tests and a commit.
 
 1. Folder, rules and repository. **Done**
 2. Review of Spark3D. **Done**
-3. Check of the build tools, then a report to the owner. **Done, waiting for approval**
-4. Build of both apps, empty, with one local script that builds and tests. No hosted CI.
-5. Desktop: open STEP, IGES, BREP and `.SPARK` files (see [Import formats](#import-formats)), assembly tree, 3D view, select and hide parts, explode slider.
-6. Tablet: open the same model, Next and Previous buttons, in the style of Spark3D's tablet mode (see `tablet_design.md`).
-7. Save and load projects (`.winst`) with steps, tool pop-ups and instruction pop-ups. Simple step editor.
+3. Check of the build tools, then a report to the owner. **Done**
+4. Build of both apps, empty, with one local script that builds and tests. No hosted CI. **Done on Windows, Linux is being checked**
+5. Desktop: open STEP, IGES, BREP and `.SPARK` files (see [Import formats](#import-formats)), assembly tree, 3D view, select and hide parts, explode slider. **Done**
+6. Tablet: open the same model, Next and Previous buttons, in the style of Spark3D's tablet mode (see `tablet_design.md`). **Done**
+7. Save and load projects (`.winst`) with steps, tool pop-ups and instruction pop-ups. Simple step editor. **Done**
    - The project file has a place for pictures, video and audio from the start, so that later phases do not change the format.
-8. Tests for the project file, for import with every file ending of Phase 1, and for `.SPARK` files, and a sample assembly.
-9. `architecture.md` and an updated roadmap.
+8. Tests for the project file, for import with every file ending of Phase 1, and for `.SPARK` files, and a sample assembly. **Done**
+9. `architecture.md` and an updated roadmap. **Done**
 
 ## Phase 2: steps, pictures and playback
 
+- **From Spark3D:** the steps of a presentation, and the screws and nuts of its library, which are missing in Phase 1.
 - Fasteners with quantity, size and torque.
 - Animated steps and finished pop-ups.
 - **Pictures:** import into a step or pop-up, and export of the 3D view and of a step.
@@ -70,7 +71,7 @@ Capital and small letters in a file ending are the same, so `.STP` works like `.
 | STEP | `.step`, `.stp` | Assembly structure, part names, colors | 1 |
 | IGES | `.iges`, `.igs` | Shapes, and names and colors where the file has them | 1 |
 | BREP | `.brep`, `.brp` | Shapes | 1 |
-| Spark3D | `.SPARK` and its older endings | Assembly structure, names, presentation steps | 1 |
+| Spark3D | `.SPARK` and its older endings | Assembly structure, names, colors | 1. Presentation steps and library parts: 2 |
 | Alibre Design | `.AD_PRT`, `.AD_ASM` | Shapes, structure, names (see `cad_formats.md`) | 2, through STEP in 1 |
 | Autodesk Inventor | `.ipt`, `.iam` | Shapes, names; assemblies in part | 2, through STEP in 1 |
 | Other CAD programs | See `cad_formats.md` | Shapes | Later, through STEP in 1 |

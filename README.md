@@ -7,7 +7,22 @@ Instructor is an application for writing step-by-step assembly work instructions
 
 It is made to work together with [Spark3D](https://github.com/jraya113/SPARK3D).
 
-The project is being set up, and there is nothing to run yet.
+The first version runs: the desktop app opens models and edits steps, and the tablet app goes through them. There is no installer yet.
+
+## Build it
+
+You need Visual Studio 2022 or newer with the C++ tools, and vcpkg at the version in [Build tools](docs/toolchain.md). Then run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build_and_test.ps1
+```
+
+The apps are then `InstructorAuthor.exe` and `InstructorOperator.exe` in `build\windows-release\bin`. Open `samples\shaft_support.winst` in either of them.
+
+## Read more
+
+- [Architecture](docs/architecture.md)
+- [The project file](docs/project_file.md)
 
 - [Roadmap](docs/roadmap.md)
 - [Review of Spark3D](docs/spark3d_review.md)
