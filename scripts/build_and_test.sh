@@ -10,6 +10,11 @@ if [[ ! -x "$VCPKG_ROOT/vcpkg" ]]; then
     exit 1
 fi
 
+# In WSL, Linux also sees the search path of Windows. CMake would find libraries there, such as those of
+# Anaconda, that do not work on Linux.
+PATH="$(printf '%s' "$PATH" | tr ':' '\n' | grep -v '^/mnt/' | paste -sd ':')"
+export PATH
+
 cd "$(dirname "$0")/.."
 cmake --preset "$preset"
 cmake --build --preset "$preset" -- -k 0 # Lists the errors of all files at once

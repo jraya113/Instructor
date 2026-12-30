@@ -39,6 +39,8 @@ git -C ~/vcpkg checkout 2b79905aad2ce7189465c685f90636347f3ba767
 
 Building Qt with vcpkg on Linux also needs development packages of the X Window System. The first Linux build shows which ones are missing here, and they are added to this list.
 
+The build script takes the search path of Windows out of WSL's. Otherwise CMake can find Windows libraries, as it did with Anaconda's WebP.
+
 Ubuntu 22.04 can wait until the first release.
 
 ## Later phases
