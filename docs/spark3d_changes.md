@@ -13,6 +13,7 @@ Checked against Spark3D v0.8.0-review.13. Add an entry as soon as a gap is found
 | 3 | Room for instructions in the steps of a presentation | Needed | 6 | Open |
 | 4 | Keep values that Spark3D does not know in a presentation | Needed | 6 | Open |
 | 5 | Put the library of standard parts in a module of its own | Helpful | Any | Open |
+| 6 | Read texts and dimensions from DXF files | Helpful | 3 | Open |
 
 ## What the Spark3D project says about them
 
@@ -75,7 +76,7 @@ All names and types are settled. They are the same as in Instructor's `project_f
 | `fasteners` | List of objects | Screws, nuts and the like that are put in | Tested |
 | `tools` | List of objects | What the operator needs | Tested |
 | `notes` | List of objects | Warnings, checks and hints | Tested |
-| `attachments` | List of objects | Pictures, video, audio and drawings | Pictures, video and audio are tested. Drawings come in Phase 3 |
+| `attachments` | List of objects | Pictures, video, audio and drawings | Pictures, video and audio are tested. Drawings are in Phase 3 |
 
 A **fastener**:
 
@@ -109,6 +110,7 @@ An **attachment**:
 | `kind` | Text | `picture`, `video`, `audio` or `drawing` |
 | `media` | Text | The name of its file in the folder `media`, without the folder |
 | `caption` | Text | Can be empty |
+| `page` | Integer from 1 | Only for a drawing, and optional: the page that the step begins with, counted from 1. Without it, that is the first one. In a PDF file it is the place of the page in the file, and not a number printed on it. In a Spark3D drawing with several sheets it is the place of the sheet in the file. DXF, SVG and pictures have one page. When the file has fewer pages, the last one is shown |
 
 ```json
 {
@@ -177,6 +179,17 @@ The rules:
 - **Now:** The screws, nuts and bearings are in `core/generators`. One other file of that module, `rocket_shapes`, needs `core/rocketry`, which has code for OpenRocket files.
 - **Effect:** Instructor copies a list of single files, and has a build file of its own for them. The list can go out of date. The copy is from review.13, which added many standard parts.
 - **Change:** Move the library to a module such as `core/standard_parts`, which needs only `core/kernel`. Or move `rocket_shapes` out of `core/generators`.
+
+## 6. Texts and dimensions of DXF files
+
+`IoPipeline::ImportDxf` gives the lines and curves of a drawing, and counts texts and dimensions as `skipped`. A drawing without its dimensions is of little use on the shop floor. Author says that they are missing, and suggests a PDF file.
+
+Wanted, only for showing the drawing as it looks:
+
+- A list `texts` in `Sketch2DData`, each with its words, place, height and angle, for TEXT, MTEXT, and the texts inside of the blocks that belong to DIMENSION entities.
+- The lines and arrows inside of those blocks, like the other lines of the drawing.
+
+Not needed: the value of a dimension as a number, and the points that it measures. Instructor shows a dimension and does not calculate with it. Sketches can go on ignoring the texts.
 
 ## Not a change, but needed
 
