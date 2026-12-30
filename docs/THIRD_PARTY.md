@@ -19,6 +19,7 @@ Versions come from the vcpkg baseline `2b79905aad2ce7189465c685f90636347f3ba767`
 | Qt Multimedia | 6.12.0 | LGPL-3.0 | Microphone, playing audio and video | 2 |
 | whisper.cpp | 1.8.6 | MIT | Speech recognition | 3 |
 | Whisper model `small.en` | small.en-q5_1 | MIT | Speech recognition, English | 3 |
+| cadmpeg, run as a separate program | 0.7.15 | Apache-2.0 | Reads files of Alibre and Inventor | 2 |
 | QtKeychain | 0.18.0 | BSD-3-Clause | Stores AI keys | 7 |
 
 ## Not in Spark3D

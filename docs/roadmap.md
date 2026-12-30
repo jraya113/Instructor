@@ -71,6 +71,9 @@ Capital and small letters in a file ending are the same, so `.STP` works like `.
 | IGES | `.iges`, `.igs` | Shapes, and names and colors where the file has them | 1 |
 | BREP | `.brep`, `.brp` | Shapes | 1 |
 | Spark3D | `.SPARK` and its older endings | Assembly structure, names, presentation steps | 1 |
+| Alibre Design | `.AD_PRT`, `.AD_ASM` | Shapes, structure, names (see `cad_formats.md`) | 2, through STEP in 1 |
+| Autodesk Inventor | `.ipt`, `.iam` | Shapes, names; assemblies in part | 2, through STEP in 1 |
+| Other CAD programs | See `cad_formats.md` | Shapes | Later, through STEP in 1 |
 | Meshes | `.stl`, `.obj`, `.gltf`, `.glb`, `.3mf` | Shape | 2 |
 | FBX | `.fbx` | Shape | 2 |
 | Pictures | `.png`, `.jpg`, `.jpeg` | | 2 |
