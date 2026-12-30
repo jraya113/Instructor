@@ -85,4 +85,4 @@ Look at the exit code of the script, not at the last line of its output. The fir
 
 ## Status
 
-Phase 1 is done on Windows and Linux. Phase 2 is in progress: its features so far pass all tests on Windows, and the next Linux run has to check them there. Open in Phase 2: Inventor assemblies, FBX files, finished pop-ups, and export of a step as a picture. See `docs/roadmap.md`.
+Phase 1 is done on Windows and Linux. Phase 2 is in progress: its features so far pass all tests on Windows and Linux. Open in Phase 2: Inventor assemblies, FBX files, finished pop-ups, and export of a step as a picture. See `docs/roadmap.md`.

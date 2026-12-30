@@ -23,7 +23,7 @@ Each phase ends with a working version, passing tests and a commit.
 
 ## Phase 2: steps, pictures and playback
 
-Done means that all tests pass on Windows. The Linux run with these features is still to come.
+Done means that all tests pass on Windows and Linux.
 
 - Fasteners with quantity, size and torque. **Done**
 - Animated steps. **Done**
