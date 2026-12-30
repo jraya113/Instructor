@@ -28,6 +28,10 @@ Each phase ends with a working version, passing tests and a commit.
 - **Pictures:** import into a step or pop-up, and export of the 3D view and of a step.
 - **Video clips:** import into a step, play, and export again.
 - **Audio:** record with the microphone in a step, play, import, and export as WAV.
+- **Files from Spark Vault and shared folders:**
+  - The vault's copies that are not checked out are read-only. Author marks such a file as read-only, offers only "Save as", and suggests a folder outside of the vault's copies.
+  - On Linux, saving must not replace a read-only file. Today it does.
+  - Author notices when the file on the disk has changed since it was opened, and asks before it saves over it. Today it does not.
 
 ## Phase 2b: browser viewer
 
@@ -64,6 +68,7 @@ Shows instructions in a web browser on many kinds of devices, see `browser_viewe
 ## Phase 8: installers and tablet polish
 
 - Windows installer, Linux AppImage, tests on real tablets.
+- So that Spark Vault finds the app: on Windows the installer writes `HKCU\Software\Classes\Applications\InstructorAuthor.exe\shell\open\command`, like Spark3D's setup does for its own program. On Linux `InstructorAuthor` is on the `PATH`.
 
 ## Phase 9: Android
 
@@ -84,9 +89,11 @@ Capital and small letters in a file ending are the same, so `.STP` works like `.
 | Alibre Design | `.AD_PRT`, `.AD_ASM` | Shapes, structure, names (see `cad_formats.md`) | 2, through STEP in 1 |
 | Autodesk Inventor | `.ipt`, `.iam` | Shapes, names; assemblies in part | 2, through STEP in 1 |
 | Other CAD programs | See `cad_formats.md` | Shapes | Later, through STEP in 1 |
-| Meshes | `.stl`, `.obj`, `.gltf`, `.glb`, `.3mf` | Shape | 2 |
+| Meshes | `.stl`, `.3mf`, `.obj`, `.ply`, `.gltf`, `.glb` | Shapes and names. STL, OBJ and PLY do not say their unit and are read as millimeters | 2 |
 | FBX | `.fbx` | Shape | 2 |
 | Pictures | `.png`, `.jpg`, `.jpeg` | | 2 |
+| Video clips | `.mp4`, `.mov`, `.mkv`, `.webm`, `.avi`, `.wmv` | The file as it is | 2 |
+| Sounds | `.wav`, `.mp3`, `.m4a`, `.aac`, `.flac`, `.ogg` | The file as it is | 2 |
 | Drawings | `.pdf`, `.dxf`, `.svg` | | 3 |
 
 ## How it is tested
