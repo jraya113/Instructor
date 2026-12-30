@@ -5,12 +5,14 @@
 #include "instructor/core/result.hpp"
 
 #include <QFutureWatcher>
+#include <QList>
 #include <QObject>
 #include <QString>
 #include <QUrl>
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
+#include <map>
 #include <memory>
 #include <set>
 #include <string>
@@ -39,6 +41,8 @@ class Player : public QObject {
     Q_PROPERTY(QString playingClip READ PlayingClip NOTIFY clipChanged)
     Q_PROPERTY(QString clipProblem READ ClipProblem NOTIFY clipChanged)
     Q_PROPERTY(bool hasWarning READ HasWarning NOTIFY stepChanged)
+    Q_PROPERTY(QList<int> doneChecks READ DoneChecks NOTIFY checksChanged)
+    Q_PROPERTY(int openChecks READ OpenChecks NOTIFY checksChanged)
 
 public:
     explicit Player(QObject* parent = nullptr);
@@ -53,6 +57,9 @@ public:
     Q_INVOKABLE void playClip(const QString& name, QObject* screen = nullptr);
     Q_INVOKABLE void stopClip();
 
+    /// Ticks a check of this step, or takes the tick away. `note` is its place in the notes.
+    Q_INVOKABLE void toggleCheck(int note);
+
     void ShowProject(core::Project project);
 
     [[nodiscard]] bool IsBusy() const { return reading_.isRunning(); }
@@ -64,13 +71,15 @@ public:
     [[nodiscard]] QString StepTitle() const;
     [[nodiscard]] QString Text() const;
     [[nodiscard]] QVariantList Fasteners() const; // Each with name, size, torque and count
-    [[nodiscard]] QVariantList Tools() const; // Each with name, setting and count
+    [[nodiscard]] QVariantList Tools() const; // Each with name, setting, count, and the source of its picture
     [[nodiscard]] QVariantList Notes() const; // Each with kind and text
     [[nodiscard]] QVariantList Pictures() const; // Each with source and caption
     [[nodiscard]] QVariantList Clips() const;    // Videos and sounds, each with isVideo, name and caption
     [[nodiscard]] QString PlayingClip() const { return clip_.IsPlaying() ? clipName_ : QString(); }
     [[nodiscard]] QString ClipProblem() const { return clipProblem_; }
     [[nodiscard]] bool HasWarning() const;    // Or a caution
+    [[nodiscard]] QList<int> DoneChecks() const; // The places of the ticked checks in the notes of this step
+    [[nodiscard]] int OpenChecks() const;        // How many checks of this step have no tick yet
 
     /// Null without a project. It stays as it is while someone holds it.
     [[nodiscard]] std::shared_ptr<const core::Project> Project() const { return project_; }
@@ -83,14 +92,17 @@ signals:
     void stepChanged();
     void problemChanged();
     void clipChanged();
+    void checksChanged();
 
 private:
     [[nodiscard]] const core::Step* Current() const;
     void GoTo(std::size_t position);
     void SetProblem(const QString& problem);
+    [[nodiscard]] QString SourceOf(const std::string& media) const; // For an Image. Empty when there is no such file
 
     std::shared_ptr<const core::Project> project_;
     std::size_t position_ = 0;
+    std::map<std::string, std::set<int>> doneChecks_; // By the ID of the step. Only until the project is closed
     int projectNumber_ = 0;         // Counts the projects that were opened
     MediaImages* images_ = nullptr; // Belongs to the QML engine. Null without one, as in tests
     QString problem_;

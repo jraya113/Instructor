@@ -14,6 +14,7 @@ Window {
     property bool playing: false // Goes through the steps by itself
     property int shownStep: 0
     property var shownVideo: null // With name and caption
+    property bool remindOfChecks: false
     property string openPanel: "" // "tools", "instruction" or none
 
     Player {
@@ -31,6 +32,7 @@ Window {
                 model.arrival = 1
             }
             window.shownStep = step
+            window.remindOfChecks = false
             if (hasWarning) { // Nobody may miss a warning.
                 window.openPanel = "instruction"
             }
@@ -132,6 +134,7 @@ Window {
         visible: panelButtons.visible && window.openPanel === "tools"
         tools: player.tools
         fasteners: player.fasteners
+        onPictureTapped: (picture) => pictureView.picture = picture
     }
     InstructionPanel {
         objectName: "instructionPanel"
@@ -141,6 +144,9 @@ Window {
         visible: panelButtons.visible && window.openPanel === "instruction"
         text: player.text
         notes: player.notes
+        doneChecks: player.doneChecks
+        remind: window.remindOfChecks
+        onCheckTapped: (note) => player.toggleCheck(note)
         pictures: player.pictures
         onPictureTapped: (picture) => pictureView.picture = picture
         clips: player.clips
@@ -169,7 +175,12 @@ Window {
         }
         onNext: {
             window.playing = false
-            player.next()
+            if (player.openChecks > 0) { // The operator has to make them before going on.
+                window.remindOfChecks = true
+                window.openPanel = "instruction"
+            } else {
+                player.next()
+            }
         }
     }
 
@@ -191,7 +202,7 @@ Window {
     FileDialog {
         id: files
         title: qsTr("Open")
-        nameFilters: [qsTr("Work instructions (*.winst)"), qsTr("3D models (*.step *.stp *.iges *.igs *.brep *.brp *.stl *.3mf *.obj *.ply *.glb *.gltf *.SPARK)"), qsTr("All files (*)")]
+        nameFilters: [qsTr("Work instructions (*.winst)"), qsTr("3D models (*.step *.stp *.iges *.igs *.brep *.brp *.stl *.3mf *.obj *.ply *.glb *.gltf *.fbx *.SPARK *.AD_PRT *.AD_ASM *.ipt)"), qsTr("All files (*)")]
         onAccepted: player.open(selectedFile)
     }
 }

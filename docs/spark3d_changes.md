@@ -93,6 +93,7 @@ A **tool**:
 | `name` | Text | `Torque wrench` |
 | `setting` | Text, with its unit | `25 Nm`, `5 mm`. Can be empty. The torque that a tool is set to is here |
 | `count` | Integer from 1 | How many |
+| `picture` | Text | Optional. A picture of the tool: the name of its file in the folder `media`, without the folder |
 
 A **note**. A check is a note of the kind `check`:
 
@@ -137,7 +138,7 @@ An **attachment**:
 - **Texts** are plain UTF-8 without formatting. Lines end with `\n`.
 - **Lists** keep their order.
 - **A missing value** is an empty text or an empty list, and 1 for `count`. In a note and an attachment `kind` must be there, and in an attachment also `media`.
-- **An empty value is not written.** `title` and `bodies` always are, as now. So a presentation without instructions gives the same bytes as before. Inside a fastener, tool, note or attachment, all values are always written.
+- **An empty value is not written.** `title` and `bodies` always are, as now. So a presentation without instructions gives the same bytes as before. Inside a fastener, tool, note or attachment, all values are always written, except for the `picture` of a tool, which is only written when there is one.
 - **A kind that a program does not know** is kept. It shows such a note like `info`, and leaves out such an attachment.
 - **An attachment whose file is missing** is kept, and is not shown.
 
@@ -145,7 +146,7 @@ An **attachment**:
 
 - They are in the folder `media` beside `presentation.json`: `media/seal.png` for the main document, and `presentations/Pump/media/seal.png` for the presentation "Pump".
 - A name has only the letters A to Z and a to z, digits, `-`, `_` and `.`, and does not start with a dot. No two in a folder differ only in capital letters.
-- Several attachments can use one file. A file that no step of any view uses is left out when the presentation is saved.
+- Several attachments and tools can use one file. A file that no attachment and no tool of any view uses is left out when the presentation is saved.
 - The first bytes of a file say what it is, not its ending. Instructor takes PNG and JPEG pictures, MP4, MOV, MKV, WebM, AVI and WMV videos, and WAV, MP3, M4A, AAC, FLAC and OGG sounds.
 - Video clips can have some hundred megabytes. Read them when they are played, not when the presentation is opened.
 - `SavePresentation` now writes only `presentation.json`, and everything else in its folder is gone after a save. It has to write the media files again, in the order of their names.

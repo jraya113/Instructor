@@ -9,24 +9,69 @@ Panel {
     property var clips: []
     property string playingClip: ""
     property string clipProblem: ""
+    property var doneChecks: [] // The places of the ticked checks in the notes
+    property bool remind: false // Someone wanted to go on with checks still open
     signal pictureTapped(var picture)
     signal clipTapped(var clip)
+    signal checkTapped(int note)
     title: qsTr("Instruction")
+
+    Text {
+        width: parent.width
+        visible: panel.remind
+        wrapMode: Text.Wrap
+        text: qsTr("Tick the checks before you go on.")
+        color: Theme.accent
+        font.pixelSize: 18
+        font.weight: Font.DemiBold
+    }
 
     Repeater {
         model: panel.notes
         Rectangle {
             id: note
             required property var modelData
+            required property int index
+            readonly property bool isCheck: modelData.kind === "check"
+            readonly property bool isDone: isCheck && panel.doneChecks.indexOf(index) >= 0
             readonly property bool isSerious: modelData.kind === "warning" || modelData.kind === "caution"
             width: parent.width
-            height: words.implicitHeight + 2 * Theme.gap
+            height: Math.max(words.implicitHeight + 2 * Theme.gap, isCheck ? Theme.largeTouch : 0)
             radius: Theme.radius
+            border.width: isCheck && !isDone && panel.remind ? 3 : 0
+            border.color: Theme.accent
+            Accessible.role: isCheck ? Accessible.CheckBox : Accessible.StaticText
+            Accessible.name: words.text
+            Accessible.checked: isDone
+            Accessible.onPressAction: if (isCheck) panel.checkTapped(index)
+            Accessible.onToggleAction: if (isCheck) panel.checkTapped(index)
             color: modelData.kind === "warning" ? Theme.warning : modelData.kind === "caution" ? Theme.caution : Theme.page
 
+            Rectangle {
+                id: box
+                visible: note.isCheck
+                anchors { left: parent.left; verticalCenter: parent.verticalCenter; margins: Theme.gap }
+                width: 32
+                height: 32
+                radius: 6
+                color: note.isDone ? Theme.accent : Theme.panel
+                border.color: note.isDone ? Theme.accent : Theme.quiet
+                border.width: 2
+                Text {
+                    anchors.centerIn: parent
+                    visible: note.isDone
+                    text: "\u2713"
+                    color: "#ffffff"
+                    font.pixelSize: 22
+                }
+            }
+            TapHandler {
+                enabled: note.isCheck
+                onTapped: panel.checkTapped(note.index)
+            }
             Text {
                 id: words
-                anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.gap }
+                anchors { left: note.isCheck ? box.right : parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: Theme.gap }
                 wrapMode: Text.Wrap
                 textFormat: Text.PlainText
                 text: ({ warning: qsTr("Warning: "), caution: qsTr("Caution: "), check: qsTr("Check: ") }[note.modelData.kind] || "") + note.modelData.text

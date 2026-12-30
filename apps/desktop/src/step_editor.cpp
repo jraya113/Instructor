@@ -1,16 +1,21 @@
 #include "step_editor.hpp"
 
 #include "instructor/core/fasteners.hpp"
+#include "media_file.hpp"
 #include "media_list.hpp"
 
 #include <QComboBox>
+#include <QFileDialog>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QSettings>
 #include <QSignalBlocker>
 #include <QSpinBox>
 #include <QTabWidget>
@@ -25,7 +30,10 @@ namespace instructor::desktop {
 namespace {
 
 constexpr int kIdRole = Qt::UserRole;
+constexpr int kMediaRole = Qt::UserRole; // Of the name of a tool
 constexpr int kLargestCount = 999;
+constexpr QSize kToolPicture{48, 36};
+constexpr auto kPictureFolderSetting = "lastPictureFolder";
 
 QString StepLabel(std::size_t position, const core::Step& step) {
     const QString title = step.title.empty() ? StepEditor::tr("Without a title") : QString::fromStdString(step.title);
@@ -135,8 +143,11 @@ StepEditor::StepEditor(QWidget* parent) : QWidget(parent) {
     tools_ = MakeTable({tr("Tool"), tr("Setting"), tr("Count")}, 0, QStringLiteral("tools"));
     auto* addTool = new QPushButton(tr("Add tool"), details_);
     addTool->setObjectName(QStringLiteral("addTool"));
+    auto* toolPicture = new QPushButton(tr("Picture..."), details_);
+    toolPicture->setToolTip(tr("Shows the selected tool with a picture"));
     auto* removeTool = new QPushButton(tr("Remove"), details_);
-    tabs_->addTab(MakePage(tools_, {addTool, removeTool}), {});
+    tools_->setIconSize(kToolPicture);
+    tabs_->addTab(MakePage(tools_, {addTool, toolPicture, removeTool}), {});
 
     notes_ = MakeTable({tr("Kind"), tr("Text")}, 1, QStringLiteral("notes"));
     auto* addNote = new QPushButton(tr("Add note"), details_);
@@ -188,13 +199,17 @@ StepEditor::StepEditor(QWidget* parent) : QWidget(parent) {
     connect(tools_, &QTableWidget::cellChanged, this, &StepEditor::ReadTools);
     connect(notes_, &QTableWidget::cellChanged, this, &StepEditor::ReadNotes);
     connect(addTool, &QPushButton::clicked, this, [this] {
-        AddToolRow({tr("New tool").toStdString(), {}, 1});
+        AddToolRow({tr("New tool").toStdString(), {}, 1, {}});
         ReadTools();
         tools_->editItem(tools_->item(tools_->rowCount() - 1, 0));
     });
+    connect(toolPicture, &QPushButton::clicked, this, &StepEditor::ChooseToolPicture);
     connect(removeTool, &QPushButton::clicked, this, [this] {
         RemoveSelectedRows(tools_);
         ReadTools();
+        if (project_) {
+            project_->RemoveUnusedMedia();
+        }
     });
     connect(addNote, &QPushButton::clicked, this, [this] {
         AddNoteRow({core::NoteKind::Warning, {}});
@@ -382,7 +397,13 @@ void StepEditor::AddToolRow(const core::Tool& tool) {
     const QSignalBlocker quiet(tools_);
     const int row = tools_->rowCount();
     tools_->insertRow(row);
-    tools_->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(tool.name)));
+    auto* name = new QTableWidgetItem(QString::fromStdString(tool.name));
+    if (const auto picture = project_->media.find(tool.picture); picture != project_->media.end()) {
+        name->setIcon(QIcon(QPixmap::fromImage(PictureFrom(picture->second, kToolPicture))));
+        tools_->setRowHeight(row, kToolPicture.height() + 4);
+    }
+    name->setData(kMediaRole, QString::fromStdString(tool.picture));
+    tools_->setItem(row, 0, name);
     tools_->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(tool.setting)));
     auto* count = MakeCount(tool.count, tools_);
     tools_->setCellWidget(row, 2, count);
@@ -396,9 +417,61 @@ void StepEditor::ReadTools() {
     }
     step->tools.clear();
     for (int row = 0; row < tools_->rowCount(); ++row) {
-        step->tools.push_back({CellText(tools_, row, 0).toStdString(), CellText(tools_, row, 1).toStdString(), CountIn(tools_, row, 2)});
+        const auto* name = tools_->item(row, 0);
+        step->tools.push_back({CellText(tools_, row, 0).toStdString(), CellText(tools_, row, 1).toStdString(), CountIn(tools_, row, 2),
+                               name ? name->data(kMediaRole).toString().toStdString() : std::string()});
     }
     emit edited();
+}
+
+QString StepEditor::SetToolPicture(const QString& path) {
+    auto* step = Current();
+    const int row = tools_->currentRow();
+    if (!step || row < 0) {
+        return tr("Choose a tool first.");
+    }
+    MediaFile file;
+    if (!path.isEmpty()) {
+        if (const QString problem = ReadMediaFile(path, file); !problem.isEmpty()) {
+            return problem;
+        }
+        if (file.kind != core::MediaKind::Picture) {
+            return tr("%1 is not a picture.").arg(QFileInfo(path).fileName());
+        }
+    }
+    step->tools[static_cast<std::size_t>(row)].picture = path.isEmpty() ? std::string() : project_->AddMedia(file.name.toStdString(), std::move(file.bytes));
+    project_->RemoveUnusedMedia();
+    ShowCurrent();
+    tools_->selectRow(row);
+    emit edited();
+    return {};
+}
+
+void StepEditor::ChooseToolPicture() {
+    const auto* step = Current();
+    const int row = tools_->currentRow();
+    if (step && row >= 0 && !step->tools[static_cast<std::size_t>(row)].picture.empty()) {
+        QMessageBox box(QMessageBox::Question, tr("Picture of the tool"), tr("The tool already has a picture."), QMessageBox::Cancel, this);
+        const auto* another = box.addButton(tr("Choose another"), QMessageBox::AcceptRole);
+        const auto* remove = box.addButton(tr("Remove it"), QMessageBox::DestructiveRole);
+        box.exec();
+        if (box.clickedButton() == remove) {
+            SetToolPicture({});
+        }
+        if (box.clickedButton() != another) {
+            return;
+        }
+    }
+    QSettings settings;
+    const QString path = QFileDialog::getOpenFileName(this, tr("Picture of the tool"), settings.value(kPictureFolderSetting).toString(),
+                                                      tr("Pictures (*.png *.jpg *.jpeg);;All files (*)"));
+    if (path.isEmpty()) {
+        return;
+    }
+    settings.setValue(kPictureFolderSetting, QFileInfo(path).absolutePath());
+    if (const QString problem = SetToolPicture(path); !problem.isEmpty()) {
+        QMessageBox::warning(this, tr("Not added"), problem.toHtmlEscaped());
+    }
 }
 
 void StepEditor::AddNoteRow(const core::Note& note) {

@@ -4,6 +4,7 @@
 #include "media_list.hpp"
 #include "model_tree.hpp"
 #include "step_editor.hpp"
+#include "step_sheet.hpp"
 #include "view_widget.hpp"
 
 #include <QCloseEvent>
@@ -14,6 +15,7 @@
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QSettings>
 #include <QSlider>
 #include <QStandardPaths>
@@ -76,6 +78,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         arriving_.stop();
         view_->View().SetArrival({}, 1.0);
         play_->setEnabled(steps_->CurrentStep().has_value());
+        stepPicture_->setEnabled(steps_->CurrentStep().has_value());
         UpdateShownParts();
     });
     arriving_.setStartValue(0.0);
@@ -168,6 +171,8 @@ void MainWindow::MakeActions() {
     followSteps_->setToolTip(tr("Hides the parts that later steps add"));
     picture_ = make(tr("Save &picture of the view..."), {}, [this] { SavePicture(); });
     picture_->setEnabled(false);
+    stepPicture_ = make(tr("Save step as p&icture..."), {}, [this] { SaveStepPicture(); });
+    stepPicture_->setEnabled(false);
     play_ = make(tr("&Play step"), QKeySequence(Qt::Key_F5), [this] { PlayStep(); });
     play_->setObjectName(QStringLiteral("playStep"));
     play_->setEnabled(false);
@@ -176,7 +181,7 @@ void MainWindow::MakeActions() {
     auto* file = menuBar()->addMenu(tr("&File"));
     file->addActions({open_, save_, saveAs_});
     file->addSeparator();
-    file->addAction(picture_);
+    file->addActions({picture_, stepPicture_});
     file->addSeparator();
     file->addAction(quit);
     menuBar()->addMenu(tr("&View"))->addActions({hide_, showAll, fit, followSteps_, play_});
@@ -377,10 +382,37 @@ bool MainWindow::SaveAs() {
     return TrySave(path);
 }
 
+QImage MainWindow::StepPicture() {
+    const auto step = steps_->CurrentStep();
+    if (!step) {
+        return {};
+    }
+    arriving_.stop();
+    auto& view = view_->View();
+    view.SetArrival({}, 1.0);
+    view.Select({});
+    ShowPartsOf(step);
+    const QImage model = view_->Picture();
+    SelectionChanged(); // Back to what the user looked at
+    UpdateShownParts();
+    return MakeStepSheet(project_, *step, model);
+}
+
 void MainWindow::SavePicture() {
+    SaveImage(view_->Picture(), QString::fromStdString(project_.title));
+}
+
+void MainWindow::SaveStepPicture() {
+    if (const auto step = steps_->CurrentStep()) {
+        SaveImage(StepPicture(), QStringLiteral("%1 %2").arg(*step + 1).arg(QString::fromStdString(project_.steps[*step].title)));
+    }
+}
+
+void MainWindow::SaveImage(const QImage& picture, const QString& name) {
+    static const QRegularExpression kNotInFileNames(QStringLiteral("[\\\\/:*?\"<>|]"));
     const QSettings settings;
-    const QImage picture = view_->Picture();
-    const QString suggested = settings.value(kFolderSetting).toString() + QLatin1Char('/') + QString::fromStdString(project_.title) + QStringLiteral(".png");
+    const QString suggested =
+        settings.value(kFolderSetting).toString() + QLatin1Char('/') + QString(name).replace(kNotInFileNames, QStringLiteral("_")) + QStringLiteral(".png");
     const QString path = QFileDialog::getSaveFileName(this, tr("Save picture"), suggested, tr("PNG picture (*.png);;JPEG picture (*.jpg *.jpeg)"));
     if (!path.isEmpty() && !picture.save(path)) {
         QMessageBox::warning(this, tr("Not saved"), tr("The picture cannot be saved there."));
@@ -413,12 +445,15 @@ void MainWindow::SelectionChanged() {
 }
 
 void MainWindow::UpdateShownParts() {
-    const auto step = steps_->CurrentStep();
-    const auto missing = followSteps_->isChecked() && step ? project_.PartsStillMissing(*step) : std::set<std::string>();
+    ShowPartsOf(followSteps_->isChecked() ? steps_->CurrentStep() : std::nullopt);
+    view_->Redraw();
+}
+
+void MainWindow::ShowPartsOf(std::optional<std::size_t> step) {
+    const auto missing = step ? project_.PartsStillMissing(*step) : std::set<std::string>();
     for (const auto* part : PartsOf(project_.model)) {
         view_->View().SetHidden(part->id, hidden_.contains(part->id) || missing.contains(part->id));
     }
-    view_->Redraw();
 }
 
 } // namespace instructor::desktop

@@ -81,6 +81,9 @@ void Project::RemoveUnusedMedia() {
         for (const auto& attachment : step.attachments) {
             used.insert(attachment.media);
         }
+        for (const auto& tool : step.tools) {
+            used.insert(tool.picture);
+        }
     }
     std::erase_if(media, [&used](const auto& entry) { return !used.contains(entry.first); });
 }

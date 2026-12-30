@@ -2,14 +2,13 @@
 
 #include "audio_converter.hpp"
 #include "clip_dialog.hpp"
-#include "instructor/media/media_type.hpp"
+#include "media_file.hpp"
 
 #include <QBuffer>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QGridLayout>
-#include <QImageReader>
 #include <QListWidget>
 #include <QMessageBox>
 #include <QPushButton>
@@ -27,33 +26,8 @@ namespace {
 using core::MediaKind;
 
 constexpr QSize kThumbnail{120, 90};
-constexpr qint64 kMegabyte = 1024 * 1024;
-constexpr qint64 kLargestPicture = 50 * kMegabyte;
-constexpr qint64 kLargestClip = 500 * kMegabyte; // The whole project is in memory.
-constexpr int kLongestRecording = 30 * 60;       // Seconds. Somebody may forget to stop it.
+constexpr int kLongestRecording = 30 * 60; // Seconds. Somebody may forget to stop it.
 constexpr auto kFolderSetting = "lastPictureFolder";
-
-QByteArray BytesOf(const std::string& bytes) {
-    return {bytes.data(), static_cast<qsizetype>(bytes.size())};
-}
-
-QImage Thumbnail(const std::string& bytes) {
-    QByteArray data = BytesOf(bytes);
-    QBuffer buffer(&data);
-    QImageReader reader(&buffer);
-    reader.setAutoTransform(true); // Photos say which side is up.
-    const QSize size = reader.size();
-    if (size.isValid()) {
-        reader.setScaledSize(size.scaled(kThumbnail, Qt::KeepAspectRatio));
-    }
-    return reader.read();
-}
-
-bool IsWholePicture(const std::string& bytes) {
-    QByteArray data = BytesOf(bytes);
-    QBuffer buffer(&data);
-    return !QImageReader(&buffer).read().isNull();
-}
 
 } // namespace
 
@@ -131,7 +105,7 @@ void MediaList::Fill() {
             } else if (attachment.kind == MediaKind::Audio) {
                 icon = style()->standardIcon(QStyle::SP_MediaVolume);
             } else if (file != project_->media.end()) {
-                icon = QIcon(QPixmap::fromImage(Thumbnail(file->second)));
+                icon = QIcon(QPixmap::fromImage(PictureFrom(file->second, kThumbnail)));
             }
             auto* item = new QListWidgetItem(icon, QString::fromStdString(attachment.caption), list_);
             item->setToolTip(QString::fromStdString(attachment.media));
@@ -155,26 +129,11 @@ QString MediaList::AddFile(const QString& path) {
     if (!step_) {
         return tr("Choose a step first.");
     }
-    const QFileInfo info(path);
-    QFile file(path);
-    if (!file.open(QIODevice::ReadOnly)) {
-        return tr("%1 cannot be opened.").arg(info.fileName());
+    MediaFile file;
+    if (const QString problem = ReadMediaFile(path, file); !problem.isEmpty()) {
+        return problem;
     }
-    constexpr qint64 kStart = 64; // Enough to tell what it is
-    const auto type = media::TypeOf(file.peek(kStart).toStdString());
-    if (!type) {
-        return tr("%1 is not a picture, video or sound of a known kind.").arg(info.fileName());
-    }
-    const qint64 largest = type->kind == MediaKind::Picture ? kLargestPicture : kLargestClip;
-    if (file.size() > largest) {
-        return tr("%1 is larger than %2 MB.").arg(info.fileName()).arg(largest / kMegabyte);
-    }
-    std::string bytes = file.readAll().toStdString();
-    if (type->kind == MediaKind::Picture && !IsWholePicture(bytes)) {
-        return tr("The picture %1 is damaged.").arg(info.fileName());
-    }
-    const auto ending = QString::fromUtf8(type->ending.data(), static_cast<qsizetype>(type->ending.size()));
-    Add(*step_, type->kind, info.completeBaseName() + ending, std::move(bytes), info.completeBaseName());
+    Add(*step_, file.kind, file.name, std::move(file.bytes), QFileInfo(path).completeBaseName());
     return {};
 }
 

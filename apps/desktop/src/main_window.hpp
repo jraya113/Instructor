@@ -5,6 +5,7 @@
 #include "instructor/core/result.hpp"
 
 #include <QFutureWatcher>
+#include <QImage>
 #include <QMainWindow>
 #include <QVariantAnimation>
 
@@ -40,6 +41,8 @@ public:
     [[nodiscard]] const core::Project& Project() const { return project_; }
     /// True when someone else has written the file since it was opened or saved here.
     [[nodiscard]] bool HasChangedOnDisk() const;
+    /// The current step with its text, and the model as it is in that step. Empty without a step.
+    [[nodiscard]] QImage StepPicture();
 
 signals:
     /// The reading has ended. `problem` is empty when the file is shown.
@@ -61,12 +64,15 @@ private:
     /// Asks what to do with changes that are not saved. False when the user wants to stay.
     bool MayDiscard();
     void SavePicture();
+    void SaveStepPicture();
+    void SaveImage(const QImage& picture, const QString& name); // Asks where
     void SetEdited(bool edited);
     /// Shows whether the file is read-only. That can change at any time, for example when a vault checks it out.
     void ShowFileState();
     [[nodiscard]] bool IsFileReadOnly() const;
     void SelectionChanged();
     void UpdateShownParts();
+    void ShowPartsOf(std::optional<std::size_t> step); // Without those that come later. All without a step
     void ShowWarnings();
     void PlayStep(); // Shows how the parts of the step come to their places
 
@@ -78,6 +84,7 @@ private:
     QAction* save_ = nullptr;
     QAction* saveAs_ = nullptr;
     QAction* picture_ = nullptr;
+    QAction* stepPicture_ = nullptr;
     QAction* hide_ = nullptr;
     QAction* play_ = nullptr;
     QAction* followSteps_ = nullptr; // Shows the model as it is in the current step

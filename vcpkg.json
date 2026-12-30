@@ -31,6 +31,7 @@
         "widgets"
       ]
     },
+    "assimp",
     "lib3mf",
     "libharu",
     "nlohmann-json",

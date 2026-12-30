@@ -24,5 +24,7 @@ The tablet app takes the tablet mode of Spark3D v0.8.0-review.13 as its model, s
 - **Swiping between steps** works on that bar and on the instruction panel. On the model, one finger already turns the view.
 - **Larger controls** for operators, who may wear gloves: at least 64 points for Previous, Next and the microphone.
 - **Tools and Instruction** are the two buttons at the top right. Warnings show by themselves when a step opens.
+- **A tool** can have a picture. A tap on it shows it large.
+- **Checks** have a box to tick. While one is open, Next opens the instruction and marks what is missing. The ticks are kept until the project is opened again, and are not saved. Autoplay does not wait for them.
 - **Microphone:** one tap starts listening, and the screen shows what was understood.
 - **Viewing is the normal state.** Editing is switched on, so that nobody changes an instruction by accident.

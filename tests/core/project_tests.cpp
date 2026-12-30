@@ -25,7 +25,7 @@ Project SmallProject() {
     first.text = "Put the post on the plate.";
     first.parts = {"Unit/Post"};
     first.fasteners = {{"Socket head cap screw", "M6 x 45", "10 Nm", 2}};
-    first.tools = {{"Torque wrench", "25 Nm", 1}, {"Clamp", "", 2}};
+    first.tools = {{"Torque wrench", "25 Nm", 1, {}}, {"Clamp", "", 2, "clamp.png"}};
     first.notes = {{NoteKind::Warning, "Wear gloves."}, {NoteKind::Check, "The post stands straight."}};
     first.attachments = {{MediaKind::Picture, "post.png", "The post"}};
     auto& second = project.AddStep(1);

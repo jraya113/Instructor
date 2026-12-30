@@ -15,7 +15,7 @@ A project is a ZIP file, so any ZIP program can look inside. It holds everything
 - `steps` are in order. A step has an `id`, `title`, `text`, `parts`, `fasteners`, `tools`, `notes` and `attachments`.
   - `parts` are the IDs of the nodes that are added in the step. An assembly stands for all parts in it. IDs that the model does not have are kept, because they can come back with another version of the model.
   - `fasteners` can be missing in files of the first version of the app. One has a `name`, a `size` such as `M6 x 45`, a `torque` such as `10 Nm`, and a `count`.
-  - A tool has a `name`, a `setting` such as `25 Nm`, and a `count`.
+  - A tool has a `name`, a `setting` such as `25 Nm`, and a `count`. It can have a `picture`, which is the name of a file in `media/`.
   - A note has a `text` and a `kind`: `info`, `caution`, `warning` or `check`.
   - An attachment has a `kind` (`picture`, `video`, `audio` or `drawing`), a `caption`, and the name of its file in `media`.
 - The name of a file in `media` has only letters, digits, `-`, `_` and `.`. No two differ only in capital letters.

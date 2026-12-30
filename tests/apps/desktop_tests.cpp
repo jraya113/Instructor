@@ -3,6 +3,7 @@
 #include "instructor/media/wav.hpp"
 #include "media_list.hpp"
 #include "step_editor.hpp"
+#include "step_sheet.hpp"
 #include "test_files.hpp"
 #include "view_widget.hpp"
 
@@ -13,6 +14,7 @@
 #include <QPushButton>
 #include <QSlider>
 #include <QSurfaceFormat>
+#include <QTableWidget>
 #include <QTest>
 #include <QTreeWidget>
 #include <QVTKOpenGLNativeWidget.h>
@@ -188,6 +190,69 @@ TEST(Desktop, PicturesAreAddedAndRemoved) {
     list.setCurrentRow(0);
     Click(window, "removeMedia");
     EXPECT_TRUE(project.media.empty());
+}
+
+TEST(Desktop, ToolsHavePictures) {
+    const TestFolder folder;
+    const auto path = [&folder](const char* name) { return QString::fromStdU16String((folder / name).u16string()); };
+    QImage picture(40, 30, QImage::Format_RGB888);
+    picture.fill(Qt::red);
+    ASSERT_TRUE(picture.save(path("wrench.png")));
+    std::ofstream(folder / "text.png") << "no picture";
+
+    MainWindow window;
+    window.ShowProject(TwoParts(), {});
+    Click(window, "addStep");
+    auto& steps = *window.findChild<instructor::desktop::StepEditor*>();
+    EXPECT_FALSE(steps.SetToolPicture(path("wrench.png")).isEmpty()) << "There is no tool yet";
+    Click(window, "addTool");
+    auto& tools = Find<QTableWidget>(window, "tools");
+    tools.selectRow(0);
+    EXPECT_FALSE(steps.SetToolPicture(path("text.png")).isEmpty());
+    EXPECT_EQ(steps.SetToolPicture(path("wrench.png")), QString());
+    const auto& project = window.Project();
+    EXPECT_EQ(project.steps[0].tools[0].picture, "wrench.png");
+    EXPECT_EQ(project.media.size(), 1U);
+    tools.item(0, 0)->setText(QStringLiteral("Wrench"));
+    EXPECT_EQ(project.steps[0].tools[0].name, "Wrench");
+    EXPECT_EQ(project.steps[0].tools[0].picture, "wrench.png") << "Editing the name keeps the picture";
+    EXPECT_EQ(steps.SetToolPicture({}), QString());
+    EXPECT_TRUE(project.steps[0].tools[0].picture.empty());
+    EXPECT_TRUE(project.media.empty());
+}
+
+TEST(StepSheet, ShowsTheModelAndGrowsWithTheText) {
+    auto project = TwoParts();
+    auto& step = project.AddStep(0);
+    step.title = "Put on the <b>post</b>";
+    step.text = "Hold it.";
+    QImage view(1180, 700, QImage::Format_RGB888);
+    view.fill(Qt::green);
+    using instructor::desktop::MakeStepSheet;
+    EXPECT_TRUE(MakeStepSheet(project, 1, view).isNull()) << "There is no such step";
+
+    // As in the dark look of Windows
+    const QPalette before = QApplication::palette();
+    QPalette dark = before;
+    dark.setColor(QPalette::Text, Qt::white);
+    dark.setColor(QPalette::WindowText, Qt::white);
+    QApplication::setPalette(dark);
+    const QImage small = MakeStepSheet(project, 0, view);
+    QApplication::setPalette(before);
+    ASSERT_EQ(small.width(), 1920);
+    EXPECT_EQ(small.pixelColor(600, small.height() - 100), QColor(Qt::green));
+    bool isReadable = false;
+    for (int y = 0; y < small.height(); ++y) {
+        for (int x = 1300; x < small.width(); ++x) {
+            isReadable = isReadable || small.pixelColor(x, y).lightness() < 100;
+        }
+    }
+    EXPECT_TRUE(isReadable) << "The text on the right is dark";
+
+    for (int i = 0; i < 60; ++i) {
+        step.notes.push_back({instructor::core::NoteKind::Check, "Is it straight?"});
+    }
+    EXPECT_GT(MakeStepSheet(project, 0, view).height(), 2 * small.height());
 }
 
 TEST(Desktop, ClipsAreKnownByTheirContent) {

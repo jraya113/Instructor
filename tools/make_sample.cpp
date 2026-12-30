@@ -110,14 +110,14 @@ Project Sample() {
     screws.text = "Turn in both M6 x 45 screws by hand. Then tighten them in turns.";
     screws.parts = {unit + "Screws"};
     screws.fasteners = {{"Socket head cap screw ISO 4762", "M6 x 45", "10 Nm", 2}};
-    screws.tools = {{"Torque wrench", "10 Nm", 1}, {"Hex bit", "5 mm", 1}};
+    screws.tools = {{"Torque wrench", "10 Nm", 1, {}}, {"Hex bit", "5 mm", 1, {}}};
     screws.notes = {{NoteKind::Check, "Both screws are tightened to 10 Nm."}};
 
     auto& shaft = project.AddStep(project.steps.size());
     shaft.title = "Slide in the shaft";
     shaft.text = "Oil the shaft and slide it through the block, until it stands out equally on both sides.";
     shaft.parts = {unit + "Shaft"};
-    shaft.tools = {{"Oil can", "", 1}};
+    shaft.tools = {{"Oil can", "", 1, {}}};
     shaft.notes = {{NoteKind::Warning, "The ends of the shaft can be sharp. Wear gloves."}, {NoteKind::Check, "The shaft turns freely by hand."}};
     return project;
 }

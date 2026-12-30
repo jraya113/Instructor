@@ -1,5 +1,7 @@
 add_library(instructor_cad STATIC
     include/instructor/cad/open_model.hpp
+    src/fbx_file.cpp
+    src/fbx_file.hpp
     src/native_file.cpp
     src/native_file.hpp
     src/open_model.cpp
@@ -12,6 +14,7 @@ target_link_libraries(instructor_cad
         instructor::core
     PRIVATE
         instructor::spark
+        assimp::assimp
         nlohmann_json::nlohmann_json
         spark3d::io
         spark3d::process

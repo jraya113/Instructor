@@ -26,6 +26,9 @@ class StepEditor final : public QWidget {
 public:
     explicit StepEditor(QWidget* parent = nullptr);
 
+    /// Gives the selected tool a picture. An empty path takes it away. Gives what went wrong, or nothing.
+    QString SetToolPicture(const QString& path);
+
     /// Edits this project from now on. It must live until the next call, or as long as the editor.
     void SetProject(core::Project* project);
     /// The parts that "Add selected parts" takes.
@@ -49,6 +52,7 @@ private:
     void AddParts();
     void RemoveParts();
     void ReadTools();
+    void ChooseToolPicture();
     void ReadFasteners();
     void FillFasteners(); // From the parts of the step
     void ReadNotes();

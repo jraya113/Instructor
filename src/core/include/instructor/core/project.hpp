@@ -16,6 +16,7 @@ struct Tool {
     std::string name;    // "Torque wrench"
     std::string setting; // "25 Nm". Can be empty
     int count = 1;
+    std::string picture{}; // The key in Project::media. Can be empty
 
     friend bool operator==(const Tool&, const Tool&) = default;
 };
@@ -85,7 +86,7 @@ struct Project {
     /// Keeps the bytes of a file, and gives the name to use in Attachment::media. The name is `wanted` as far
     /// as that is free and safe. The same bytes are kept only once.
     std::string AddMedia(std::string_view wanted, std::string bytes);
-    /// Drops the files that no step uses.
+    /// Drops the files that no step and no tool uses.
     void RemoveUnusedMedia();
 
     /// The IDs of the parts that are not there yet in the step at `position`, because a later step adds

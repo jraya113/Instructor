@@ -18,8 +18,8 @@ instructor_add_tests(instructor_spark_tests
     LIBRARIES instructor::spark spark3d::kernel spark3d::package nlohmann_json::nlohmann_json
 )
 instructor_add_tests(instructor_cad_tests
-    SOURCES cad/native_file_tests.cpp cad/open_model_tests.cpp cad/sample_tests.cpp
-    LIBRARIES instructor::cad spark3d::io
+    SOURCES cad/fbx_file_tests.cpp cad/native_file_tests.cpp cad/open_model_tests.cpp cad/sample_tests.cpp
+    LIBRARIES instructor::cad spark3d::io assimp::assimp
 )
 target_compile_definitions(instructor_cad_tests PRIVATE
     INSTRUCTOR_SAMPLES="${PROJECT_SOURCE_DIR}/samples"

@@ -113,6 +113,9 @@ json ToJson(const Step& step) {
     json tools = json::array();
     for (const auto& tool : step.tools) {
         tools.push_back({{"name", tool.name}, {"setting", tool.setting}, {"count", tool.count}});
+        if (!tool.picture.empty()) {
+            tools.back()["picture"] = tool.picture;
+        }
     }
     json notes = json::array();
     for (const auto& note : step.notes) {
@@ -138,7 +141,8 @@ Step StepFrom(const json& j) {
                                   each.at("count").get<int>()});
     }
     for (const auto& tool : j.at("tools")) {
-        step.tools.push_back({tool.at("name").get<std::string>(), tool.at("setting").get<std::string>(), tool.at("count").get<int>()});
+        step.tools.push_back({tool.at("name").get<std::string>(), tool.at("setting").get<std::string>(), tool.at("count").get<int>(),
+                              tool.value("picture", std::string())}); // Not in the first files
     }
     for (const auto& note : j.at("notes")) {
         step.notes.push_back({KindFrom(kNoteKinds, note.at("kind").get<std::string>()), note.at("text").get<std::string>()});

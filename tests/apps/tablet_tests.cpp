@@ -30,7 +30,7 @@ Project TwoSteps() {
     auto& second = project.AddStep(1);
     second.title = "Post";
     second.parts = {"Post"};
-    second.tools = {{"Torque wrench", "25 Nm", 1}};
+    second.tools = {{"Torque wrench", "25 Nm", 1, {}}};
     second.notes = {{NoteKind::Warning, "Wear gloves."}};
     return project;
 }
@@ -80,6 +80,35 @@ TEST(Player, GivesThePicturesOfItsProject) {
     EXPECT_EQ(images.requestImage(id, nullptr, {}).size(), QSize(40, 30));
     EXPECT_EQ(images.requestImage(id, nullptr, {20, 0}).size(), QSize(20, 15));
     EXPECT_TRUE(images.requestImage("1/none.png", nullptr, {}).isNull());
+
+    project.steps[0].tools = {{"Clamp", "", 1, media}, {"Brush", "", 1, {}}};
+    player.ShowProject(project);
+    EXPECT_FALSE(player.Tools().at(0).toMap().value("picture").toString().isEmpty());
+    EXPECT_TRUE(player.Tools().at(1).toMap().value("picture").toString().isEmpty());
+}
+
+TEST(Player, ChecksAreTickedInTheirStep) {
+    auto project = TwoSteps();
+    project.steps[0].notes = {{NoteKind::Info, "Look"}, {NoteKind::Check, "Flat?"}, {NoteKind::Check, "Clean?"}};
+    Player player;
+    player.ShowProject(project);
+    QSignalSpy changed(&player, &Player::checksChanged);
+    EXPECT_EQ(player.OpenChecks(), 2);
+    player.toggleCheck(0);
+    player.toggleCheck(7);
+    EXPECT_EQ(changed.count(), 0) << "These are no checks";
+    player.toggleCheck(1);
+    player.toggleCheck(2);
+    EXPECT_EQ(player.OpenChecks(), 0);
+    player.toggleCheck(2);
+    EXPECT_EQ(player.DoneChecks(), QList<int>{1});
+    player.next();
+    EXPECT_EQ(player.OpenChecks(), 0) << "This step has none";
+    EXPECT_TRUE(player.DoneChecks().isEmpty());
+    player.previous();
+    EXPECT_EQ(player.OpenChecks(), 1) << "The tick is still there";
+    player.ShowProject(project);
+    EXPECT_EQ(player.OpenChecks(), 2) << "The next product starts anew";
 }
 
 TEST(Player, GivesTheClipsOfTheStep) {

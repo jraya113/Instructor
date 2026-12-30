@@ -44,6 +44,7 @@ Player::Player(QObject* parent) : QObject(parent) {
         }
         emit busyChanged();
     });
+    connect(this, &Player::stepChanged, this, &Player::checksChanged);
     connect(&clip_, &shared::ClipPlayer::playingChanged, this, &Player::clipChanged);
     connect(&clip_, &shared::ClipPlayer::failed, this, [this](const QString& problem) {
         clipProblem_ = problem;
@@ -89,6 +90,7 @@ void Player::ShowProject(core::Project project) {
     stopClip();
     project_ = std::make_shared<const core::Project>(std::move(project));
     position_ = 0;
+    doneChecks_.clear();
     ++projectNumber_;
     if (auto* engine = qmlEngine(this); engine && !images_) {
         images_ = new MediaImages();
@@ -150,7 +152,8 @@ QVariantList Player::Tools() const {
         for (const auto& tool : step->tools) {
             all << QVariantMap{{QStringLiteral("name"), QString::fromStdString(tool.name)},
                                {QStringLiteral("setting"), QString::fromStdString(tool.setting)},
-                               {QStringLiteral("count"), tool.count}};
+                               {QStringLiteral("count"), tool.count},
+                               {QStringLiteral("picture"), SourceOf(tool.picture)}};
         }
     }
     return all;
@@ -166,14 +169,20 @@ QVariantList Player::Notes() const {
     return all;
 }
 
+QString Player::SourceOf(const std::string& media) const {
+    if (!project_ || !project_->media.contains(media)) {
+        return {};
+    }
+    const auto name = QString::fromUtf8(QUrl::toPercentEncoding(QString::fromStdString(media)));
+    return QStringLiteral("image://%1/%2/%3").arg(QLatin1String(MediaImages::kName)).arg(projectNumber_).arg(name);
+}
+
 QVariantList Player::Pictures() const {
     QVariantList all;
     if (const auto* step = Current()) {
         for (const auto& each : step->attachments) {
             if (each.kind == core::MediaKind::Picture && project_->media.contains(each.media)) {
-                const auto name = QString::fromUtf8(QUrl::toPercentEncoding(QString::fromStdString(each.media)));
-                const auto source = QStringLiteral("image://%1/%2/%3").arg(QLatin1String(MediaImages::kName)).arg(projectNumber_).arg(name);
-                all << QVariantMap{{QStringLiteral("source"), source}, {QStringLiteral("caption"), QString::fromStdString(each.caption)}};
+                all << QVariantMap{{QStringLiteral("source"), SourceOf(each.media)}, {QStringLiteral("caption"), QString::fromStdString(each.caption)}};
             }
         }
     }
@@ -219,6 +228,30 @@ bool Player::HasWarning() const {
     return step && std::any_of(step->notes.begin(), step->notes.end(), [](const auto& note) {
                return note.kind == core::NoteKind::Warning || note.kind == core::NoteKind::Caution;
            });
+}
+
+void Player::toggleCheck(int note) {
+    const auto* step = Current();
+    if (!step || note < 0 || static_cast<std::size_t>(note) >= step->notes.size() || step->notes[static_cast<std::size_t>(note)].kind != core::NoteKind::Check) {
+        return;
+    }
+    auto& done = doneChecks_[step->id];
+    if (done.erase(note) == 0) {
+        done.insert(note);
+    }
+    emit checksChanged();
+}
+
+QList<int> Player::DoneChecks() const {
+    const auto* step = Current();
+    const auto done = step ? doneChecks_.find(step->id) : doneChecks_.end();
+    return done == doneChecks_.end() ? QList<int>() : QList<int>(done->second.begin(), done->second.end());
+}
+
+int Player::OpenChecks() const {
+    const auto* step = Current();
+    const auto all = step ? std::count_if(step->notes.begin(), step->notes.end(), [](const auto& note) { return note.kind == core::NoteKind::Check; }) : 0;
+    return static_cast<int>(all) - static_cast<int>(DoneChecks().size());
 }
 
 std::set<std::string> Player::MissingParts() const {

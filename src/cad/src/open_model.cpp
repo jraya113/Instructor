@@ -2,6 +2,7 @@
 
 #include "instructor/core/project_file.hpp"
 #include "instructor/spark/spark_model.hpp"
+#include "fbx_file.hpp"
 #include "native_file.hpp"
 #include "spark3d/io/file_formats.hpp"
 #include "spark3d/io/io_pipeline.hpp"
@@ -151,7 +152,7 @@ core::Result<core::Model> ReadMeshes(const std::filesystem::path& path, const io
 } // namespace
 
 std::vector<std::string> ModelEndings() {
-    std::vector<std::string> endings{".spark", ".sparks", ".sparkp", ".spark3d", ".spark3dshow"};
+    std::vector<std::string> endings{".spark", ".sparks", ".sparkp", ".spark3d", ".spark3dshow", ".fbx"};
     for (const auto& format : io::FileFormats()) {
         for (const auto ending : format.endings) {
             endings.push_back("." + std::string(ending));
@@ -172,6 +173,13 @@ core::Result<core::Model> OpenModel(const std::filesystem::path& path) try {
     }
     if (IsNativeFile(path)) {
         return ReadNativeFile(path);
+    }
+    if (IsFbxFile(path)) {
+        auto read = ReadFbxFile(path);
+        if (read) {
+            core::AssignIdsFromNames(read.value);
+        }
+        return read;
     }
     const io::FileFormat* format = io::FormatOf(path);
     if (!format) {
