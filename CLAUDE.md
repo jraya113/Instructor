@@ -57,6 +57,10 @@ Libraries in `src/` must not include Qt headers, so both apps can share them. Pa
 - Errors are returned with a message that a user can act on. Never swallow them.
 - Commit after each working milestone, with a clear message.
 
+## Changes for Spark3D
+
+When something in Spark3D gets in the way of compatibility, add it to `docs/spark3d_changes.md` in the same commit. Do not change Spark3D. The owner makes those changes later.
+
 ## Build and test
 
 One script configures, builds and runs all tests:

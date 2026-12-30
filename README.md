@@ -26,6 +26,7 @@ The apps are then `InstructorAuthor.exe` and `InstructorOperator.exe` in `build\
 
 - [Roadmap](docs/roadmap.md)
 - [Review of Spark3D](docs/spark3d_review.md)
+- [Changes wanted in Spark3D](docs/spark3d_changes.md)
 - [Third-party software](docs/THIRD_PARTY.md)
 - [Rules for contributors](CLAUDE.md)
 
