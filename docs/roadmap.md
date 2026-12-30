@@ -22,7 +22,6 @@ Each phase ends with a working version, passing tests and a commit.
 
 ## Phase 2: steps, pictures and playback
 
-- **From Spark3D:** the screws and nuts of its library, which are missing in Phase 1.
 - Fasteners with quantity, size and torque.
 - Animated steps and finished pop-ups.
 - **Pictures:** import into a step or pop-up, and export of the 3D view and of a step.
@@ -71,7 +70,7 @@ Capital and small letters in a file ending are the same, so `.STP` works like `.
 | STEP | `.step`, `.stp` | Assembly structure, part names, colors | 1 |
 | IGES | `.iges`, `.igs` | Shapes, and names and colors where the file has them | 1 |
 | BREP | `.brep`, `.brp` | Shapes | 1 |
-| Spark3D | `.SPARK` and its older endings | Assembly structure, names, colors, presentation steps | 1. Library parts: 2 |
+| Spark3D | `.SPARK` and its older endings | Assembly structure, names, colors, standard parts, presentation steps | 1 |
 | Alibre Design | `.AD_PRT`, `.AD_ASM` | Shapes, structure, names (see `cad_formats.md`) | 2, through STEP in 1 |
 | Autodesk Inventor | `.ipt`, `.iam` | Shapes, names; assemblies in part | 2, through STEP in 1 |
 | Other CAD programs | See `cad_formats.md` | Shapes | Later, through STEP in 1 |

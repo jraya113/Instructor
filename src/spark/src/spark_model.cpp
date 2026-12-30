@@ -1,5 +1,6 @@
 #include "instructor/spark/spark_model.hpp"
 
+#include "spark3d/generators/library.hpp"
 #include "spark3d/kernel/kernel_adapter.hpp"
 #include "spark3d/kernel/shape_placement.hpp"
 #include "spark3d/package/documents.hpp"
@@ -34,13 +35,13 @@ using core::Model;
 using core::Node;
 using core::Shape;
 using nlohmann::json;
+namespace generators = spark3d::generators;
 namespace kernel = spark3d::kernel;
 namespace package = spark3d::package;
 
 constexpr int kNewestDocument = 3;
 constexpr int kNewestPresentation = 2;
 constexpr int kNewestShapes = 2;
-constexpr std::string_view kLibraryPart = "library:"; // A screw or another standard part, which has no file
 constexpr std::size_t kDeepestAssembly = 32;
 
 /// A problem that ends the reading. The text is for the user.
@@ -329,12 +330,9 @@ private:
     void AddComponent(const Document& document, const json& feature, const Looks& looks, std::vector<Node>& nodes) {
         const auto name = feature.at("name").get<std::string>();
         const auto link = feature.value("component", std::string());
-        if (link.starts_with(kLibraryPart)) {
-            Warn(name + " is a standard part that Spark3D makes from its library, so it is not shown. Export the assembly as STEP to see it.");
-            return;
-        }
         try {
-            auto inner = NodesOf(FollowLink(document, link, feature.value("componentContent", std::string())));
+            auto inner = generators::IsLibraryKey(link) ? LibraryPart(link)
+                                                        : NodesOf(FollowLink(document, link, feature.value("componentContent", std::string())));
             const auto place = FrameFrom(feature.at("plane"));
             Node node = MakeNode(feature.at("outputBody").get<std::string>(), name, {}, looks);
             for (auto& child : inner) {
@@ -353,6 +351,21 @@ private:
             open_.resize(std::min(open_.size(), DepthOf(document)));
             Warn(name + " is not shown. " + problem.what());
         }
+    }
+
+    /// A screw, a bearing or another standard part. Files only name them, and their shape is made from tables.
+    std::vector<Node> LibraryPart(const std::string& key) {
+        if (const auto known = read_.find(key); known != read_.end()) {
+            return known->second;
+        }
+        const auto item = generators::ReadLibraryKey(key);
+        const auto shape = item ? generators::MakeLibraryPart(*item) : kernel::Result<Shape>::Failure({});
+        if (!shape) {
+            throw ReadError("It is a standard part that this version of Instructor does not know. " + shape.error);
+        }
+        std::vector<Node> nodes{Node{"body_1", generators::LibraryPartName(*item), shape.value, std::nullopt, {}}};
+        read_.emplace(key, nodes);
+        return nodes;
     }
 
     [[nodiscard]] std::size_t DepthOf(const Document& document) const {

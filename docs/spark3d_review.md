@@ -24,7 +24,8 @@ A module is cleared when it includes no headers of a GPL library, its build file
 | `core/presentation` | Work instructions, step order, parts lists, assembly manual | Open CASCADE, libharu, nlohmann-json | Cleared |
 | `services/voice` | Microphone sound to phrases, phrases to text, text to commands | whisper.cpp, nlohmann-json | Cleared |
 | `core/document` | The full parametric model | Depends on `core/scan` (CGAL) and `core/rocketry` (OpenRocket) | **Do not copy** |
-| `core/generators` | Standard parts | Depends on `core/rocketry` | **Do not copy** |
+| `core/generators`, library of standard parts | Screws, nuts, bearings and others from tables | `core/kernel` only | Cleared. `scripts/update_spark3d.ps1` lists the files |
+| `core/generators`, the rest | Gears, frames, rockets | One file depends on `core/rocketry` | **Do not copy** |
 | `core/sketch` | Sketches | SolveSpace | **Do not copy** |
 | `core/meshing` | Meshes for simulation | Gmsh | **Do not copy** |
 

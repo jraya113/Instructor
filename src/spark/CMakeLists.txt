@@ -10,5 +10,6 @@ target_link_libraries(instructor_spark
         instructor::core
     PRIVATE
         nlohmann_json::nlohmann_json
+        spark3d::generators
         spark3d::package
 )

@@ -143,6 +143,23 @@ TEST(SparkModel, OpensThePresentedModel) {
     EXPECT_EQ(PartsOf(model.value).size(), 1U);
 }
 
+TEST(SparkModel, MakesStandardParts) {
+    const TestFolder folder;
+    Save(folder / "Screws.SPARK", package::Kind::Assembly,
+         {DocumentEntry(DocumentWith({Component("Screw:1", "body_1", "library:iso-4017?size=M8&length=30", {0, 0, 100}),
+                                      Component("Screw:2", "body_2", "library:iso-4017?size=M8&length=30", {50, 0, 100}),
+                                      Component("Odd:1", "body_3", "library:iso-4017?size=M8.5&length=30", {})}))});
+    const auto model = ReadSparkModel(folder / "Screws.SPARK");
+    ASSERT_TRUE(model) << model.error;
+    ASSERT_EQ(model.value.roots.size(), 2U);
+    const auto screw = BoundsOf(model.value.roots[1].shape);
+    EXPECT_NEAR(screw.min.z, 70.0, 0.05) << "The shank goes down from the head";
+    EXPECT_NEAR(screw.max.z, 105.3, 0.05) << "An M8 head is 5.3 mm high";
+    EXPECT_NEAR((screw.min.x + screw.max.x) / 2.0, 50.0, 0.05);
+    ASSERT_EQ(model.value.warnings.size(), 1U);
+    EXPECT_NE(model.value.warnings[0].find("Odd:1"), std::string::npos);
+}
+
 TEST(SparkModel, TakesTheStepsOfAPresentation) {
     const TestFolder folder;
     Save(folder / "Pump.SPARK", package::Kind::Assembly,

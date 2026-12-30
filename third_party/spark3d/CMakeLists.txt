@@ -9,3 +9,10 @@ add_subdirectory(process)
 add_subdirectory(kernel)
 add_subdirectory(io)
 add_subdirectory(assembly)
+
+# Of the module "generators", only the library of standard parts is here, so its own build file does not fit.
+file(GLOB _library_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/generators/src/*.cpp")
+add_library(spark3d_generators STATIC ${_library_sources})
+add_library(spark3d::generators ALIAS spark3d_generators)
+target_include_directories(spark3d_generators PUBLIC generators/include)
+target_link_libraries(spark3d_generators PUBLIC spark3d_compile_options spark3d::kernel)

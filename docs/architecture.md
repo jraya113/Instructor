@@ -44,11 +44,10 @@ graph TD
 | The same libraries and versions as Spark3D | Files and shapes mean the same in both, and the built libraries can be shared |
 | Copies of Spark3D's modules, not links to its folder | This project builds without Spark3D, and a change there breaks nothing here |
 | Only the modules without GPL code | Instructor can stay closed source |
-| Finished shapes are read from `.SPARK` files, and never calculated again | Calculating them needs modules that use GPL code |
+| Finished shapes are read from `.SPARK` files, and never calculated again. Only standard parts are made from their tables, as Spark3D does it | Calculating the others needs modules that use GPL code |
 | Warnings are errors, and one script builds and tests | The same check for everyone, without rented computers |
 
 ## Known limits
 
-- Standard parts from Spark3D's library, such as screws and nuts, are not in a `.SPARK` file as shapes. The app says which ones are missing. A STEP export from Spark3D has them.
 - Patterns, mirrors and cuts that were made in a Spark3D assembly are not shown.
 - Of a Spark3D presentation, the steps and the model are read. Its animation, arrows and texts are not.
