@@ -12,6 +12,6 @@ fi
 
 cd "$(dirname "$0")/.."
 cmake --preset "$preset"
-cmake --build --preset "$preset"
+cmake --build --preset "$preset" -- -k 0 # Lists the errors of all files at once
 ctest --preset "$preset" --parallel 8
 echo "== All done. The apps are in build/$preset/bin"

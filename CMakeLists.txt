@@ -30,7 +30,7 @@ find_package(nlohmann_json CONFIG REQUIRED)
 find_package(ZLIB REQUIRED)
 find_package(GTest CONFIG REQUIRED)
 
-qt_standard_project_setup()
+qt_standard_project_setup(REQUIRES 6.8)
 
 include(cmake/QtInBuildFolder.cmake)
 

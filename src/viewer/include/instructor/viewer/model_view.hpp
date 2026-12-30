@@ -2,14 +2,13 @@
 
 #include "instructor/core/model.hpp"
 
+#include <vtkActor.h>
+#include <vtkRenderer.h>
 #include <vtkSmartPointer.h>
 
 #include <map>
 #include <set>
 #include <string>
-
-class vtkActor;
-class vtkRenderer;
 
 namespace instructor::viewer {
 

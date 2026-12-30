@@ -32,7 +32,7 @@ bool IsIn(const std::string& part, const std::string& id) {
     return part == id || (part.size() > id.size() && part.starts_with(id) && part[id.size()] == '/');
 }
 
-vtkSmartPointer<vtkPolyData> TrianglesOf(const core::Shape& shape) {
+vtkSmartPointer<vtkPolyData> PolygonsOf(const core::Shape& shape) {
     const auto box = spark3d::kernel::KernelAdapter::ComputeBoundingBox(shape);
     if (!box) {
         return nullptr;
@@ -80,7 +80,7 @@ void ModelView::SetModel(const core::Model& model) {
     explosion_ = 0.0;
     const auto moves = FullyExploded(model);
     for (const auto* node : PartsOf(model)) {
-        const auto triangles = TrianglesOf(node->shape);
+        const auto triangles = PolygonsOf(node->shape);
         if (!triangles) {
             continue;
         }

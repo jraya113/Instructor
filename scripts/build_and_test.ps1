@@ -39,7 +39,7 @@ function Invoke-Step([string]$name, [scriptblock]$command) {
 Push-Location $root
 try {
     Invoke-Step 'Configure' { cmake --preset $Preset }
-    Invoke-Step 'Build' { cmake --build --preset $Preset }
+    Invoke-Step 'Build' { cmake --build --preset $Preset -- -k 0 } # Lists the errors of all files at once
     Invoke-Step 'Test' { ctest --preset $Preset --parallel 8 }
     Write-Host "== All done. The apps are in build\$Preset\bin"
 } finally {
