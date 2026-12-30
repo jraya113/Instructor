@@ -14,6 +14,15 @@ Checked against Spark3D v0.8.0-review.13. Add an entry as soon as a gap is found
 | 4 | Keep values that Spark3D does not know in a presentation | Needed | 6 | Open |
 | 5 | Put the library of standard parts in a module of its own | Helpful | Any | Open |
 
+## What the Spark3D project says about them
+
+From its notes on 30 December 2026, not from a check of its code. None of the changes is made or planned yet, and nothing speaks against any of them.
+
+- **1 and 2:** The shapes were left out on purpose, to keep the files small and because the parts of an assembly hold their own. The mark for the versions of the parts is a must. Without it, an old shape could be shown.
+- **3 and 4:** Spark Vault compares files, so a document that did not change must be saved as exactly the same bytes. Unknown values have to be written back unchanged and in a fixed order. Make 4 before 3 or together with it.
+- **1 to 3:** They may raise the version of the file, and an older Spark3D then refuses it. So make them in one release.
+- **5:** It fits the refactoring that is planned there.
+
 ## 1. Finished shapes in assemblies
 
 - **Now:** Spark3D stores no finished bodies in an assembly, because the files of its parts have them. But patterns, mirrors and cuts that are made in the assembly itself are in no part.
@@ -33,7 +42,7 @@ Checked against Spark3D v0.8.0-review.13. Add an entry as soon as a gap is found
 
 - **Now:** A step of a presentation has a `title` and its `bodies`, and nothing else.
 - **Effect:** Text, tools with torque, warnings, checks, pictures, video and audio cannot go to Spark3D. An export would lose them.
-- **Change:** Add optional values to a step: `text`, `tools`, `notes` and `attachments`, with the same names and meaning as in Instructor's `project_file.md`, and a folder for the media. Showing them in Spark3D can come later.
+- **Change:** Add optional values to a step: `text`, `fasteners`, `tools`, `notes` and `attachments`, with the same names and meaning as in Instructor's `project_file.md`, and a folder for the media. Showing them in Spark3D can come later.
 - **To decide:** Whether this raises the version of the presentation. An older Spark3D would open the file, but lose the values when it saves.
 - **Where:** `core/document/src/presentation_file.cpp`, `PresentationStep` in its header, and "Presentations" in `FILE_FORMAT.md`.
 
@@ -47,7 +56,7 @@ Checked against Spark3D v0.8.0-review.13. Add an entry as soon as a gap is found
 ## 5. Library of standard parts
 
 - **Now:** The screws, nuts and bearings are in `core/generators`. One other file of that module, `rocket_shapes`, needs `core/rocketry`, which has code for OpenRocket files.
-- **Effect:** Instructor copies a list of single files, and has a build file of its own for them. The list can go out of date.
+- **Effect:** Instructor copies a list of single files, and has a build file of its own for them. The list can go out of date. The copy is from review.13, which added many standard parts.
 - **Change:** Move the library to a module such as `core/standard_parts`, which needs only `core/kernel`. Or move `rocket_shapes` out of `core/generators`.
 
 ## Not a change, but needed
