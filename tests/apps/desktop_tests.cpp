@@ -1,5 +1,6 @@
 #include "main_window.hpp"
 #include "instructor/core/project_file.hpp"
+#include "instructor/media/wav.hpp"
 #include "media_list.hpp"
 #include "step_editor.hpp"
 #include "test_files.hpp"
@@ -12,6 +13,7 @@
 #include <QPushButton>
 #include <QSlider>
 #include <QSurfaceFormat>
+#include <QTest>
 #include <QTreeWidget>
 #include <QVTKOpenGLNativeWidget.h>
 
@@ -95,6 +97,65 @@ TEST(Desktop, StepsAreEditedSavedAndOpenedAgain) {
     EXPECT_FALSE(again.isWindowModified()) << "Showing a project is no change";
 }
 
+TEST(Desktop, ReadOnlyAndChangedFilesAreNoticed) {
+    namespace fs = std::filesystem;
+    constexpr auto kWrite = fs::perms::owner_write | fs::perms::group_write | fs::perms::others_write;
+    const TestFolder folder;
+    const auto file = folder / "stand.winst";
+    const auto path = QString::fromStdU16String(file.u16string());
+    MainWindow window;
+    window.ShowProject(TwoParts(), {});
+    EXPECT_FALSE(window.HasChangedOnDisk()) << "It has no file yet";
+    ASSERT_EQ(window.SaveTo(path), QString());
+    EXPECT_FALSE(window.HasChangedOnDisk());
+    EXPECT_FALSE(window.windowTitle().contains(QStringLiteral("read-only")));
+
+    auto other = TwoParts();
+    other.title = "Stand of someone else";
+    ASSERT_TRUE(instructor::core::SaveProject(other, file));
+    EXPECT_TRUE(window.HasChangedOnDisk());
+
+    fs::permissions(file, kWrite, fs::perm_options::remove);
+    window.ShowProject(TwoParts(), path);
+    EXPECT_TRUE(window.windowTitle().contains(QStringLiteral("read-only")));
+    EXPECT_FALSE(Find<QAction>(window, "save").isEnabled());
+    EXPECT_FALSE(window.SaveTo(path).isEmpty());
+
+    const auto copy = QString::fromStdU16String((folder / "copy.winst").u16string());
+    EXPECT_EQ(window.SaveTo(copy), QString());
+    EXPECT_TRUE(Find<QAction>(window, "save").isEnabled()) << "The copy can be written";
+    fs::permissions(file, fs::perms::owner_write, fs::perm_options::add); // So that the folder can be deleted
+}
+
+TEST(Desktop, PlayingAStepEndsWithThePartsInPlace) {
+    MainWindow window;
+    window.ShowProject(TwoParts(), {});
+    EXPECT_FALSE(Find<QAction>(window, "playStep").isEnabled()) << "There is no step";
+    window.findChild<QTreeWidget*>()->topLevelItem(1)->setSelected(true);
+    Click(window, "addStep");
+    Click(window, "addParts");
+    auto* scene = window.findChild<ViewWidget*>()->View().Renderer();
+    const double inPlace = scene->ComputeVisiblePropBounds()[5];
+    Find<QAction>(window, "playStep").trigger();
+    EXPECT_GT(scene->ComputeVisiblePropBounds()[5], inPlace + 1.0);
+    QTest::qWait(1800);
+    EXPECT_NEAR(scene->ComputeVisiblePropBounds()[5], inPlace, 1e-6);
+}
+
+TEST(Desktop, FastenersComeFromThePartsOnce) {
+    auto project = TwoParts();
+    project.model.roots.push_back({"", "M6 x 20 screw:1", Box(1, 1, 1), std::nullopt, {}});
+    AssignIdsFromNames(project.model);
+    MainWindow window;
+    window.ShowProject(std::move(project), {});
+    Click(window, "addStep");
+    window.findChild<QTreeWidget*>()->selectAll();
+    Click(window, "addParts");
+    Click(window, "fillFasteners");
+    Click(window, "fillFasteners");
+    EXPECT_EQ(window.Project().steps[0].fasteners, (std::vector<instructor::core::Fastener>{{"screw", "M6 x 20", "", 1}}));
+}
+
 TEST(Desktop, PicturesAreAddedAndRemoved) {
     const TestFolder folder;
     const auto path = [&folder](const char* name) { return QString::fromStdU16String((folder / name).u16string()); };
@@ -118,15 +179,33 @@ TEST(Desktop, PicturesAreAddedAndRemoved) {
     EXPECT_EQ(project.steps[0].attachments[0].caption, "red part");
     EXPECT_EQ(project.media.size(), 1U) << "Both files have the same bytes";
 
-    auto& list = Find<QListWidget>(window, "pictures");
+    auto& list = Find<QListWidget>(window, "media");
     list.item(0)->setText(QStringLiteral("The red side"));
     EXPECT_EQ(project.steps[0].attachments[0].caption, "The red side");
     list.setCurrentRow(0);
-    Click(window, "removePicture");
+    Click(window, "removeMedia");
     EXPECT_EQ(project.media.size(), 1U) << "The other one still uses it";
     list.setCurrentRow(0);
-    Click(window, "removePicture");
+    Click(window, "removeMedia");
     EXPECT_TRUE(project.media.empty());
+}
+
+TEST(Desktop, ClipsAreKnownByTheirContent) {
+    const TestFolder folder;
+    const auto wav = instructor::media::MakeWav(std::vector<std::int16_t>(4800, 100), 48000, 1);
+    ASSERT_TRUE(wav) << wav.error;
+    std::ofstream(folder / "How to.dat", std::ios::binary) << wav.value;
+    std::ofstream(folder / "clip.txt", std::ios::binary) << std::string("\0\0\0\x18" "ftypisom", 12) + std::string(100, 'x');
+
+    MainWindow window;
+    window.ShowProject(TwoParts(), {});
+    Click(window, "addStep");
+    auto& media = *window.findChild<instructor::desktop::MediaList*>();
+    EXPECT_EQ(media.AddFile(QString::fromStdU16String((folder / "How to.dat").u16string())), QString());
+    EXPECT_EQ(media.AddFile(QString::fromStdU16String((folder / "clip.txt").u16string())), QString());
+    using instructor::core::MediaKind;
+    EXPECT_EQ(window.Project().steps[0].attachments,
+              (std::vector<instructor::core::Attachment>{{MediaKind::Audio, "How_to.wav", "How to"}, {MediaKind::Video, "clip.mp4", "clip"}}));
 }
 
 TEST(Desktop, APartBelongsToOneStep) {

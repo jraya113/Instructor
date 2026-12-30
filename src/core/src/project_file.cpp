@@ -106,6 +106,10 @@ std::vector<Node> NodesFrom(const json& all, const package::Reader& file) {
 }
 
 json ToJson(const Step& step) {
+    json fasteners = json::array();
+    for (const auto& each : step.fasteners) {
+        fasteners.push_back({{"name", each.name}, {"size", each.size}, {"torque", each.torque}, {"count", each.count}});
+    }
     json tools = json::array();
     for (const auto& tool : step.tools) {
         tools.push_back({{"name", tool.name}, {"setting", tool.setting}, {"count", tool.count}});
@@ -120,7 +124,7 @@ json ToJson(const Step& step) {
     }
     return {{"id", step.id},       {"title", step.title}, {"text", step.text},
             {"parts", step.parts}, {"tools", tools},      {"notes", notes},
-            {"attachments", attachments}};
+            {"attachments", attachments}, {"fasteners", fasteners}};
 }
 
 Step StepFrom(const json& j) {
@@ -129,6 +133,10 @@ Step StepFrom(const json& j) {
     step.title = j.at("title").get<std::string>();
     step.text = j.at("text").get<std::string>();
     step.parts = j.at("parts").get<std::vector<std::string>>();
+    for (const auto& each : j.value("fasteners", json::array())) { // Not in the first files
+        step.fasteners.push_back({each.at("name").get<std::string>(), each.at("size").get<std::string>(), each.at("torque").get<std::string>(),
+                                  each.at("count").get<int>()});
+    }
     for (const auto& tool : j.at("tools")) {
         step.tools.push_back({tool.at("name").get<std::string>(), tool.at("setting").get<std::string>(), tool.at("count").get<int>()});
     }
@@ -144,8 +152,30 @@ Step StepFrom(const json& j) {
 
 } // namespace
 
+bool IsReadOnly(const std::filesystem::path& file) {
+    using std::filesystem::perms;
+    std::error_code failed;
+    const auto status = std::filesystem::status(file, failed);
+    return !failed && std::filesystem::is_regular_file(status) &&
+           (status.permissions() & (perms::owner_write | perms::group_write | perms::others_write)) == perms::none;
+}
+
+std::optional<FileState> StateOf(const std::filesystem::path& file) {
+    std::error_code failed;
+    FileState state;
+    state.changed = std::filesystem::last_write_time(file, failed);
+    if (!failed) {
+        state.size = std::filesystem::file_size(file, failed);
+    }
+    return failed ? std::nullopt : std::optional(state);
+}
+
 Result<bool> SaveProject(const Project& project, const std::filesystem::path& path) {
     using Out = Result<bool>;
+    // Linux would replace it all the same, because there only the folder has to allow that.
+    if (IsReadOnly(path)) {
+        return Out::Failure("The file " + Utf8(path.filename()) + " is read-only. Save the project under another name.");
+    }
     try {
         std::vector<package::Entry> entries;
         const json nodes = ToJson(project.model.roots, entries);

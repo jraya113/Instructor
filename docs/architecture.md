@@ -12,6 +12,10 @@ graph TD
     cad --> core
     spark --> core[src/core: model, project, saving]
     viewer[src/viewer: 3D view with VTK] --> core
+    desktop --> shared[apps/shared: playing and recording]
+    tablet --> shared
+    shared --> media[src/media: file kinds, WAV]
+    media --> core
     core --> s3d[third_party/spark3d: unchanged modules of Spark3D]
 ```
 
@@ -23,6 +27,8 @@ graph TD
 | `src/spark` | Turns a `.SPARK` file into a model | `spark_model.hpp` |
 | `src/cad` | Picks the reader for a file ending | `open_model.hpp` |
 | `src/viewer` | Shows a model, hides and selects parts, explodes, turns the camera | `model_view.hpp` |
+| `src/media` | Tells pictures, videos and sounds by their first bytes, and writes WAV files | `media_type.hpp`, `wav.hpp` |
+| `apps/shared` | Qt Multimedia for both apps: plays clips from memory, records, converts to WAV | `clip_player.hpp`, `audio_recorder.hpp` |
 | `apps/desktop` | Qt Widgets. `MainWindow` owns the project, `StepEditor` changes it | `main_window.hpp` |
 | `apps/tablet` | Qt Quick. `Player` knows the step, `ModelItem` draws it, the `.qml` files are the screens | `player.hpp`, `Main.qml` |
 | `tools` | Programs for developers: `instructor_model_info` checks model files, `instructor_make_sample` makes the sample | |
@@ -35,6 +41,7 @@ graph TD
 - **IDs of parts** connect steps with the model. For models from Spark3D they are Spark3D's body IDs, so steps can go back to Spark3D later. For others they are the path of names.
 - **Which parts a step shows:** a part is hidden until the step that adds it. A part that no step adds is always there. `Project::PartsStillMissing` has this rule for both apps.
 - **Projects contain the model**, so the tablet needs only one file. See `project_file.md`.
+- **Shared files:** `SaveProject` never replaces a read-only file. `StateOf` remembers the time and size of a file, so that Author notices when someone else has changed it.
 - **3D on the tablet:** VTK may be touched only on the thread that draws. `ModelItem::Change` sends each change there. Qt Quick must draw with OpenGL, which `main.cpp` sets before the app starts.
 
 ## Planned: the browser viewer

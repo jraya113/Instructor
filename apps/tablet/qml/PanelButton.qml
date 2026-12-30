@@ -19,6 +19,8 @@ Rectangle {
     Text {
         id: label
         anchors.centerIn: parent
+        width: Math.min(implicitWidth, button.width - 2 * 18)
+        elide: Text.ElideRight
         text: button.text
         textFormat: Text.PlainText
         color: button.open ? "#ffffff" : Theme.ink

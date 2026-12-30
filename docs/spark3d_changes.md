@@ -72,10 +72,10 @@ All names and types are settled. They are the same as in Instructor's `project_f
 | `bodies` | List of texts | As now | Tested |
 | `id` | Text | Names the step, so that it is found again after steps were moved. No two steps of a view have the same one | Tested |
 | `text` | Text | What to do | Tested |
-| `fasteners` | List of objects | Screws, nuts and the like that are put in | Written, not tested yet |
+| `fasteners` | List of objects | Screws, nuts and the like that are put in | Tested |
 | `tools` | List of objects | What the operator needs | Tested |
 | `notes` | List of objects | Warnings, checks and hints | Tested |
-| `attachments` | List of objects | Pictures, video, audio and drawings | Pictures are tested. Video and audio are written, not tested yet. Drawings come in Phase 3 |
+| `attachments` | List of objects | Pictures, video, audio and drawings | Pictures, video and audio are tested. Drawings come in Phase 3 |
 
 A **fastener**:
 

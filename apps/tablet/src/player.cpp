@@ -44,9 +44,15 @@ Player::Player(QObject* parent) : QObject(parent) {
         }
         emit busyChanged();
     });
+    connect(&clip_, &shared::ClipPlayer::playingChanged, this, &Player::clipChanged);
+    connect(&clip_, &shared::ClipPlayer::failed, this, [this](const QString& problem) {
+        clipProblem_ = problem;
+        emit clipChanged();
+    });
 }
 
 Player::~Player() {
+    clip_.disconnect(this);
     reading_.disconnect(this);
     reading_.waitForFinished();
 }
@@ -73,12 +79,14 @@ void Player::previous() {
 
 void Player::GoTo(std::size_t position) {
     if (project_ && position < project_->steps.size() && position != position_) {
+        stopClip();
         position_ = position;
         emit stepChanged();
     }
 }
 
 void Player::ShowProject(core::Project project) {
+    stopClip();
     project_ = std::make_shared<const core::Project>(std::move(project));
     position_ = 0;
     ++projectNumber_;
@@ -123,6 +131,19 @@ QString Player::Text() const {
     return step ? QString::fromStdString(step->text) : QString();
 }
 
+QVariantList Player::Fasteners() const {
+    QVariantList all;
+    if (const auto* step = Current()) {
+        for (const auto& each : step->fasteners) {
+            all << QVariantMap{{QStringLiteral("name"), QString::fromStdString(each.name)},
+                               {QStringLiteral("size"), QString::fromStdString(each.size)},
+                               {QStringLiteral("torque"), QString::fromStdString(each.torque)},
+                               {QStringLiteral("count"), each.count}};
+        }
+    }
+    return all;
+}
+
 QVariantList Player::Tools() const {
     QVariantList all;
     if (const auto* step = Current()) {
@@ -157,6 +178,40 @@ QVariantList Player::Pictures() const {
         }
     }
     return all;
+}
+
+QVariantList Player::Clips() const {
+    QVariantList all;
+    if (const auto* step = Current()) {
+        for (const auto& each : step->attachments) {
+            const bool isVideo = each.kind == core::MediaKind::Video;
+            if ((isVideo || each.kind == core::MediaKind::Audio) && project_->media.contains(each.media)) {
+                all << QVariantMap{{QStringLiteral("isVideo"), isVideo},
+                                   {QStringLiteral("name"), QString::fromStdString(each.media)},
+                                   {QStringLiteral("caption"), QString::fromStdString(each.caption)}};
+            }
+        }
+    }
+    return all;
+}
+
+void Player::playClip(const QString& name, QObject* screen) {
+    stopClip();
+    const auto media = name.toStdString();
+    if (!project_ || !project_->media.contains(media)) {
+        return;
+    }
+    const auto& bytes = project_->media.at(media);
+    clipName_ = name;
+    clip_.Play(QByteArray(bytes.data(), static_cast<qsizetype>(bytes.size())), name, screen);
+}
+
+void Player::stopClip() {
+    clip_.Stop();
+    if (!clipProblem_.isEmpty()) {
+        clipProblem_.clear();
+        emit clipChanged();
+    }
 }
 
 bool Player::HasWarning() const {

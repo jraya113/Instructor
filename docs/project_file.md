@@ -12,8 +12,9 @@ A project is a ZIP file, so any ZIP program can look inside. It holds everything
 
 - `format` is `"Instructor project"` and `version` is 1. A program must refuse a newer version. The version goes up when an older program could misread a new file.
 - `model` has the `name`, the `file` name that it came from (without the folder), and `nodes`. A node has an `id`, a `name`, and can have a `color` (red, green and blue from 0 to 1), a `shape` (the name of its entry) and `children`.
-- `steps` are in order. A step has an `id`, `title`, `text`, `parts`, `tools`, `notes` and `attachments`.
+- `steps` are in order. A step has an `id`, `title`, `text`, `parts`, `fasteners`, `tools`, `notes` and `attachments`.
   - `parts` are the IDs of the nodes that are added in the step. An assembly stands for all parts in it. IDs that the model does not have are kept, because they can come back with another version of the model.
+  - `fasteners` can be missing in files of the first version of the app. One has a `name`, a `size` such as `M6 x 45`, a `torque` such as `10 Nm`, and a `count`.
   - A tool has a `name`, a `setting` such as `25 Nm`, and a `count`.
   - A note has a `text` and a `kind`: `info`, `caution`, `warning` or `check`.
   - An attachment has a `kind` (`picture`, `video`, `audio` or `drawing`), a `caption`, and the name of its file in `media`.

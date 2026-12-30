@@ -28,6 +28,7 @@ The modules `package`, `kernel`, `io`, `process` and `assembly` of Spark3D itsel
 
 | Software | Version | License | Used for | Needed in Spark3D? |
 | --- | --- | --- | --- | --- |
+| Signalsmith Stretch | 1.1.0 | MIT | Part of Qt Multimedia's FFmpeg support | Comes with Qt Multimedia |
 | FFmpeg, without its GPL parts | 9.1 | LGPL-2.1 or later | MP4 export, reading imported video and audio, audio export | Only for MP4 there |
 | OpenH264 | 2.7.0 | BSD-2-Clause | H.264 pictures in MP4 files | Only for MP4 there |
 | LAME (`mp3lame`) | 3.100 | LGPL-2.0 | MP3 export | No |
@@ -47,7 +48,7 @@ Planned for the browser viewer (Phase 2b), not used yet. Checked in December 202
 ## Rules for these
 
 - LGPL libraries are linked dynamically, and their license texts come with the app.
-- FFmpeg is built with vcpkg features that keep it under the LGPL. Never turn on `gpl`, `nonfree`, `x264`, `x265` or a feature that needs them. A test will check the license that the built library reports.
+- FFmpeg is built with vcpkg features that keep it under the LGPL. Never turn on `gpl`, `nonfree`, `x264`, `x265` or a feature that needs them. The test `FFmpeg.IsUnderTheLgpl` checks the license that the built library reports.
 - H.264 is covered by patents in some countries. Check the terms before the app is sold.
 
 ## Left out on purpose

@@ -21,11 +21,13 @@ public:
 };
 vtkStandardNewMacro(ViewHolder);
 
-void ShowStepIn(viewer::ModelView& view, const core::Project& project, const std::set<std::string>& missing, const std::set<std::string>& added) {
+void ShowStepIn(viewer::ModelView& view, const core::Project& project, const std::set<std::string>& missing, const std::set<std::string>& added,
+                double arrival) {
     for (const auto* part : PartsOf(project.model)) {
         view.SetHidden(part->id, missing.contains(part->id));
     }
     view.Select(added);
+    view.SetArrival(added, arrival);
 }
 
 } // namespace
@@ -60,7 +62,7 @@ QQuickVTKItem::vtkUserData ModelItem::initializeVTK(vtkRenderWindow* window) {
     window->AddRenderer(holder->view.Renderer());
     if (player_ && player_->Project()) {
         holder->view.SetModel(player_->Project()->model);
-        ShowStepIn(holder->view, *player_->Project(), player_->MissingParts(), player_->NewParts());
+        ShowStepIn(holder->view, *player_->Project(), player_->MissingParts(), player_->NewParts(), arrival_);
     }
     return holder;
 }
@@ -83,10 +85,21 @@ void ModelItem::ShowProject() {
 
 void ModelItem::ShowStep() {
     if (const auto project = player_->Project()) {
-        Change([project, missing = player_->MissingParts(), added = player_->NewParts()](viewer::ModelView& view) {
-            ShowStepIn(view, *project, missing, added);
+        Change([project, missing = player_->MissingParts(), added = player_->NewParts(), arrival = arrival_](viewer::ModelView& view) {
+            ShowStepIn(view, *project, missing, added, arrival);
         });
     }
+}
+
+void ModelItem::SetArrival(double arrival) {
+    if (qFuzzyCompare(arrival_ + 1.0, arrival + 1.0)) {
+        return;
+    }
+    arrival_ = arrival;
+    if (player_ && player_->Project()) {
+        Change([added = player_->NewParts(), arrival](viewer::ModelView& view) { view.SetArrival(added, arrival); });
+    }
+    emit arrivalChanged();
 }
 
 void ModelItem::turn(double dx, double dy) {

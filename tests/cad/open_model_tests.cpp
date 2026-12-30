@@ -1,5 +1,7 @@
 #include "instructor/cad/open_model.hpp"
 
+#include "instructor/core/project_file.hpp"
+#include "spark3d/io/file_formats.hpp"
 #include "spark3d/io/io_pipeline.hpp"
 #include "test_files.hpp"
 
@@ -79,6 +81,49 @@ TEST(OpenModel, OpensBrep) {
     EXPECT_EQ(PartsOf(opened.value).size(), 1U);
 }
 
+class MeshEnding : public ::testing::TestWithParam<const char*> {};
+
+TEST_P(MeshEnding, OpensInItsSizeAndIsSaved) {
+    const TestFolder folder;
+    const auto file = folder / (std::string("post") + GetParam());
+    io::AssemblyDocument document;
+    document.roots = {Part("Post", Box(5, 6, 20, {10, 10, 5}))};
+    const auto written = io::WriteModelFile(document, file);
+    ASSERT_TRUE(written) << written.error;
+
+    const auto opened = instructor::cad::OpenProject(file);
+    ASSERT_TRUE(opened) << opened.error;
+    ASSERT_TRUE(instructor::core::SaveProject(opened.value, folder / "post.winst"));
+    const auto again = instructor::core::LoadProject(folder / "post.winst");
+    ASSERT_TRUE(again) << again.error;
+    for (const auto* project : {&opened.value, &again.value}) {
+        const auto parts = PartsOf(project->model);
+        ASSERT_EQ(parts.size(), 1U);
+        const auto bounds = BoundsOf(parts[0]->shape);
+        EXPECT_NEAR(bounds.SizeX(), 5.0, 1e-3);
+        EXPECT_NEAR(bounds.SizeY(), 6.0, 1e-3);
+        EXPECT_NEAR(bounds.SizeZ(), 20.0, 1e-3) << "Z is still up";
+    }
+}
+
+INSTANTIATE_TEST_SUITE_P(OpenModel, MeshEnding, ::testing::Values(".stl", ".3mf", ".obj", ".ply", ".glb"),
+                         [](const auto& info) { return "Ending" + std::to_string(info.index); });
+
+TEST(OpenModel, SaysThatAnStlFileHasNoUnit) {
+    const TestFolder folder;
+    io::AssemblyDocument document;
+    document.roots = {Part("Post", Box(5, 6, 20))};
+    ASSERT_TRUE(io::WriteModelFile(document, folder / "post.stl"));
+    ASSERT_TRUE(io::WriteModelFile(document, folder / "post.3mf"));
+    const auto stl = OpenModel(folder / "post.stl");
+    ASSERT_TRUE(stl) << stl.error;
+    ASSERT_EQ(stl.value.warnings.size(), 1U);
+    EXPECT_NE(stl.value.warnings[0].find("millimeters"), std::string::npos);
+    const auto known = OpenModel(folder / "post.3mf");
+    ASSERT_TRUE(known) << known.error;
+    EXPECT_TRUE(known.value.warnings.empty());
+}
+
 TEST(OpenModel, StartsAProjectFromAModel) {
     const TestFolder folder;
     ASSERT_TRUE(io::IoPipeline::ExportStep(SmallAssembly(), folder / "bracket.step"));
@@ -95,7 +140,7 @@ TEST(OpenModel, SaysWhatIsWrong) {
     EXPECT_EQ(OpenModel(folder / "none.step").error, "There is no file none.step.");
     std::ofstream(folder / "notes.txt") << "text";
     EXPECT_NE(OpenModel(folder / "notes.txt").error.find("cannot open this kind of file"), std::string::npos);
-    for (const char* name : {"bad.step", "bad.igs", "bad.brep", "bad.SPARK"}) {
+    for (const char* name : {"bad.step", "bad.igs", "bad.brep", "bad.SPARK", "bad.stl", "bad.3mf", "bad.obj", "bad.glb"}) {
         std::ofstream(folder / name) << "this is no model";
         const auto opened = OpenModel(folder / name);
         EXPECT_FALSE(opened) << name;
@@ -105,7 +150,7 @@ TEST(OpenModel, SaysWhatIsWrong) {
 
 TEST(OpenModel, ListsTheEndingsThatWereAskedFor) {
     const auto endings = ModelEndings();
-    for (const char* wanted : {".step", ".stp", ".iges", ".igs", ".brep", ".spark"}) {
+    for (const char* wanted : {".step", ".stp", ".iges", ".igs", ".brep", ".spark", ".stl", ".3mf", ".obj", ".gltf"}) {
         EXPECT_NE(std::find(endings.begin(), endings.end(), wanted), endings.end()) << wanted;
     }
 }

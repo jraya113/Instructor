@@ -8,6 +8,7 @@
 #include <QCoreApplication>
 #include <QImage>
 #include <QSignalSpy>
+#include <QTest>
 #include <QUrl>
 
 namespace {
@@ -79,6 +80,24 @@ TEST(Player, GivesThePicturesOfItsProject) {
     EXPECT_EQ(images.requestImage(id, nullptr, {}).size(), QSize(40, 30));
     EXPECT_EQ(images.requestImage(id, nullptr, {20, 0}).size(), QSize(20, 15));
     EXPECT_TRUE(images.requestImage("1/none.png", nullptr, {}).isNull());
+}
+
+TEST(Player, GivesTheClipsOfTheStep) {
+    auto project = TwoSteps();
+    project.media = {{"a.mp4", "damaged"}, {"b.wav", "damaged"}};
+    using instructor::core::MediaKind;
+    project.steps[0].attachments = {{MediaKind::Video, "a.mp4", "A"}, {MediaKind::Audio, "b.wav", "B"}, {MediaKind::Audio, "gone.wav", ""}};
+    Player player;
+    player.ShowProject(project);
+    ASSERT_EQ(player.Clips().size(), 2);
+    EXPECT_TRUE(player.Clips().at(0).toMap().value("isVideo").toBool());
+    EXPECT_FALSE(player.Clips().at(1).toMap().value("isVideo").toBool());
+    player.playClip("gone.wav");
+    EXPECT_EQ(player.PlayingClip(), QString());
+    player.playClip("b.wav");
+    EXPECT_TRUE(QTest::qWaitFor([&player] { return !player.ClipProblem().isEmpty(); }, 10000)) << "It cannot be played";
+    player.next();
+    EXPECT_EQ(player.ClipProblem(), QString()) << "The next step starts anew";
 }
 
 TEST(Player, OpensASavedProject) {

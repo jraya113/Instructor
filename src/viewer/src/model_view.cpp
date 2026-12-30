@@ -6,6 +6,7 @@
 #include "spark3d/kernel/kernel_adapter.hpp"
 
 #include <vtkActor.h>
+#include <vtkBoundingBox.h>
 #include <vtkCamera.h>
 #include <vtkCellArray.h>
 #include <vtkFloatArray.h>
@@ -30,6 +31,7 @@ namespace {
 
 constexpr core::Color kPlain{0.72, 0.76, 0.81};
 constexpr core::Color kSelected{0.12, 0.44, 0.90};
+constexpr double kArrivalLength = 0.6; // How far away parts start, as a share of the size of the model
 constexpr double kFineness = 0.001; // Largest distance of the triangles from the shape, as a share of its size
 constexpr double kFinest = 0.01;    // In millimeters
 
@@ -105,8 +107,15 @@ void ModelView::SetModel(const core::Model& model) {
         if (const auto move = moves.find(node->id); move != moves.end()) {
             part.move = move->second;
         }
+        const double length = std::sqrt(part.move.x * part.move.x + part.move.y * part.move.y + part.move.z * part.move.z);
+        part.start = length > 0.0 ? core::Vec3{part.move.x / length, part.move.y / length, part.move.z / length} : core::Vec3{0.0, 0.0, 1.0};
         renderer_->AddActor(part.actor);
         parts_.emplace(node->id, std::move(part));
+    }
+    vtkBoundingBox all(renderer_->ComputeVisiblePropBounds());
+    for (auto& [id, part] : parts_) {
+        const double way = kArrivalLength * all.GetMaxLength();
+        part.start = {part.start.x * way, part.start.y * way, part.start.z * way};
     }
     auto* camera = renderer_->GetActiveCamera();
     camera->SetFocalPoint(0.0, 0.0, 0.0);
@@ -148,8 +157,22 @@ void ModelView::Select(const std::set<std::string>& ids) {
 
 void ModelView::SetExplosion(double amount) {
     explosion_ = std::clamp(amount, 0.0, 1.0);
+    PlaceParts();
+}
+
+void ModelView::SetArrival(const std::set<std::string>& ids, double progress) {
+    const double ahead = 1.0 - std::clamp(progress, 0.0, 1.0);
+    for (auto& [partId, part] : parts_) {
+        const bool arrives = std::any_of(ids.begin(), ids.end(), [&id = partId](const auto& wanted) { return core::IsInNode(id, wanted); });
+        part.missing = arrives ? ahead * ahead * ahead : 0.0; // Fast at first, and slow at the end
+    }
+    PlaceParts();
+}
+
+void ModelView::PlaceParts() {
     for (auto& [id, part] : parts_) {
-        part.actor->SetPosition(part.move.x * explosion_, part.move.y * explosion_, part.move.z * explosion_);
+        part.actor->SetPosition(part.move.x * explosion_ + part.start.x * part.missing, part.move.y * explosion_ + part.start.y * part.missing,
+                                part.move.z * explosion_ + part.start.z * part.missing);
     }
 }
 

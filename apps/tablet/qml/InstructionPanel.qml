@@ -6,7 +6,11 @@ Panel {
     property string text: ""
     property var notes: []
     property var pictures: []
+    property var clips: []
+    property string playingClip: ""
+    property string clipProblem: ""
     signal pictureTapped(var picture)
+    signal clipTapped(var clip)
     title: qsTr("Instruction")
 
     Repeater {
@@ -67,5 +71,25 @@ Panel {
                 font.pixelSize: 16
             }
         }
+    }
+    Repeater {
+        model: panel.clips
+        PanelButton {
+            required property var modelData
+            readonly property string name: modelData.caption ? modelData.caption : modelData.isVideo ? qsTr("Video") : qsTr("Sound")
+            width: parent.width
+            open: panel.playingClip === modelData.name
+            text: (open ? qsTr("Stop: %1") : modelData.isVideo ? qsTr("Watch: %1") : qsTr("Listen: %1")).arg(name)
+            onClicked: panel.clipTapped(modelData)
+        }
+    }
+    Text {
+        width: parent.width
+        visible: text.length > 0
+        wrapMode: Text.Wrap
+        textFormat: Text.PlainText
+        text: panel.clipProblem
+        color: Theme.quiet
+        font.pixelSize: 16
     }
 }

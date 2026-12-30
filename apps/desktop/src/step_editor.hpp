@@ -19,7 +19,7 @@ namespace instructor::desktop {
 
 class MediaList;
 
-/// Edits the steps of a project: their order, texts, parts, tools, notes and pictures.
+/// Edits the steps of a project: their order, texts, parts, tools, notes, pictures, clips and sounds.
 class StepEditor final : public QWidget {
     Q_OBJECT
 
@@ -49,7 +49,10 @@ private:
     void AddParts();
     void RemoveParts();
     void ReadTools();
+    void ReadFasteners();
+    void FillFasteners(); // From the parts of the step
     void ReadNotes();
+    void AddFastenerRow(const core::Fastener& fastener);
     void AddToolRow(const core::Tool& tool);
     void AddNoteRow(const core::Note& note);
     void UpdateButtons();
@@ -64,6 +67,7 @@ private:
     QListWidget* parts_ = nullptr;
     QTabWidget* tabs_ = nullptr;
     MediaList* media_ = nullptr;
+    QTableWidget* fasteners_ = nullptr;
     QTableWidget* tools_ = nullptr;
     QTableWidget* notes_ = nullptr;
     QPushButton* removeStep_ = nullptr;

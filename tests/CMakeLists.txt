@@ -10,7 +10,7 @@ function(instructor_add_tests name)
 endfunction()
 
 instructor_add_tests(instructor_core_tests
-    SOURCES core/model_tests.cpp core/project_tests.cpp core/version_tests.cpp
+    SOURCES core/fasteners_tests.cpp core/model_tests.cpp core/project_tests.cpp core/version_tests.cpp
     LIBRARIES instructor::core
 )
 instructor_add_tests(instructor_spark_tests
@@ -28,10 +28,25 @@ instructor_add_tests(instructor_viewer_tests
     LIBRARIES instructor::viewer
 )
 
+find_package(FFMPEG REQUIRED)
+instructor_add_tests(instructor_media_tests
+    SOURCES media/media_tests.cpp
+    LIBRARIES instructor::media ${FFMPEG_LIBRARIES}
+)
+target_include_directories(instructor_media_tests SYSTEM PRIVATE ${FFMPEG_INCLUDE_DIRS})
+target_link_directories(instructor_media_tests PRIVATE ${FFMPEG_LIBRARY_DIRS})
+
+add_executable(instructor_sound_tests apps/sound_tests.cpp)
+target_link_libraries(instructor_sound_tests PRIVATE instructor_sound_and_video Qt6::Gui Qt6::Test GTest::gtest)
+gtest_discover_tests(instructor_sound_tests
+    DISCOVERY_MODE PRE_TEST
+    PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 60
+)
+
 # This one has a main of its own, for the QApplication.
 add_executable(instructor_desktop_tests apps/desktop_tests.cpp)
 target_include_directories(instructor_desktop_tests PRIVATE support)
-target_link_libraries(instructor_desktop_tests PRIVATE instructor_desktop_ui GTest::gtest)
+target_link_libraries(instructor_desktop_tests PRIVATE instructor_desktop_ui instructor::media Qt6::Test GTest::gtest)
 gtest_discover_tests(instructor_desktop_tests
     DISCOVERY_MODE PRE_TEST
     PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 60
@@ -58,5 +73,5 @@ foreach(app desktop tablet)
     add_test(NAME app_${app}_opens_sample
         COMMAND ${_on_screen} $<TARGET_FILE:instructor_${app}> --self-test "${PROJECT_SOURCE_DIR}/samples/shaft_support.winst"
     )
-    set_tests_properties(app_${app}_opens_sample PROPERTIES TIMEOUT 60)
+    set_tests_properties(app_${app}_opens_sample PROPERTIES TIMEOUT 60 LABELS window)
 endforeach()

@@ -1,5 +1,6 @@
 #include "step_editor.hpp"
 
+#include "instructor/core/fasteners.hpp"
 #include "media_list.hpp"
 
 #include <QComboBox>
@@ -17,13 +18,14 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <initializer_list>
 
 namespace instructor::desktop {
 
 namespace {
 
 constexpr int kIdRole = Qt::UserRole;
-constexpr int kMostTools = 999;
+constexpr int kLargestCount = 999;
 
 QString StepLabel(std::size_t position, const core::Step& step) {
     const QString title = step.title.empty() ? StepEditor::tr("Without a title") : QString::fromStdString(step.title);
@@ -45,17 +47,30 @@ QString CellText(const QTableWidget* table, int row, int column) {
     return item ? item->text() : QString();
 }
 
-/// A table or list with the buttons "Add" and "Remove" below it
-QWidget* MakePage(QWidget* table, QPushButton* add, QPushButton* remove) {
+/// A table or list with buttons below it
+QWidget* MakePage(QWidget* table, std::initializer_list<QPushButton*> all) {
     auto* box = new QWidget();
     auto* rows = new QVBoxLayout(box);
     rows->addWidget(table);
     auto* buttons = new QHBoxLayout();
-    buttons->addWidget(add);
-    buttons->addWidget(remove);
+    for (auto* button : all) {
+        buttons->addWidget(button);
+    }
     buttons->addStretch();
     rows->addLayout(buttons);
     return box;
+}
+
+QSpinBox* MakeCount(int value, QWidget* parent) {
+    auto* count = new QSpinBox(parent);
+    count->setRange(1, kLargestCount);
+    count->setValue(value);
+    return count;
+}
+
+int CountIn(const QTableWidget* table, int row, int column) {
+    const auto* count = qobject_cast<const QSpinBox*>(table->cellWidget(row, column));
+    return count ? count->value() : 1;
 }
 
 void RemoveSelectedRows(QTableWidget* table) {
@@ -107,19 +122,27 @@ StepEditor::StepEditor(QWidget* parent) : QWidget(parent) {
     addParts_->setObjectName(QStringLiteral("addParts"));
     auto* removeParts = new QPushButton(tr("Remove"), details_);
     tabs_ = new QTabWidget(details_);
-    tabs_->addTab(MakePage(parts_, addParts_, removeParts), {});
+    tabs_->addTab(MakePage(parts_, {addParts_, removeParts}), {});
+
+    fasteners_ = MakeTable({tr("Fastener"), tr("Size"), tr("Torque"), tr("Count")}, 0, QStringLiteral("fasteners"));
+    auto* fill = new QPushButton(tr("Find in parts"), details_);
+    fill->setObjectName(QStringLiteral("fillFasteners"));
+    fill->setToolTip(tr("Adds the screws, nuts and washers among the parts of this step"));
+    auto* addFastener = new QPushButton(tr("Add"), details_);
+    auto* removeFastener = new QPushButton(tr("Remove"), details_);
+    tabs_->addTab(MakePage(fasteners_, {fill, addFastener, removeFastener}), {});
 
     tools_ = MakeTable({tr("Tool"), tr("Setting"), tr("Count")}, 0, QStringLiteral("tools"));
     auto* addTool = new QPushButton(tr("Add tool"), details_);
     addTool->setObjectName(QStringLiteral("addTool"));
     auto* removeTool = new QPushButton(tr("Remove"), details_);
-    tabs_->addTab(MakePage(tools_, addTool, removeTool), {});
+    tabs_->addTab(MakePage(tools_, {addTool, removeTool}), {});
 
     notes_ = MakeTable({tr("Kind"), tr("Text")}, 1, QStringLiteral("notes"));
     auto* addNote = new QPushButton(tr("Add note"), details_);
     addNote->setObjectName(QStringLiteral("addNote"));
     auto* removeNote = new QPushButton(tr("Remove"), details_);
-    tabs_->addTab(MakePage(notes_, addNote, removeNote), {});
+    tabs_->addTab(MakePage(notes_, {addNote, removeNote}), {});
 
     media_ = new MediaList(details_);
     tabs_->addTab(media_, {});
@@ -151,6 +174,17 @@ StepEditor::StepEditor(QWidget* parent) : QWidget(parent) {
     });
     connect(addParts_, &QPushButton::clicked, this, &StepEditor::AddParts);
     connect(removeParts, &QPushButton::clicked, this, &StepEditor::RemoveParts);
+    connect(fasteners_, &QTableWidget::cellChanged, this, &StepEditor::ReadFasteners);
+    connect(fill, &QPushButton::clicked, this, &StepEditor::FillFasteners);
+    connect(addFastener, &QPushButton::clicked, this, [this] {
+        AddFastenerRow({tr("New fastener").toStdString(), {}, {}, 1});
+        ReadFasteners();
+        fasteners_->editItem(fasteners_->item(fasteners_->rowCount() - 1, 0));
+    });
+    connect(removeFastener, &QPushButton::clicked, this, [this] {
+        RemoveSelectedRows(fasteners_);
+        ReadFasteners();
+    });
     connect(tools_, &QTableWidget::cellChanged, this, &StepEditor::ReadTools);
     connect(notes_, &QTableWidget::cellChanged, this, &StepEditor::ReadNotes);
     connect(addTool, &QPushButton::clicked, this, [this] {
@@ -212,6 +246,7 @@ void StepEditor::FillSteps(int current) {
 
 void StepEditor::ShowCurrent() {
     const QSignalBlocker quietText(text_);
+    const QSignalBlocker quietFasteners(fasteners_);
     const QSignalBlocker quietTools(tools_);
     const QSignalBlocker quietNotes(notes_);
     const core::Step none;
@@ -221,6 +256,10 @@ void StepEditor::ShowCurrent() {
     title_->setText(QString::fromStdString(shown.title));
     text_->setPlainText(QString::fromStdString(shown.text));
     ShowParts(shown);
+    fasteners_->setRowCount(0);
+    for (const auto& fastener : shown.fasteners) {
+        AddFastenerRow(fastener);
+    }
     tools_->setRowCount(0);
     for (const auto& tool : shown.tools) {
         AddToolRow(tool);
@@ -300,15 +339,52 @@ void StepEditor::RemoveParts() {
     }
 }
 
+void StepEditor::AddFastenerRow(const core::Fastener& fastener) {
+    const QSignalBlocker quiet(fasteners_);
+    const int row = fasteners_->rowCount();
+    fasteners_->insertRow(row);
+    fasteners_->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(fastener.name)));
+    fasteners_->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(fastener.size)));
+    fasteners_->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(fastener.torque)));
+    auto* count = MakeCount(fastener.count, fasteners_);
+    fasteners_->setCellWidget(row, 3, count);
+    connect(count, &QSpinBox::valueChanged, this, &StepEditor::ReadFasteners);
+}
+
+void StepEditor::ReadFasteners() {
+    auto* step = Current();
+    if (!step) {
+        return;
+    }
+    step->fasteners.clear();
+    for (int row = 0; row < fasteners_->rowCount(); ++row) {
+        step->fasteners.push_back({CellText(fasteners_, row, 0).toStdString(), CellText(fasteners_, row, 1).toStdString(),
+                                   CellText(fasteners_, row, 2).toStdString(), CountIn(fasteners_, row, 3)});
+    }
+    emit edited();
+}
+
+void StepEditor::FillFasteners() {
+    const auto* step = Current();
+    if (!step) {
+        return;
+    }
+    for (const auto& found : FastenersIn(project_->model, *step)) {
+        const auto isSame = [&found](const auto& other) { return other.name == found.name && other.size == found.size; };
+        if (std::none_of(step->fasteners.begin(), step->fasteners.end(), isSame)) { // What the user wrote stays.
+            AddFastenerRow(found);
+        }
+    }
+    ReadFasteners();
+}
+
 void StepEditor::AddToolRow(const core::Tool& tool) {
     const QSignalBlocker quiet(tools_);
     const int row = tools_->rowCount();
     tools_->insertRow(row);
     tools_->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(tool.name)));
     tools_->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(tool.setting)));
-    auto* count = new QSpinBox(tools_);
-    count->setRange(1, kMostTools);
-    count->setValue(tool.count);
+    auto* count = MakeCount(tool.count, tools_);
     tools_->setCellWidget(row, 2, count);
     connect(count, &QSpinBox::valueChanged, this, &StepEditor::ReadTools);
 }
@@ -320,8 +396,7 @@ void StepEditor::ReadTools() {
     }
     step->tools.clear();
     for (int row = 0; row < tools_->rowCount(); ++row) {
-        const auto* count = qobject_cast<const QSpinBox*>(tools_->cellWidget(row, 2));
-        step->tools.push_back({CellText(tools_, row, 0).toStdString(), CellText(tools_, row, 1).toStdString(), count ? count->value() : 1});
+        step->tools.push_back({CellText(tools_, row, 0).toStdString(), CellText(tools_, row, 1).toStdString(), CountIn(tools_, row, 2)});
     }
     emit edited();
 }
@@ -361,9 +436,10 @@ void StepEditor::UpdateTabNames() {
         return count == 0 ? text : QStringLiteral("%1 (%2)").arg(text).arg(count);
     };
     tabs_->setTabText(0, name(tr("Parts"), step ? step->parts.size() : 0));
-    tabs_->setTabText(1, name(tr("Tools"), step ? step->tools.size() : 0));
-    tabs_->setTabText(2, name(tr("Checks"), step ? step->notes.size() : 0));
-    tabs_->setTabText(3, name(tr("Pictures"), step ? step->attachments.size() : 0));
+    tabs_->setTabText(1, name(tr("Fasteners"), step ? step->fasteners.size() : 0));
+    tabs_->setTabText(2, name(tr("Tools"), step ? step->tools.size() : 0));
+    tabs_->setTabText(3, name(tr("Checks"), step ? step->notes.size() : 0));
+    tabs_->setTabText(4, name(tr("Media"), step ? step->attachments.size() : 0));
 }
 
 void StepEditor::UpdateButtons() {

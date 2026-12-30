@@ -13,7 +13,7 @@ Each phase ends with a working version, passing tests and a commit.
 1. Folder, rules and repository. **Done**
 2. Review of Spark3D. **Done**
 3. Check of the build tools, then a report to the owner. **Done**
-4. Build of both apps, empty, with one local script that builds and tests. No hosted CI. **Done on Windows, Linux is being checked**
+4. Build of both apps, empty, with one local script that builds and tests. No hosted CI. **Done**
 5. Desktop: open STEP, IGES, BREP and `.SPARK` files (see [Import formats](#import-formats)), assembly tree, 3D view, select and hide parts, explode slider. **Done**
 6. Tablet: open the same model, Next and Previous buttons, in the style of Spark3D's tablet mode (see `tablet_design.md`). **Done**
 7. Save and load projects (`.winst`) with steps, tool pop-ups and instruction pop-ups. Simple step editor. **Done**
@@ -23,15 +23,22 @@ Each phase ends with a working version, passing tests and a commit.
 
 ## Phase 2: steps, pictures and playback
 
-- Fasteners with quantity, size and torque.
-- Animated steps and finished pop-ups.
-- **Pictures:** import into a step or pop-up, and export of the 3D view and of a step.
-- **Video clips:** import into a step, play, and export again.
-- **Audio:** record with the microphone in a step, play, import, and export as WAV.
-- **Files from Spark Vault and shared folders:**
+Done means that all tests pass on Windows. The Linux run with these features is still to come.
+
+- Fasteners with quantity, size and torque. **Done**
+- Animated steps. **Done**
+- Finished pop-ups.
+- **Pictures:** import into a step, and export of the 3D view. **Done**
+- Export of a whole step as a picture.
+- **Video clips:** import into a step, play, and export again. **Done**
+- **Audio:** play, import, and export as WAV. **Done**
+- **Recording** with the microphone. Written, but only a person with a microphone can check it.
+- **Mesh files:** STL, 3MF, OBJ, PLY and glTF. **Done**
+- Alibre, Inventor and FBX files.
+- **Files from Spark Vault and shared folders. Done**
   - The vault's copies that are not checked out are read-only. Author marks such a file as read-only, offers only "Save as", and suggests a folder outside of the vault's copies.
-  - On Linux, saving must not replace a read-only file. Today it does.
-  - Author notices when the file on the disk has changed since it was opened, and asks before it saves over it. Today it does not.
+  - On Linux, saving does not replace a read-only file either.
+  - Author notices when the file on the disk has changed since it was opened, and asks before it saves over it.
 
 ## Phase 2b: browser viewer
 

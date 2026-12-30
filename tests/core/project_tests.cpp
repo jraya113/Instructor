@@ -3,6 +3,7 @@
 #include "test_files.hpp"
 
 #include <fstream>
+#include <iterator>
 
 namespace {
 
@@ -23,6 +24,7 @@ Project SmallProject() {
     first.title = "Post";
     first.text = "Put the post on the plate.";
     first.parts = {"Unit/Post"};
+    first.fasteners = {{"Socket head cap screw", "M6 x 45", "10 Nm", 2}};
     first.tools = {{"Torque wrench", "25 Nm", 1}, {"Clamp", "", 2}};
     first.notes = {{NoteKind::Warning, "Wear gloves."}, {NoteKind::Check, "The post stands straight."}};
     first.attachments = {{MediaKind::Picture, "post.png", "The post"}};
@@ -108,6 +110,40 @@ TEST(ProjectFile, KeepsEverything) {
     ASSERT_NE(plate, nullptr);
     EXPECT_EQ(plate->color, (Color{1.0, 0.5, 0.0}));
     EXPECT_NEAR(BoundsOf(FindNode(loaded.value.model, "Lid")->shape).max.z, 7.0, 1e-3);
+}
+
+TEST(ProjectFile, SavingTheSameAgainGivesTheSameBytes) {
+    const TestFolder folder;
+    const auto bytes = [&folder](const char* name) {
+        std::ifstream in(folder / name, std::ios::binary);
+        return std::string(std::istreambuf_iterator<char>(in), {});
+    };
+    ASSERT_TRUE(SaveProject(SmallProject(), folder / "first.winst"));
+    const auto loaded = LoadProject(folder / "first.winst");
+    ASSERT_TRUE(loaded) << loaded.error;
+    ASSERT_TRUE(SaveProject(loaded.value, folder / "second.winst"));
+    EXPECT_TRUE(bytes("first.winst") == bytes("second.winst")) << "A vault would see a change where there is none";
+}
+
+TEST(ProjectFile, NeverReplacesAReadOnlyFile) {
+    namespace fs = std::filesystem;
+    constexpr auto kWrite = fs::perms::owner_write | fs::perms::group_write | fs::perms::others_write;
+    const TestFolder folder;
+    const auto file = folder / "pump.winst";
+    EXPECT_FALSE(IsReadOnly(file)) << "There is no file yet";
+    ASSERT_TRUE(SaveProject(SmallProject(), file));
+    EXPECT_FALSE(IsReadOnly(file));
+    const auto before = StateOf(file);
+    fs::permissions(file, kWrite, fs::perm_options::remove);
+    EXPECT_TRUE(IsReadOnly(file));
+    auto changed = SmallProject();
+    changed.title = "Changed";
+    const auto saved = SaveProject(changed, file);
+    EXPECT_FALSE(saved);
+    EXPECT_NE(saved.error.find("read-only"), std::string::npos) << saved.error;
+    EXPECT_EQ(StateOf(file), before);
+    fs::permissions(file, fs::perms::owner_write, fs::perm_options::add); // So that the folder can be deleted
+    EXPECT_TRUE(SaveProject(changed, file));
 }
 
 TEST(ProjectFile, RefusesWhatItCannotRead) {

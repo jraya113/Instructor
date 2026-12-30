@@ -1,5 +1,6 @@
 #pragma once
 
+#include "clip_player.hpp"
 #include "instructor/core/project.hpp"
 #include "instructor/core/result.hpp"
 
@@ -30,9 +31,13 @@ class Player : public QObject {
     Q_PROPERTY(int step READ Step NOTIFY stepChanged)
     Q_PROPERTY(QString stepTitle READ StepTitle NOTIFY stepChanged)
     Q_PROPERTY(QString text READ Text NOTIFY stepChanged)
+    Q_PROPERTY(QVariantList fasteners READ Fasteners NOTIFY stepChanged)
     Q_PROPERTY(QVariantList tools READ Tools NOTIFY stepChanged)
     Q_PROPERTY(QVariantList notes READ Notes NOTIFY stepChanged)
     Q_PROPERTY(QVariantList pictures READ Pictures NOTIFY stepChanged)
+    Q_PROPERTY(QVariantList clips READ Clips NOTIFY stepChanged)
+    Q_PROPERTY(QString playingClip READ PlayingClip NOTIFY clipChanged)
+    Q_PROPERTY(QString clipProblem READ ClipProblem NOTIFY clipChanged)
     Q_PROPERTY(bool hasWarning READ HasWarning NOTIFY stepChanged)
 
 public:
@@ -44,6 +49,10 @@ public:
     Q_INVOKABLE void next();
     Q_INVOKABLE void previous();
 
+    /// Plays a video clip or sound of the project, by its name. screen is the VideoOutput for a video.
+    Q_INVOKABLE void playClip(const QString& name, QObject* screen = nullptr);
+    Q_INVOKABLE void stopClip();
+
     void ShowProject(core::Project project);
 
     [[nodiscard]] bool IsBusy() const { return reading_.isRunning(); }
@@ -54,9 +63,13 @@ public:
     [[nodiscard]] int Step() const { return Count() > 0 ? static_cast<int>(position_) + 1 : 0; } // From 1, or 0 without steps
     [[nodiscard]] QString StepTitle() const;
     [[nodiscard]] QString Text() const;
+    [[nodiscard]] QVariantList Fasteners() const; // Each with name, size, torque and count
     [[nodiscard]] QVariantList Tools() const; // Each with name, setting and count
     [[nodiscard]] QVariantList Notes() const; // Each with kind and text
     [[nodiscard]] QVariantList Pictures() const; // Each with source and caption
+    [[nodiscard]] QVariantList Clips() const;    // Videos and sounds, each with isVideo, name and caption
+    [[nodiscard]] QString PlayingClip() const { return clip_.IsPlaying() ? clipName_ : QString(); }
+    [[nodiscard]] QString ClipProblem() const { return clipProblem_; }
     [[nodiscard]] bool HasWarning() const;    // Or a caution
 
     /// Null without a project. It stays as it is while someone holds it.
@@ -69,6 +82,7 @@ signals:
     void projectChanged();
     void stepChanged();
     void problemChanged();
+    void clipChanged();
 
 private:
     [[nodiscard]] const core::Step* Current() const;
@@ -80,6 +94,9 @@ private:
     int projectNumber_ = 0;         // Counts the projects that were opened
     MediaImages* images_ = nullptr; // Belongs to the QML engine. Null without one, as in tests
     QString problem_;
+    shared::ClipPlayer clip_;
+    QString clipName_;
+    QString clipProblem_;
     QFutureWatcher<core::Result<core::Project>> reading_;
 };
 

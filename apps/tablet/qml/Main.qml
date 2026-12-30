@@ -11,11 +11,26 @@ Window {
     title: qsTr("Instructor")
     color: Theme.page
 
+    property bool playing: false // Goes through the steps by itself
+    property int shownStep: 0
+    property var shownVideo: null // With name and caption
     property string openPanel: "" // "tools", "instruction" or none
 
     Player {
         id: player
+        onProjectChanged: {
+            window.playing = false
+            window.shownStep = 0
+        }
         onStepChanged: {
+            // Parts fly in on the way forward. Going back shows the step at once.
+            if (step > window.shownStep) {
+                arriving.restart()
+            } else {
+                arriving.stop()
+                model.arrival = 1
+            }
+            window.shownStep = step
             if (hasWarning) { // Nobody may miss a warning.
                 window.openPanel = "instruction"
             }
@@ -29,6 +44,25 @@ Window {
         anchors.rightMargin: panelButtons.visible && window.openPanel !== "" && window.width > 900 ? 380 + 2 * Theme.gap : 0
         visible: player.hasProject
         player: player
+    }
+    NumberAnimation {
+        id: arriving
+        target: model
+        property: "arrival"
+        from: 0
+        to: 1
+        duration: 1500
+    }
+    Timer {
+        running: window.playing && !arriving.running && player.playingClip === "" && window.shownVideo === null
+        interval: 1500 // To look at the step
+        onTriggered: {
+            if (player.step < player.count) {
+                player.next()
+            } else {
+                window.playing = false
+            }
+        }
     }
     GestureSurface {
         anchors.fill: model
@@ -59,6 +93,18 @@ Window {
             text: qsTr("Fit view")
             onClicked: model.fit()
         }
+        PanelButton {
+            objectName: "playButton"
+            visible: player.count > 0
+            text: window.playing ? qsTr("Stop") : qsTr("Play")
+            open: window.playing
+            onClicked: {
+                window.playing = !window.playing
+                if (window.playing) {
+                    arriving.restart()
+                }
+            }
+        }
     }
     Row {
         id: panelButtons
@@ -67,7 +113,7 @@ Window {
         visible: player.count > 0
         PanelButton {
             objectName: "toolsButton"
-            text: player.tools.length > 0 ? qsTr("Tools (%1)").arg(player.tools.length) : qsTr("Tools")
+            text: player.tools.length + player.fasteners.length > 0 ? qsTr("Tools (%1)").arg(player.tools.length + player.fasteners.length) : qsTr("Tools")
             open: window.openPanel === "tools"
             onClicked: window.openPanel = open ? "" : "tools"
         }
@@ -85,6 +131,7 @@ Window {
         maximumHeight: steps.y - y - Theme.gap
         visible: panelButtons.visible && window.openPanel === "tools"
         tools: player.tools
+        fasteners: player.fasteners
     }
     InstructionPanel {
         objectName: "instructionPanel"
@@ -96,6 +143,18 @@ Window {
         notes: player.notes
         pictures: player.pictures
         onPictureTapped: (picture) => pictureView.picture = picture
+        clips: player.clips
+        playingClip: player.playingClip
+        clipProblem: player.clipProblem
+        onClipTapped: (clip) => {
+            if (clip.isVideo) {
+                window.shownVideo = clip
+            } else if (player.playingClip === clip.name) {
+                player.stopClip()
+            } else {
+                player.playClip(clip.name)
+            }
+        }
     }
 
     StepBar {
@@ -104,8 +163,14 @@ Window {
         title: player.stepTitle
         step: player.step
         count: player.count
-        onPrevious: player.previous()
-        onNext: player.next()
+        onPrevious: {
+            window.playing = false
+            player.previous()
+        }
+        onNext: {
+            window.playing = false
+            player.next()
+        }
     }
 
     PictureView {
@@ -113,10 +178,20 @@ Window {
         anchors.fill: parent
     }
 
+    Loader { // Only while a video is shown, because it loads the whole media library
+        anchors.fill: parent
+        active: window.shownVideo !== null
+        sourceComponent: VideoView {
+            player: player
+            clip: window.shownVideo
+            onClosed: window.shownVideo = null
+        }
+    }
+
     FileDialog {
         id: files
         title: qsTr("Open")
-        nameFilters: [qsTr("Work instructions (*.winst)"), qsTr("3D models (*.step *.stp *.iges *.igs *.brep *.brp *.SPARK)"), qsTr("All files (*)")]
+        nameFilters: [qsTr("Work instructions (*.winst)"), qsTr("3D models (*.step *.stp *.iges *.igs *.brep *.brp *.stl *.3mf *.obj *.ply *.glb *.gltf *.SPARK)"), qsTr("All files (*)")]
         onAccepted: player.open(selectedFile)
     }
 }

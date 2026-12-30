@@ -11,7 +11,7 @@ if(WIN32)
         "[Paths]\nPrefix=${_qt_root}\nPlugins=${_qt_kind}Qt6/plugins\nQmlImports=${_qt_kind}Qt6/qml\n")
 
     # vcpkg copies only the libraries that the programs link. Those of Qt's plugins would come from the
-    # search path, where Anaconda and others have a Qt of another version. So all of them are copied.
-    file(GLOB _qt_libraries "${_qt_root}/${_qt_kind}bin/Qt6*.dll")
+    # search path, where Anaconda and others have a Qt of another version. So all of them are copied, and FFmpeg, which only a plugin uses.
+    file(GLOB _qt_libraries "${_qt_root}/${_qt_kind}bin/Qt6*.dll" "${_qt_root}/${_qt_kind}bin/av*.dll" "${_qt_root}/${_qt_kind}bin/sw*.dll")
     file(COPY ${_qt_libraries} DESTINATION "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
 endif()

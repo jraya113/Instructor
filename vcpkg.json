@@ -22,6 +22,15 @@
     "qtbase",
     "qtdeclarative",
     "qtsvg",
+    {
+      "name": "qtmultimedia",
+      "default-features": false,
+      "features": [
+        "ffmpeg",
+        "qml",
+        "widgets"
+      ]
+    },
     "lib3mf",
     "libharu",
     "nlohmann-json",

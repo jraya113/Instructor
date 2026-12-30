@@ -45,6 +45,7 @@ The same libraries and versions as Spark3D, pinned by the same vcpkg baseline `2
 | `src/voice` | Speech recognition and spoken commands |
 | `src/export` | PDF and package export |
 | `apps/desktop`, `apps/tablet` | The two applications |
+| `apps/shared` | What both need from Qt Multimedia: playing, recording, converting to WAV |
 | `tests`, `samples`, `scripts`, `third_party`, `docs` | As named |
 
 Libraries in `src/` must not include Qt headers, so both apps can share them. Parts that need Qt, such as the microphone and media playback, sit behind an interface in `src/` and are implemented in `apps/`.
@@ -69,16 +70,19 @@ When something in Spark3D gets in the way of compatibility, add it to `docs/spar
 - Write the tests together with the code all the same, and read the changes through before the run.
 - After a failure, fix everything that the run showed before running again.
 - Commit code to `main` only after a run in which it passed. Changes to documents alone need no run.
+- Other projects use the same computer. Ask before a long build or test run starts, and say when it has stopped.
 - Never report something as tested before the run that covers it.
 One script configures, builds and runs all tests:
 
 - Windows: `powershell -ExecutionPolicy Bypass -File scripts\build_and_test.ps1`
 - Linux: `scripts/build_and_test.sh`
 
+While other work runs on the computer, use `-Jobs 4` on Windows. `-Tests WithoutWindows` leaves out the tests that open a window on the screen, and `-Tests OnlyWindows` makes up for them later.
+
 Look at the exit code of the script, not at the last line of its output. The first build takes longer, because vcpkg builds the libraries. The programs are in `build/<preset>/bin`. Start one with `--self-test --picture=file.png samples/shaft_support.winst` to get a picture of its window.
 
-`docs/architecture.md` explains how the parts fit together. `src/spark`, `src/cad`, `src/viewer` and `src/core` exist. The other folders of the layout come with later phases.
+`docs/architecture.md` explains how the parts fit together. `src/spark`, `src/cad`, `src/viewer`, `src/media` and `src/core` exist. The other folders of the layout come with later phases.
 
 ## Status
 
-Phase 1 is done on Windows. The Linux build is still being checked. Next is Phase 2. See `docs/roadmap.md`.
+Phase 1 is done on Windows and Linux. Phase 2 is in progress: its features so far pass all tests on Windows, and the next Linux run has to check them there. Open in Phase 2: Alibre, Inventor and FBX files, finished pop-ups, and export of a step as a picture. See `docs/roadmap.md`.

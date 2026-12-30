@@ -1,11 +1,14 @@
 #pragma once
 
 #include "instructor/core/project.hpp"
+#include "instructor/core/project_file.hpp"
 #include "instructor/core/result.hpp"
 
 #include <QFutureWatcher>
 #include <QMainWindow>
+#include <QVariantAnimation>
 
+#include <optional>
 #include <set>
 #include <string>
 
@@ -35,12 +38,15 @@ public:
     QString SaveTo(const QString& path);
 
     [[nodiscard]] const core::Project& Project() const { return project_; }
+    /// True when someone else has written the file since it was opened or saved here.
+    [[nodiscard]] bool HasChangedOnDisk() const;
 
 signals:
     /// The reading has ended. `problem` is empty when the file is shown.
     void opened(const QString& problem);
 
 protected:
+    void changeEvent(QEvent* event) override;
     void closeEvent(QCloseEvent* event) override;
 
 private:
@@ -56,9 +62,13 @@ private:
     bool MayDiscard();
     void SavePicture();
     void SetEdited(bool edited);
+    /// Shows whether the file is read-only. That can change at any time, for example when a vault checks it out.
+    void ShowFileState();
+    [[nodiscard]] bool IsFileReadOnly() const;
     void SelectionChanged();
     void UpdateShownParts();
     void ShowWarnings();
+    void PlayStep(); // Shows how the parts of the step come to their places
 
     ModelTree* tree_ = nullptr;
     ViewWidget* view_ = nullptr;
@@ -69,10 +79,14 @@ private:
     QAction* saveAs_ = nullptr;
     QAction* picture_ = nullptr;
     QAction* hide_ = nullptr;
+    QAction* play_ = nullptr;
     QAction* followSteps_ = nullptr; // Shows the model as it is in the current step
+    QVariantAnimation arriving_;
     core::Project project_;
     QString file_;    // Of the project
+    std::optional<core::FileState> fileState_; // As this window knows it
     QString opening_; // The file that is being read
+    std::optional<core::FileState> openingState_;
     std::set<std::string> hidden_; // Parts that the user hid
     QFutureWatcher<core::Result<core::Project>> reading_;
 };

@@ -1,5 +1,7 @@
 # The window is a library, so that the tests can use it.
 qt_add_library(instructor_desktop_ui STATIC
+    src/clip_dialog.cpp
+    src/clip_dialog.hpp
     src/main_window.cpp
     src/main_window.hpp
     src/media_list.cpp
@@ -17,11 +19,14 @@ target_link_libraries(instructor_desktop_ui
         instructor_compile_options
         instructor::core
         instructor::viewer
+        instructor_sound_and_video
         Qt6::Widgets
         VTK::GUISupportQt
     PRIVATE
         instructor::cad
+        instructor::media
         Qt6::Concurrent
+        Qt6::MultimediaWidgets
         VTK::RenderingOpenGL2
 )
 

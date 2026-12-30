@@ -20,12 +20,16 @@ class ModelItem : public QQuickVTKItem {
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(instructor::tablet::Player* player READ GetPlayer WRITE SetPlayer NOTIFY playerChanged)
+    /// How far the parts of the step are on their way, from 0 to 1, where they are in place
+    Q_PROPERTY(double arrival READ Arrival WRITE SetArrival NOTIFY arrivalChanged)
 
 public:
     explicit ModelItem(QQuickItem* parent = nullptr);
 
     [[nodiscard]] Player* GetPlayer() const { return player_; }
     void SetPlayer(Player* player);
+    [[nodiscard]] double Arrival() const { return arrival_; }
+    void SetArrival(double arrival);
 
     // Lengths are in points of the screen.
     Q_INVOKABLE void turn(double dx, double dy);
@@ -37,6 +41,7 @@ public:
 
 signals:
     void playerChanged();
+    void arrivalChanged();
 
 private:
     void Change(std::function<void(viewer::ModelView&)> change);
@@ -44,6 +49,7 @@ private:
     void ShowStep();
 
     Player* player_ = nullptr;
+    double arrival_ = 1.0;
 };
 
 } // namespace instructor::tablet

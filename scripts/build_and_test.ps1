@@ -4,10 +4,17 @@
 .EXAMPLE
     scripts\build_and_test.ps1
     scripts\build_and_test.ps1 -Preset windows-debug
+.EXAMPLE
+    scripts\build_and_test.ps1 -Jobs 4 -Tests WithoutWindows
+    Leaves room for other work: at most 4 things at once, and no test opens a window on the screen.
 #>
 param(
     [ValidateSet('windows-release', 'windows-debug')]
-    [string]$Preset = 'windows-release'
+    [string]$Preset = 'windows-release',
+    [ValidateRange(1, 256)]
+    [int]$Jobs = [Environment]::ProcessorCount,
+    [ValidateSet('All', 'WithoutWindows', 'OnlyWindows')]
+    [string]$Tests = 'All'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -30,6 +37,13 @@ $env:PATH = "$tools\CMake\bin;$tools\Ninja;$env:PATH"
 $env:VCPKG_ROOT = if ($env:INSTRUCTOR_VCPKG) { $env:INSTRUCTOR_VCPKG } else { 'C:\vcpkg' }
 if (-not (Test-Path "$env:VCPKG_ROOT\vcpkg.exe")) { throw "vcpkg is not in $env:VCPKG_ROOT. Set INSTRUCTOR_VCPKG to its folder." }
 
+$env:VCPKG_MAX_CONCURRENCY = $Jobs
+$which = switch ($Tests) {
+    'WithoutWindows' { '--label-exclude', 'window' }
+    'OnlyWindows' { '--label-regex', 'window' }
+    default { @() }
+}
+
 function Invoke-Step([string]$name, [scriptblock]$command) {
     Write-Host "== $name"
     & $command
@@ -39,8 +53,8 @@ function Invoke-Step([string]$name, [scriptblock]$command) {
 Push-Location $root
 try {
     Invoke-Step 'Configure' { cmake --preset $Preset }
-    Invoke-Step 'Build' { cmake --build --preset $Preset -- -k 0 } # Lists the errors of all files at once
-    Invoke-Step 'Test' { ctest --preset $Preset --parallel 8 }
+    Invoke-Step 'Build' { cmake --build --preset $Preset --parallel $Jobs -- -k 0 } # Lists the errors of all files at once
+    Invoke-Step 'Test' { ctest --preset $Preset --parallel ([Math]::Min($Jobs, 8)) @which }
     Write-Host "== All done. The apps are in build\$Preset\bin"
 } finally {
     Pop-Location

@@ -20,6 +20,16 @@ struct Tool {
     friend bool operator==(const Tool&, const Tool&) = default;
 };
 
+/// Screws, nuts and the like that are put in in a step.
+struct Fastener {
+    std::string name;   // "Socket head cap screw"
+    std::string size;   // "M6 x 45". Can be empty, like the torque
+    std::string torque; // "10 Nm"
+    int count = 1;
+
+    friend bool operator==(const Fastener&, const Fastener&) = default;
+};
+
 enum class NoteKind {
     Info,
     Caution, // Something can be damaged
@@ -50,6 +60,7 @@ struct Step {
     std::string title;
     std::string text; // What to do
     std::vector<std::string> parts; // IDs of nodes that are added in this step. An assembly stands for all in it
+    std::vector<Fastener> fasteners;
     std::vector<Tool> tools;
     std::vector<Note> notes;
     std::vector<Attachment> attachments;

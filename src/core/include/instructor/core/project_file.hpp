@@ -3,7 +3,9 @@
 #include "instructor/core/project.hpp"
 #include "instructor/core/result.hpp"
 
+#include <cstdint>
 #include <filesystem>
+#include <optional>
 #include <string_view>
 
 // Project files are described in docs/project_file.md.
@@ -12,7 +14,20 @@ namespace instructor::core {
 inline constexpr std::string_view kProjectEnding = ".winst";
 inline constexpr int kProjectVersion = 1;
 
-/// Writes the whole project with its model. A failure leaves the file as it was.
+/// True for a file that nobody may write to, such as one that is not checked out of a vault.
+[[nodiscard]] bool IsReadOnly(const std::filesystem::path& file);
+
+/// Tells whether someone else has changed a file since it was looked at.
+struct FileState {
+    std::filesystem::file_time_type changed;
+    std::uintmax_t size = 0;
+
+    friend bool operator==(const FileState&, const FileState&) = default;
+};
+/// Nothing when there is no such file.
+[[nodiscard]] std::optional<FileState> StateOf(const std::filesystem::path& file);
+
+/// Writes the whole project with its model. A failure leaves the file as it was. Never replaces a read-only file.
 [[nodiscard]] Result<bool> SaveProject(const Project& project, const std::filesystem::path& path);
 
 /// The error is a sentence for the user.
