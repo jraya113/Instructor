@@ -9,14 +9,14 @@ Checked against Spark3D v0.8.0-review.13. Add an entry as soon as a gap is found
 | # | Change | Importance | For phase | State |
 | --- | --- | --- | --- | --- |
 | 1 | Save finished shapes for what an assembly makes itself | Needed | 2 | Open |
-| 2 | Save finished shapes of sheet metal that is unfolded | Helpful | 2 | Open |
+| 2 | Save finished shapes of unfolded sheet metal and of molded parts | Helpful | 2 | Open |
 | 3 | Room for instructions in the steps of a presentation | Needed | 6 | Open |
 | 4 | Keep values that Spark3D does not know in a presentation | Needed | 6 | Open |
 | 5 | Put the library of standard parts in a module of its own | Helpful | Any | Open |
 
 ## What the Spark3D project says about them
 
-From its notes on 30 December 2026, not from a check of its code. None of the changes is made or planned yet, and nothing speaks against any of them.
+From its notes on 30 December 2026, not from a check of its code. Nothing speaks against any of the changes. It plans them after its BIM work and before its refactoring, and works from this file.
 
 - **1 and 2:** The shapes were left out on purpose, to keep the files small and because the parts of an assembly hold their own. The mark for the versions of the parts is a must. Without it, an old shape could be shown.
 - **3 and 4:** Spark Vault compares files, so a document that did not change must be saved as exactly the same bytes. Unknown values have to be written back unchanged and in a fixed order. Make 4 before 3 or together with it.
@@ -27,31 +27,148 @@ From its notes on 30 December 2026, not from a check of its code. None of the ch
 
 - **Now:** Spark3D stores no finished bodies in an assembly, because the files of its parts have them. But patterns, mirrors and cuts that are made in the assembly itself are in no part.
 - **Effect:** Instructor cannot show them. It says so, and asks for a STEP export.
-- **Change:** Store the finished shape of each body that an assembly feature makes or changes, with a mark that tells which version of the parts it was made from.
-- **Where:** `core/document/src/stored_bodies.cpp`, and "The finished bodies" in `core/package/FILE_FORMAT.md`.
+- **Change:** Store the bodies that the features of the assembly make or change, and only those. Leave out an assembly that has no such features.
+- **Where:** `CanKeepBodies`, `StoreBodies` and `ReadBodies` in `core/document/src/stored_bodies.cpp`, and "The finished bodies" in `core/package/FILE_FORMAT.md`.
 
-## 2. Unfolded sheet metal
+`shapes/shapes.json` of such an assembly has these values:
 
-- **Now:** A part that was unfolded and not folded back is saved without finished bodies.
-- **Effect:** Instructor cannot show it.
+| Value | Type | Meaning |
+| --- | --- | --- |
+| `version` | Integer | 3. Versions 1 and 2 stay for all other documents |
+| `history` | Text | As in version 2 |
+| `displayOnly` | Boolean | `true`: only for showing the model. Spark3D itself can go on building the bodies when it opens the document |
+| `parts` | Object | For each `component` of an active feature, exactly as the feature writes it: the checksum of the content that the shapes were made from, as `package::ContentAt` gives it. Standard parts are left out, because their name says all |
+| `bodies` | List | The bodies that the assembly made or changed. `id`, `name` and `file` as in version 2, in their place in the assembly. `faces`, `edges` and `lostIds` can be missing |
+| `removed` | List of texts | The IDs of bodies that come from a part and that the assembly used up, for example by joining them to another one. Can be missing |
+
+A program that shows the assembly takes all bodies of the parts, leaves out those in `removed`, and puts those in `bodies` in the place of the ones with the same `id`, or beside them.
+
+- **The version must go up.** An older Spark3D would take the list for all bodies of the assembly. With version 3 it ignores the folder and builds the bodies, as it does now. The version of `document.json` stays.
+- **When the shapes count:** only when `history` fits, and when every part that the program is about to show has the checksum in `parts`. Otherwise it must not show them, and says that they are missing. This is the mark that keeps an old shape from being shown. `history` alone is not enough, because it does not change when a part in the same file does.
+
+## 2. Unfolded sheet metal and molded parts
+
+- **Now:** Two kinds of parts are saved without finished bodies: sheet metal that was unfolded and not folded back, and parts with a `MoldedPart` feature. `CanKeepBodies` leaves out both. `FILE_FORMAT.md` names only the sheet metal.
+- **Effect:** Instructor cannot show them.
 - **Way around:** Fold the part back before saving, or export STEP.
-- **Change:** Store the finished bodies here too.
+- **Change:** Store the finished bodies here too, with `version` 3 and `displayOnly`, as in 1. `bodies` then has all bodies of the part, and `parts` and `removed` are missing. Spark3D can go on building these parts when it opens them, because it needs what is not in the shape, such as the open bends.
 - **Where:** The same as for 1.
 
 ## 3. Instructions in presentation steps
 
 - **Now:** A step of a presentation has a `title` and its `bodies`, and nothing else.
-- **Effect:** Text, tools with torque, warnings, checks, pictures, video and audio cannot go to Spark3D. An export would lose them.
-- **Change:** Add optional values to a step: `text`, `fasteners`, `tools`, `notes` and `attachments`, with the same names and meaning as in Instructor's `project_file.md`, and a folder for the media. Showing them in Spark3D can come later.
-- **To decide:** Whether this raises the version of the presentation. An older Spark3D would open the file, but lose the values when it saves.
-- **Where:** `core/document/src/presentation_file.cpp`, `PresentationStep` in its header, and "Presentations" in `FILE_FORMAT.md`.
+- **Effect:** Text, fasteners, tools, warnings, checks, pictures, video and audio cannot go to Spark3D. An export would lose them.
+- **Change:** Add the values below to a step, and a folder for the media. Showing them in Spark3D can come later. Keeping them cannot.
+- **Where:** `PresentationStep`, `ToJson`, `ViewsFrom`, `SavePresentation` and `LoadPresentation` in `core/document/src/presentation_file.cpp` and its header, `SaveEntries`, and "Presentations" in `FILE_FORMAT.md`.
+
+### The values of a step
+
+All names and types are settled. They are the same as in Instructor's `project_file.md`. If Instructor's code turns out to differ, the code changes and not this list.
+
+| Value | Type | Meaning | State in Instructor |
+| --- | --- | --- | --- |
+| `title` | Text | As now | Tested |
+| `bodies` | List of texts | As now | Tested |
+| `id` | Text | Names the step, so that it is found again after steps were moved. No two steps of a view have the same one | Tested |
+| `text` | Text | What to do | Tested |
+| `fasteners` | List of objects | Screws, nuts and the like that are put in | Written, not tested yet |
+| `tools` | List of objects | What the operator needs | Tested |
+| `notes` | List of objects | Warnings, checks and hints | Tested |
+| `attachments` | List of objects | Pictures, video, audio and drawings | Pictures are tested. Video and audio are written, not tested yet. Drawings come in Phase 3 |
+
+A **fastener**:
+
+| Value | Type | Meaning |
+| --- | --- | --- |
+| `name` | Text | `Socket head cap screw ISO 4762` |
+| `size` | Text | `M6 x 45`. Can be empty |
+| `torque` | Text, with its unit | `10 Nm`. Can be empty |
+| `count` | Integer from 1 | How many |
+
+A **tool**:
+
+| Value | Type | Meaning |
+| --- | --- | --- |
+| `name` | Text | `Torque wrench` |
+| `setting` | Text, with its unit | `25 Nm`, `5 mm`. Can be empty. The torque that a tool is set to is here |
+| `count` | Integer from 1 | How many |
+
+A **note**. A check is a note of the kind `check`:
+
+| Value | Type | Meaning |
+| --- | --- | --- |
+| `kind` | Text | `info`, `caution` (something can be damaged), `warning` (someone can be hurt) or `check` (to be checked before going on) |
+| `text` | Text | What it says |
+
+An **attachment**:
+
+| Value | Type | Meaning |
+| --- | --- | --- |
+| `kind` | Text | `picture`, `video`, `audio` or `drawing` |
+| `media` | Text | The name of its file in the folder `media`, without the folder |
+| `caption` | Text | Can be empty |
+
+```json
+{
+ "attachments": [
+  {"caption": "The seal in its groove", "kind": "picture", "media": "seal.png"},
+  {"caption": "How to seat it", "kind": "video", "media": "seat_the_seal.mp4"}
+ ],
+ "bodies": ["body_3", "body_4"],
+ "fasteners": [
+  {"count": 2, "name": "Socket head cap screw ISO 4762", "size": "M6 x 45", "torque": "10 Nm"}
+ ],
+ "id": "step-2",
+ "notes": [
+  {"kind": "warning", "text": "Wear gloves."},
+  {"kind": "check", "text": "The block sits flat on the plate."}
+ ],
+ "text": "Put the block on the plate.\nTighten both screws in turns.",
+ "title": "Fasten the block",
+ "tools": [
+  {"count": 1, "name": "Torque wrench", "setting": "10 Nm"}
+ ]
+}
+```
+
+### Rules for the values
+
+- **Texts** are plain UTF-8 without formatting. Lines end with `\n`.
+- **Lists** keep their order.
+- **A missing value** is an empty text or an empty list, and 1 for `count`. In a note and an attachment `kind` must be there, and in an attachment also `media`.
+- **An empty value is not written.** `title` and `bodies` always are, as now. So a presentation without instructions gives the same bytes as before. Inside a fastener, tool, note or attachment, all values are always written.
+- **A kind that a program does not know** is kept. It shows such a note like `info`, and leaves out such an attachment.
+- **An attachment whose file is missing** is kept, and is not shown.
+
+### The media files
+
+- They are in the folder `media` beside `presentation.json`: `media/seal.png` for the main document, and `presentations/Pump/media/seal.png` for the presentation "Pump".
+- A name has only the letters A to Z and a to z, digits, `-`, `_` and `.`, and does not start with a dot. No two in a folder differ only in capital letters.
+- Several attachments can use one file. A file that no step of any view uses is left out when the presentation is saved.
+- The first bytes of a file say what it is, not its ending. Instructor takes PNG and JPEG pictures, MP4, MOV, MKV, WebM, AVI and WMV videos, and WAV, MP3, M4A, AAC, FLAC and OGG sounds.
+- Video clips can have some hundred megabytes. Read them when they are played, not when the presentation is opened.
+- `SavePresentation` now writes only `presentation.json`, and everything else in its folder is gone after a save. It has to write the media files again, in the order of their names.
+- The manifest lists them like every entry. Their `role` can be `media`.
+
+### The version
+
+`FILE_FORMAT.md` lets the version stay when an older program can leave out a new value. Here it cannot: it would lose warnings and media without a word when it saves. So the proposal is `version` 3 for a presentation in which a step has one of the new values, and 2 for all others. Older versions of Spark3D then refuse only the presentations that they would damage. The Spark3D project decides this. Instructor has to accept version 3 first, which is a small change.
 
 ## 4. Unknown values in presentations
 
 - **Now:** Spark3D reads the values it knows, and writes only those when it saves.
 - **Effect:** Anything that Instructor adds is gone after someone saves the presentation in Spark3D. This also holds for values that come after change 3.
-- **Change:** Keep unknown values of the file, its views and its steps, and write them back. `FILE_FORMAT.md` should ask this of every program.
-- **Where:** `ViewsFrom`, `LoadPresentation` and `SavePresentation` in `core/document/src/presentation_file.cpp`.
+- **Change:** Keep unknown values, and write them back. `FILE_FORMAT.md` should ask this of every program.
+- **Where:** `ViewsFrom`, `ToJson`, `LoadPresentation` and `SavePresentation` in `core/document/src/presentation_file.cpp`. `SerializeViews` and `ParseViews` need it too, because the views are in a record while a presentation is open.
+
+The rules:
+
+- **Where unknown values are kept:** in the presentation itself, in each view, in its `camera`, in each step, and in each fastener, tool, note and attachment. The actions of `animation` are the same as in `document.json`, and are not part of this change.
+- **They belong to their object.** They move with it when the order changes, go with it when it is deleted, and are copied with it. A copied step gets a new `id`.
+- **They are not changed**, whatever their type is: text, number, boolean, null, list or object.
+- **The order is fixed.** All values of an object are written in the order of their names, known and unknown together. The JSON library that Spark3D uses does this already. So an unchanged presentation gives exactly the same bytes, which Spark Vault needs.
+- **Unknown files** in the folder of the presentation are kept too, except for unused ones in `media`.
+- **Tests that would show it:** load and save a presentation with an unknown value in each of these places, and compare the bytes with those of the first save. Then move, copy and delete a step.
 
 ## 5. Library of standard parts
 
