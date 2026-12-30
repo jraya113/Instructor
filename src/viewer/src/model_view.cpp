@@ -1,7 +1,7 @@
 #include "instructor/viewer/model_view.hpp"
 
+#include "instructor/core/explode.hpp"
 #include "instructor/core/project.hpp"
-#include "instructor/viewer/explode.hpp"
 #include "spark3d/io/io_pipeline.hpp"
 #include "spark3d/kernel/kernel_adapter.hpp"
 
@@ -89,7 +89,7 @@ void ModelView::SetModel(const core::Model& model) {
     renderer_->RemoveAllViewProps();
     parts_.clear();
     explosion_ = 0.0;
-    const auto moves = FullyExploded(model);
+    const auto moves = core::FullyExploded(model);
     for (const auto* node : PartsOf(model)) {
         const auto triangles = PolygonsOf(node->shape);
         if (!triangles) {

@@ -32,8 +32,13 @@
       ]
     },
     "assimp",
+    {
+      "name": "cpp-httplib",
+      "default-features": false
+    },
     "lib3mf",
     "libharu",
+    "nayuki-qr-code-generator",
     "nlohmann-json",
     "zlib",
     "gtest"

@@ -1,4 +1,4 @@
-#include "instructor/viewer/explode.hpp"
+#include "instructor/core/explode.hpp"
 
 #include "spark3d/assembly/explode.hpp"
 #include "spark3d/kernel/kernel_adapter.hpp"
@@ -7,7 +7,7 @@
 #include <cstddef>
 #include <vector>
 
-namespace instructor::viewer {
+namespace instructor::core {
 
 namespace {
 
@@ -15,7 +15,7 @@ constexpr double kGap = 0.15; // Of the size of the whole model, as in Spark3D
 
 } // namespace
 
-std::map<std::string, core::Vec3> FullyExploded(const core::Model& model) {
+std::map<std::string, Vec3> FullyExploded(const Model& model) {
     std::vector<spark3d::assembly::ExplodedPart> parts;
     std::vector<std::string> ids;
     spark3d::kernel::BoundingBox all;
@@ -34,7 +34,7 @@ std::map<std::string, core::Vec3> FullyExploded(const core::Model& model) {
         parts.push_back(part);
         ids.push_back(node->id);
     }
-    std::map<std::string, core::Vec3> moves;
+    std::map<std::string, Vec3> moves;
     if (parts.size() < 2) {
         return moves;
     }
@@ -45,4 +45,4 @@ std::map<std::string, core::Vec3> FullyExploded(const core::Model& model) {
     return moves;
 }
 
-} // namespace instructor::viewer
+} // namespace instructor::core

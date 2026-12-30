@@ -4,6 +4,7 @@
 #include "instructor/publish/publish.hpp"
 #include "media_list.hpp"
 #include "model_tree.hpp"
+#include "share_dialog.hpp"
 #include "step_editor.hpp"
 #include "step_sheet.hpp"
 #include "view_widget.hpp"
@@ -90,7 +91,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         arriving_.stop();
         view_->View().SetArrival({}, 1.0);
         play_->setEnabled(steps_->CurrentStep().has_value());
-        for (auto* action : {stepPicture_, publishFolder_, publishFile_}) {
+        for (auto* action : {stepPicture_, publishFolder_, publishFile_, share_}) {
             action->setEnabled(steps_->CurrentStep().has_value());
         }
         UpdateShownParts();
@@ -189,6 +190,8 @@ void MainWindow::MakeActions() {
     stepPicture_->setEnabled(false);
     publishFolder_ = make(tr("As a &folder..."), {}, [this] { Publish(false); });
     publishFile_ = make(tr("As &one file, for Android tablets..."), {}, [this] { Publish(true); });
+    share_ = make(tr("&Share on the network..."), {}, [this] { Share(); });
+    share_->setEnabled(false);
     publishFolder_->setEnabled(false);
     publishFile_->setEnabled(false);
     play_ = make(tr("&Play step"), QKeySequence(Qt::Key_F5), [this] { PlayStep(); });
@@ -201,7 +204,7 @@ void MainWindow::MakeActions() {
     file->addSeparator();
     file->addActions({picture_, stepPicture_});
     auto* publish = file->addMenu(tr("Publish for &browsers"));
-    publish->addActions({publishFolder_, publishFile_});
+    publish->addActions({publishFolder_, publishFile_, share_});
     file->addSeparator();
     file->addAction(quit);
     menuBar()->addMenu(tr("&View"))->addActions({hide_, showAll, fit, followSteps_, play_});
@@ -442,22 +445,46 @@ void MainWindow::Publish(bool asOneFile) {
     settings.setValue(kPublishSetting, QFileInfo(path).absolutePath());
 
     QGuiApplication::setOverrideCursor(Qt::WaitCursor);
-    const QString problem = PublishTo(path, asOneFile);
+    const auto done = PublishTo(path, asOneFile);
     QGuiApplication::restoreOverrideCursor();
-    if (!problem.isEmpty()) {
-        QMessageBox::warning(this, tr("Not published"), problem.toHtmlEscaped());
-    } else if (const auto clips = publish::ClipsForFewBrowsers(project_); !clips.empty()) {
+    if (!done) {
+        QMessageBox::warning(this, tr("Not published"), QString::fromStdString(done.error).toHtmlEscaped());
+        return;
+    }
+    statusBar()->showMessage(tr("Published %1").arg(QFileInfo(path).fileName()));
+    QStringList remarks;
+    if (done.value.isSimplified) {
+        remarks << tr("The model is large, so browsers get it with less detail.");
+    }
+    if (const auto clips = publish::ClipsForFewBrowsers(project_); !clips.empty()) {
         QStringList names;
         for (const auto& clip : clips) {
             names << QString::fromStdString(clip).toHtmlEscaped();
         }
-        QMessageBox::information(this, tr("Published"), tr("Many browsers cannot play these clips: %1. MP4 works nearly everywhere.").arg(names.join(QStringLiteral(", "))));
-    } else {
-        statusBar()->showMessage(tr("Published %1").arg(QFileInfo(path).fileName()));
+        remarks << tr("Many browsers cannot play these clips: %1. MP4 works nearly everywhere.").arg(names.join(QStringLiteral(", ")));
+    }
+    if (!remarks.isEmpty()) {
+        QMessageBox::information(this, tr("Published"), remarks.join(QStringLiteral("<br><br>")));
     }
 }
 
-QString MainWindow::PublishTo(const QString& path, bool asOneFile) {
+void MainWindow::Share() {
+    auto* dialog = findChild<ShareDialog*>();
+    if (!dialog) {
+        dialog = new ShareDialog(
+            [this](const QString& folder) {
+                const auto done = PublishTo(folder, false);
+                return done ? QString() : QString::fromStdString(done.error);
+            },
+            PrivateNetworks(), this);
+        dialog->setAttribute(Qt::WA_DeleteOnClose);
+    }
+    dialog->show(); // The user can go on working beside it.
+    dialog->raise();
+    dialog->activateWindow();
+}
+
+core::Result<publish::Published> MainWindow::PublishTo(const QString& path, bool asOneFile) {
     std::vector<std::size_t> steps(project_.steps.size());
     std::iota(steps.begin(), steps.end(), std::size_t{0});
     std::vector<std::string> views;
@@ -473,8 +500,7 @@ QString MainWindow::PublishTo(const QString& path, bool asOneFile) {
     };
     const publish::ViewerFiles viewer{read("index.html"), read("viewer.css"), read("viewer.js")};
     const std::filesystem::path to(path.toStdU16String());
-    const auto done = asOneFile ? publish::PublishFile(project_, views, viewer, to) : publish::PublishFolder(project_, views, viewer, to);
-    return done ? QString() : QString::fromStdString(done.error);
+    return asOneFile ? publish::PublishFile(project_, views, viewer, to) : publish::PublishFolder(project_, views, viewer, to);
 }
 
 void MainWindow::SavePicture() {

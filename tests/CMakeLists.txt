@@ -35,7 +35,13 @@ instructor_add_tests(instructor_publish_tests
     SOURCES publish/publish_tests.cpp
     LIBRARIES instructor::publish nlohmann_json::nlohmann_json
 )
-target_compile_definitions(instructor_publish_tests PRIVATE INSTRUCTOR_VIEWER_FOLDER="${PROJECT_SOURCE_DIR}/apps/browser/viewer")
+target_compile_definitions(instructor_publish_tests PRIVATE INSTRUCTOR_VIEWER_FOLDER="${INSTRUCTOR_VIEWER_FOLDER}")
+add_dependencies(instructor_publish_tests instructor_browser_viewer)
+
+instructor_add_tests(instructor_share_tests
+    SOURCES share/server_tests.cpp
+    LIBRARIES instructor::share httplib::httplib
+)
 
 # Uses the viewer in a real browser, on computers that have Node.js and Chrome or Edge.
 find_program(INSTRUCTOR_NODE node)
@@ -45,7 +51,7 @@ if(INSTRUCTOR_NODE AND INSTRUCTOR_CHROME)
     foreach(form Sample Sample.html)
         set(_out "${CMAKE_CURRENT_BINARY_DIR}/${form}")
         add_test(NAME publish_${form}
-            COMMAND instructor_publish_project "${PROJECT_SOURCE_DIR}/samples/shaft_support.winst" "${PROJECT_SOURCE_DIR}/apps/browser/viewer" "${_out}")
+            COMMAND instructor_publish_project "${PROJECT_SOURCE_DIR}/samples/shaft_support.winst" "${INSTRUCTOR_VIEWER_FOLDER}" "${_out}")
         if(form STREQUAL "Sample")
             string(APPEND _out "/index.html")
         endif()

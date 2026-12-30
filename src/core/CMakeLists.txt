@@ -1,11 +1,13 @@
 add_library(instructor_core STATIC
     include/instructor/core/model.hpp
+    include/instructor/core/explode.hpp
     include/instructor/core/fasteners.hpp
     include/instructor/core/project.hpp
     include/instructor/core/project_file.hpp
     include/instructor/core/result.hpp
     include/instructor/core/version.hpp
     src/model.cpp
+    src/explode.cpp
     src/fasteners.cpp
     src/project.cpp
     src/project_file.cpp
@@ -20,6 +22,7 @@ target_link_libraries(instructor_core
         spark3d::kernel
     PRIVATE
         nlohmann_json::nlohmann_json
+        spark3d::assembly
         spark3d::package
 )
 target_compile_definitions(instructor_core PRIVATE INSTRUCTOR_VERSION="${PROJECT_VERSION}")

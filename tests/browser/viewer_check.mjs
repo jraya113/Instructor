@@ -54,6 +54,41 @@ async function useIt() {
         expect(get("model").naturalWidth > 0, "The picture of the model is shown");
     }
 
+    // 3D. In the same frame as the drawing, the canvas can still be read.
+    const wait = (time) => new Promise((r) => setTimeout(r, time));
+    for (let i = 0; i < 100 && document.body.dataset.shows !== "3d"; ++i) {
+        await wait(100);
+    }
+    expect(document.body.dataset.shows === "3d", "The model is shown in 3D");
+    const canvas = get("canvas");
+    const drawnAfter = (action) =>
+        new Promise((r) => {
+            action();
+            requestAnimationFrame(() => r(canvas.toDataURL()));
+        });
+    get("previous").click();
+    get("previous").click();
+    await wait(1700); // The parts have arrived.
+    const plate = await drawnAfter(() => key("Home"));
+    get("next").click();
+    await wait(1700);
+    const whole = await drawnAfter(() => key("Home"));
+    expect(whole !== plate, "The next step shows more parts");
+    key("r");
+    const turned = await drawnAfter(() => key("ArrowRight"));
+    expect(number() === "Step 2 of 4" && turned !== whole, "The arrow keys turn the model after R");
+    key("Escape");
+    expect((await drawnAfter(() => key("+"))) !== turned, "Plus comes closer");
+    expect((await drawnAfter(() => key("Home"))) === whole, "Home shows the whole model again");
+    const start = { pointerId: 1, pointerType: "mouse", button: 0, buttons: 1, bubbles: true, clientX: 200, clientY: 200 };
+    canvas.setPointerCapture = canvas.releasePointerCapture = () => {}; // Only for real pointers
+    canvas.dispatchEvent(new PointerEvent("pointerdown", start));
+    const dragged = await drawnAfter(() => canvas.dispatchEvent(new PointerEvent("pointermove", { ...start, clientX: 260 })));
+    canvas.dispatchEvent(new PointerEvent("pointerup", start));
+    expect(dragged !== whole, "Dragging turns the model");
+    const moving = await drawnAfter(() => get("play").click());
+    expect(moving !== dragged, "Play shows how the parts arrive");
+
     get("large").click();
     expect(getComputedStyle(document.body).fontSize === "30px", "Large text works");
     let isForbidden = false;

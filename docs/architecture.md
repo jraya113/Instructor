@@ -28,6 +28,7 @@ graph TD
 | `src/cad` | Picks the reader for a file ending | `open_model.hpp` |
 | `src/viewer` | Shows a model, hides and selects parts, explodes, turns the camera | `model_view.hpp` |
 | `src/publish` | Writes a project for browsers, as a folder or one file | `publish.hpp` |
+| `src/share` | Lets browsers on the private network read a published folder | `server.hpp` |
 | `src/media` | Tells pictures, videos and sounds by their first bytes, and writes WAV files | `media_type.hpp`, `wav.hpp` |
 | `apps/shared` | Qt Multimedia for both apps: plays clips from memory, records, converts to WAV | `clip_player.hpp`, `audio_recorder.hpp` |
 | `apps/desktop` | Qt Widgets. `MainWindow` owns the project, `StepEditor` changes it | `main_window.hpp` |
@@ -47,9 +48,9 @@ graph TD
 - **Shared files:** `SaveProject` never replaces a read-only file. `StateOf` remembers the time and size of a file, so that Author notices when someone else has changed it.
 - **3D on the tablet:** VTK may be touched only on the thread that draws. `ModelItem::Change` sends each change there. Qt Quick must draw with OpenGL, which `main.cpp` sets before the app starts.
 
-## Planned: the browser viewer
+## The browser viewer
 
-`src/publish` will turn a project into a folder for browsers, `src/share` will share it on the shop network, and `apps/browser` will be the page. `browser_viewer.md` has the design and its reasons.
+`src/publish` turns a project into a folder for browsers, `src/share` shares it on the shop network, and `apps/browser` has the page. `cmake/BrowserViewer.cmake` packs the page's script together with three.js. `browser_viewer.md` has the design and its reasons.
 
 ## Decisions
 

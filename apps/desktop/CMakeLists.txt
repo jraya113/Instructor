@@ -10,6 +10,8 @@ qt_add_library(instructor_desktop_ui STATIC
     src/media_list.hpp
     src/model_tree.cpp
     src/model_tree.hpp
+    src/share_dialog.cpp
+    src/share_dialog.hpp
     src/step_editor.cpp
     src/step_editor.hpp
     src/step_sheet.cpp
@@ -18,10 +20,16 @@ qt_add_library(instructor_desktop_ui STATIC
     src/view_widget.hpp
 )
 target_include_directories(instructor_desktop_ui PUBLIC src)
+# The package of this library has no CMake file. vcpkg adds its folders to the search.
+find_library(INSTRUCTOR_QR_LIBRARY NAMES nayuki-qr-code-generator qrcodegencpp qrcodegen REQUIRED)
+find_path(INSTRUCTOR_QR_FOLDER qrcodegen.hpp REQUIRED)
+target_include_directories(instructor_desktop_ui SYSTEM PRIVATE "${INSTRUCTOR_QR_FOLDER}")
 target_link_libraries(instructor_desktop_ui
     PUBLIC
         instructor_compile_options
         instructor::core
+        instructor::publish
+        instructor::share
         instructor::viewer
         instructor_sound_and_video
         Qt6::Widgets
@@ -29,20 +37,19 @@ target_link_libraries(instructor_desktop_ui
     PRIVATE
         instructor::cad
         instructor::media
-        instructor::publish
         Qt6::Concurrent
         Qt6::MultimediaWidgets
+        Qt6::Network
+        ${INSTRUCTOR_QR_LIBRARY}
         VTK::RenderingOpenGL2
 )
 
 qt_add_resources(instructor_desktop_ui "browser_viewer"
     PREFIX "/browser"
-    BASE "${PROJECT_SOURCE_DIR}/apps/browser/viewer"
-    FILES
-        "${PROJECT_SOURCE_DIR}/apps/browser/viewer/index.html"
-        "${PROJECT_SOURCE_DIR}/apps/browser/viewer/viewer.css"
-        "${PROJECT_SOURCE_DIR}/apps/browser/viewer/viewer.js"
+    BASE "${INSTRUCTOR_VIEWER_FOLDER}"
+    FILES ${INSTRUCTOR_VIEWER_FILES}
 )
+add_dependencies(instructor_desktop_ui instructor_browser_viewer)
 
 qt_add_executable(instructor_desktop src/main.cpp)
 set_target_properties(instructor_desktop PROPERTIES

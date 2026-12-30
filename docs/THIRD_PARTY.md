@@ -33,17 +33,13 @@ The modules `package`, `kernel`, `io`, `process` and `assembly` of Spark3D itsel
 | OpenH264 | 2.7.0 | BSD-2-Clause | H.264 pictures in MP4 files | Only for MP4 there |
 | LAME (`mp3lame`) | 3.100 | LGPL-2.0 | MP3 export | No |
 | Assimp | 6.0.6 | BSD-3-Clause and similar | FBX import | Only for FBX there |
+| cpp-httplib | 0.69.0 | MIT | Sharing on the shop network | No |
+| QR Code generator by Nayuki | 1.8.0 | MIT | QR code of the shared address | No |
+| three.js | 0.188.0 | MIT | 3D in the browser viewer. Its license text is inside the packed viewer | No |
+| esbuild | 0.28.2 | MIT | Packs the browser viewer. Build only | No |
 | Qt PDF | With Qt 6.12.0 | LGPL-3.0 | Showing PDF drawings page by page | No |
 
-Planned for the browser viewer (Phase 2b), not used yet. Checked in December 2026. Spark3D needs none of them:
-
-| Software | Version | License | Used for |
-| --- | --- | --- | --- |
-| three.js | r188 | MIT | 3D in the browser |
-| meshoptimizer | 1.3 | MIT | Smaller meshes |
-| cpp-httplib | 0.69.0 | MIT | Sharing on the shop network |
-| TypeScript, esbuild | 7.1.2, 0.28.2 | Apache-2.0, MIT | Build only |
-| Playwright | 1.66.1 | Apache-2.0 | Tests only |
+Planned for tests of the browser viewer, not used yet: Playwright 1.66.1 (Apache-2.0). Spark3D does not need it.
 
 ## Rules for these
 

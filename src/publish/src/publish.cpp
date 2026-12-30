@@ -2,12 +2,12 @@
 
 #include "instructor/core/project_file.hpp"
 #include "instructor/media/media_type.hpp"
+#include "meshes.hpp"
 
 #include <nlohmann/json.hpp>
 
 #include <algorithm>
 #include <array>
-#include <cstdint>
 #include <exception>
 #include <fstream>
 #include <set>
@@ -21,13 +21,14 @@ namespace instructor::publish {
 namespace {
 
 using nlohmann::json;
-using Out = core::Result<bool>;
+using Out = core::Result<Published>;
 namespace fs = std::filesystem;
 
 constexpr int kVersion = 1; // Of instruction.js. The viewer refuses newer ones.
 constexpr std::string_view kPage = "index.html";
 constexpr std::string_view kStyle = "viewer.css";
 constexpr std::string_view kScript = "viewer.js";
+constexpr std::string_view kModel = "model.js";
 constexpr std::string_view kInstruction = "instruction.js"; // Also tells that a folder was published by us
 
 struct WebType {
@@ -49,21 +50,6 @@ const WebType* WebTypeOf(std::string_view bytes) {
     return found == kWebTypes.end() ? nullptr : &*found;
 }
 
-std::string Base64(std::string_view bytes) {
-    constexpr std::string_view kDigits = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    std::string out;
-    out.reserve((bytes.size() + 2) / 3 * 4);
-    for (std::size_t i = 0; i < bytes.size(); i += 3) {
-        const auto byte = [&](std::size_t at) { return at < bytes.size() ? static_cast<std::uint32_t>(static_cast<unsigned char>(bytes[at])) : 0U; };
-        const std::uint32_t three = byte(i) << 16U | byte(i + 1) << 8U | byte(i + 2);
-        out += kDigits[three >> 18U];
-        out += kDigits[three >> 12U & 63U];
-        out += i + 1 < bytes.size() ? kDigits[three >> 6U & 63U] : '=';
-        out += i + 2 < bytes.size() ? kDigits[three & 63U] : '=';
-    }
-    return out;
-}
-
 std::set<std::string> UsedMedia(const core::Project& project) {
     std::set<std::string> used;
     for (const auto& step : project.steps) {
@@ -76,6 +62,18 @@ std::set<std::string> UsedMedia(const core::Project& project) {
     }
     std::erase_if(used, [&](const auto& name) { return !project.media.contains(name); });
     return used;
+}
+
+/// A "</script>" in a text would end the script of a page that has everything in one file.
+std::string ForScript(std::string text) {
+    for (std::size_t at = 0; (at = text.find('<', at)) != std::string::npos;) {
+        text.replace(at, 1, "\\u003c");
+    }
+    return text;
+}
+
+std::string ModelScript(const WebModel& model) {
+    return "var instructionModel = " + (model.isEmpty ? std::string("null") : ForScript(model.json)) + ";\n";
 }
 
 /// The script with the steps. `source` gives where the page finds a file, from its name in the folder and its bytes.
@@ -91,12 +89,7 @@ std::string InstructionScript(const core::Project& project, const std::vector<st
     for (const auto& name : UsedMedia(project)) {
         out["media"][name] = source("media/" + name, project.media.at(name));
     }
-    // A "</script>" in a text would end the script of a page that has everything in one file.
-    std::string text = out.dump(1);
-    for (std::size_t at = 0; (at = text.find('<', at)) != std::string::npos;) {
-        text.replace(at, 1, "\\u003c");
-    }
-    return "var instruction = " + text + ";\n";
+    return "var instruction = " + ForScript(out.dump(1)) + ";\n";
 }
 
 void Replace(std::string& text, std::string_view old, std::string_view by) {
@@ -132,7 +125,8 @@ Out Failed(const std::exception& why) {
 
 } // namespace
 
-core::Result<bool> PublishFolder(const core::Project& project, const std::vector<std::string>& views, const ViewerFiles& viewer, const fs::path& folder) {
+core::Result<Published> PublishFolder(const core::Project& project, const std::vector<std::string>& views, const ViewerFiles& viewer,
+                                      const fs::path& folder, std::size_t mostTriangles) {
     const fs::path fresh = Beside(folder, ".new");
     const fs::path old = Beside(folder, ".old");
     try {
@@ -151,6 +145,8 @@ core::Result<bool> PublishFolder(const core::Project& project, const std::vector
             return name;
         });
         Write(fresh / kInstruction, script);
+        const auto model = MeshesOf(project, mostTriangles);
+        Write(fresh / kModel, ModelScript(model));
         Write(fresh / kStyle, viewer.style);
         Write(fresh / kScript, viewer.script);
         Write(fresh / kPage, viewer.page);
@@ -167,7 +163,7 @@ core::Result<bool> PublishFolder(const core::Project& project, const std::vector
         }
         std::error_code ignored; // The new one is in place already.
         fs::remove_all(old, ignored);
-        return Out::Success(true);
+        return Out::Success({model.isSimplified});
     } catch (const std::exception& why) {
         std::error_code ignored;
         fs::remove_all(fresh, ignored);
@@ -175,20 +171,23 @@ core::Result<bool> PublishFolder(const core::Project& project, const std::vector
     }
 }
 
-core::Result<bool> PublishFile(const core::Project& project, const std::vector<std::string>& views, const ViewerFiles& viewer, const fs::path& file) {
+core::Result<Published> PublishFile(const core::Project& project, const std::vector<std::string>& views, const ViewerFiles& viewer,
+                                    const fs::path& file, std::size_t mostTriangles) {
     const fs::path fresh = Beside(file, ".new");
     try {
         const auto script = InstructionScript(project, views, [](const std::string&, const std::string& bytes) {
             const auto* type = WebTypeOf(bytes);
             return "data:" + std::string(type ? type->name : "application/octet-stream") + ";base64," + Base64(bytes);
         });
+        const auto model = MeshesOf(project, mostTriangles);
         std::string page = viewer.page;
         Replace(page, R"(<link rel="stylesheet" href="viewer.css">)", "<style>\n" + viewer.style + "</style>");
         Replace(page, R"(<script src="viewer.js"></script>)", "<script>\n" + viewer.script + "</script>");
         Replace(page, R"(<script src="instruction.js"></script>)", "<script>\n" + script + "</script>");
+        Replace(page, R"(<script src="model.js"></script>)", "<script>\n" + ModelScript(model) + "</script>");
         Write(fresh, page);
         fs::rename(fresh, file);
-        return Out::Success(true);
+        return Out::Success({model.isSimplified});
     } catch (const std::exception& why) {
         std::error_code ignored;
         fs::remove(fresh, ignored);

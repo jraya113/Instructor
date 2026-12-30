@@ -1,4 +1,4 @@
-#include "instructor/viewer/explode.hpp"
+#include "instructor/core/explode.hpp"
 #include "instructor/viewer/model_view.hpp"
 #include "test_files.hpp"
 
@@ -13,7 +13,7 @@ namespace {
 using instructor::core::Model;
 using instructor::core::Node;
 using instructor::test::Box;
-using instructor::viewer::FullyExploded;
+using instructor::core::FullyExploded;
 using instructor::viewer::ModelView;
 
 /// A plate with a post on it, together in one assembly, and a lid beside them

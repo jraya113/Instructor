@@ -1,7 +1,5 @@
 add_library(instructor_viewer STATIC
-    include/instructor/viewer/explode.hpp
     include/instructor/viewer/model_view.hpp
-    src/explode.cpp
     src/model_view.cpp
 )
 add_library(instructor::viewer ALIAS instructor_viewer)
@@ -13,7 +11,6 @@ target_link_libraries(instructor_viewer
         VTK::CommonCore
         VTK::RenderingCore
     PRIVATE
-        spark3d::assembly
         spark3d::io
         VTK::CommonDataModel
         VTK::InteractionStyle

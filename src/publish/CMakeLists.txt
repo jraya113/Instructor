@@ -1,5 +1,7 @@
 add_library(instructor_publish STATIC
     include/instructor/publish/publish.hpp
+    src/meshes.cpp
+    src/meshes.hpp
     src/publish.cpp
 )
 add_library(instructor::publish ALIAS instructor_publish)
@@ -12,4 +14,7 @@ target_link_libraries(instructor_publish
     PRIVATE
         instructor::media
         nlohmann_json::nlohmann_json
+        spark3d::io
+        spark3d::kernel
+        ZLIB::ZLIB
 )

@@ -14,7 +14,11 @@
 <button id="full">Full screen</button>
 </header>
 <main>
-<section id="view" aria-label="Model"><img id="model" alt=""></section>
+<section id="view" aria-label="Model">
+<img id="model" alt="">
+<canvas id="canvas" hidden></canvas>
+<div id="modelTools" hidden><button id="fit">Whole model</button><button id="play">Play step</button><p id="turning" hidden>The arrow keys turn the model. Esc ends this.</p></div>
+</section>
 <section id="panel" aria-label="Instruction" tabindex="0"></section>
 </main>
 <footer>
@@ -25,6 +29,7 @@
 <dialog id="enlarged"><img id="enlargedPicture" alt=""><p id="enlargedCaption"></p><button id="close">Close</button></dialog>
 <noscript>This page needs JavaScript.</noscript>
 <script src="instruction.js"></script>
+<script src="model.js"></script>
 <script src="viewer.js"></script>
 </body>
 </html>

@@ -18,6 +18,7 @@ using instructor::publish::ClipsForFewBrowsers;
 using instructor::publish::PublishFile;
 using instructor::publish::PublishFolder;
 using instructor::publish::ViewerFiles;
+using instructor::test::Box;
 using instructor::test::TestFolder;
 namespace fs = std::filesystem;
 
@@ -48,10 +49,17 @@ Project TwoSteps() {
     return project;
 }
 
-nlohmann::json InstructionIn(const std::string& page) {
-    const std::string start = "var instruction = ";
+nlohmann::json ScriptValue(const std::string& page, const std::string& start) {
     const auto from = page.find(start) + start.size();
     return nlohmann::json::parse(page.substr(from, page.find(";\n", from) - from));
+}
+
+nlohmann::json InstructionIn(const std::string& page) {
+    return ScriptValue(page, "var instruction = ");
+}
+
+nlohmann::json ModelIn(const std::string& page) {
+    return ScriptValue(page, "var instructionModel = ");
 }
 
 TEST(Publish, WritesAFolder) {
@@ -107,6 +115,44 @@ TEST(Publish, ReplacesOnlyWhatItPublished) {
     EXPECT_FALSE(PublishFolder(project, {}, Viewer(), out)) << "Someone else's folder with that name stays";
     EXPECT_TRUE(fs::exists(folder / "Pump.old"));
     EXPECT_TRUE(fs::exists(out / "index.html"));
+}
+
+TEST(Publish, WritesThePartsWithTheirSteps) {
+    const TestFolder folder;
+    auto project = TwoSteps();
+    project.model.roots.resize(3);
+    project.model.roots[0] = {"plate", "Plate", Box(100, 50, 10), {}, {}};
+    project.model.roots[1] = {"pin", "Pin", Box(10, 10, 40, {0, 0, 10}), instructor::core::Color{1, 0, 0}, {}};
+    project.model.roots[2] = {"pin#2", "Pin", Box(10, 10, 40, {60, 20, 10}), {}, {}};
+    project.steps[1].parts = {"pin", "pin#2"};
+    const auto done = PublishFolder(project, {}, Viewer(), folder / "Pump");
+    ASSERT_TRUE(done) << done.error;
+    EXPECT_FALSE(done.value.isSimplified);
+    const auto model = ModelIn(Read(folder / "Pump" / "model.js"));
+    ASSERT_EQ(model["parts"].size(), 3U);
+    EXPECT_EQ(model["meshes"].size(), 2U) << "Both pins share one";
+    EXPECT_EQ(model["parts"][0]["from"], 0) << "No step adds the plate";
+    EXPECT_EQ(model["parts"][1]["from"], 1);
+    EXPECT_EQ(model["parts"][1]["color"], nlohmann::json({1.0, 0.0, 0.0}));
+    EXPECT_EQ(model["parts"][2]["place"], nlohmann::json({60.0, 20.0, 10.0}));
+    EXPECT_NEAR(model["parts"][2]["unit"].get<double>() * 65535, 40.0, 1e-6);
+    EXPECT_EQ(model["arrivals"], nlohmann::json::parse("[[], [1, 2]]"));
+}
+
+TEST(Publish, SimplifiesLargeModels) {
+    const TestFolder folder;
+    const auto ball = spark3d::kernel::KernelAdapter::MakeSphere(50.0);
+    ASSERT_TRUE(ball) << ball.error;
+    auto project = TwoSteps();
+    project.model.roots.push_back({"ball", "Ball", ball.value, {}, {}});
+    ASSERT_TRUE(PublishFolder(project, {}, Viewer(), folder / "Fine"));
+    const auto fine = ModelIn(Read(folder / "Fine" / "model.js"))["meshes"][0]["triangles"].get<int>();
+    const auto done = PublishFolder(project, {}, Viewer(), folder / "Coarse", static_cast<std::size_t>(fine / 2));
+    ASSERT_TRUE(done) << done.error;
+    EXPECT_TRUE(done.value.isSimplified);
+    const auto coarse = ModelIn(Read(folder / "Coarse" / "model.js"))["meshes"][0]["triangles"].get<int>();
+    EXPECT_LT(coarse, fine * 0.6);
+    EXPECT_GT(coarse, fine * 0.3);
 }
 
 TEST(Publish, NamesClipsThatFewBrowsersPlay) {

@@ -1,6 +1,6 @@
 # Browser viewer
 
-A small viewer that shows a work instruction in a web browser, so that nothing has to be installed on the device. This is the design. Steps, texts and media work already, with a picture of the model for each step. The turning 3D model and sharing on the network do not exist yet.
+A small viewer that shows a work instruction in a web browser, so that nothing has to be installed on the device. This is the design. Steps, texts, media, the turning 3D model and sharing on the network work. What is still open is under [Order of work](#order-of-work).
 
 Author stays the program that writes instructions, and Operator the app for tablets. The browser viewer only shows.
 
@@ -20,9 +20,10 @@ Author stays the program that writes instructions, and Operator the app for tabl
 | --- | --- |
 | `index.html` | The page. This is the file to open |
 | `viewer.js`, `viewer.css` | The viewer itself, the same for every instruction |
-| `instruction.js` | Steps, names of parts and colors, with a format version |
-| `model.js` | The meshes, as compressed glTF |
-| `media/` | Pictures, videos and sounds, and one picture of the 3D view for each step |
+| `instruction.js` | The steps, with a format version |
+| `model.js` | The parts with their meshes, names and colors, see [The model file](#the-model-file) |
+| `media/` | Pictures, videos and sounds |
+| `views/` | One picture of the 3D view for each step |
 
 The data are in `.js` files and not in `.json` and `.glb` files for one reason: a page that was opened from a disk may not read other files, but it may load scripts, pictures and videos. For the same reason the viewer is one ordinary script and not a JavaScript module.
 
@@ -76,10 +77,24 @@ The data are in `.js` files and not in `.json` and `.glb` files for one reason: 
 
 1. Author makes the meshes from the exact shapes, coarser than for its own screen. The deviation follows the size of the part.
 2. A part that is there many times, like a screw, is stored once.
-3. When the model is still over its limit, meshoptimizer takes triangles away, first from parts that are small on the screen. Edges that give a part its outline stay.
-4. The meshes are compressed with the same library, and unpacked in the browser.
+3. When the model is still over its limit, each part gets fewer triangles by the same share, with the code of Spark3D that does this for meshes.
+4. The meshes are compressed with zlib. Browsers can unpack that by themselves.
 
-The first limit is 1 million triangles, and 300,000 for a "light" version for TVs and older tablets. Both numbers are estimates. They have to be measured on real devices before they are final. Author says what it left out.
+The limit is 1 million triangles. A "light" version for TVs and older tablets, with 300,000, is planned. Both numbers are estimates. They have to be measured on real devices before they are final. Author says when it simplified the model.
+
+### The model file
+
+`model.js` sets `instructionModel`, which is `null` when there is no model:
+
+| Entry | What it is |
+| --- | --- |
+| `version` | 1 |
+| `data` | All meshes, compressed with zlib, as base64 |
+| `meshes` | For each mesh `start`, its first byte in the unpacked data, and the numbers of `points` and `triangles` |
+| `parts` | For each part its `name`, `color`, number of its `mesh`, `place` and `unit`, the `side` that it arrives from, and `from`, the first step that has it (counted from 0) |
+| `arrivals` | For each step, the numbers of the parts that it adds |
+
+A mesh has its points, then its normals, then the corners of its triangles. A point is four 16-bit numbers without sign, of which the last is not used. Times `unit`, plus `place`, they are millimeters. A normal is four 8-bit numbers with sign. Corners have 16 bits, or 32 when there are more than 65,535 points. The lowest byte comes first. glTF would need more code on both sides, and nothing else reads this file.
 
 **No CAD data leave Author:** the folder has meshes and names of parts, but no exact shapes and no features.
 
@@ -94,8 +109,9 @@ Large videos are separate files, so the browser reads only the part that it play
 - **Off until someone turns it on**, and the window shows that it is on, with the address and the QR code.
 - **Private addresses only:** the server listens on the network that the user picks, and refuses requests from outside of it. It opens nothing in the router, and uses no cloud service.
 - **Windows firewall:** a rule for private networks only. Windows asks the user for it.
-- **An access code** for each server. It is in the QR code, so that scanning is enough. It can be turned off.
-- **Read only:** the server gives out only published folders, has no list of them without the code, and takes no uploads.
+- **An access code** that is new each time. It is part of the address and of the QR code, so that scanning is enough.
+- **Read only:** the server gives out only the instruction as it was when sharing began, has no list of files, and takes no uploads.
+- **While the window is open:** closing it ends the sharing.
 - **The page itself may not contact other addresses.** A content security policy in the page makes the browser enforce it.
 - **What this does not do:** with a plain `http` address, someone on the same network who records its traffic can read the instructions and the code. Whoever needs more puts the folder on the company's own `https` server, which works without changes.
 
@@ -107,25 +123,25 @@ The server is `cpp-httplib` (MIT). Qt's own web server is not possible, because 
 | --- | --- |
 | `src/publish` | Project to folder. No Qt, like all of `src/` |
 | `src/share` | The server. No Qt |
-| `apps/browser` | The viewer in TypeScript, packed into one script by esbuild |
+| `apps/browser` | The viewer in JavaScript, packed into one script with three.js |
 | Author | "Publish" and "Share on the network" |
 
-For now the viewer is one plain JavaScript file in `apps/browser/viewer`, which needs no tools to build. TypeScript and esbuild come with three.js. Then the packed viewer comes from the build and not from the repository, and the versions of the tools are pinned.
+`cmake/BrowserViewer.cmake` downloads fixed versions of three.js and of the packer esbuild, checks them, and packs the viewer into `browser_viewer` in the build folder. Nobody needs Node.js to build the apps. The viewer is small enough for plain JavaScript, so there is no TypeScript.
 
 ## Order of work
 
 1. A small test page on a real Android tablet: as one file and as a folder, with a picture, a video and 3D. `node apps/browser/device_test/make_device_test.mjs --check` writes both and tries them in Chrome. They work in Chrome and Edge on Windows, and wait for a real tablet. If neither works well, the Android app of Phase 9 has to come earlier, or the tablet needs a stored page like an iPad.
 2. `src/publish` with steps and media, as a folder and as one file, and the viewer without 3D. Opens from a disk. **Done**
-3. 3D: meshes, showing the parts of each step, arrival of parts, controls.
-4. Sharing on the network, with code and QR code.
+3. 3D: meshes, showing the parts of each step, arrival of parts, controls. **Done**, still to be tried on real devices.
+4. Sharing on the network, with code and QR code. **Done**, still to be tried with real devices.
 5. TV layout, light version, and tests on real devices.
 6. Later: storing for use without a network on iPads.
 
 ## Tests
 
 - GoogleTest for publishing, the triangle limits and the server: wrong code, addresses outside of the folder, requests from outside of the network, parts of a video.
-- Playwright (Apache-2.0) runs the viewer on this project's computer in Chromium, Firefox and WebKit, from a disk and from the server, with touch, mouse and keyboard.
-- Until then, `tests/browser/viewer_check.mjs` uses the viewer in Chrome or Edge, from a disk, in both forms. It runs with the other tests when Node.js and one of these browsers are installed.
+- `tests/browser/viewer_check.mjs` uses the viewer in Chrome or Edge, from a disk, in both forms. It runs with the other tests when Node.js and one of these browsers are installed.
+- Planned: Playwright (Apache-2.0) for Firefox and WebKit, the browser of Apple.
 - By hand on real devices: an iPad, an Android tablet and a TV.
 
 To be tested early, because it could change the design: opening the folder on Android, 3D in TV browsers, and whether browsers ask for permission when a page from the shop network loads its own files.

@@ -1,0 +1,228 @@
+#include "meshes.hpp"
+
+#include "instructor/core/explode.hpp"
+#include "spark3d/io/io_pipeline.hpp"
+#include "spark3d/kernel/kernel_adapter.hpp"
+#include "spark3d/kernel/mesh_shape.hpp"
+
+#include <nlohmann/json.hpp>
+#include <zlib.h>
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <limits>
+#include <map>
+#include <optional>
+#include <stdexcept>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+namespace instructor::publish {
+
+namespace {
+
+using nlohmann::json;
+using spark3d::io::IoPipeline;
+using spark3d::io::TriangleMesh;
+namespace kernel = spark3d::kernel;
+
+constexpr double kFineness = 0.002; // Largest distance of the triangles from the shape, as a share of its size. Half as fine as in Author
+constexpr double kFinest = 0.01;    // In millimeters
+constexpr core::Color kPlain{0.72, 0.76, 0.81}; // As in ModelView
+
+struct Part {
+    const core::Node* node;
+    TriangleMesh mesh;
+};
+
+std::optional<TriangleMesh> WebMeshOf(const core::Shape& shape) {
+    const auto box = kernel::KernelAdapter::ComputeBoundingBox(shape);
+    if (!box) {
+        return std::nullopt;
+    }
+    const double size = std::max({box.value.SizeX(), box.value.SizeY(), box.value.SizeZ()});
+    auto mesh = IoPipeline::TessellateShape(shape, std::max(size * kFineness, kFinest));
+    if (!mesh || mesh.value.Empty() || mesh.value.normals.size() != mesh.value.positions.size()) {
+        return std::nullopt;
+    }
+    return std::move(mesh.value);
+}
+
+/// The same part with about `wanted` triangles. As it was when that does not work.
+TriangleMesh Simplified(TriangleMesh mesh, std::size_t wanted) {
+    kernel::Triangles all;
+    all.points.reserve(mesh.positions.size());
+    for (const auto& p : mesh.positions) {
+        all.points.push_back({p[0], p[1], p[2]});
+    }
+    all.corners.assign(mesh.triangles.begin(), mesh.triangles.end());
+    const auto fewer = kernel::SimplifyMesh(kernel::JoinCorners(all), wanted);
+    if (const auto shape = kernel::MakeMeshShape(fewer)) {
+        if (auto simple = WebMeshOf(shape.value); simple && simple->triangles.size() < mesh.triangles.size()) {
+            return std::move(*simple);
+        }
+    }
+    return mesh;
+}
+
+template <typename Number>
+void Append(std::string& bytes, Number value) { // The lowest byte first, as browsers expect
+    for (std::size_t i = 0; i < sizeof(Number); ++i) {
+        bytes += static_cast<char>(static_cast<std::uint32_t>(value) >> (8 * i) & 0xffU);
+    }
+}
+
+/// The mesh in a box of 65535 units, with the place and size of that box.
+struct Packed {
+    std::string bytes;
+    std::array<double, 3> place{};
+    double unit = 1.0;
+};
+
+Packed Pack(const TriangleMesh& mesh) {
+    constexpr double kUnits = std::numeric_limits<std::uint16_t>::max();
+    constexpr double kNormal = std::numeric_limits<std::int8_t>::max();
+    Packed packed;
+    packed.place.fill(std::numeric_limits<double>::max());
+    std::array<double, 3> end;
+    end.fill(std::numeric_limits<double>::lowest());
+    for (const auto& p : mesh.positions) {
+        for (std::size_t i = 0; i < 3; ++i) {
+            packed.place[i] = std::min(packed.place[i], static_cast<double>(p[i]));
+            end[i] = std::max(end[i], static_cast<double>(p[i]));
+        }
+    }
+    // One unit for all directions. Otherwise the normals would have to be bent too.
+    packed.unit = std::max({end[0] - packed.place[0], end[1] - packed.place[1], end[2] - packed.place[2], 1e-6}) / kUnits;
+    for (const auto& p : mesh.positions) {
+        for (std::size_t i = 0; i < 3; ++i) {
+            Append(packed.bytes, static_cast<std::uint16_t>(std::lround((p[i] - packed.place[i]) / packed.unit)));
+        }
+        Append(packed.bytes, std::uint16_t{0}); // Graphics cards want steps of 4 bytes.
+    }
+    for (const auto& n : mesh.normals) {
+        for (std::size_t i = 0; i < 3; ++i) {
+            Append(packed.bytes, static_cast<std::int8_t>(std::lround(std::clamp(static_cast<double>(n[i]), -1.0, 1.0) * kNormal)));
+        }
+        Append(packed.bytes, std::int8_t{0});
+    }
+    const bool isSmall = mesh.positions.size() <= std::numeric_limits<std::uint16_t>::max();
+    for (const auto& triangle : mesh.triangles) {
+        for (const auto corner : triangle) {
+            if (isSmall) {
+                Append(packed.bytes, static_cast<std::uint16_t>(corner));
+            } else {
+                Append(packed.bytes, static_cast<std::uint32_t>(corner));
+            }
+        }
+    }
+    packed.bytes.resize((packed.bytes.size() + 3) / 4 * 4); // The next mesh starts at a multiple of 4.
+    return packed;
+}
+
+std::string Compressed(const std::string& bytes) {
+    auto size = compressBound(static_cast<uLong>(bytes.size()));
+    std::string out(size, '\0');
+    if (compress2(reinterpret_cast<Bytef*>(out.data()), &size, reinterpret_cast<const Bytef*>(bytes.data()), static_cast<uLong>(bytes.size()),
+                  Z_BEST_COMPRESSION) != Z_OK) {
+        throw std::runtime_error("The model cannot be compressed.");
+    }
+    out.resize(size);
+    return out;
+}
+
+/// The first step in which the part is there. The first of all when no step adds it.
+std::size_t FirstStepWith(const std::string& part, const std::vector<core::Step>& steps) {
+    for (std::size_t i = 0; i < steps.size(); ++i) {
+        if (std::ranges::any_of(steps[i].parts, [&](const auto& id) { return core::IsInNode(part, id); })) {
+            return i;
+        }
+    }
+    return 0;
+}
+
+/// From which side the part arrives, as in ModelView
+std::array<double, 3> SideOf(const std::string& part, const std::map<std::string, core::Vec3>& moves) {
+    const auto move = moves.find(part);
+    const auto by = move == moves.end() ? core::Vec3{} : move->second;
+    const double length = std::hypot(by.x, by.y, by.z);
+    return length > 0.0 ? std::array{by.x / length, by.y / length, by.z / length} : std::array{0.0, 0.0, 1.0};
+}
+
+} // namespace
+
+std::string Base64(std::string_view bytes) {
+    constexpr std::string_view kDigits = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    std::string out;
+    out.reserve((bytes.size() + 2) / 3 * 4);
+    for (std::size_t i = 0; i < bytes.size(); i += 3) {
+        const auto byte = [&](std::size_t at) { return at < bytes.size() ? static_cast<std::uint32_t>(static_cast<unsigned char>(bytes[at])) : 0U; };
+        const std::uint32_t three = byte(i) << 16U | byte(i + 1) << 8U | byte(i + 2);
+        out += kDigits[three >> 18U];
+        out += kDigits[three >> 12U & 63U];
+        out += i + 1 < bytes.size() ? kDigits[three >> 6U & 63U] : '=';
+        out += i + 2 < bytes.size() ? kDigits[three & 63U] : '=';
+    }
+    return out;
+}
+
+WebModel MeshesOf(const core::Project& project, std::size_t mostTriangles) {
+    WebModel out;
+    std::vector<Part> parts;
+    for (const auto* node : PartsOf(project.model)) {
+        if (auto mesh = WebMeshOf(node->shape)) {
+            out.triangles += mesh->triangles.size();
+            parts.push_back({node, std::move(*mesh)});
+        }
+    }
+    if (out.triangles > mostTriangles) {
+        const double share = static_cast<double>(mostTriangles) / static_cast<double>(out.triangles);
+        out.isSimplified = true;
+        out.triangles = 0;
+        for (auto& part : parts) {
+            const auto wanted = static_cast<double>(part.mesh.triangles.size()) * share;
+            part.mesh = Simplified(std::move(part.mesh), static_cast<std::size_t>(wanted));
+            out.triangles += part.mesh.triangles.size();
+        }
+    }
+    out.isEmpty = parts.empty();
+
+    const auto moves = core::FullyExploded(project.model);
+    std::string bytes;
+    std::map<std::string, std::size_t> known; // Parts that only stand elsewhere, such as screws, share one mesh.
+    json meshes = json::array();
+    json list = json::array();
+    for (const auto& part : parts) {
+        auto packed = Pack(part.mesh);
+        const auto [mesh, isNew] = known.try_emplace(std::move(packed.bytes), meshes.size());
+        if (isNew) {
+            meshes.push_back({{"start", bytes.size()}, {"points", part.mesh.positions.size()}, {"triangles", part.mesh.triangles.size()}});
+            bytes += mesh->first;
+        }
+        const auto color = part.node->color.value_or(kPlain);
+        list.push_back({{"name", part.node->name},
+                        {"mesh", mesh->second},
+                        {"color", {color.r, color.g, color.b}},
+                        {"place", packed.place},
+                        {"unit", packed.unit},
+                        {"side", SideOf(part.node->id, moves)},
+                        {"from", FirstStepWith(part.node->id, project.steps)}});
+    }
+    json arrivals = json::array(); // For each step, the parts that it adds
+    for (const auto& step : project.steps) {
+        json added = json::array();
+        for (std::size_t i = 0; i < parts.size(); ++i) {
+            if (std::ranges::any_of(step.parts, [&](const auto& id) { return core::IsInNode(parts[i].node->id, id); })) {
+                added.push_back(i);
+            }
+        }
+        arrivals.push_back(std::move(added));
+    }
+    out.json = json{{"version", 1}, {"meshes", meshes}, {"parts", list}, {"arrivals", arrivals}, {"data", Base64(Compressed(bytes))}}.dump();
+    return out;
+}
+
+} // namespace instructor::publish

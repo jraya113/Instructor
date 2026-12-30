@@ -1,6 +1,6 @@
 // Publishes a project for browsers without Author, so without pictures of the model:
-//   instructor_publish_project project.winst apps/browser/viewer folder
-//   instructor_publish_project project.winst apps/browser/viewer file.html
+//   instructor_publish_project project.winst build/windows-release/browser_viewer folder
+//   instructor_publish_project project.winst build/windows-release/browser_viewer file.html
 #include "instructor/core/project_file.hpp"
 #include "instructor/publish/publish.hpp"
 

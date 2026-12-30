@@ -1,8 +1,9 @@
-// Shows an instruction that src/publish wrote. An ordinary script and not a module, because browsers do not load modules
-// from a disk. All texts go in as text and never as HTML.
-"use strict";
+// Shows an instruction that src/publish wrote. cmake/BrowserViewer.cmake makes one ordinary script of this file and what it
+// imports, because browsers do not load modules from a disk. All texts go in as text and never as HTML.
+import { ModelView } from "./model_view.js";
 
-(() => {
+/* global instruction, instructionModel */
+{
     const kVersion = 1; // The newest version of instruction.js that this viewer knows
     const kSwipe = 60; // Pixels
     const kScroll = 120;
@@ -12,7 +13,12 @@
     const panel = get("panel");
     const enlarged = get("enlarged");
 
+    const kTurn = 0.05; // For one press of a key, as a share of a half turn, or of the height of the view
+    const kZoom = 1.15;
+
     let position = 0;
+    let modelView = null; // Stays null when the browser cannot show 3D. Then there is a picture for each step.
+    let isTurning = false; // The arrow keys turn the model and do not change the step.
     const doneChecks = new Map(); // The places of the ticked checks in the notes, by the ID of the step
 
     function make(tag, className, ...inside) {
@@ -118,9 +124,14 @@
         get("number").textContent = "Step " + (position + 1) + " of " + instruction.steps.length;
         get("previous").disabled = position === 0;
         get("next").disabled = position + 1 === instruction.steps.length;
-        get("model").src = now.view ?? "";
         get("model").alt = now.view ? "The model in this step" : "";
-        get("view").hidden = !now.view;
+        if (now.view) {
+            get("model").src = now.view;
+        } else {
+            get("model").removeAttribute("src");
+        }
+        modelView?.showStep(position);
+        updateView();
 
         const parts = now.notes.map(noteElement);
         if (now.text) {
@@ -136,6 +147,60 @@
         parts.push(...now.attachments.map(attachmentElement).filter((each) => each));
         panel.replaceChildren(...parts);
         panel.scrollTop = 0;
+    }
+
+    function updateView() {
+        get("canvas").hidden = !modelView;
+        get("modelTools").hidden = !modelView;
+        get("model").hidden = Boolean(modelView);
+        get("view").hidden = !modelView && !step().view;
+        get("play").disabled = !modelView || modelView.arriving.length === 0;
+        document.body.dataset.shows = modelView ? "3d" : "picture"; // For the tests
+    }
+
+    async function start3D() {
+        if (typeof instructionModel === "undefined" || !instructionModel) {
+            return;
+        }
+        get("view").hidden = false; // It has no size while it is hidden.
+        get("canvas").hidden = false;
+        try {
+            modelView = await ModelView.create(get("canvas"), instructionModel, () => {
+                modelView = null; // Such as when the memory of the graphics card is full
+                setTurning(false);
+                updateView();
+            });
+            modelView.showStep(position);
+        } catch (e) {
+            console.warn("No 3D:", e);
+        }
+        updateView();
+    }
+
+    function setTurning(on) {
+        isTurning = on && modelView !== null;
+        get("turning").hidden = !isTurning;
+    }
+
+    /// The keys for the model. Gives nothing when the key has no meaning there.
+    function modelAction({ key, shiftKey }) {
+        const ways = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] };
+        if (!modelView) {
+            return undefined;
+        }
+        if (ways[key] && (shiftKey || isTurning)) {
+            const [right, down] = ways[key].map((way) => way * kTurn);
+            return () => (shiftKey ? modelView.move(right, down) : modelView.turn(right, down));
+        }
+        return {
+            r: () => setTurning(!isTurning),
+            R: () => setTurning(!isTurning),
+            Escape: isTurning ? () => setTurning(false) : undefined,
+            "+": () => modelView.zoom(kZoom),
+            "=": () => modelView.zoom(kZoom), // The same key without Shift
+            "-": () => modelView.zoom(1 / kZoom),
+            Home: () => modelView.fit(),
+        }[key];
     }
 
     function goTo(wanted) {
@@ -166,14 +231,16 @@
         change?.catch(() => {}); // Some browsers do not allow it. The page works without it.
     }
 
-    /// Plays or stops the first clip of the step, or the one that plays already.
+    /// Plays or stops the first clip of the step, or the one that plays already. Without a clip, plays the step.
     function toggleClip() {
         const clips = [...panel.querySelectorAll("video, audio")];
         const clip = clips.find((each) => !each.paused) ?? clips[0];
-        if (clip?.paused) {
+        if (!clip) {
+            modelView?.play();
+        } else if (clip.paused) {
             clip.play().catch(() => {});
         } else {
-            clip?.pause();
+            clip.pause();
         }
     }
 
@@ -195,7 +262,7 @@
         if (!(at instanceof HTMLButtonElement)) {
             actions[" "] = toggleClip; // On a button, it presses the button.
         }
-        const action = actions[event.key];
+        const action = modelAction(event) ?? actions[event.key];
         if (action) {
             event.preventDefault();
             action();
@@ -256,9 +323,13 @@
         get("close").addEventListener("click", () => enlarged.close());
         enlarged.addEventListener("click", (event) => event.target === enlarged && enlarged.close());
         document.addEventListener("keydown", onKey);
+        get("fit").addEventListener("click", () => modelView?.fit());
+        get("canvas").addEventListener("dblclick", () => modelView?.fit());
+        get("play").addEventListener("click", () => modelView?.play());
         listenForSwipes();
         showStep();
+        start3D();
     }
 
     start();
-})();
+}

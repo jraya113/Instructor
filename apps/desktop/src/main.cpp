@@ -47,7 +47,7 @@ int main(int argc, char* argv[]) {
                          [&window, picture, page](const QString& problem) {
                              QTimer::singleShot(500, &window, [&window, picture, page, problem] {
                                  const bool saved = (picture.isEmpty() || window.grab().save(picture)) &&
-                                                    (page.isEmpty() || window.PublishTo(page, true).isEmpty());
+                                                    (page.isEmpty() || window.PublishTo(page, true));
                                  QApplication::exit(problem.isEmpty() && saved ? 0 : 1);
                              });
                          });

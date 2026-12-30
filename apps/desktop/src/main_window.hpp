@@ -1,6 +1,7 @@
 #pragma once
 
 #include "instructor/core/project.hpp"
+#include "instructor/publish/publish.hpp"
 #include "instructor/core/project_file.hpp"
 #include "instructor/core/result.hpp"
 
@@ -47,8 +48,9 @@ public:
     [[nodiscard]] std::vector<QImage> ModelIn(const std::vector<std::size_t>& steps);
     /// Asks where, and writes the instruction for browsers.
     void Publish(bool asOneFile);
-    /// Gives what went wrong, or nothing.
-    QString PublishTo(const QString& path, bool asOneFile);
+    /// Opens the window that shares the instruction on the network.
+    void Share();
+    [[nodiscard]] core::Result<publish::Published> PublishTo(const QString& path, bool asOneFile);
 
 signals:
     /// The reading has ended. `problem` is empty when the file is shown.
@@ -93,6 +95,7 @@ private:
     QAction* stepPicture_ = nullptr;
     QAction* publishFolder_ = nullptr;
     QAction* publishFile_ = nullptr;
+    QAction* share_ = nullptr;
     QAction* hide_ = nullptr;
     QAction* play_ = nullptr;
     QAction* followSteps_ = nullptr; // Shows the model as it is in the current step

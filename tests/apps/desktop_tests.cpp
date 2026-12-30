@@ -2,6 +2,7 @@
 #include "instructor/core/project_file.hpp"
 #include "instructor/media/wav.hpp"
 #include "media_list.hpp"
+#include "share_dialog.hpp"
 #include "step_editor.hpp"
 #include "step_sheet.hpp"
 #include "test_files.hpp"
@@ -9,6 +10,7 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QDir>
 #include <QLineEdit>
 #include <QListWidget>
 #include <QPushButton>
@@ -219,6 +221,33 @@ TEST(Desktop, ToolsHavePictures) {
     EXPECT_EQ(steps.SetToolPicture({}), QString());
     EXPECT_TRUE(project.steps[0].tools[0].picture.empty());
     EXPECT_TRUE(project.media.empty());
+}
+
+TEST(Share, IsOffUntilTheButtonAndStopsWithTheWindow) {
+    QString published;
+    instructor::desktop::ShareDialog dialog(
+        [&published](const QString& folder) {
+            published = folder;
+            QDir().mkpath(folder);
+            return QString();
+        },
+        {{"This computer", "127.0.0.1"}}, nullptr); // On another network, Windows would ask about its firewall.
+    dialog.show();
+    EXPECT_TRUE(dialog.Address().isEmpty());
+    EXPECT_TRUE(published.isEmpty());
+    dialog.findChild<QPushButton*>("share")->click();
+    EXPECT_TRUE(dialog.Address().startsWith("http://")) << dialog.Address().toStdString();
+    EXPECT_FALSE(published.isEmpty());
+    dialog.close();
+    EXPECT_TRUE(dialog.Address().isEmpty());
+}
+
+TEST(Share, QrCodesHaveABorder) {
+    const QImage code = instructor::desktop::QrCode(QStringLiteral("http://192.168.1.20:50123/k7m2abcdefgh/"), 2);
+    ASSERT_FALSE(code.isNull());
+    EXPECT_EQ(code.width(), code.height());
+    EXPECT_EQ(code.pixelColor(7, 7), QColor(Qt::white));
+    EXPECT_EQ(code.pixelColor(8, 8), QColor(Qt::black)) << "The corner of the first large square";
 }
 
 TEST(StepSheet, ShowsTheModelAndGrowsWithTheText) {

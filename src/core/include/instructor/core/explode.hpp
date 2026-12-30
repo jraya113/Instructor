@@ -5,10 +5,10 @@
 #include <map>
 #include <string>
 
-namespace instructor::viewer {
+namespace instructor::core {
 
 /// How far each part moves, by its ID, so that all parts can be seen apart. The largest part stays.
 /// Made by the same code as the exploded views of Spark3D.
-[[nodiscard]] std::map<std::string, core::Vec3> FullyExploded(const core::Model& model);
+[[nodiscard]] std::map<std::string, Vec3> FullyExploded(const Model& model);
 
-} // namespace instructor::viewer
+} // namespace instructor::core

@@ -7,3 +7,4 @@ target_link_libraries(instructor_make_sample PRIVATE instructor_compile_options 
 
 add_executable(instructor_publish_project publish.cpp)
 target_link_libraries(instructor_publish_project PRIVATE instructor_compile_options instructor::publish)
+add_dependencies(instructor_publish_project instructor_browser_viewer)
