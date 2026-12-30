@@ -21,6 +21,7 @@ From its notes on 30 December 2026, not from a check of its code. Nothing speaks
 - **1 and 2:** The shapes were left out on purpose, to keep the files small and because the parts of an assembly hold their own. The mark for the versions of the parts is a must. Without it, an old shape could be shown.
 - **3 and 4:** Spark Vault compares files, so a document that did not change must be saved as exactly the same bytes. Unknown values have to be written back unchanged and in a fixed order. Make 4 before 3 or together with it.
 - **1 to 3:** They may raise the version of the file, and an older Spark3D then refuses it. So make them in one release.
+- **Accepted on 30 December 2026:** `shapes/shapes.json` gets version 3 for assemblies, unfolded sheet metal and molded parts. A presentation gets version 3 when a step has one of the new values, and stays at 2 otherwise. Molded parts belong to 2. That project says so before it merges if its code speaks against any of this.
 - **5:** It fits the refactoring that is planned there.
 
 ## 1. Finished shapes in assemblies
@@ -152,7 +153,7 @@ An **attachment**:
 
 ### The version
 
-`FILE_FORMAT.md` lets the version stay when an older program can leave out a new value. Here it cannot: it would lose warnings and media without a word when it saves. So the proposal is `version` 3 for a presentation in which a step has one of the new values, and 2 for all others. Older versions of Spark3D then refuse only the presentations that they would damage. The Spark3D project decides this. Instructor has to accept version 3 first, which is a small change.
+`FILE_FORMAT.md` lets the version stay when an older program can leave out a new value. Here it cannot: it would lose warnings and media without a word when it saves. So it is `version` 3 for a presentation in which a step has one of the new values, and 2 for all others. Older versions of Spark3D then refuse only the presentations that they would damage. The Spark3D project has accepted this. Instructor has to accept version 3 first, which is a small change.
 
 ## 4. Unknown values in presentations
 
