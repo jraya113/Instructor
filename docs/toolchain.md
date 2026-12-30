@@ -31,7 +31,7 @@ Ubuntu 24.04, for the Linux build in Phase 1:
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y nasm
+sudo apt-get install -y nasm libxrandr-dev
 git clone https://github.com/microsoft/vcpkg ~/vcpkg
 git -C ~/vcpkg checkout 2b79905aad2ce7189465c685f90636347f3ba767
 ~/vcpkg/bootstrap-vcpkg.sh -disableMetrics
