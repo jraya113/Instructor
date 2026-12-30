@@ -39,7 +39,7 @@ Shows instructions in a web browser on many kinds of devices, see `browser_viewe
 
 - **Publish:** Author writes a folder with the steps, pictures, videos, sounds and a light 3D model.
 - **On the shop network:** Author shares the folder, and a device opens it with an address or a QR code.
-- **Without a network:** the same folder opens from the disk on computers. iPads need an extra step.
+- **Without a network:** the same folder opens from the disk on Windows and Linux, also on tablets. Android tablets get one file with everything in it, which has to be tested first. iPads come later.
 - **Controls** for touch, for mouse and keyboard, and a layout for TV screens.
 
 ## Phase 3: voice, drawings and PDF

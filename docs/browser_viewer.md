@@ -7,13 +7,14 @@ Author stays the program that writes instructions, and Operator the app for tabl
 ## What it has to do
 
 - Show the steps with their text, tools, fasteners, notes, pictures, video, audio and the 3D model.
-- Run on the shop network most of the time, and sometimes without any network.
+- Run on the shop network most of the time, and sometimes without any network. Windows and Android tablets need that from the first version on. iPads can wait.
 - Work with touch on tablets, and with mouse and keyboard on a TV screen.
 
 ## How it works
 
 1. **Publish in browser form** in Author writes a folder: a page, the steps, the 3D model as light meshes, and the media files.
 2. The same folder is used in every way below. The page never loads anything from the internet.
+3. For Android tablets, Author can also write **one file** with the same content.
 
 | Entry | What it is |
 | --- | --- |
@@ -32,8 +33,8 @@ The data are in `.js` files and not in `.json` and `.glb` files for one reason: 
 | Any device on the shop network | The browser opens an address, for example from a QR code. Author's computer or any other computer shares the folders | That computer must be on |
 | Windows or Linux computer without a network, also one that is connected to a TV | Copy the folder, for example with a USB stick, and open `index.html` | None known |
 | Windows or Linux tablet without a network | The same, or the Operator app | None known |
-| Android tablet without a network | To be tested. Android can keep a page from the files beside it | One file with everything in it may be needed, which is only good for small instructions |
-| iPad or iPhone without a network | Its Files app shows only a preview of a page, without scripts. So the page has to be stored by the browser while there is a network | Needs a secure address, see below |
+| Android tablet without a network | Copy one file with everything in it, and open it in the browser | To be tested first. Android can keep a page from the files beside it, so the folder may not work. Long videos make the one file very large |
+| iPad or iPhone without a network (later) | Its Files app shows only a preview of a page, without scripts. So the page has to be stored by the browser while there is a network | Needs a secure address, see below |
 | The browser built into a TV, without a network | Not planned. Connect a small computer to the TV | |
 
 **Storing a page for later:** Browsers can keep a page and start it without a network (a "service worker"). They allow this only for `https` addresses with a certificate that the device trusts, and not for a plain `http` address on a shop network. So this needs a certificate from the company, or one that is installed on each device. It is an addition for iPads and not part of the first version.
@@ -113,11 +114,12 @@ The packed viewer comes from the build and not from the repository. Its tools (N
 
 ## Order of work
 
-1. `src/publish` with steps and media, and the viewer without 3D. Opens from a disk.
-2. 3D: meshes, showing the parts of each step, arrival of parts, controls.
-3. Sharing on the network, with code and QR code.
-4. TV layout, light version, and tests on real devices.
-5. Storing for use without a network on iPads, if it is needed.
+1. A small test page on a real Android tablet: as one file and as a folder, with a picture, a video and 3D. If neither works well, the Android app of Phase 9 has to come earlier, or the tablet needs a stored page like an iPad.
+2. `src/publish` with steps and media, as a folder and as one file, and the viewer without 3D. Opens from a disk.
+3. 3D: meshes, showing the parts of each step, arrival of parts, controls.
+4. Sharing on the network, with code and QR code.
+5. TV layout, light version, and tests on real devices.
+6. Later: storing for use without a network on iPads.
 
 ## Tests
 
