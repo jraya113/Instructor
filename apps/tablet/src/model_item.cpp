@@ -16,7 +16,7 @@ namespace {
 class ViewHolder : public vtkObject {
 public:
     static ViewHolder* New();
-    vtkTypeMacro(ViewHolder, vtkObject);
+    vtkTypeMacro(ViewHolder, vtkObject)
     viewer::ModelView view;
 };
 vtkStandardNewMacro(ViewHolder);
