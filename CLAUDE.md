@@ -63,6 +63,13 @@ When something in Spark3D gets in the way of compatibility, add it to `docs/spar
 
 ## Build and test
 
+**When to run it.** Full builds and test runs slow the work down, so the owner wants few of them:
+
+- Build and test after a larger addition is finished, such as a whole feature of the roadmap, not after every small change. Run Windows and Linux then.
+- Write the tests together with the code all the same, and read the changes through before the run.
+- After a failure, fix everything that the run showed before running again.
+- Commit code to `main` only after a run in which it passed. Changes to documents alone need no run.
+- Never report something as tested before the run that covers it.
 One script configures, builds and runs all tests:
 
 - Windows: `powershell -ExecutionPolicy Bypass -File scripts\build_and_test.ps1`
