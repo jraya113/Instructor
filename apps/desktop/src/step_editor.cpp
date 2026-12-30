@@ -1,8 +1,9 @@
 #include "step_editor.hpp"
 
+#include "media_list.hpp"
+
 #include <QComboBox>
 #include <QFormLayout>
-#include <QGroupBox>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLineEdit>
@@ -11,6 +12,7 @@
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QSpinBox>
+#include <QTabWidget>
 #include <QTableWidget>
 #include <QVBoxLayout>
 
@@ -43,9 +45,9 @@ QString CellText(const QTableWidget* table, int row, int column) {
     return item ? item->text() : QString();
 }
 
-/// A table with the buttons "Add" and "Remove" below it
-QGroupBox* MakeTableBox(const QString& title, QTableWidget* table, QPushButton* add, QPushButton* remove) {
-    auto* box = new QGroupBox(title);
+/// A table or list with the buttons "Add" and "Remove" below it
+QWidget* MakePage(QWidget* table, QPushButton* add, QPushButton* remove) {
+    auto* box = new QWidget();
     auto* rows = new QVBoxLayout(box);
     rows->addWidget(table);
     auto* buttons = new QHBoxLayout();
@@ -104,29 +106,28 @@ StepEditor::StepEditor(QWidget* parent) : QWidget(parent) {
     addParts_ = new QPushButton(tr("Add selected parts"), details_);
     addParts_->setObjectName(QStringLiteral("addParts"));
     auto* removeParts = new QPushButton(tr("Remove"), details_);
-    auto* partsBox = new QGroupBox(tr("Parts added in this step"), details_);
-    auto* partRows = new QVBoxLayout(partsBox);
-    partRows->addWidget(parts_);
-    auto* partButtons = new QHBoxLayout();
-    partButtons->addWidget(addParts_);
-    partButtons->addWidget(removeParts);
-    partButtons->addStretch();
-    partRows->addLayout(partButtons);
-    details->addWidget(partsBox, 1);
+    tabs_ = new QTabWidget(details_);
+    tabs_->addTab(MakePage(parts_, addParts_, removeParts), {});
 
     tools_ = MakeTable({tr("Tool"), tr("Setting"), tr("Count")}, 0, QStringLiteral("tools"));
     auto* addTool = new QPushButton(tr("Add tool"), details_);
     addTool->setObjectName(QStringLiteral("addTool"));
     auto* removeTool = new QPushButton(tr("Remove"), details_);
-    details->addWidget(MakeTableBox(tr("Tools"), tools_, addTool, removeTool), 1);
+    tabs_->addTab(MakePage(tools_, addTool, removeTool), {});
 
     notes_ = MakeTable({tr("Kind"), tr("Text")}, 1, QStringLiteral("notes"));
     auto* addNote = new QPushButton(tr("Add note"), details_);
     addNote->setObjectName(QStringLiteral("addNote"));
     auto* removeNote = new QPushButton(tr("Remove"), details_);
-    details->addWidget(MakeTableBox(tr("Warnings and checks"), notes_, addNote, removeNote), 1);
-    rows->addWidget(details_, 4);
+    tabs_->addTab(MakePage(notes_, addNote, removeNote), {});
 
+    media_ = new MediaList(details_);
+    tabs_->addTab(media_, {});
+    details->addWidget(tabs_, 2);
+    rows->addWidget(details_, 3);
+
+    connect(this, &StepEditor::edited, this, &StepEditor::UpdateTabNames);
+    connect(media_, &MediaList::edited, this, &StepEditor::edited);
     connect(add, &QPushButton::clicked, this, &StepEditor::AddStep);
     connect(removeStep_, &QPushButton::clicked, this, &StepEditor::RemoveStep);
     connect(moveUp_, &QPushButton::clicked, this, [this] { MoveStep(-1); });
@@ -228,7 +229,9 @@ void StepEditor::ShowCurrent() {
     for (const auto& note : shown.notes) {
         AddNoteRow(note);
     }
+    media_->Show(project_, Current());
     UpdateButtons();
+    UpdateTabNames();
 }
 
 void StepEditor::ShowParts(const core::Step& step) {
@@ -256,6 +259,7 @@ void StepEditor::AddStep() {
 void StepEditor::RemoveStep() {
     if (const auto position = CurrentStep()) {
         project_->RemoveStep(*position);
+        project_->RemoveUnusedMedia();
         FillSteps(static_cast<int>(*position));
         emit edited();
     }
@@ -349,6 +353,17 @@ void StepEditor::ReadNotes() {
                                CellText(notes_, row, 1).toStdString()});
     }
     emit edited();
+}
+
+void StepEditor::UpdateTabNames() {
+    const auto* step = Current();
+    const auto name = [](const QString& text, std::size_t count) {
+        return count == 0 ? text : QStringLiteral("%1 (%2)").arg(text).arg(count);
+    };
+    tabs_->setTabText(0, name(tr("Parts"), step ? step->parts.size() : 0));
+    tabs_->setTabText(1, name(tr("Tools"), step ? step->tools.size() : 0));
+    tabs_->setTabText(2, name(tr("Checks"), step ? step->notes.size() : 0));
+    tabs_->setTabText(3, name(tr("Pictures"), step ? step->attachments.size() : 0));
 }
 
 void StepEditor::UpdateButtons() {

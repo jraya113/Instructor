@@ -47,6 +47,18 @@ TEST(Project, AnAssemblyStandsForItsParts) {
     EXPECT_FALSE(IsInNode("Unit2/Post", "Unit"));
 }
 
+TEST(Project, MediaGetsSafeNamesOfItsOwn) {
+    Project project;
+    EXPECT_EQ(project.AddMedia("Seal 1.PNG", "a"), "Seal_1.PNG");
+    EXPECT_EQ(project.AddMedia("seal 1.png", "b"), "seal_1-2.png") << "Windows takes both names for the same";
+    EXPECT_EQ(project.AddMedia("other.png", "a"), "Seal_1.PNG") << "The same bytes";
+    EXPECT_EQ(project.AddMedia("/folder/x", "c"), "_folder_x");
+    EXPECT_EQ(project.AddMedia("...", "d"), "file");
+    project.AddStep(0).attachments = {{MediaKind::Picture, "seal_1-2.png", ""}};
+    project.RemoveUnusedMedia();
+    EXPECT_EQ(project.media, (std::map<std::string, std::string>{{"seal_1-2.png", "b"}}));
+}
+
 TEST(Project, StepsMoveAndKeepTheirIds) {
     Project project;
     for (int i = 0; i < 4; ++i) {

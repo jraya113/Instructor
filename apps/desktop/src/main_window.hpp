@@ -54,6 +54,7 @@ private:
     bool TrySave(const QString& path); // Says what went wrong
     /// Asks what to do with changes that are not saved. False when the user wants to stay.
     bool MayDiscard();
+    void SavePicture();
     void SetEdited(bool edited);
     void SelectionChanged();
     void UpdateShownParts();
@@ -66,6 +67,7 @@ private:
     QAction* open_ = nullptr;
     QAction* save_ = nullptr;
     QAction* saveAs_ = nullptr;
+    QAction* picture_ = nullptr;
     QAction* hide_ = nullptr;
     QAction* followSteps_ = nullptr; // Shows the model as it is in the current step
     core::Project project_;

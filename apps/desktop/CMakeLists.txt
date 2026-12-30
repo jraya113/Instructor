@@ -2,6 +2,8 @@
 qt_add_library(instructor_desktop_ui STATIC
     src/main_window.cpp
     src/main_window.hpp
+    src/media_list.cpp
+    src/media_list.hpp
     src/model_tree.cpp
     src/model_tree.hpp
     src/step_editor.cpp

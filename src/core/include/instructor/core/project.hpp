@@ -6,6 +6,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace instructor::core {
@@ -69,6 +70,12 @@ struct Project {
     /// Moves a step to another place. Nothing happens when one of them does not exist.
     void MoveStep(std::size_t from, std::size_t to);
     void RemoveStep(std::size_t position);
+
+    /// Keeps the bytes of a file, and gives the name to use in Attachment::media. The name is `wanted` as far
+    /// as that is free and safe. The same bytes are kept only once.
+    std::string AddMedia(std::string_view wanted, std::string bytes);
+    /// Drops the files that no step uses.
+    void RemoveUnusedMedia();
 
     /// The IDs of the parts that are not there yet in the step at `position`, because a later step adds
     /// them. Parts that no step adds are there from the start.

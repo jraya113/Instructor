@@ -1,7 +1,9 @@
 #include "player.hpp"
 
 #include "instructor/cad/open_model.hpp"
+#include "media_images.hpp"
 
+#include <QQmlEngine>
 #include <QVariantMap>
 #include <QtConcurrentRun>
 
@@ -79,6 +81,14 @@ void Player::GoTo(std::size_t position) {
 void Player::ShowProject(core::Project project) {
     project_ = std::make_shared<const core::Project>(std::move(project));
     position_ = 0;
+    ++projectNumber_;
+    if (auto* engine = qmlEngine(this); engine && !images_) {
+        images_ = new MediaImages();
+        engine->addImageProvider(QString::fromLatin1(MediaImages::kName), images_);
+    }
+    if (images_) {
+        images_->SetProject(project_);
+    }
     SetProblem({});
     emit projectChanged();
     emit stepChanged();
@@ -130,6 +140,20 @@ QVariantList Player::Notes() const {
     if (const auto* step = Current()) {
         for (const auto& note : step->notes) {
             all << QVariantMap{{QStringLiteral("kind"), NameOf(note.kind)}, {QStringLiteral("text"), QString::fromStdString(note.text)}};
+        }
+    }
+    return all;
+}
+
+QVariantList Player::Pictures() const {
+    QVariantList all;
+    if (const auto* step = Current()) {
+        for (const auto& each : step->attachments) {
+            if (each.kind == core::MediaKind::Picture && project_->media.contains(each.media)) {
+                const auto name = QString::fromUtf8(QUrl::toPercentEncoding(QString::fromStdString(each.media)));
+                const auto source = QStringLiteral("image://%1/%2/%3").arg(QLatin1String(MediaImages::kName)).arg(projectNumber_).arg(name);
+                all << QVariantMap{{QStringLiteral("source"), source}, {QStringLiteral("caption"), QString::fromStdString(each.caption)}};
+            }
         }
     }
     return all;

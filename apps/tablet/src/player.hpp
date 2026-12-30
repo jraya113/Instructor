@@ -16,6 +16,8 @@
 
 namespace instructor::tablet {
 
+class MediaImages;
+
 /// Goes through the steps of a work instruction. The screens show its properties and call its functions.
 class Player : public QObject {
     Q_OBJECT
@@ -30,6 +32,7 @@ class Player : public QObject {
     Q_PROPERTY(QString text READ Text NOTIFY stepChanged)
     Q_PROPERTY(QVariantList tools READ Tools NOTIFY stepChanged)
     Q_PROPERTY(QVariantList notes READ Notes NOTIFY stepChanged)
+    Q_PROPERTY(QVariantList pictures READ Pictures NOTIFY stepChanged)
     Q_PROPERTY(bool hasWarning READ HasWarning NOTIFY stepChanged)
 
 public:
@@ -53,6 +56,7 @@ public:
     [[nodiscard]] QString Text() const;
     [[nodiscard]] QVariantList Tools() const; // Each with name, setting and count
     [[nodiscard]] QVariantList Notes() const; // Each with kind and text
+    [[nodiscard]] QVariantList Pictures() const; // Each with source and caption
     [[nodiscard]] bool HasWarning() const;    // Or a caution
 
     /// Null without a project. It stays as it is while someone holds it.
@@ -73,6 +77,8 @@ private:
 
     std::shared_ptr<const core::Project> project_;
     std::size_t position_ = 0;
+    int projectNumber_ = 0;         // Counts the projects that were opened
+    MediaImages* images_ = nullptr; // Belongs to the QML engine. Null without one, as in tests
     QString problem_;
     QFutureWatcher<core::Result<core::Project>> reading_;
 };

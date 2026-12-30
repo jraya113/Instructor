@@ -1,10 +1,32 @@
 #include "instructor/core/project.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <iterator>
 #include <utility>
 
 namespace instructor::core {
+
+namespace {
+
+std::string Lower(std::string_view text) {
+    std::string lower(text);
+    std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return lower;
+}
+
+/// Only letters, digits and a few signs that every system allows in file names. Others become "_".
+std::string SafeName(std::string_view wanted) {
+    std::string name;
+    for (const char c : wanted) {
+        const bool isFine = std::isalnum(static_cast<unsigned char>(c)) != 0 || c == '-' || c == '_' || c == '.';
+        name += isFine ? c : '_';
+    }
+    const auto start = name.find_first_not_of('.');
+    return start == std::string::npos ? "file" : name.substr(start);
+}
+
+} // namespace
 
 Step& Project::AddStep(std::size_t position) {
     Step step;
@@ -31,6 +53,36 @@ void Project::RemoveStep(std::size_t position) {
     if (position < steps.size()) {
         steps.erase(steps.begin() + static_cast<std::ptrdiff_t>(position));
     }
+}
+
+std::string Project::AddMedia(std::string_view wanted, std::string bytes) {
+    for (const auto& [name, known] : media) {
+        if (known == bytes) {
+            return name;
+        }
+    }
+    const std::string safe = SafeName(wanted);
+    const auto dot = std::min(safe.rfind('.'), safe.size());
+    // Windows takes names that differ only in capital letters for the same.
+    const auto isTaken = [this](const std::string& name) {
+        return std::any_of(media.begin(), media.end(), [lower = Lower(name)](const auto& entry) { return Lower(entry.first) == lower; });
+    };
+    std::string name = safe;
+    for (int number = 2; isTaken(name); ++number) {
+        name = safe.substr(0, dot) + "-" + std::to_string(number) + safe.substr(dot);
+    }
+    media.emplace(name, std::move(bytes));
+    return name;
+}
+
+void Project::RemoveUnusedMedia() {
+    std::set<std::string> used;
+    for (const auto& step : steps) {
+        for (const auto& attachment : step.attachments) {
+            used.insert(attachment.media);
+        }
+    }
+    std::erase_if(media, [&used](const auto& entry) { return !used.contains(entry.first); });
 }
 
 std::set<std::string> Project::PartsStillMissing(std::size_t position) const {

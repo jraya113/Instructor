@@ -6,6 +6,8 @@ qt_add_qml_module(instructor_tablet_ui
     URI Instructor.Tablet
     VERSION 1.0
     SOURCES
+        src/media_images.cpp
+        src/media_images.hpp
         src/model_item.cpp
         src/model_item.hpp
         src/player.cpp
@@ -16,6 +18,7 @@ qt_add_qml_module(instructor_tablet_ui
         qml/Main.qml
         qml/Panel.qml
         qml/PanelButton.qml
+        qml/PictureView.qml
         qml/StepBar.qml
         qml/StepButton.qml
         qml/Theme.qml
@@ -33,6 +36,9 @@ target_link_libraries(instructor_tablet_ui
         instructor::cad
         Qt6::Concurrent
 )
+
+# Qt turns the .qml files into C++. The optimizer finds unreachable code there, in Qt's own headers.
+target_compile_options(instructor_tablet_ui PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/wd4702>)
 
 qt_add_executable(instructor_tablet src/main.cpp)
 set_target_properties(instructor_tablet PROPERTIES

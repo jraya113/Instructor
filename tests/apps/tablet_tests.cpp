@@ -1,9 +1,12 @@
+#include "media_images.hpp"
 #include "player.hpp"
 #include "test_files.hpp"
 
 #include "instructor/core/project_file.hpp"
 
+#include <QBuffer>
 #include <QCoreApplication>
+#include <QImage>
 #include <QSignalSpy>
 #include <QUrl>
 
@@ -53,6 +56,29 @@ TEST(Player, GoesThroughTheStepsAndStopsAtBothEnds) {
     EXPECT_TRUE(player.MissingParts().empty());
     EXPECT_EQ(player.Tools().at(0).toMap().value("setting"), "25 Nm");
     EXPECT_EQ(player.Notes().at(0).toMap().value("kind"), "warning");
+}
+
+TEST(Player, GivesThePicturesOfItsProject) {
+    QImage red(40, 30, QImage::Format_RGB888);
+    red.fill(Qt::red);
+    QByteArray bytes;
+    QBuffer buffer(&bytes);
+    buffer.open(QIODevice::WriteOnly);
+    ASSERT_TRUE(red.save(&buffer, "PNG"));
+    auto project = TwoSteps();
+    const auto media = project.AddMedia("red.png", bytes.toStdString());
+    project.steps[0].attachments = {{instructor::core::MediaKind::Picture, media, "Red"}, {instructor::core::MediaKind::Picture, "gone.png", ""}};
+
+    Player player;
+    player.ShowProject(project);
+    ASSERT_EQ(player.Pictures().size(), 1) << "A picture without its file is left out";
+    const auto source = player.Pictures().at(0).toMap().value("source").toString();
+    instructor::tablet::MediaImages images;
+    images.SetProject(player.Project());
+    const auto id = source.mid(QStringLiteral("image://media/").size());
+    EXPECT_EQ(images.requestImage(id, nullptr, {}).size(), QSize(40, 30));
+    EXPECT_EQ(images.requestImage(id, nullptr, {20, 0}).size(), QSize(20, 15));
+    EXPECT_TRUE(images.requestImage("1/none.png", nullptr, {}).isNull());
 }
 
 TEST(Player, OpensASavedProject) {

@@ -2,6 +2,7 @@
 
 #include "instructor/viewer/model_view.hpp"
 
+#include <QImage>
 #include <QPoint>
 #include <QString>
 #include <QVTKOpenGLNativeWidget.h>
@@ -18,6 +19,8 @@ public:
     [[nodiscard]] viewer::ModelView& View() { return view_; }
     /// Draws again. Call it after each change to the view.
     void Redraw();
+    /// What the view shows now, in the pixels of the screen.
+    [[nodiscard]] QImage Picture();
 
 signals:
     /// Empty for a click beside the model.

@@ -25,6 +25,8 @@ Window {
     ModelItem {
         id: model
         anchors { left: parent.left; right: parent.right; top: parent.top; bottom: steps.top; bottomMargin: Theme.gap }
+        // An open panel must not cover the model.
+        anchors.rightMargin: panelButtons.visible && window.openPanel !== "" && window.width > 900 ? 380 + 2 * Theme.gap : 0
         visible: player.hasProject
         player: player
     }
@@ -92,6 +94,8 @@ Window {
         visible: panelButtons.visible && window.openPanel === "instruction"
         text: player.text
         notes: player.notes
+        pictures: player.pictures
+        onPictureTapped: (picture) => pictureView.picture = picture
     }
 
     StepBar {
@@ -102,6 +106,11 @@ Window {
         count: player.count
         onPrevious: player.previous()
         onNext: player.next()
+    }
+
+    PictureView {
+        id: pictureView
+        anchors.fill: parent
     }
 
     FileDialog {

@@ -17,6 +17,7 @@ A project is a ZIP file, so any ZIP program can look inside. It holds everything
   - A tool has a `name`, a `setting` such as `25 Nm`, and a `count`.
   - A note has a `text` and a `kind`: `info`, `caution`, `warning` or `check`.
   - An attachment has a `kind` (`picture`, `video`, `audio` or `drawing`), a `caption`, and the name of its file in `media`.
+- The name of a file in `media` has only letters, digits, `-`, `_` and `.`. No two differ only in capital letters.
 - `nextStep` is the number for the ID of the next new step.
 
 The ID of a node is the name of its body for models from Spark3D, such as `body_3`, and the path of names for others, such as `Pump/Shaft`.

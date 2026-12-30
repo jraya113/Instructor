@@ -24,6 +24,11 @@ void ViewWidget::Redraw() {
     renderWindow()->Render();
 }
 
+QImage ViewWidget::Picture() {
+    Redraw();
+    return grabFramebuffer().convertToFormat(QImage::Format_RGB888); // Without the transparency of the frame
+}
+
 void ViewWidget::mousePressEvent(QMouseEvent* event) {
     pressedAt_ = event->position().toPoint();
     QVTKOpenGLNativeWidget::mousePressEvent(event);

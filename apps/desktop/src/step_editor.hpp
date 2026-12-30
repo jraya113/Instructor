@@ -13,10 +13,13 @@ class QListWidget;
 class QPlainTextEdit;
 class QPushButton;
 class QTableWidget;
+class QTabWidget;
 
 namespace instructor::desktop {
 
-/// Edits the steps of a project: their order, texts, parts, tools and notes.
+class MediaList;
+
+/// Edits the steps of a project: their order, texts, parts, tools, notes and pictures.
 class StepEditor final : public QWidget {
     Q_OBJECT
 
@@ -27,6 +30,7 @@ public:
     void SetProject(core::Project* project);
     /// The parts that "Add selected parts" takes.
     void SetSelectedParts(const std::set<std::string>& ids);
+    [[nodiscard]] MediaList& Media() { return *media_; }
     /// The place of the step that is shown. Empty when there are no steps.
     [[nodiscard]] std::optional<std::size_t> CurrentStep() const;
 
@@ -49,6 +53,7 @@ private:
     void AddToolRow(const core::Tool& tool);
     void AddNoteRow(const core::Note& note);
     void UpdateButtons();
+    void UpdateTabNames(); // They say how much is in them
 
     core::Project* project_ = nullptr;
     std::set<std::string> selected_;
@@ -57,6 +62,8 @@ private:
     QLineEdit* title_ = nullptr;
     QPlainTextEdit* text_ = nullptr;
     QListWidget* parts_ = nullptr;
+    QTabWidget* tabs_ = nullptr;
+    MediaList* media_ = nullptr;
     QTableWidget* tools_ = nullptr;
     QTableWidget* notes_ = nullptr;
     QPushButton* removeStep_ = nullptr;

@@ -5,6 +5,8 @@ Panel {
     id: panel
     property string text: ""
     property var notes: []
+    property var pictures: []
+    signal pictureTapped(var picture)
     title: qsTr("Instruction")
 
     Repeater {
@@ -37,5 +39,33 @@ Panel {
         text: panel.text ? panel.text : qsTr("This step has no text.")
         color: panel.text ? Theme.ink : Theme.quiet
         font.pixelSize: 18
+    }
+    Repeater {
+        model: panel.pictures
+        Column {
+            id: entry
+            required property var modelData
+            width: parent.width
+            spacing: 4
+            Image {
+                width: parent.width
+                source: entry.modelData.source
+                sourceSize.width: 800
+                fillMode: Image.PreserveAspectFit
+                asynchronous: true
+                Accessible.role: Accessible.Button
+                Accessible.name: entry.modelData.caption ? entry.modelData.caption : qsTr("Picture")
+                TapHandler { onTapped: panel.pictureTapped(entry.modelData) }
+            }
+            Text {
+                width: parent.width
+                visible: text.length > 0
+                wrapMode: Text.Wrap
+                textFormat: Text.PlainText
+                text: entry.modelData.caption
+                color: Theme.quiet
+                font.pixelSize: 16
+            }
+        }
     }
 }

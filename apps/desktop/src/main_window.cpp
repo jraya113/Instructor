@@ -2,6 +2,7 @@
 
 #include "instructor/cad/open_model.hpp"
 #include "instructor/core/project_file.hpp"
+#include "media_list.hpp"
 #include "model_tree.hpp"
 #include "step_editor.hpp"
 #include "view_widget.hpp"
@@ -110,6 +111,7 @@ void MainWindow::MakePanels() {
     steps->setObjectName(QStringLiteral("stepsPanel"));
     steps_ = new StepEditor(steps);
     steps_->setEnabled(false);
+    steps_->Media().SetPictureSource([this] { return view_->Picture(); });
     steps->setWidget(steps_);
     addDockWidget(Qt::RightDockWidgetArea, steps);
     resizeDocks({parts, steps}, {280, 380}, Qt::Horizontal);
@@ -143,10 +145,14 @@ void MainWindow::MakeActions() {
     followSteps_->setObjectName(QStringLiteral("followSteps"));
     followSteps_->setCheckable(true);
     followSteps_->setToolTip(tr("Hides the parts that later steps add"));
+    picture_ = make(tr("Save &picture of the view..."), {}, [this] { SavePicture(); });
+    picture_->setEnabled(false);
     auto* quit = make(tr("&Quit"), QKeySequence::Quit, [this] { close(); });
 
     auto* file = menuBar()->addMenu(tr("&File"));
     file->addActions({open_, save_, saveAs_});
+    file->addSeparator();
+    file->addAction(picture_);
     file->addSeparator();
     file->addAction(quit);
     menuBar()->addMenu(tr("&View"))->addActions({hide_, showAll, fit, followSteps_});
@@ -211,6 +217,7 @@ void MainWindow::ShowProject(core::Project project, const QString& file) {
     explosion_->setEnabled(parts > 1);
     save_->setEnabled(true);
     saveAs_->setEnabled(true);
+    picture_->setEnabled(true);
     SelectionChanged();
     UpdateShownParts();
     setWindowTitle(tr("%1[*] - Instructor").arg(QString::fromStdString(project_.title)));
@@ -273,6 +280,16 @@ bool MainWindow::SaveAs() {
         path += ProjectEnding();
     }
     return TrySave(path);
+}
+
+void MainWindow::SavePicture() {
+    const QSettings settings;
+    const QImage picture = view_->Picture();
+    const QString suggested = settings.value(kFolderSetting).toString() + QLatin1Char('/') + QString::fromStdString(project_.title) + QStringLiteral(".png");
+    const QString path = QFileDialog::getSaveFileName(this, tr("Save picture"), suggested, tr("PNG picture (*.png);;JPEG picture (*.jpg *.jpeg)"));
+    if (!path.isEmpty() && !picture.save(path)) {
+        QMessageBox::warning(this, tr("Not saved"), tr("The picture cannot be saved there."));
+    }
 }
 
 bool MainWindow::MayDiscard() {
