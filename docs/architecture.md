@@ -37,6 +37,10 @@ graph TD
 - **Projects contain the model**, so the tablet needs only one file. See `project_file.md`.
 - **3D on the tablet:** VTK may be touched only on the thread that draws. `ModelItem::Change` sends each change there. Qt Quick must draw with OpenGL, which `main.cpp` sets before the app starts.
 
+## Planned: the browser viewer
+
+`src/publish` will turn a project into a folder for browsers, `src/share` will share it on the shop network, and `apps/browser` will be the page. `browser_viewer.md` has the design and its reasons.
+
 ## Decisions
 
 | Decision | Why |

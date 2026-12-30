@@ -6,6 +6,7 @@ Each phase ends with a working version, passing tests and a commit.
 | --- | --- | --- | --- |
 | Desktop app | Yes | Yes | No |
 | Tablet app | Yes | Yes | Later, in Phase 9 |
+| Browser viewer, from Phase 2b | Yes | Yes | Yes |
 
 ## Phase 1: foundation
 
@@ -27,6 +28,15 @@ Each phase ends with a working version, passing tests and a commit.
 - **Pictures:** import into a step or pop-up, and export of the 3D view and of a step.
 - **Video clips:** import into a step, play, and export again.
 - **Audio:** record with the microphone in a step, play, import, and export as WAV.
+
+## Phase 2b: browser viewer
+
+Shows instructions in a web browser on many kinds of devices, see `browser_viewer.md`. It comes right after Phase 2.
+
+- **Publish:** Author writes a folder with the steps, pictures, videos, sounds and a light 3D model.
+- **On the shop network:** Author shares the folder, and a device opens it with an address or a QR code.
+- **Without a network:** the same folder opens from the disk on computers. iPads need an extra step.
+- **Controls** for touch, for mouse and keyboard, and a layout for TV screens.
 
 ## Phase 3: voice, drawings and PDF
 

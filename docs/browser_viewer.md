@@ -1,0 +1,128 @@
+# Browser viewer
+
+A small viewer that shows a work instruction in a web browser, so that nothing has to be installed on the device. This is the design. Nothing of it is built yet.
+
+Author stays the program that writes instructions, and Operator the app for tablets. The browser viewer only shows.
+
+## What it has to do
+
+- Show the steps with their text, tools, fasteners, notes, pictures, video, audio and the 3D model.
+- Run on the shop network most of the time, and sometimes without any network.
+- Work with touch on tablets, and with mouse and keyboard on a TV screen.
+
+## How it works
+
+1. **Publish in browser form** in Author writes a folder: a page, the steps, the 3D model as light meshes, and the media files.
+2. The same folder is used in every way below. The page never loads anything from the internet.
+
+| Entry | What it is |
+| --- | --- |
+| `index.html` | The page. This is the file to open |
+| `viewer.js`, `viewer.css` | The viewer itself, the same for every instruction |
+| `instruction.js` | Steps, names of parts and colors, with a format version |
+| `model.js` | The meshes, as compressed glTF |
+| `media/` | Pictures, videos and sounds, and one picture of the 3D view for each step |
+
+The data are in `.js` files and not in `.json` and `.glb` files for one reason: a page that was opened from a disk may not read other files, but it may load scripts, pictures and videos. For the same reason the viewer is one ordinary script and not a JavaScript module.
+
+## With and without a network
+
+| Where | How it gets there | Limits |
+| --- | --- | --- |
+| Any device on the shop network | The browser opens an address, for example from a QR code. Author's computer or any other computer shares the folders | That computer must be on |
+| Windows or Linux computer without a network, also one that is connected to a TV | Copy the folder, for example with a USB stick, and open `index.html` | None known |
+| Windows or Linux tablet without a network | The same, or the Operator app | None known |
+| Android tablet without a network | To be tested. Android can keep a page from the files beside it | One file with everything in it may be needed, which is only good for small instructions |
+| iPad or iPhone without a network | Its Files app shows only a preview of a page, without scripts. So the page has to be stored by the browser while there is a network | Needs a secure address, see below |
+| The browser built into a TV, without a network | Not planned. Connect a small computer to the TV | |
+
+**Storing a page for later:** Browsers can keep a page and start it without a network (a "service worker"). They allow this only for `https` addresses with a certificate that the device trusts, and not for a plain `http` address on a shop network. So this needs a certificate from the company, or one that is installed on each device. It is an addition for iPads and not part of the first version.
+
+"Without internet" is not "without a network". If only the internet is missing, the first row works as it is. A small computer with its own Wi-Fi router is such a network.
+
+## Controls
+
+| Action | Touch | Mouse | Keyboard, and TV remotes that act as one |
+| --- | --- | --- | --- |
+| Next and previous step | Large buttons, swipe on the text | Buttons | Right and Left, Page Down and Page Up |
+| Turn the model | One finger | Left button | `R`, then the arrow keys, `Esc` to end |
+| Move the model | Two fingers | Right button | Shift and arrow keys |
+| Zoom | Pinch | Wheel | `+` and `-` |
+| Whole model | Button, double tap | Button, double click | `Home` |
+| Play the step, or a clip | Button | Button | Space |
+| Confirm a check | Tap | Click | `Tab`, `Enter` |
+| Full screen | Button | Button | `F` |
+
+- Touch and mouse are always both on, because some screens have both.
+- All controls can be reached with the keyboard, and the chosen one has a clear border.
+- A layout for TVs has larger text that can be read from a distance. It is chosen by a button, since a page cannot reliably tell that it is on a TV.
+
+## 3D
+
+**three.js draws the model.** It is small, draws with WebGL, and can hide, color and move each part, which the steps need.
+
+| Choice | License | Why not |
+| --- | --- | --- |
+| **three.js** | MIT | Chosen |
+| VTK.js | BSD-3-Clause | Made for scientific data, and larger. It shares no code with the VTK in our apps |
+| Babylon.js | Apache-2.0 | Good, but a complete game engine with much that is not needed |
+| `<model-viewer>` | Apache-2.0 | Shows a model as a whole. Steps need each part |
+| Operator, compiled for browsers | Our libraries | A very large download, and it does not start from a disk |
+
+**Without 3D:** Author also makes a picture of each step. The viewer shows it when a device has no WebGL 2 or runs out of memory. TV browsers are the reason: the makers name their browser versions, but there are reports of newer sets where 3D fails.
+
+### Large models
+
+1. Author makes the meshes from the exact shapes, coarser than for its own screen. The deviation follows the size of the part.
+2. A part that is there many times, like a screw, is stored once.
+3. When the model is still over its limit, meshoptimizer takes triangles away, first from parts that are small on the screen. Edges that give a part its outline stay.
+4. The meshes are compressed with the same library, and unpacked in the browser.
+
+The first limit is 1 million triangles, and 300,000 for a "light" version for TVs and older tablets. Both numbers are estimates. They have to be measured on real devices before they are final. Author says what it left out.
+
+**No CAD data leave Author:** the folder has meshes and names of parts, but no exact shapes and no features.
+
+## Video and audio
+
+Browsers do not play everything that Author imports. MP4 with H.264 and AAC works nearly everywhere, but MKV, AVI and WMV mostly do not. Until Author can convert videos in Phase 4, publishing says which clips a browser may not play. Pictures (PNG, JPEG) and sounds (WAV, MP3) work as they are.
+
+Large videos are separate files, so the browser reads only the part that it plays. The server has to support that ("range requests").
+
+## Sharing only on the shop network
+
+- **Off until someone turns it on**, and the window shows that it is on, with the address and the QR code.
+- **Private addresses only:** the server listens on the network that the user picks, and refuses requests from outside of it. It opens nothing in the router, and uses no cloud service.
+- **Windows firewall:** a rule for private networks only. Windows asks the user for it.
+- **An access code** for each server. It is in the QR code, so that scanning is enough. It can be turned off.
+- **Read only:** the server gives out only published folders, has no list of them without the code, and takes no uploads.
+- **The page itself may not contact other addresses.** A content security policy in the page makes the browser enforce it.
+- **What this does not do:** with a plain `http` address, someone on the same network who records its traffic can read the instructions and the code. Whoever needs more puts the folder on the company's own `https` server, which works without changes.
+
+The server is `cpp-httplib` (MIT). Qt's own web server is not possible, because it is only available under the GPL or a commercial license.
+
+## Parts of the program
+
+| Part | What it does |
+| --- | --- |
+| `src/publish` | Project to folder. No Qt, like all of `src/` |
+| `src/share` | The server. No Qt |
+| `apps/browser` | The viewer in TypeScript, packed into one script by esbuild |
+| Author | "Publish" and "Share on the network" |
+
+The packed viewer comes from the build and not from the repository. Its tools (Node.js, TypeScript, esbuild) are only needed to build it, and their versions are pinned.
+
+## Order of work
+
+1. `src/publish` with steps and media, and the viewer without 3D. Opens from a disk.
+2. 3D: meshes, showing the parts of each step, arrival of parts, controls.
+3. Sharing on the network, with code and QR code.
+4. TV layout, light version, and tests on real devices.
+5. Storing for use without a network on iPads, if it is needed.
+
+## Tests
+
+- GoogleTest for publishing, the triangle limits and the server: wrong code, addresses outside of the folder, requests from outside of the network, parts of a video.
+- Playwright (Apache-2.0) runs the viewer on this project's computer in Chromium, Firefox and WebKit, from a disk and from the server, with touch, mouse and keyboard.
+- By hand on real devices: an iPad, an Android tablet and a TV.
+
+To be tested early, because it could change the design: opening the folder on Android, 3D in TV browsers, and whether browsers ask for permission when a page from the shop network loads its own files.

@@ -34,6 +34,16 @@ The modules `package`, `kernel`, `io`, `process` and `assembly` of Spark3D itsel
 | Assimp | 6.0.6 | BSD-3-Clause and similar | FBX import | Only for FBX there |
 | Qt PDF | With Qt 6.12.0 | LGPL-3.0 | Showing PDF drawings page by page | No |
 
+Planned for the browser viewer (Phase 2b), not used yet. Checked in December 2026. Spark3D needs none of them:
+
+| Software | Version | License | Used for |
+| --- | --- | --- | --- |
+| three.js | r188 | MIT | 3D in the browser |
+| meshoptimizer | 1.3 | MIT | Smaller meshes |
+| cpp-httplib | 0.69.0 | MIT | Sharing on the shop network |
+| TypeScript, esbuild | 7.1.2, 0.28.2 | Apache-2.0, MIT | Build only |
+| Playwright | 1.66.1 | Apache-2.0 | Tests only |
+
 ## Rules for these
 
 - LGPL libraries are linked dynamically, and their license texts come with the app.
