@@ -1,0 +1,46 @@
+cmake_minimum_required(VERSION 3.28)
+
+project(
+    Instructor
+    VERSION 0.1.0
+    DESCRIPTION "Work instructions for assembly, made from 3D models"
+    LANGUAGES C CXX
+)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+
+# Every target of this project links this one. Warnings are errors.
+add_library(instructor_compile_options INTERFACE)
+if(MSVC)
+    target_compile_options(instructor_compile_options INTERFACE /W4 /WX /permissive- /utf-8 /Zc:__cplusplus /external:W0)
+    target_compile_definitions(instructor_compile_options INTERFACE NOMINMAX WIN32_LEAN_AND_MEAN)
+else()
+    target_compile_options(instructor_compile_options INTERFACE -Wall -Wextra -Wpedantic -Werror)
+endif()
+
+find_package(OpenCASCADE CONFIG REQUIRED)
+find_package(VTK CONFIG REQUIRED COMPONENTS
+    CommonCore CommonDataModel GUISupportQt GUISupportQtQuick InteractionStyle RenderingCore RenderingOpenGL2)
+find_package(Qt6 REQUIRED COMPONENTS Core Concurrent Gui Widgets OpenGLWidgets Svg Qml Quick QuickControls2)
+find_package(nlohmann_json CONFIG REQUIRED)
+find_package(ZLIB REQUIRED)
+find_package(GTest CONFIG REQUIRED)
+
+qt_standard_project_setup()
+
+include(cmake/QtInBuildFolder.cmake)
+
+enable_testing()
+
+add_subdirectory(third_party/spark3d)
+add_subdirectory(src/core)
+add_subdirectory(src/spark)
+add_subdirectory(src/cad)
+add_subdirectory(src/viewer)
+add_subdirectory(apps/desktop)
+add_subdirectory(apps/tablet)
+add_subdirectory(tests)

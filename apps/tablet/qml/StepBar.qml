@@ -1,0 +1,57 @@
+import QtQuick
+
+// The bar at the bottom: which step is shown, and the way to the next one.
+Rectangle {
+    id: bar
+    property string title: ""
+    property int step: 0 // Counted from 1. 0 when there are no steps
+    property int count: 0
+    signal previous()
+    signal next()
+
+    height: Theme.largeTouch + 2 * Theme.gap
+    radius: Theme.radius
+    color: Theme.panel
+    border.color: Theme.line
+
+    StepButton {
+        id: previousButton
+        objectName: "previousButton"
+        anchors { left: parent.left; leftMargin: Theme.gap; verticalCenter: parent.verticalCenter }
+        text: qsTr("Previous")
+        enabled: bar.step > 1
+        onClicked: bar.previous()
+    }
+    Column {
+        anchors {
+            left: previousButton.right; right: nextButton.left; margins: Theme.gap
+            verticalCenter: parent.verticalCenter
+        }
+        Text {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            textFormat: Text.PlainText
+            text: bar.count > 0 ? bar.title : qsTr("No steps yet")
+            color: Theme.ink
+            font.pixelSize: 22
+            font.weight: Font.DemiBold
+        }
+        Text {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            visible: bar.count > 0
+            text: qsTr("Step %1 of %2").arg(bar.step).arg(bar.count)
+            color: Theme.quiet
+            font.pixelSize: 16
+        }
+    }
+    StepButton {
+        id: nextButton
+        objectName: "nextButton"
+        anchors { right: parent.right; rightMargin: Theme.gap; verticalCenter: parent.verticalCenter }
+        text: qsTr("Next")
+        enabled: bar.step < bar.count
+        onClicked: bar.next()
+    }
+}

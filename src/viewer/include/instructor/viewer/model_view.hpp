@@ -1,0 +1,60 @@
+#pragma once
+
+#include "instructor/core/model.hpp"
+
+#include <vtkSmartPointer.h>
+
+#include <map>
+#include <set>
+#include <string>
+
+class vtkActor;
+class vtkRenderer;
+
+namespace instructor::viewer {
+
+/// Draws a model with VTK. It knows no window: both apps put its renderer into theirs, and draw again
+/// after a change.
+class ModelView {
+public:
+    ModelView();
+    ~ModelView();
+    ModelView(const ModelView&) = delete;
+    ModelView& operator=(const ModelView&) = delete;
+
+    [[nodiscard]] vtkRenderer* Renderer() const { return renderer_; }
+
+    /// Shows this model in place of the one before, whole and seen from the front, right and top.
+    void SetModel(const core::Model& model);
+
+    /// IDs here can name an assembly, which stands for all parts in it.
+    void SetHidden(const std::string& id, bool hidden);
+    void ShowAll();
+    [[nodiscard]] bool IsHidden(const std::string& partId) const;
+
+    /// Highlights these parts and no others. Empty clears the selection.
+    void Select(const std::set<std::string>& ids);
+
+    /// 0 has all parts in their places, and 1 has them fully apart.
+    void SetExplosion(double amount);
+    [[nodiscard]] double Explosion() const { return explosion_; }
+
+    /// The part at this place of the window, counted in pixels from its lower left corner. Empty beside the model.
+    [[nodiscard]] std::string PartAt(double x, double y) const;
+
+    /// Moves the camera so that all that is shown fits, without turning it.
+    void Fit();
+
+private:
+    struct Part {
+        vtkSmartPointer<vtkActor> actor;
+        core::Color color;
+        core::Vec3 move{}; // When fully apart
+    };
+
+    vtkSmartPointer<vtkRenderer> renderer_;
+    std::map<std::string, Part> parts_;
+    double explosion_ = 0.0;
+};
+
+} // namespace instructor::viewer

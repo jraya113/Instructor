@@ -1,0 +1,67 @@
+#include "instructor/core/model.hpp"
+
+#include <algorithm>
+#include <set>
+
+namespace instructor::core {
+
+namespace {
+
+void Visit(const std::vector<Node>& nodes, const std::function<void(const Node&)>& visit) {
+    for (const auto& node : nodes) {
+        visit(node);
+        Visit(node.children, visit);
+    }
+}
+
+/// "/" separates the levels of an ID, so it cannot be part of a name in it.
+std::string NameForId(const std::string& name) {
+    std::string out = name.empty() ? "Part" : name;
+    std::replace(out.begin(), out.end(), '/', '_');
+    return out;
+}
+
+void AssignIds(std::vector<Node>& nodes, const std::string& parent) {
+    std::set<std::string> taken;
+    for (auto& node : nodes) {
+        const std::string name = NameForId(node.name);
+        std::string free = name;
+        for (int number = 2; !taken.insert(free).second; ++number) {
+            free = name + "#" + std::to_string(number);
+        }
+        node.id = parent + free;
+        AssignIds(node.children, node.id + "/");
+    }
+}
+
+} // namespace
+
+void ForEachNode(const Model& model, const std::function<void(const Node&)>& visit) {
+    Visit(model.roots, visit);
+}
+
+std::vector<const Node*> PartsOf(const Model& model) {
+    std::vector<const Node*> parts;
+    ForEachNode(model, [&parts](const Node& node) {
+        if (!node.shape.IsNull()) {
+            parts.push_back(&node);
+        }
+    });
+    return parts;
+}
+
+const Node* FindNode(const Model& model, std::string_view id) {
+    const Node* found = nullptr;
+    ForEachNode(model, [&](const Node& node) {
+        if (!found && node.id == id) {
+            found = &node;
+        }
+    });
+    return found;
+}
+
+void AssignIdsFromNames(Model& model) {
+    AssignIds(model.roots, {});
+}
+
+} // namespace instructor::core

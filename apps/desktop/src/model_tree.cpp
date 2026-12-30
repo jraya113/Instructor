@@ -1,0 +1,86 @@
+#include "model_tree.hpp"
+
+#include <QSignalBlocker>
+#include <QTreeWidgetItemIterator>
+
+namespace instructor::desktop {
+
+namespace {
+
+constexpr int kIdRole = Qt::UserRole;
+
+QTreeWidgetItem* MakeItem(const core::Node& node) {
+    auto* item = new QTreeWidgetItem({QString::fromStdString(node.name)});
+    item->setData(0, kIdRole, QString::fromStdString(node.id));
+    item->setToolTip(0, item->text(0));
+    for (const auto& child : node.children) {
+        item->addChild(MakeItem(child));
+    }
+    // Qt then keeps the boxes of an assembly and its parts in step.
+    item->setFlags(item->flags() | Qt::ItemIsUserCheckable | (node.IsAssembly() ? Qt::ItemIsAutoTristate : Qt::NoItemFlags));
+    item->setCheckState(0, Qt::Checked);
+    return item;
+}
+
+} // namespace
+
+ModelTree::ModelTree(QWidget* parent) : QTreeWidget(parent) {
+    setHeaderHidden(true);
+    setSelectionMode(QAbstractItemView::ExtendedSelection);
+    setUniformRowHeights(true); // Keeps large assemblies fast
+    connect(this, &QTreeWidget::itemChanged, this, [this](const QTreeWidgetItem* item) {
+        if (item->childCount() == 0) { // Assemblies follow from their parts.
+            emit shownChanged(item->data(0, kIdRole).toString(), item->checkState(0) == Qt::Checked);
+        }
+    });
+}
+
+void ModelTree::SetModel(const core::Model& model) {
+    const QSignalBlocker quiet(this);
+    clear();
+    for (const auto& root : model.roots) {
+        addTopLevelItem(MakeItem(root));
+    }
+    expandToDepth(1);
+}
+
+std::set<std::string> ModelTree::SelectedIds() const {
+    std::set<std::string> ids;
+    for (const auto* item : selectedItems()) {
+        ids.insert(item->data(0, kIdRole).toString().toStdString());
+    }
+    return ids;
+}
+
+void ModelTree::SelectId(const QString& id) {
+    auto* item = ItemOf(id);
+    setCurrentItem(item);
+    if (item) {
+        scrollToItem(item);
+    } else {
+        clearSelection();
+    }
+}
+
+void ModelTree::SetShown(const QString& id, bool shown) {
+    if (auto* item = ItemOf(id)) {
+        item->setCheckState(0, shown ? Qt::Checked : Qt::Unchecked);
+    }
+}
+
+void ModelTree::ShowAll() {
+    for (int i = 0; i < topLevelItemCount(); ++i) {
+        topLevelItem(i)->setCheckState(0, Qt::Checked);
+    }
+}
+
+QTreeWidgetItem* ModelTree::ItemOf(const QString& id) const {
+    for (QTreeWidgetItemIterator it(const_cast<ModelTree*>(this)); *it; ++it) {
+        if ((*it)->data(0, kIdRole).toString() == id) {
+            return *it;
+        }
+    }
+    return nullptr;
+}
+
+} // namespace instructor::desktop

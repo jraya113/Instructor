@@ -1,0 +1,158 @@
+#include "instructor/viewer/model_view.hpp"
+
+#include "instructor/viewer/explode.hpp"
+#include "spark3d/io/io_pipeline.hpp"
+#include "spark3d/kernel/kernel_adapter.hpp"
+
+#include <vtkActor.h>
+#include <vtkCamera.h>
+#include <vtkCellArray.h>
+#include <vtkFloatArray.h>
+#include <vtkNew.h>
+#include <vtkPointData.h>
+#include <vtkPoints.h>
+#include <vtkPolyData.h>
+#include <vtkPolyDataMapper.h>
+#include <vtkPropPicker.h>
+#include <vtkProperty.h>
+#include <vtkRenderer.h>
+
+#include <algorithm>
+
+namespace instructor::viewer {
+
+namespace {
+
+constexpr core::Color kPlain{0.72, 0.76, 0.81};
+constexpr core::Color kSelected{0.12, 0.44, 0.90};
+constexpr double kFineness = 0.001; // Largest distance of the triangles from the shape, as a share of its size
+constexpr double kFinest = 0.01;    // In millimeters
+
+bool IsIn(const std::string& part, const std::string& id) {
+    return part == id || (part.size() > id.size() && part.starts_with(id) && part[id.size()] == '/');
+}
+
+vtkSmartPointer<vtkPolyData> TrianglesOf(const core::Shape& shape) {
+    const auto box = spark3d::kernel::KernelAdapter::ComputeBoundingBox(shape);
+    if (!box) {
+        return nullptr;
+    }
+    const double size = std::max({box.value.SizeX(), box.value.SizeY(), box.value.SizeZ()});
+    const auto mesh = spark3d::io::IoPipeline::TessellateShape(shape, std::max(size * kFineness, kFinest));
+    if (!mesh || mesh.value.Empty()) {
+        return nullptr;
+    }
+    const vtkNew<vtkPoints> points;
+    for (const auto& p : mesh.value.positions) {
+        points->InsertNextPoint(p[0], p[1], p[2]);
+    }
+    const vtkNew<vtkCellArray> cells;
+    for (const auto& t : mesh.value.triangles) {
+        cells->InsertNextCell({static_cast<vtkIdType>(t[0]), static_cast<vtkIdType>(t[1]), static_cast<vtkIdType>(t[2])});
+    }
+    auto data = vtkSmartPointer<vtkPolyData>::New();
+    data->SetPoints(points);
+    data->SetPolys(cells);
+    if (mesh.value.normals.size() == mesh.value.positions.size()) {
+        const vtkNew<vtkFloatArray> normals;
+        normals->SetNumberOfComponents(3);
+        for (const auto& n : mesh.value.normals) {
+            normals->InsertNextTuple3(n[0], n[1], n[2]);
+        }
+        data->GetPointData()->SetNormals(normals);
+    }
+    return data;
+}
+
+} // namespace
+
+ModelView::ModelView() : renderer_(vtkSmartPointer<vtkRenderer>::New()) {
+    renderer_->SetBackground(0.86, 0.89, 0.93);
+    renderer_->SetBackground2(0.97, 0.98, 0.99);
+    renderer_->GradientBackgroundOn();
+}
+
+ModelView::~ModelView() = default;
+
+void ModelView::SetModel(const core::Model& model) {
+    renderer_->RemoveAllViewProps();
+    parts_.clear();
+    explosion_ = 0.0;
+    const auto moves = FullyExploded(model);
+    for (const auto* node : PartsOf(model)) {
+        const auto triangles = TrianglesOf(node->shape);
+        if (!triangles) {
+            continue;
+        }
+        const vtkNew<vtkPolyDataMapper> mapper;
+        mapper->SetInputData(triangles);
+        Part part;
+        part.actor = vtkSmartPointer<vtkActor>::New();
+        part.actor->SetMapper(mapper);
+        part.color = node->color.value_or(kPlain);
+        part.actor->GetProperty()->SetColor(part.color.r, part.color.g, part.color.b);
+        part.actor->GetProperty()->SetSpecular(0.2);
+        part.actor->GetProperty()->SetSpecularPower(20.0);
+        if (const auto move = moves.find(node->id); move != moves.end()) {
+            part.move = move->second;
+        }
+        renderer_->AddActor(part.actor);
+        parts_.emplace(node->id, std::move(part));
+    }
+    auto* camera = renderer_->GetActiveCamera();
+    camera->SetFocalPoint(0.0, 0.0, 0.0);
+    camera->SetPosition(1.0, -1.0, 0.8);
+    camera->SetViewUp(0.0, 0.0, 1.0);
+    Fit();
+}
+
+void ModelView::SetHidden(const std::string& id, bool hidden) {
+    for (auto& [partId, part] : parts_) {
+        if (IsIn(partId, id)) {
+            part.actor->SetVisibility(hidden ? 0 : 1);
+        }
+    }
+}
+
+void ModelView::ShowAll() {
+    for (auto& [id, part] : parts_) {
+        part.actor->VisibilityOn();
+    }
+}
+
+bool ModelView::IsHidden(const std::string& partId) const {
+    const auto part = parts_.find(partId);
+    return part != parts_.end() && part->second.actor->GetVisibility() == 0;
+}
+
+void ModelView::Select(const std::set<std::string>& ids) {
+    for (auto& [partId, part] : parts_) {
+        const bool selected = std::any_of(ids.begin(), ids.end(), [&id = partId](const auto& wanted) { return IsIn(id, wanted); });
+        const auto& color = selected ? kSelected : part.color;
+        part.actor->GetProperty()->SetColor(color.r, color.g, color.b);
+    }
+}
+
+void ModelView::SetExplosion(double amount) {
+    explosion_ = std::clamp(amount, 0.0, 1.0);
+    for (auto& [id, part] : parts_) {
+        part.actor->SetPosition(part.move.x * explosion_, part.move.y * explosion_, part.move.z * explosion_);
+    }
+}
+
+std::string ModelView::PartAt(double x, double y) const {
+    const vtkNew<vtkPropPicker> picker;
+    if (picker->Pick(x, y, 0.0, renderer_) == 0) {
+        return {};
+    }
+    const auto* actor = picker->GetActor();
+    const auto found = std::find_if(parts_.begin(), parts_.end(), [actor](const auto& entry) { return entry.second.actor == actor; });
+    return found == parts_.end() ? std::string() : found->first;
+}
+
+void ModelView::Fit() {
+    renderer_->ResetCamera();
+    renderer_->ResetCameraClippingRange();
+}
+
+} // namespace instructor::viewer

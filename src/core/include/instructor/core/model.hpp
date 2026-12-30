@@ -1,0 +1,62 @@
+#pragma once
+
+#include "spark3d/kernel/kernel_types.hpp"
+
+#include <filesystem>
+#include <functional>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace instructor::core {
+
+using Shape = spark3d::kernel::Shape;
+using Vec3 = spark3d::kernel::Vec3;
+
+/// As a screen shows it (sRGB), from 0 to 1.
+struct Color {
+    double r = 0.0;
+    double g = 0.0;
+    double b = 0.0;
+
+    friend bool operator==(const Color&, const Color&) = default;
+};
+
+/// A part, or an assembly when it has children.
+struct Node {
+    /// Names the node in saved instructions, so it must be the same each time the model is opened.
+    /// In a SPARK file it is the name of the body there, such as "body_3". Elsewhere it is the path of
+    /// names from the root, such as "Pump/Shaft". A node inside another one always starts with its path.
+    std::string id;
+    std::string name;
+    Shape shape; // In the place where it is in the model. Null for an assembly
+    std::optional<Color> color;
+    std::vector<Node> children;
+
+    [[nodiscard]] bool IsAssembly() const noexcept { return !children.empty(); }
+};
+
+/// A 3D model that is open. Lengths are in millimeters.
+struct Model {
+    std::string name;
+    std::filesystem::path file;
+    std::vector<Node> roots;
+    std::vector<std::string> warnings; // Sentences for the user about what could not be shown
+};
+
+/// Calls `visit` for every node, each parent before its children.
+void ForEachNode(const Model& model, const std::function<void(const Node&)>& visit);
+
+/// Every part that has a shape, in the order of the tree. The pointers are into `model`.
+[[nodiscard]] std::vector<const Node*> PartsOf(const Model& model);
+std::vector<const Node*> PartsOf(Model&& model) = delete;
+
+/// Null when there is no such node.
+[[nodiscard]] const Node* FindNode(const Model& model, std::string_view id);
+
+/// Gives every node an ID from the path of names. Of several with the same name beside each other, the
+/// second gets "#2" at the end, and so on.
+void AssignIdsFromNames(Model& model);
+
+} // namespace instructor::core

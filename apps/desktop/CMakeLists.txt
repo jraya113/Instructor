@@ -1,0 +1,29 @@
+# The window is a library, so that the tests can use it.
+qt_add_library(instructor_desktop_ui STATIC
+    src/main_window.cpp
+    src/main_window.hpp
+    src/model_tree.cpp
+    src/model_tree.hpp
+    src/view_widget.cpp
+    src/view_widget.hpp
+)
+target_include_directories(instructor_desktop_ui PUBLIC src)
+target_link_libraries(instructor_desktop_ui
+    PUBLIC
+        instructor_compile_options
+        instructor::core
+        instructor::viewer
+        Qt6::Widgets
+        VTK::GUISupportQt
+    PRIVATE
+        instructor::cad
+        Qt6::Concurrent
+        VTK::RenderingOpenGL2
+)
+
+qt_add_executable(instructor_desktop src/main.cpp)
+set_target_properties(instructor_desktop PROPERTIES
+    OUTPUT_NAME "InstructorAuthor"
+    WIN32_EXECUTABLE ON
+)
+target_link_libraries(instructor_desktop PRIVATE instructor_desktop_ui)

@@ -1,0 +1,62 @@
+#include "instructor/core/version.hpp"
+#include "main_window.hpp"
+
+#include <QApplication>
+#include <QMessageBox>
+#include <QStyleFactory>
+#include <QSurfaceFormat>
+#include <QTimer>
+#include <QVTKOpenGLNativeWidget.h>
+
+int main(int argc, char* argv[]) {
+    // VTK needs this format. Without samples, because some Windows graphics drivers show a black view with them.
+    QSurfaceFormat format = QVTKOpenGLNativeWidget::defaultFormat();
+    format.setSamples(0);
+    QSurfaceFormat::setDefaultFormat(format);
+
+    QApplication app(argc, argv);
+    const auto version = instructor::core::Version();
+    QApplication::setOrganizationName(QStringLiteral("Instructor"));
+    QApplication::setApplicationName(QStringLiteral("Instructor Author"));
+    QApplication::setApplicationVersion(QString::fromUtf8(version.data(), static_cast<qsizetype>(version.size())));
+    QApplication::setStyle(QStyleFactory::create(QStringLiteral("Fusion"))); // Looks the same on every system
+
+    // InstructorAuthor [--self-test] [--picture=file.png] [model]
+    QStringList arguments = QApplication::arguments().mid(1);
+    const bool selfTest = arguments.removeAll(QStringLiteral("--self-test")) > 0;
+    QString picture; // Of the window, once the model is open
+    const auto wanted = arguments.filter(QStringLiteral("--picture="));
+    if (!wanted.isEmpty()) {
+        picture = wanted.first().section(QLatin1Char('='), 1);
+        arguments.removeAll(wanted.first());
+    }
+
+    instructor::desktop::MainWindow window;
+    window.show();
+
+    // Used by the tests: the program ends once the window is there, or once the model is.
+    if (selfTest) {
+        if (arguments.isEmpty()) {
+            QTimer::singleShot(0, &app, [&window] { QApplication::exit(window.isVisible() ? 0 : 1); });
+        }
+        QObject::connect(&window, &instructor::desktop::MainWindow::opened, &app,
+                         [&window, picture](const QString& problem) {
+                             QTimer::singleShot(500, &window, [&window, picture, problem] {
+                                 const bool saved = picture.isEmpty() || window.grab().save(picture);
+                                 QApplication::exit(problem.isEmpty() && saved ? 0 : 1);
+                             });
+                         });
+    } else {
+        QObject::connect(&window, &instructor::desktop::MainWindow::opened, &window, [&window](const QString& problem) {
+            if (!problem.isEmpty()) {
+                QMessageBox box(QMessageBox::Warning, QObject::tr("The model cannot be opened"), problem, QMessageBox::Ok, &window);
+                box.setTextFormat(Qt::PlainText);
+                box.exec();
+            }
+        });
+    }
+    if (!arguments.isEmpty()) {
+        window.OpenFile(arguments.first());
+    }
+    return QApplication::exec();
+}

@@ -1,0 +1,102 @@
+#include "instructor/cad/open_model.hpp"
+
+#include "spark3d/io/io_pipeline.hpp"
+#include "test_files.hpp"
+
+#include <algorithm>
+#include <fstream>
+
+namespace {
+
+using instructor::cad::ModelEndings;
+using instructor::cad::OpenModel;
+using instructor::test::BoundsOf;
+using instructor::test::Box;
+using instructor::test::TestFolder;
+namespace io = spark3d::io;
+
+io::AssemblyNode Part(const std::string& name, const instructor::core::Shape& shape) {
+    io::AssemblyNode node;
+    node.name = name;
+    node.shape = shape;
+    return node;
+}
+
+io::AssemblyDocument SmallAssembly() {
+    io::AssemblyNode bracket;
+    bracket.name = "Bracket";
+    bracket.children = {Part("Base", Box(40, 30, 5)), Part("Post", Box(5, 5, 20, {10, 10, 5}))};
+    bracket.children[0].hasColor = true;
+    bracket.children[0].color = {1.0, 0.0, 0.0, 1.0};
+    io::AssemblyDocument document;
+    document.roots = {bracket};
+    return document;
+}
+
+class StepEnding : public ::testing::TestWithParam<const char*> {};
+
+TEST_P(StepEnding, KeepsTreeNamesColorsAndPlaces) {
+    const TestFolder folder;
+    const auto file = folder / (std::string("bracket") + GetParam());
+    ASSERT_TRUE(io::IoPipeline::ExportStep(SmallAssembly(), file));
+
+    const auto opened = OpenModel(file);
+    ASSERT_TRUE(opened) << opened.error;
+    ASSERT_EQ(opened.value.roots.size(), 1U);
+    const auto* post = FindNode(opened.value, "Bracket/Post");
+    ASSERT_NE(post, nullptr);
+    EXPECT_NEAR(BoundsOf(post->shape).min.z, 5.0, 1e-3);
+    EXPECT_NEAR(BoundsOf(post->shape).max.z, 25.0, 1e-3);
+    const auto* base = FindNode(opened.value, "Bracket/Base");
+    ASSERT_NE(base, nullptr);
+    ASSERT_TRUE(base->color);
+    EXPECT_NEAR(base->color->r, 1.0, 0.01);
+    EXPECT_NEAR(base->color->g, 0.0, 0.01);
+}
+
+INSTANTIATE_TEST_SUITE_P(OpenModel, StepEnding, ::testing::Values(".step", ".stp", ".STEP"),
+                         [](const auto& info) { return "Ending" + std::to_string(info.index); });
+
+class IgesEnding : public ::testing::TestWithParam<const char*> {};
+
+TEST_P(IgesEnding, OpensAsParts) {
+    const TestFolder folder;
+    const auto file = folder / (std::string("bracket") + GetParam());
+    ASSERT_TRUE(io::IoPipeline::ExportIges(SmallAssembly(), file));
+    const auto opened = OpenModel(file);
+    ASSERT_TRUE(opened) << opened.error;
+    EXPECT_EQ(PartsOf(opened.value).size(), 2U);
+}
+
+INSTANTIATE_TEST_SUITE_P(OpenModel, IgesEnding, ::testing::Values(".iges", ".igs"),
+                         [](const auto& info) { return "Ending" + std::to_string(info.index); });
+
+TEST(OpenModel, OpensBrep) {
+    const TestFolder folder;
+    ASSERT_TRUE(io::IoPipeline::ExportBrep(Box(1, 2, 3), folder / "box.brep"));
+    const auto opened = OpenModel(folder / "box.brep");
+    ASSERT_TRUE(opened) << opened.error;
+    EXPECT_EQ(PartsOf(opened.value).size(), 1U);
+}
+
+TEST(OpenModel, SaysWhatIsWrong) {
+    const TestFolder folder;
+    EXPECT_EQ(OpenModel(folder / "none.step").error, "There is no file none.step.");
+    std::ofstream(folder / "notes.txt") << "text";
+    EXPECT_NE(OpenModel(folder / "notes.txt").error.find("cannot open this kind of file"), std::string::npos);
+    for (const char* name : {"bad.step", "bad.igs", "bad.brep", "bad.SPARK"}) {
+        std::ofstream(folder / name) << "this is no model";
+        const auto opened = OpenModel(folder / name);
+        EXPECT_FALSE(opened) << name;
+        EXPECT_NE(opened.error.find("bad"), std::string::npos) << opened.error;
+    }
+}
+
+TEST(OpenModel, ListsTheEndingsThatWereAskedFor) {
+    const auto endings = ModelEndings();
+    for (const char* wanted : {".step", ".stp", ".iges", ".igs", ".brep", ".spark"}) {
+        EXPECT_NE(std::find(endings.begin(), endings.end(), wanted), endings.end()) << wanted;
+    }
+}
+
+} // namespace

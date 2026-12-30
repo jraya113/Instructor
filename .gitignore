@@ -27,3 +27,6 @@ desktop.ini
 
 # Models of the owner that must not be published
 /samples/private/
+
+# Output of local builds
+*.log

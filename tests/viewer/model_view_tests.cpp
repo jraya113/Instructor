@@ -1,0 +1,70 @@
+#include "instructor/viewer/explode.hpp"
+#include "instructor/viewer/model_view.hpp"
+#include "test_files.hpp"
+
+#include <vtkActor.h>
+#include <vtkActorCollection.h>
+#include <vtkRenderer.h>
+
+#include <algorithm>
+
+namespace {
+
+using instructor::core::Model;
+using instructor::core::Node;
+using instructor::test::Box;
+using instructor::viewer::FullyExploded;
+using instructor::viewer::ModelView;
+
+/// A plate with a post on it, together in one assembly, and a lid beside them
+Model SmallModel() {
+    Node unit{"", "Unit", {}, std::nullopt, {{"", "Plate", Box(100, 100, 10), std::nullopt, {}}, {"", "Post", Box(10, 10, 40, {45, 45, 10}), std::nullopt, {}}}};
+    Model model;
+    model.roots = {unit, {"", "Lid", Box(60, 60, 5, {20, 20, 50}), std::nullopt, {}}};
+    AssignIdsFromNames(model);
+    return model;
+}
+
+TEST(Explode, MovesPartsAwayFromTheLargest) {
+    const auto moves = FullyExploded(SmallModel());
+    ASSERT_EQ(moves.size(), 3U);
+    const auto& plate = moves.at("Unit/Plate");
+    EXPECT_DOUBLE_EQ(plate.x * plate.x + plate.y * plate.y + plate.z * plate.z, 0.0);
+    EXPECT_GT(moves.at("Unit/Post").z, 0.0);
+    EXPECT_GT(moves.at("Lid").z, moves.at("Unit/Post").z) << "The lid comes off before the post";
+}
+
+TEST(Explode, LeavesASinglePartAlone) {
+    Model model;
+    model.roots = {{"", "Plate", Box(1, 1, 1), std::nullopt, {}}};
+    AssignIdsFromNames(model);
+    EXPECT_TRUE(FullyExploded(model).empty());
+}
+
+TEST(ModelView, HidesAndShowsParts) {
+    ModelView view;
+    view.SetModel(SmallModel());
+    EXPECT_EQ(view.Renderer()->GetActors()->GetNumberOfItems(), 3);
+    view.SetHidden("Unit", true);
+    EXPECT_TRUE(view.IsHidden("Unit/Plate"));
+    EXPECT_TRUE(view.IsHidden("Unit/Post"));
+    EXPECT_FALSE(view.IsHidden("Lid"));
+    view.ShowAll();
+    EXPECT_FALSE(view.IsHidden("Unit/Plate"));
+}
+
+TEST(ModelView, ExplosionStaysInItsRangeAndStartsAgainWithEachModel) {
+    ModelView view;
+    view.SetModel(SmallModel());
+    const double together = view.Renderer()->ComputeVisiblePropBounds()[5];
+    view.SetExplosion(3.0);
+    EXPECT_DOUBLE_EQ(view.Explosion(), 1.0);
+    EXPECT_GT(view.Renderer()->ComputeVisiblePropBounds()[5], together);
+    view.SetExplosion(-1.0);
+    EXPECT_NEAR(view.Renderer()->ComputeVisiblePropBounds()[5], together, 1e-6);
+    view.SetExplosion(1.0);
+    view.SetModel(SmallModel());
+    EXPECT_DOUBLE_EQ(view.Explosion(), 0.0);
+}
+
+} // namespace

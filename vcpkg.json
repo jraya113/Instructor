@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "instructor",
+  "version-semver": "0.1.0",
+  "description": "Work instructions for assembly, made from 3D models",
+  "homepage": "https://github.com/jraya113/Instructor",
+  "builtin-baseline": "2b79905aad2ce7189465c685f90636347f3ba767",
+  "dependencies": [
+    {
+      "name": "opencascade",
+      "features": [
+        "vtk"
+      ]
+    },
+    {
+      "name": "vtk",
+      "features": [
+        "opengl",
+        "qt"
+      ]
+    },
+    "qtbase",
+    "qtdeclarative",
+    "qtsvg",
+    "lib3mf",
+    "libharu",
+    "nlohmann-json",
+    "zlib",
+    "gtest"
+  ]
+}
