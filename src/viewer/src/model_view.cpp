@@ -1,5 +1,6 @@
 #include "instructor/viewer/model_view.hpp"
 
+#include "instructor/core/project.hpp"
 #include "instructor/viewer/explode.hpp"
 #include "spark3d/io/io_pipeline.hpp"
 #include "spark3d/kernel/kernel_adapter.hpp"
@@ -8,6 +9,7 @@
 #include <vtkCamera.h>
 #include <vtkCellArray.h>
 #include <vtkFloatArray.h>
+#include <vtkMath.h>
 #include <vtkNew.h>
 #include <vtkPointData.h>
 #include <vtkPoints.h>
@@ -18,6 +20,7 @@
 #include <vtkRenderer.h>
 
 #include <algorithm>
+#include <cmath>
 
 namespace instructor::viewer {
 
@@ -27,10 +30,6 @@ constexpr core::Color kPlain{0.72, 0.76, 0.81};
 constexpr core::Color kSelected{0.12, 0.44, 0.90};
 constexpr double kFineness = 0.001; // Largest distance of the triangles from the shape, as a share of its size
 constexpr double kFinest = 0.01;    // In millimeters
-
-bool IsIn(const std::string& part, const std::string& id) {
-    return part == id || (part.size() > id.size() && part.starts_with(id) && part[id.size()] == '/');
-}
 
 vtkSmartPointer<vtkPolyData> PolygonsOf(const core::Shape& shape) {
     const auto box = spark3d::kernel::KernelAdapter::ComputeBoundingBox(shape);
@@ -107,8 +106,12 @@ void ModelView::SetModel(const core::Model& model) {
 }
 
 void ModelView::SetHidden(const std::string& id, bool hidden) {
+    if (const auto part = parts_.find(id); part != parts_.end()) {
+        part->second.actor->SetVisibility(hidden ? 0 : 1); // The usual case, and fast in large models
+        return;
+    }
     for (auto& [partId, part] : parts_) {
-        if (IsIn(partId, id)) {
+        if (core::IsInNode(partId, id)) {
             part.actor->SetVisibility(hidden ? 0 : 1);
         }
     }
@@ -127,7 +130,7 @@ bool ModelView::IsHidden(const std::string& partId) const {
 
 void ModelView::Select(const std::set<std::string>& ids) {
     for (auto& [partId, part] : parts_) {
-        const bool selected = std::any_of(ids.begin(), ids.end(), [&id = partId](const auto& wanted) { return IsIn(id, wanted); });
+        const bool selected = std::any_of(ids.begin(), ids.end(), [&id = partId](const auto& wanted) { return core::IsInNode(id, wanted); });
         const auto& color = selected ? kSelected : part.color;
         part.actor->GetProperty()->SetColor(color.r, color.g, color.b);
     }
@@ -148,6 +151,48 @@ std::string ModelView::PartAt(double x, double y) const {
     const auto* actor = picker->GetActor();
     const auto found = std::find_if(parts_.begin(), parts_.end(), [actor](const auto& entry) { return entry.second.actor == actor; });
     return found == parts_.end() ? std::string() : found->first;
+}
+
+void ModelView::Turn(double right, double down) {
+    constexpr double kDegrees = 180.0; // For a drag over the whole height
+    auto* camera = renderer_->GetActiveCamera();
+    camera->Azimuth(-right * kDegrees);
+    camera->Elevation(down * kDegrees);
+    camera->OrthogonalizeViewUp();
+    renderer_->ResetCameraClippingRange();
+}
+
+void ModelView::Move(double right, double down) {
+    constexpr double kHalfTurn = 3.14159265358979323846 / 360.0; // From degrees to half of the angle in radians
+    auto* camera = renderer_->GetActiveCamera();
+    const double height = 2.0 * camera->GetDistance() * std::tan(camera->GetViewAngle() * kHalfTurn);
+    double view[3];
+    double up[3];
+    double side[3];
+    camera->GetDirectionOfProjection(view);
+    camera->GetViewUp(up);
+    vtkMath::Cross(view, up, side);
+    vtkMath::Normalize(side);
+    vtkMath::Cross(side, view, up); // At a right angle to the view, unlike the camera's own
+    double position[3];
+    double focus[3];
+    camera->GetPosition(position);
+    camera->GetFocalPoint(focus);
+    for (int i = 0; i < 3; ++i) {
+        const double by = height * (up[i] * down - side[i] * right); // The model follows the finger.
+        position[i] += by;
+        focus[i] += by;
+    }
+    camera->SetPosition(position);
+    camera->SetFocalPoint(focus);
+    renderer_->ResetCameraClippingRange();
+}
+
+void ModelView::Zoom(double factor) {
+    if (factor > 0.0) {
+        renderer_->GetActiveCamera()->Dolly(factor);
+        renderer_->ResetCameraClippingRange();
+    }
 }
 
 void ModelView::Fit() {

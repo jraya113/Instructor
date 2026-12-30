@@ -1,0 +1,68 @@
+#pragma once
+
+#include "instructor/core/project.hpp"
+
+#include <QWidget>
+
+#include <optional>
+#include <set>
+#include <string>
+
+class QLineEdit;
+class QListWidget;
+class QPlainTextEdit;
+class QPushButton;
+class QTableWidget;
+
+namespace instructor::desktop {
+
+/// Edits the steps of a project: their order, texts, parts, tools and notes.
+class StepEditor final : public QWidget {
+    Q_OBJECT
+
+public:
+    explicit StepEditor(QWidget* parent = nullptr);
+
+    /// Edits this project from now on. It must live until the next call, or as long as the editor.
+    void SetProject(core::Project* project);
+    /// The parts that "Add selected parts" takes.
+    void SetSelectedParts(const std::set<std::string>& ids);
+    /// The place of the step that is shown. Empty when there are no steps.
+    [[nodiscard]] std::optional<std::size_t> CurrentStep() const;
+
+signals:
+    void edited();
+    void currentStepChanged();
+
+private:
+    [[nodiscard]] core::Step* Current();
+    void FillSteps(int current);
+    void ShowCurrent();
+    void ShowParts(const core::Step& step);
+    void AddStep();
+    void RemoveStep();
+    void MoveStep(int by);
+    void AddParts();
+    void RemoveParts();
+    void ReadTools();
+    void ReadNotes();
+    void AddToolRow(const core::Tool& tool);
+    void AddNoteRow(const core::Note& note);
+    void UpdateButtons();
+
+    core::Project* project_ = nullptr;
+    std::set<std::string> selected_;
+    QListWidget* steps_ = nullptr;
+    QWidget* details_ = nullptr;
+    QLineEdit* title_ = nullptr;
+    QPlainTextEdit* text_ = nullptr;
+    QListWidget* parts_ = nullptr;
+    QTableWidget* tools_ = nullptr;
+    QTableWidget* notes_ = nullptr;
+    QPushButton* removeStep_ = nullptr;
+    QPushButton* moveUp_ = nullptr;
+    QPushButton* moveDown_ = nullptr;
+    QPushButton* addParts_ = nullptr;
+};
+
+} // namespace instructor::desktop

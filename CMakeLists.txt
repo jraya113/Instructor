@@ -25,7 +25,7 @@ endif()
 find_package(OpenCASCADE CONFIG REQUIRED)
 find_package(VTK CONFIG REQUIRED COMPONENTS
     CommonCore CommonDataModel GUISupportQt GUISupportQtQuick InteractionStyle RenderingCore RenderingOpenGL2)
-find_package(Qt6 REQUIRED COMPONENTS Core Concurrent Gui Widgets OpenGLWidgets Svg Qml Quick QuickControls2)
+find_package(Qt6 REQUIRED COMPONENTS Core Concurrent Gui Widgets OpenGLWidgets Svg Qml Quick QuickControls2 Test)
 find_package(nlohmann_json CONFIG REQUIRED)
 find_package(ZLIB REQUIRED)
 find_package(GTest CONFIG REQUIRED)

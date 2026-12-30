@@ -1,0 +1,22 @@
+# The project file (`.winst`)
+
+A project is a ZIP file, so any ZIP program can look inside. It holds everything that the tablet app needs, also the model.
+
+| Entry | What it is |
+| --- | --- |
+| `project.json` | The title, the tree of the model, and the steps. UTF-8 JSON |
+| `model/1.brep`, ... | The shape of one part each, in its place in the model, in the BREP format of Open CASCADE |
+| `media/...` | Pictures, video, audio and drawings of the steps |
+
+## `project.json`
+
+- `format` is `"Instructor project"` and `version` is 1. A program must refuse a newer version. The version goes up when an older program could misread a new file.
+- `model` has the `name`, the `file` name that it came from (without the folder), and `nodes`. A node has an `id`, a `name`, and can have a `color` (red, green and blue from 0 to 1), a `shape` (the name of its entry) and `children`.
+- `steps` are in order. A step has an `id`, `title`, `text`, `parts`, `tools`, `notes` and `attachments`.
+  - `parts` are the IDs of the nodes that are added in the step. An assembly stands for all parts in it. IDs that the model does not have are kept, because they can come back with another version of the model.
+  - A tool has a `name`, a `setting` such as `25 Nm`, and a `count`.
+  - A note has a `text` and a `kind`: `info`, `caution`, `warning` or `check`.
+  - An attachment has a `kind` (`picture`, `video`, `audio` or `drawing`), a `caption`, and the name of its file in `media`.
+- `nextStep` is the number for the ID of the next new step.
+
+The ID of a node is the name of its body for models from Spark3D, such as `body_3`, and the path of names for others, such as `Pump/Shaft`.

@@ -1,10 +1,13 @@
 #pragma once
 
-#include "instructor/core/model.hpp"
+#include "instructor/core/project.hpp"
 #include "instructor/core/result.hpp"
 
 #include <QFutureWatcher>
 #include <QMainWindow>
+
+#include <set>
+#include <string>
 
 class QAction;
 class QSlider;
@@ -12,6 +15,7 @@ class QSlider;
 namespace instructor::desktop {
 
 class ModelTree;
+class StepEditor;
 class ViewWidget;
 
 /// The window of the desktop app.
@@ -22,29 +26,53 @@ public:
     explicit MainWindow(QWidget* parent = nullptr);
     ~MainWindow() override;
 
-    /// Reads the file in the background, and then shows it or says why that is not possible.
+    /// Reads a project or a model in the background, and then shows it or says why that is not possible.
+    /// A model starts a new project.
     void OpenFile(const QString& path);
-    void ShowModel(core::Model model);
+    /// `file` is where the project is saved. Empty for a new one.
+    void ShowProject(core::Project project, const QString& file);
+    /// Gives what went wrong, or nothing.
+    QString SaveTo(const QString& path);
 
-    [[nodiscard]] const core::Model& Model() const { return model_; }
+    [[nodiscard]] const core::Project& Project() const { return project_; }
 
 signals:
-    /// The reading has ended. `problem` is empty when the model is shown.
+    /// The reading has ended. `problem` is empty when the file is shown.
     void opened(const QString& problem);
 
+protected:
+    void closeEvent(QCloseEvent* event) override;
+
 private:
+    void MakePanels();
     void MakeActions();
     void ChooseFile();
-    void Finish(core::Result<core::Model> result);
+    void Finish(core::Result<core::Project> result);
+    // These are false when the project was not saved.
+    bool Save();
+    bool SaveAs();
+    bool TrySave(const QString& path); // Says what went wrong
+    /// Asks what to do with changes that are not saved. False when the user wants to stay.
+    bool MayDiscard();
+    void SetEdited(bool edited);
     void SelectionChanged();
+    void UpdateShownParts();
+    void ShowWarnings();
 
     ModelTree* tree_ = nullptr;
     ViewWidget* view_ = nullptr;
+    StepEditor* steps_ = nullptr;
     QSlider* explosion_ = nullptr;
     QAction* open_ = nullptr;
+    QAction* save_ = nullptr;
+    QAction* saveAs_ = nullptr;
     QAction* hide_ = nullptr;
-    core::Model model_;
-    QFutureWatcher<core::Result<core::Model>> reading_;
+    QAction* followSteps_ = nullptr; // Shows the model as it is in the current step
+    core::Project project_;
+    QString file_;    // Of the project
+    QString opening_; // The file that is being read
+    std::set<std::string> hidden_; // Parts that the user hid
+    QFutureWatcher<core::Result<core::Project>> reading_;
 };
 
 } // namespace instructor::desktop

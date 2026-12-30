@@ -14,6 +14,20 @@ Rectangle {
     color: Theme.panel
     border.color: Theme.line
 
+    DragHandler { // A swipe goes to the next step or back.
+        target: null
+        yAxis.enabled: false
+        onActiveChanged: {
+            if (!active && Math.abs(activeTranslation.x) > 60) {
+                if (activeTranslation.x < 0 && nextButton.enabled) {
+                    bar.next()
+                } else if (activeTranslation.x > 0 && previousButton.enabled) {
+                    bar.previous()
+                }
+            }
+        }
+    }
+
     StepButton {
         id: previousButton
         objectName: "previousButton"

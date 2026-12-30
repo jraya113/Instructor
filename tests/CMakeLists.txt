@@ -10,7 +10,7 @@ function(instructor_add_tests name)
 endfunction()
 
 instructor_add_tests(instructor_core_tests
-    SOURCES core/model_tests.cpp core/version_tests.cpp
+    SOURCES core/model_tests.cpp core/project_tests.cpp core/version_tests.cpp
     LIBRARIES instructor::core
 )
 instructor_add_tests(instructor_spark_tests
@@ -26,6 +26,20 @@ instructor_add_tests(instructor_viewer_tests
     SOURCES viewer/model_view_tests.cpp
     LIBRARIES instructor::viewer
 )
+
+# This one has a main of its own, for the QApplication.
+add_executable(instructor_desktop_tests apps/desktop_tests.cpp)
+target_include_directories(instructor_desktop_tests PRIVATE support)
+target_link_libraries(instructor_desktop_tests PRIVATE instructor_desktop_ui GTest::gtest)
+gtest_discover_tests(instructor_desktop_tests
+    DISCOVERY_MODE PRE_TEST
+    PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 60
+)
+
+add_executable(instructor_tablet_tests apps/tablet_tests.cpp)
+target_include_directories(instructor_tablet_tests PRIVATE support)
+target_link_libraries(instructor_tablet_tests PRIVATE instructor_tablet_ui Qt6::Test GTest::gtest)
+gtest_discover_tests(instructor_tablet_tests DISCOVERY_MODE PRE_TEST PROPERTIES TIMEOUT 60)
 
 # Both apps start, show their window and end. "offscreen" needs no screen.
 foreach(app desktop tablet)

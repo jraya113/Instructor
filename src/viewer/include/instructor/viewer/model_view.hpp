@@ -44,6 +44,12 @@ public:
     /// Moves the camera so that all that is shown fits, without turning it.
     void Fit();
 
+    // For touch, where no VTK interactor reads the input. Lengths are in shares of the height of the view.
+    void Turn(double right, double down);
+    void Move(double right, double down);
+    /// Above 1 comes closer.
+    void Zoom(double factor);
+
 private:
     struct Part {
         vtkSmartPointer<vtkActor> actor;

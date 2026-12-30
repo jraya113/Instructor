@@ -1,0 +1,363 @@
+#include "step_editor.hpp"
+
+#include <QComboBox>
+#include <QFormLayout>
+#include <QGroupBox>
+#include <QHBoxLayout>
+#include <QHeaderView>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QSignalBlocker>
+#include <QSpinBox>
+#include <QTableWidget>
+#include <QVBoxLayout>
+
+#include <algorithm>
+
+namespace instructor::desktop {
+
+namespace {
+
+constexpr int kIdRole = Qt::UserRole;
+constexpr int kMostTools = 999;
+
+QString StepLabel(std::size_t position, const core::Step& step) {
+    const QString title = step.title.empty() ? StepEditor::tr("Without a title") : QString::fromStdString(step.title);
+    return QStringLiteral("%1. %2").arg(position + 1).arg(title);
+}
+
+QTableWidget* MakeTable(const QStringList& headers, int wideColumn, const QString& name) {
+    auto* table = new QTableWidget(0, static_cast<int>(headers.size()));
+    table->setObjectName(name);
+    table->setHorizontalHeaderLabels(headers);
+    table->horizontalHeader()->setSectionResizeMode(wideColumn, QHeaderView::Stretch);
+    table->verticalHeader()->hide();
+    table->setSelectionBehavior(QAbstractItemView::SelectRows);
+    return table;
+}
+
+QString CellText(const QTableWidget* table, int row, int column) {
+    const auto* item = table->item(row, column);
+    return item ? item->text() : QString();
+}
+
+/// A table with the buttons "Add" and "Remove" below it
+QGroupBox* MakeTableBox(const QString& title, QTableWidget* table, QPushButton* add, QPushButton* remove) {
+    auto* box = new QGroupBox(title);
+    auto* rows = new QVBoxLayout(box);
+    rows->addWidget(table);
+    auto* buttons = new QHBoxLayout();
+    buttons->addWidget(add);
+    buttons->addWidget(remove);
+    buttons->addStretch();
+    rows->addLayout(buttons);
+    return box;
+}
+
+void RemoveSelectedRows(QTableWidget* table) {
+    for (int row = table->rowCount() - 1; row >= 0; --row) {
+        if (table->selectionModel()->isRowSelected(row)) {
+            table->removeRow(row);
+        }
+    }
+}
+
+} // namespace
+
+StepEditor::StepEditor(QWidget* parent) : QWidget(parent) {
+    auto* rows = new QVBoxLayout(this);
+
+    steps_ = new QListWidget(this);
+    steps_->setObjectName(QStringLiteral("steps"));
+    rows->addWidget(steps_, 1);
+
+    auto* add = new QPushButton(tr("Add step"), this);
+    add->setObjectName(QStringLiteral("addStep"));
+    removeStep_ = new QPushButton(tr("Remove"), this);
+    moveUp_ = new QPushButton(tr("Up"), this);
+    moveUp_->setObjectName(QStringLiteral("moveUp"));
+    moveDown_ = new QPushButton(tr("Down"), this);
+    auto* stepButtons = new QHBoxLayout();
+    for (auto* button : {add, removeStep_, moveUp_, moveDown_}) {
+        stepButtons->addWidget(button);
+    }
+    rows->addLayout(stepButtons);
+
+    details_ = new QWidget(this);
+    auto* details = new QVBoxLayout(details_);
+    details->setContentsMargins(0, 0, 0, 0);
+    auto* form = new QFormLayout();
+    title_ = new QLineEdit(details_);
+    title_->setObjectName(QStringLiteral("stepTitle"));
+    text_ = new QPlainTextEdit(details_);
+    text_->setObjectName(QStringLiteral("stepText"));
+    text_->setTabChangesFocus(true);
+    form->addRow(tr("Title"), title_);
+    form->addRow(tr("Instruction"), text_);
+    details->addLayout(form, 1);
+
+    parts_ = new QListWidget(details_);
+    parts_->setObjectName(QStringLiteral("stepParts"));
+    parts_->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    addParts_ = new QPushButton(tr("Add selected parts"), details_);
+    addParts_->setObjectName(QStringLiteral("addParts"));
+    auto* removeParts = new QPushButton(tr("Remove"), details_);
+    auto* partsBox = new QGroupBox(tr("Parts added in this step"), details_);
+    auto* partRows = new QVBoxLayout(partsBox);
+    partRows->addWidget(parts_);
+    auto* partButtons = new QHBoxLayout();
+    partButtons->addWidget(addParts_);
+    partButtons->addWidget(removeParts);
+    partButtons->addStretch();
+    partRows->addLayout(partButtons);
+    details->addWidget(partsBox, 1);
+
+    tools_ = MakeTable({tr("Tool"), tr("Setting"), tr("Count")}, 0, QStringLiteral("tools"));
+    auto* addTool = new QPushButton(tr("Add tool"), details_);
+    addTool->setObjectName(QStringLiteral("addTool"));
+    auto* removeTool = new QPushButton(tr("Remove"), details_);
+    details->addWidget(MakeTableBox(tr("Tools"), tools_, addTool, removeTool), 1);
+
+    notes_ = MakeTable({tr("Kind"), tr("Text")}, 1, QStringLiteral("notes"));
+    auto* addNote = new QPushButton(tr("Add note"), details_);
+    addNote->setObjectName(QStringLiteral("addNote"));
+    auto* removeNote = new QPushButton(tr("Remove"), details_);
+    details->addWidget(MakeTableBox(tr("Warnings and checks"), notes_, addNote, removeNote), 1);
+    rows->addWidget(details_, 4);
+
+    connect(add, &QPushButton::clicked, this, &StepEditor::AddStep);
+    connect(removeStep_, &QPushButton::clicked, this, &StepEditor::RemoveStep);
+    connect(moveUp_, &QPushButton::clicked, this, [this] { MoveStep(-1); });
+    connect(moveDown_, &QPushButton::clicked, this, [this] { MoveStep(1); });
+    connect(steps_, &QListWidget::currentRowChanged, this, [this] {
+        ShowCurrent();
+        emit currentStepChanged();
+    });
+    connect(title_, &QLineEdit::textEdited, this, [this](const QString& text) {
+        if (auto* step = Current()) {
+            step->title = text.toStdString();
+            steps_->currentItem()->setText(StepLabel(*CurrentStep(), *step));
+            emit edited();
+        }
+    });
+    connect(text_, &QPlainTextEdit::textChanged, this, [this] {
+        if (auto* step = Current()) {
+            step->text = text_->toPlainText().toStdString();
+            emit edited();
+        }
+    });
+    connect(addParts_, &QPushButton::clicked, this, &StepEditor::AddParts);
+    connect(removeParts, &QPushButton::clicked, this, &StepEditor::RemoveParts);
+    connect(tools_, &QTableWidget::cellChanged, this, &StepEditor::ReadTools);
+    connect(notes_, &QTableWidget::cellChanged, this, &StepEditor::ReadNotes);
+    connect(addTool, &QPushButton::clicked, this, [this] {
+        AddToolRow({tr("New tool").toStdString(), {}, 1});
+        ReadTools();
+        tools_->editItem(tools_->item(tools_->rowCount() - 1, 0));
+    });
+    connect(removeTool, &QPushButton::clicked, this, [this] {
+        RemoveSelectedRows(tools_);
+        ReadTools();
+    });
+    connect(addNote, &QPushButton::clicked, this, [this] {
+        AddNoteRow({core::NoteKind::Warning, {}});
+        ReadNotes();
+        notes_->editItem(notes_->item(notes_->rowCount() - 1, 1));
+    });
+    connect(removeNote, &QPushButton::clicked, this, [this] {
+        RemoveSelectedRows(notes_);
+        ReadNotes();
+    });
+    ShowCurrent();
+}
+
+void StepEditor::SetProject(core::Project* project) {
+    project_ = project;
+    FillSteps(0);
+}
+
+void StepEditor::SetSelectedParts(const std::set<std::string>& ids) {
+    selected_ = ids;
+    UpdateButtons();
+}
+
+std::optional<std::size_t> StepEditor::CurrentStep() const {
+    const int row = steps_->currentRow();
+    if (!project_ || row < 0 || static_cast<std::size_t>(row) >= project_->steps.size()) {
+        return std::nullopt;
+    }
+    return static_cast<std::size_t>(row);
+}
+
+core::Step* StepEditor::Current() {
+    const auto position = CurrentStep();
+    return position ? &project_->steps[*position] : nullptr;
+}
+
+void StepEditor::FillSteps(int current) {
+    {
+        const QSignalBlocker quiet(steps_);
+        steps_->clear();
+        for (std::size_t i = 0; project_ && i < project_->steps.size(); ++i) {
+            steps_->addItem(StepLabel(i, project_->steps[i]));
+        }
+        steps_->setCurrentRow(std::min(current, steps_->count() - 1));
+    }
+    ShowCurrent();
+    emit currentStepChanged();
+}
+
+void StepEditor::ShowCurrent() {
+    const QSignalBlocker quietText(text_);
+    const QSignalBlocker quietTools(tools_);
+    const QSignalBlocker quietNotes(notes_);
+    const core::Step none;
+    const auto* step = Current();
+    details_->setEnabled(step != nullptr);
+    const auto& shown = step ? *step : none;
+    title_->setText(QString::fromStdString(shown.title));
+    text_->setPlainText(QString::fromStdString(shown.text));
+    ShowParts(shown);
+    tools_->setRowCount(0);
+    for (const auto& tool : shown.tools) {
+        AddToolRow(tool);
+    }
+    notes_->setRowCount(0);
+    for (const auto& note : shown.notes) {
+        AddNoteRow(note);
+    }
+    UpdateButtons();
+}
+
+void StepEditor::ShowParts(const core::Step& step) {
+    parts_->clear();
+    for (const auto& id : step.parts) {
+        const auto* node = FindNode(project_->model, id);
+        auto* item = new QListWidgetItem(node ? QString::fromStdString(node->name) : tr("%1 (not in the model)").arg(QString::fromStdString(id)));
+        item->setData(kIdRole, QString::fromStdString(id));
+        parts_->addItem(item);
+    }
+}
+
+void StepEditor::AddStep() {
+    if (!project_) {
+        return;
+    }
+    const auto current = CurrentStep();
+    const std::size_t position = current ? *current + 1 : 0;
+    project_->AddStep(position);
+    FillSteps(static_cast<int>(position));
+    title_->setFocus();
+    emit edited();
+}
+
+void StepEditor::RemoveStep() {
+    if (const auto position = CurrentStep()) {
+        project_->RemoveStep(*position);
+        FillSteps(static_cast<int>(*position));
+        emit edited();
+    }
+}
+
+void StepEditor::MoveStep(int by) {
+    const int from = steps_->currentRow();
+    const int to = from + by;
+    if (CurrentStep() && to >= 0 && to < steps_->count()) {
+        project_->MoveStep(static_cast<std::size_t>(from), static_cast<std::size_t>(to));
+        FillSteps(to);
+        emit edited();
+    }
+}
+
+void StepEditor::AddParts() {
+    auto* step = Current();
+    if (!step) {
+        return;
+    }
+    for (const auto& id : selected_) {
+        for (auto& other : project_->steps) { // A part is put on only once.
+            std::erase(other.parts, id);
+        }
+        step->parts.push_back(id);
+    }
+    ShowParts(*step);
+    emit edited();
+}
+
+void StepEditor::RemoveParts() {
+    if (auto* step = Current()) {
+        for (const auto* item : parts_->selectedItems()) {
+            std::erase(step->parts, item->data(kIdRole).toString().toStdString());
+        }
+        ShowParts(*step);
+        emit edited();
+    }
+}
+
+void StepEditor::AddToolRow(const core::Tool& tool) {
+    const QSignalBlocker quiet(tools_);
+    const int row = tools_->rowCount();
+    tools_->insertRow(row);
+    tools_->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(tool.name)));
+    tools_->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(tool.setting)));
+    auto* count = new QSpinBox(tools_);
+    count->setRange(1, kMostTools);
+    count->setValue(tool.count);
+    tools_->setCellWidget(row, 2, count);
+    connect(count, &QSpinBox::valueChanged, this, &StepEditor::ReadTools);
+}
+
+void StepEditor::ReadTools() {
+    auto* step = Current();
+    if (!step) {
+        return;
+    }
+    step->tools.clear();
+    for (int row = 0; row < tools_->rowCount(); ++row) {
+        const auto* count = qobject_cast<const QSpinBox*>(tools_->cellWidget(row, 2));
+        step->tools.push_back({CellText(tools_, row, 0).toStdString(), CellText(tools_, row, 1).toStdString(), count ? count->value() : 1});
+    }
+    emit edited();
+}
+
+void StepEditor::AddNoteRow(const core::Note& note) {
+    const QSignalBlocker quiet(notes_);
+    const int row = notes_->rowCount();
+    notes_->insertRow(row);
+    auto* kind = new QComboBox(notes_);
+    kind->addItem(tr("Info"), static_cast<int>(core::NoteKind::Info));
+    kind->addItem(tr("Caution"), static_cast<int>(core::NoteKind::Caution));
+    kind->addItem(tr("Warning"), static_cast<int>(core::NoteKind::Warning));
+    kind->addItem(tr("Check"), static_cast<int>(core::NoteKind::Check));
+    kind->setCurrentIndex(kind->findData(static_cast<int>(note.kind)));
+    notes_->setCellWidget(row, 0, kind);
+    notes_->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(note.text)));
+    connect(kind, &QComboBox::currentIndexChanged, this, &StepEditor::ReadNotes);
+}
+
+void StepEditor::ReadNotes() {
+    auto* step = Current();
+    if (!step) {
+        return;
+    }
+    step->notes.clear();
+    for (int row = 0; row < notes_->rowCount(); ++row) {
+        const auto* kind = qobject_cast<const QComboBox*>(notes_->cellWidget(row, 0));
+        step->notes.push_back({kind ? static_cast<core::NoteKind>(kind->currentData().toInt()) : core::NoteKind::Info,
+                               CellText(notes_, row, 1).toStdString()});
+    }
+    emit edited();
+}
+
+void StepEditor::UpdateButtons() {
+    const int row = steps_->currentRow();
+    const bool hasStep = CurrentStep().has_value();
+    removeStep_->setEnabled(hasStep);
+    moveUp_->setEnabled(hasStep && row > 0);
+    moveDown_->setEnabled(hasStep && row + 1 < steps_->count());
+    addParts_->setEnabled(hasStep && !selected_.empty());
+}
+
+} // namespace instructor::desktop

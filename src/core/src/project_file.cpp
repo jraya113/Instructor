@@ -1,0 +1,222 @@
+#include "instructor/core/project_file.hpp"
+
+#include "spark3d/kernel/kernel_adapter.hpp"
+#include "spark3d/package/package.hpp"
+#include "spark3d/package/safe_file.hpp"
+
+#include <nlohmann/json.hpp>
+
+#include <array>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace instructor::core {
+
+namespace {
+
+using nlohmann::json;
+using spark3d::kernel::KernelAdapter;
+namespace package = spark3d::package;
+
+constexpr const char* kFormat = "Instructor project";
+constexpr std::string_view kProjectEntry = "project.json";
+constexpr std::string_view kMediaFolder = "media/";
+
+// These names are in saved files. Add new ones, but never change one.
+constexpr std::array kNoteKinds{std::pair{NoteKind::Info, "info"}, std::pair{NoteKind::Caution, "caution"},
+                                std::pair{NoteKind::Warning, "warning"}, std::pair{NoteKind::Check, "check"}};
+constexpr std::array kMediaKinds{std::pair{MediaKind::Picture, "picture"}, std::pair{MediaKind::Video, "video"},
+                                 std::pair{MediaKind::Audio, "audio"}, std::pair{MediaKind::Drawing, "drawing"}};
+
+template <typename Kinds, typename Kind>
+const char* NameOf(const Kinds& kinds, Kind kind) {
+    for (const auto& [value, name] : kinds) {
+        if (value == kind) {
+            return name;
+        }
+    }
+    throw std::logic_error("A kind has no name");
+}
+
+template <typename Kinds>
+auto KindFrom(const Kinds& kinds, const std::string& text) {
+    for (const auto& [value, name] : kinds) {
+        if (text == name) {
+            return value;
+        }
+    }
+    throw std::runtime_error("Unknown kind: " + text);
+}
+
+std::string Utf8(const std::filesystem::path& path) {
+    const auto text = path.u8string();
+    return {text.begin(), text.end()};
+}
+
+/// Puts the shapes into entries of their own, and gives the tree that names them.
+json ToJson(const std::vector<Node>& nodes, std::vector<package::Entry>& entries) {
+    json out = json::array();
+    for (const auto& node : nodes) {
+        json j{{"id", node.id}, {"name", node.name}};
+        if (node.color) {
+            j["color"] = {node.color->r, node.color->g, node.color->b};
+        }
+        if (!node.shape.IsNull()) {
+            auto brep = KernelAdapter::SerializeBrepWithoutDisplay(node.shape);
+            if (!brep) {
+                throw std::runtime_error("The shape of " + node.name + " cannot be saved. " + brep.error);
+            }
+            const std::string name = "model/" + std::to_string(entries.size() + 1) + ".brep";
+            entries.push_back({name, std::move(brep.value), 0});
+            j["shape"] = name;
+        }
+        if (!node.children.empty()) {
+            j["children"] = ToJson(node.children, entries);
+        }
+        out.push_back(std::move(j));
+    }
+    return out;
+}
+
+std::vector<Node> NodesFrom(const json& all, const package::Reader& file) {
+    std::vector<Node> nodes;
+    for (const auto& j : all) {
+        Node node;
+        node.id = j.at("id").get<std::string>();
+        node.name = j.at("name").get<std::string>();
+        if (const auto color = j.find("color"); color != j.end()) {
+            node.color = Color{color->at(0).get<double>(), color->at(1).get<double>(), color->at(2).get<double>()};
+        }
+        if (const auto name = j.find("shape"); name != j.end()) {
+            const auto brep = file.Read(name->get<std::string>());
+            auto shape = brep ? KernelAdapter::DeserializeBrep(*brep) : Result<Shape>::Failure({});
+            if (!shape) {
+                throw std::runtime_error("The shape of " + node.name + " is damaged.");
+            }
+            node.shape = std::move(shape.value);
+        }
+        if (const auto children = j.find("children"); children != j.end()) {
+            node.children = NodesFrom(*children, file);
+        }
+        nodes.push_back(std::move(node));
+    }
+    return nodes;
+}
+
+json ToJson(const Step& step) {
+    json tools = json::array();
+    for (const auto& tool : step.tools) {
+        tools.push_back({{"name", tool.name}, {"setting", tool.setting}, {"count", tool.count}});
+    }
+    json notes = json::array();
+    for (const auto& note : step.notes) {
+        notes.push_back({{"kind", NameOf(kNoteKinds, note.kind)}, {"text", note.text}});
+    }
+    json attachments = json::array();
+    for (const auto& each : step.attachments) {
+        attachments.push_back({{"kind", NameOf(kMediaKinds, each.kind)}, {"media", each.media}, {"caption", each.caption}});
+    }
+    return {{"id", step.id},       {"title", step.title}, {"text", step.text},
+            {"parts", step.parts}, {"tools", tools},      {"notes", notes},
+            {"attachments", attachments}};
+}
+
+Step StepFrom(const json& j) {
+    Step step;
+    step.id = j.at("id").get<std::string>();
+    step.title = j.at("title").get<std::string>();
+    step.text = j.at("text").get<std::string>();
+    step.parts = j.at("parts").get<std::vector<std::string>>();
+    for (const auto& tool : j.at("tools")) {
+        step.tools.push_back({tool.at("name").get<std::string>(), tool.at("setting").get<std::string>(), tool.at("count").get<int>()});
+    }
+    for (const auto& note : j.at("notes")) {
+        step.notes.push_back({KindFrom(kNoteKinds, note.at("kind").get<std::string>()), note.at("text").get<std::string>()});
+    }
+    for (const auto& each : j.at("attachments")) {
+        step.attachments.push_back({KindFrom(kMediaKinds, each.at("kind").get<std::string>()), each.at("media").get<std::string>(),
+                                    each.at("caption").get<std::string>()});
+    }
+    return step;
+}
+
+} // namespace
+
+Result<bool> SaveProject(const Project& project, const std::filesystem::path& path) {
+    using Out = Result<bool>;
+    try {
+        std::vector<package::Entry> entries;
+        const json nodes = ToJson(project.model.roots, entries);
+        json steps = json::array();
+        for (const auto& step : project.steps) {
+            steps.push_back(ToJson(step));
+        }
+        const json j{{"format", kFormat},
+                     {"version", kProjectVersion},
+                     {"title", project.title},
+                     // Only the name of the model file, because its folder can tell who made it.
+                     {"model", {{"name", project.model.name}, {"file", Utf8(project.model.file.filename())}, {"nodes", nodes}}},
+                     {"steps", steps},
+                     {"nextStep", project.nextStep}};
+        entries.insert(entries.begin(), {std::string(kProjectEntry), j.dump(1), 0});
+        for (const auto& [name, bytes] : project.media) {
+            entries.push_back({std::string(kMediaFolder) + name, bytes, 0});
+        }
+        const auto bytes = package::Write(entries);
+        if (!bytes) {
+            return Out::Failure("There is not enough memory to save the project.");
+        }
+        const auto problem = package::WriteSafely(path, *bytes);
+        return problem.empty() ? Out::Success(true) : Out::Failure("The project cannot be saved. " + problem);
+    } catch (const std::exception& problem) { // Text that is not UTF-8, or a shape
+        return Out::Failure(std::string("The project cannot be saved. ") + problem.what());
+    }
+}
+
+Result<Project> LoadProject(const std::filesystem::path& path) {
+    using Out = Result<Project>;
+    const std::string name = Utf8(path.filename());
+    const std::string damaged = "The project " + name + " is damaged.";
+    try {
+        std::string problem;
+        const auto file = package::Reader::OpenFile(path, &problem);
+        if (!file) {
+            return Out::Failure("The project " + name + " cannot be opened. " + problem);
+        }
+        const auto text = file->Read(kProjectEntry);
+        const json j = text && !package::IsTooDeep(*text) ? json::parse(*text, nullptr, false) : json();
+        if (!j.is_object() || j.value("format", json()) != kFormat) {
+            return Out::Failure(name + " is not an Instructor project, or it is damaged.");
+        }
+        if (j.at("version").get<int>() > kProjectVersion) {
+            return Out::Failure("The project " + name + " was saved by a newer version of Instructor.");
+        }
+        Project project;
+        project.title = j.at("title").get<std::string>();
+        const auto& model = j.at("model");
+        project.model.name = model.at("name").get<std::string>();
+        const auto from = model.at("file").get<std::string>();
+        project.model.file = std::filesystem::path(std::u8string(from.begin(), from.end()));
+        project.model.roots = NodesFrom(model.at("nodes"), *file);
+        for (const auto& step : j.at("steps")) {
+            project.steps.push_back(StepFrom(step));
+        }
+        project.nextStep = j.at("nextStep").get<int>();
+        for (const auto& entry : file->Names()) {
+            if (entry.starts_with(kMediaFolder) && entry.size() > kMediaFolder.size()) {
+                auto bytes = file->Read(entry);
+                if (!bytes) {
+                    return Out::Failure(damaged);
+                }
+                project.media.emplace(entry.substr(kMediaFolder.size()), std::move(*bytes));
+            }
+        }
+        return Out::Success(std::move(project));
+    } catch (const std::exception&) {
+        return Out::Failure(damaged);
+    }
+}
+
+} // namespace instructor::core

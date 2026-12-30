@@ -1,12 +1,23 @@
 add_library(instructor_core STATIC
     include/instructor/core/model.hpp
+    include/instructor/core/project.hpp
+    include/instructor/core/project_file.hpp
     include/instructor/core/result.hpp
     include/instructor/core/version.hpp
     src/model.cpp
+    src/project.cpp
+    src/project_file.cpp
     src/version.cpp
 )
 add_library(instructor::core ALIAS instructor_core)
 
 target_include_directories(instructor_core PUBLIC include)
-target_link_libraries(instructor_core PUBLIC instructor_compile_options spark3d::kernel)
+target_link_libraries(instructor_core
+    PUBLIC
+        instructor_compile_options
+        spark3d::kernel
+    PRIVATE
+        nlohmann_json::nlohmann_json
+        spark3d::package
+)
 target_compile_definitions(instructor_core PRIVATE INSTRUCTOR_VERSION="${PROJECT_VERSION}")

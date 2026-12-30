@@ -1,29 +1,47 @@
-qt_add_executable(instructor_tablet
-    src/main.cpp
-)
-
-set_target_properties(instructor_tablet PROPERTIES
-    AUTOMOC ON
-    OUTPUT_NAME "InstructorOperator"
-    WIN32_EXECUTABLE ON
-)
-
+# The screens and what is behind them are a library, so that the tests can use them.
 set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
-
-qt_add_qml_module(instructor_tablet
+set(QT_QML_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qml")
+qt_add_library(instructor_tablet_ui STATIC)
+qt_add_qml_module(instructor_tablet_ui
     URI Instructor.Tablet
     VERSION 1.0
+    SOURCES
+        src/model_item.cpp
+        src/model_item.hpp
+        src/player.cpp
+        src/player.hpp
     QML_FILES
+        qml/GestureSurface.qml
+        qml/InstructionPanel.qml
         qml/Main.qml
+        qml/Panel.qml
+        qml/PanelButton.qml
         qml/StepBar.qml
         qml/StepButton.qml
         qml/Theme.qml
+        qml/ToolsPanel.qml
 )
-
-target_link_libraries(instructor_tablet
-    PRIVATE
+target_include_directories(instructor_tablet_ui PUBLIC src)
+target_link_libraries(instructor_tablet_ui
+    PUBLIC
         instructor_compile_options
         instructor::core
+        instructor::viewer
         Qt6::Quick
+        VTK::GUISupportQtQuick
+    PRIVATE
+        instructor::cad
+        Qt6::Concurrent
+)
+
+qt_add_executable(instructor_tablet src/main.cpp)
+set_target_properties(instructor_tablet PROPERTIES
+    OUTPUT_NAME "InstructorOperator"
+    WIN32_EXECUTABLE ON
+)
+target_link_libraries(instructor_tablet
+    PRIVATE
+        instructor_tablet_ui
+        instructor_tablet_uiplugin
         Qt6::QuickControls2
 )

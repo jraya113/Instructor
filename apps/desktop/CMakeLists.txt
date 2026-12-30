@@ -4,6 +4,8 @@ qt_add_library(instructor_desktop_ui STATIC
     src/main_window.hpp
     src/model_tree.cpp
     src/model_tree.hpp
+    src/step_editor.cpp
+    src/step_editor.hpp
     src/view_widget.cpp
     src/view_widget.hpp
 )
