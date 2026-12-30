@@ -33,6 +33,7 @@ find_package(GTest CONFIG REQUIRED)
 qt_standard_project_setup(REQUIRES 6.8)
 
 include(cmake/QtInBuildFolder.cmake)
+include(cmake/Cadmpeg.cmake)
 
 enable_testing()
 

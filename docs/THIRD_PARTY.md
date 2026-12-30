@@ -49,6 +49,8 @@ Planned for the browser viewer (Phase 2b), not used yet. Checked in December 202
 
 - LGPL libraries are linked dynamically, and their license texts come with the app.
 - FFmpeg is built with vcpkg features that keep it under the LGPL. Never turn on `gpl`, `nonfree`, `x264`, `x265` or a feature that needs them. The test `FFmpeg.IsUnderTheLgpl` checks the license that the built library reports.
+- On Linux, Qt Multimedia plays sound through the client library of PulseAudio 17.0 (LGPL-2.1), which uses libsndfile (LGPL-2.1) and its formats. vcpkg also builds FFTW, JACK and the tools of gettext for it, which are under the GPL. The app must not load or ship them. The test `ClipPlayer.LoadsNoGplLibraries` checks what is loaded.
+- cadmpeg contains many Rust libraries. The list of their licenses has to come with the app, as in Spark3D (`packaging/cadmpeg/THIRD_PARTY_LICENSES.txt` there).
 - H.264 is covered by patents in some countries. Check the terms before the app is sold.
 
 ## Left out on purpose

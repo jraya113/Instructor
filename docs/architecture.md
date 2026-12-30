@@ -41,6 +41,7 @@ graph TD
 - **IDs of parts** connect steps with the model. For models from Spark3D they are Spark3D's body IDs, so steps can go back to Spark3D later. For others they are the path of names.
 - **Which parts a step shows:** a part is hidden until the step that adds it. A part that no step adds is always there. `Project::PartsStillMissing` has this rule for both apps.
 - **Projects contain the model**, so the tablet needs only one file. See `project_file.md`.
+- **Files of other CAD programs:** `src/cad` starts the program cadmpeg, which turns them into STEP. It is only looked for beside the app.
 - **Shared files:** `SaveProject` never replaces a read-only file. `StateOf` remembers the time and size of a file, so that Author notices when someone else has changed it.
 - **3D on the tablet:** VTK may be touched only on the thread that draws. `ModelItem::Change` sends each change there. Qt Quick must draw with OpenGL, which `main.cpp` sets before the app starts.
 

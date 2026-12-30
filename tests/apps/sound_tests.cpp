@@ -14,6 +14,9 @@
 #include <QVideoSink>
 
 #include <cstdint>
+#include <fstream>
+#include <iterator>
+#include <string>
 #include <vector>
 
 namespace {
@@ -115,6 +118,23 @@ TEST(ClipPlayer, ShowsTheFramesOfAVideo) {
     EXPECT_FALSE(player.IsPlaying());
 }
 
+#ifdef Q_OS_LINUX
+// vcpkg builds these for PulseAudio, but only its server needs them. The app may be sold without its source, so it
+// must not load them.
+TEST(ClipPlayer, LoadsNoGplLibraries) {
+    QVideoSink screen;
+    ClipPlayer player;
+    QSignalSpy playing(&player, &ClipPlayer::playingChanged);
+    player.Play(RedVideo(), QStringLiteral("red.avi"), &screen);
+    ASSERT_TRUE(QTest::qWaitFor([&playing] { return !playing.isEmpty(); }, 10000));
+    std::ifstream file("/proc/self/maps");
+    const std::string loaded(std::istreambuf_iterator<char>(file), {});
+    ASSERT_NE(loaded.find("libavcodec"), std::string::npos) << "FFmpeg is in use";
+    for (const char* name : {"libfftw3", "libjack", "libgdbm", "libreadline", "libx264", "libx265", "libpostproc"}) {
+        EXPECT_EQ(loaded.find(name), std::string::npos) << name;
+    }
+}
+#endif
 } // namespace
 
 int main(int argc, char* argv[]) {

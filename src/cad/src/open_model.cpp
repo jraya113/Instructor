@@ -2,9 +2,12 @@
 
 #include "instructor/core/project_file.hpp"
 #include "instructor/spark/spark_model.hpp"
+#include "native_file.hpp"
 #include "spark3d/io/file_formats.hpp"
 #include "spark3d/io/io_pipeline.hpp"
+#include "spark3d/kernel/kernel_adapter.hpp"
 #include "spark3d/kernel/mesh_shape.hpp"
+#include "spark3d/process/temporary_folder.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -22,10 +25,18 @@ std::string Utf8(const std::filesystem::path& path) {
     return {text.begin(), text.end()};
 }
 
+/// A STEP file can hold parts without any geometry. Their bounding box has no size.
+bool HasGeometry(const core::Shape& shape) {
+    const auto box = spark3d::kernel::KernelAdapter::ComputeBoundingBox(shape);
+    return box && box.value.SizeX() + box.value.SizeY() + box.value.SizeZ() > 0.0;
+}
+
 core::Node NodeFrom(io::AssemblyNode&& from) {
     core::Node node;
     node.name = std::move(from.name);
-    node.shape = std::move(from.shape);
+    if (HasGeometry(from.shape)) {
+        node.shape = std::move(from.shape);
+    }
     if (from.hasColor) {
         node.color = core::Color{from.color.r, from.color.g, from.color.b};
     }
@@ -60,6 +71,50 @@ core::Result<core::Model> ReadExchangeFile(const std::filesystem::path& path, co
     }
     core::AssignIdsFromNames(model);
     return Out::Success(std::move(model));
+}
+
+/// "Bearing" from "Bearing<2>". Alibre numbers the parts of an assembly this way.
+std::string WithoutNumber(const std::string& name) {
+    const auto open = name.rfind('<');
+    const bool numbered = open != std::string::npos && open > 0 && name.size() > open + 2 && name.back() == '>' &&
+                          std::all_of(name.begin() + static_cast<std::ptrdiff_t>(open) + 1, name.end() - 1, [](unsigned char c) { return std::isdigit(c) != 0; });
+    return numbered ? name.substr(0, open) : name;
+}
+
+void RemoveNumbers(std::vector<core::Node>& nodes) {
+    for (auto& node : nodes) {
+        node.name = WithoutNumber(node.name);
+        RemoveNumbers(node.children);
+    }
+}
+
+core::Result<core::Model> ReadNativeFile(const std::filesystem::path& path) {
+    using Out = core::Result<core::Model>;
+    const spark3d::process::TemporaryFolder folder("instructor-import-");
+    if (folder.Path().empty()) {
+        return Out::Failure("There is no room for temporary files, so " + Utf8(path.filename()) + " cannot be read.");
+    }
+    auto converted = ConvertToStep(path, folder.Path());
+    if (!converted) {
+        return Out::Failure(std::move(converted.error));
+    }
+    auto& warnings = converted.value.warnings;
+    auto read = ReadExchangeFile(converted.value.step, *io::FormatOf(converted.value.step));
+    if (!read) {
+        // Without its parts, an assembly is empty. The reason helps more than the result.
+        return Out::Failure("The file " + Utf8(path.filename()) + " has nothing to show. " +
+                            (warnings.empty() ? "Save it as STEP in the program that made it, and open the STEP file." : warnings.front()));
+    }
+    core::Model& model = read.value;
+    model.name = Utf8(path.stem());
+    model.file = path;
+    model.warnings.insert(model.warnings.end(), warnings.begin(), warnings.end());
+    RemoveNumbers(model.roots);
+    if (model.roots.size() == 1) { // cadmpeg does not know the name of a single part.
+        model.roots[0].name = model.name;
+    }
+    core::AssignIdsFromNames(model);
+    return read;
 }
 
 core::Result<core::Model> ReadMeshes(const std::filesystem::path& path, const io::FileFormat& format) {
@@ -102,6 +157,7 @@ std::vector<std::string> ModelEndings() {
             endings.push_back("." + std::string(ending));
         }
     }
+    endings.insert(endings.end(), NativeEndings().begin(), NativeEndings().end());
     return endings;
 }
 
@@ -113,6 +169,9 @@ core::Result<core::Model> OpenModel(const std::filesystem::path& path) try {
     }
     if (spark::IsSparkFile(path)) {
         return spark::ReadSparkModel(path);
+    }
+    if (IsNativeFile(path)) {
+        return ReadNativeFile(path);
     }
     const io::FileFormat* format = io::FormatOf(path);
     if (!format) {

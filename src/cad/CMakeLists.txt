@@ -1,5 +1,7 @@
 add_library(instructor_cad STATIC
     include/instructor/cad/open_model.hpp
+    src/native_file.cpp
+    src/native_file.hpp
     src/open_model.cpp
 )
 add_library(instructor::cad ALIAS instructor_cad)
@@ -10,5 +12,7 @@ target_link_libraries(instructor_cad
         instructor::core
     PRIVATE
         instructor::spark
+        nlohmann_json::nlohmann_json
         spark3d::io
+        spark3d::process
 )

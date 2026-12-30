@@ -34,7 +34,9 @@ Done means that all tests pass on Windows. The Linux run with these features is 
 - **Audio:** play, import, and export as WAV. **Done**
 - **Recording** with the microphone. Written, but only a person with a microphone can check it.
 - **Mesh files:** STL, 3MF, OBJ, PLY and glTF. **Done**
-- Alibre, Inventor and FBX files.
+- **Alibre** parts and assemblies, and **Inventor** parts. **Done** with test files, still to be tried with real models.
+- Inventor assemblies, which open through STEP for now.
+- FBX files.
 - **Files from Spark Vault and shared folders. Done**
   - The vault's copies that are not checked out are read-only. Author marks such a file as read-only, offers only "Save as", and suggests a folder outside of the vault's copies.
   - On Linux, saving does not replace a read-only file either.
@@ -94,7 +96,7 @@ Capital and small letters in a file ending are the same, so `.STP` works like `.
 | BREP | `.brep`, `.brp` | Shapes | 1 |
 | Spark3D | `.SPARK` and its older endings | Assembly structure, names, colors, standard parts, presentation steps | 1 |
 | Alibre Design | `.AD_PRT`, `.AD_ASM` | Shapes, structure, names (see `cad_formats.md`) | 2, through STEP in 1 |
-| Autodesk Inventor | `.ipt`, `.iam` | Shapes, names; assemblies in part | 2, through STEP in 1 |
+| Autodesk Inventor | `.ipt` | Shapes, names, colors. Assemblies (`.iam`) through STEP | 2, through STEP in 1 |
 | Other CAD programs | See `cad_formats.md` | Shapes | Later, through STEP in 1 |
 | Meshes | `.stl`, `.3mf`, `.obj`, `.ply`, `.gltf`, `.glb` | Shapes and names. STL, OBJ and PLY do not say their unit and are read as millimeters | 2 |
 | FBX | `.fbx` | Shape | 2 |
