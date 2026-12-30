@@ -1,0 +1,66 @@
+# Instructor: rules for every contributor, human or AI
+
+Instructor is a C++ application for writing step-by-step assembly work instructions (desktop "Author") and for viewing them on the shop floor (tablet "Operator"). It works with models and presentations made in Spark3D.
+
+## Hard constraints
+
+1. **Workspace.** All work happens in `C:\Instructor`. Other folders may be read where the work needs it, never changed.
+2. **Spark3D is read-only.** `C:\SPARK3D` and the Spark3D repository and releases may be read and copied from. Never create, edit, move, delete, build or run git commands inside `C:\SPARK3D`. Nothing in this project may refer to a path inside it.
+3. **Installs.** Programs installed on the computer are listed for the owner first. Open-source libraries that vcpkg fetches into the build folder need no extra approval, but must be in `docs/THIRD_PARTY.md`.
+4. **Licensing.** Instructor must stay usable as a closed-source product.
+   - Allowed: MIT, BSD, Apache-2.0, Zlib and similar, and LGPL when linked dynamically.
+   - Not allowed: GPL-only code, linked or copied. This includes Gmsh, SolveSpace, CGAL, libdxfrw, LibreDWG, x264 and x265.
+   - Copy Spark3D code only from the modules that `docs/spark3d_review.md` lists as cleared. Spark3D as a whole is GPL-3.0, because other modules use GPL libraries.
+   - Third-party code that is copied goes to `third_party/` with its license file.
+5. **No rented computer time.** Never use GitHub-hosted runners and add no workflow that starts one. Builds and tests run on the project's own Windows computer, and Linux builds in WSL on it.
+6. **Secrets and personal details.** This repository is public. No keys, passwords, names, e-mail addresses or home folder paths in files or commits. API keys belong in the credential store of the operating system.
+
+## Stack
+
+The same libraries and versions as Spark3D, pinned by the same vcpkg baseline `2b79905aad2ce7189465c685f90636347f3ba767`. See `docs/THIRD_PARTY.md`.
+
+- C++20 without compiler extensions, CMake presets, Ninja, vcpkg manifest mode. MSVC on Windows, GCC and Clang on Linux.
+- Open CASCADE for CAD, VTK with Open CASCADE's IVtk for the 3D view.
+- Qt 6: Widgets for the desktop app, Quick for the tablet app.
+- GoogleTest for tests.
+
+## Platforms
+
+- The desktop app and the tablet app both run on Windows 10/11 and on Linux (Ubuntu 22.04 or newer), x64.
+- The tablet app comes to Android later, with lower priority. Build nothing for it yet, but do not rule it out: `apps/tablet` uses Qt Quick without Qt Widgets, and its features never depend on starting another program.
+
+## Layout
+
+| Path | Purpose |
+| --- | --- |
+| `src/core` | Project, steps, tools, pop-ups, media, undo and redo, saving |
+| `src/spark` | Reads `.SPARK` files and exports presentations for Spark3D |
+| `src/cad` | STEP, IGES and BREP import, assembly tree, fastener detection |
+| `src/mesh` | STL, OBJ, glTF, 3MF and FBX import |
+| `src/drawings` | PDF, DXF, SVG and pictures |
+| `src/viewer` | 3D scene, explode, animation, cameras |
+| `src/sequencing` | Step order: rules first, then optional AI |
+| `src/media` | Import and export of pictures, video clips and audio, audio recording |
+| `src/video` | Video export of the assembly animation |
+| `src/voice` | Speech recognition and spoken commands |
+| `src/export` | PDF and package export |
+| `apps/desktop`, `apps/tablet` | The two applications |
+| `tests`, `samples`, `scripts`, `third_party`, `docs` | As named |
+
+Libraries in `src/` must not include Qt headers, so both apps can share them. Parts that need Qt, such as the microphone and media playback, sit behind an interface in `src/` and are implemented in `apps/`.
+
+## Code rules
+
+- Warnings are errors: `/W4 /WX /permissive-` on MSVC, `-Wall -Wextra -Wpedantic -Werror` on GCC and Clang. Third-party headers are included as `SYSTEM`.
+- Every feature and bug fix has a test.
+- Aim for files under 500 lines and functions under 60 lines.
+- Errors are returned with a message that a user can act on. Never swallow them.
+- Commit after each working milestone, with a clear message.
+
+## Build and test
+
+There is no build yet. It comes with step 4 of Phase 1, with one script that builds and runs all tests on this computer.
+
+## Status
+
+Phase 1: steps 1 to 3 are done. Step 4 starts when the owner approves the tool report. See `docs/roadmap.md`.

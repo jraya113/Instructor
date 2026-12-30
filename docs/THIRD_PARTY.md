@@ -1,0 +1,46 @@
+# Third-party software
+
+Every library, tool and model that Instructor uses or plans to use. Update this file in the same commit that adds one.
+
+Versions come from the vcpkg baseline `2b79905aad2ce7189465c685f90636347f3ba767`, the one that Spark3D pins. Nothing is linked yet.
+
+## The same as in Spark3D
+
+| Software | Version | License | Used for | From phase |
+| --- | --- | --- | --- | --- |
+| Open CASCADE | 8.0.1 | LGPL-2.1 with exception | CAD import, geometry | 1 |
+| VTK | 9.3.0 (ParaView 5.12.1) | BSD-3-Clause | 3D view | 1 |
+| Qt Base, Declarative, SVG | 6.12.0 | LGPL-3.0 | User interfaces, pictures, SVG | 1 |
+| nlohmann-json | 3.12.0 | MIT | Project files | 1 |
+| zlib | 1.4 | Zlib | Packed project files | 1 |
+| lib3mf | 2.5.0 | BSD-2-Clause | 3MF import | 1 |
+| libharu | 2.4.6 | Zlib | PDF export | 1 (needed by the copied `io` module) |
+| GoogleTest | 1.18.0 | BSD-3-Clause | Tests only | 1 |
+| Qt Multimedia | 6.12.0 | LGPL-3.0 | Microphone, playing audio and video | 2 |
+| whisper.cpp | 1.8.6 | MIT | Speech recognition | 3 |
+| Whisper model `small.en` | small.en-q5_1 | MIT | Speech recognition, English | 3 |
+| QtKeychain | 0.18.0 | BSD-3-Clause | Stores AI keys | 7 |
+
+## Not in Spark3D
+
+| Software | Version | License | Used for | Needed in Spark3D? |
+| --- | --- | --- | --- | --- |
+| FFmpeg, without its GPL parts | 9.1 | LGPL-2.1 or later | MP4 export, reading imported video and audio, audio export | Only for MP4 there |
+| OpenH264 | 2.7.0 | BSD-2-Clause | H.264 pictures in MP4 files | Only for MP4 there |
+| LAME (`mp3lame`) | 3.100 | LGPL-2.0 | MP3 export | No |
+| Assimp | 6.0.6 | BSD-3-Clause and similar | FBX import | Only for FBX there |
+| Qt PDF | With Qt 6.12.0 | LGPL-3.0 | Showing PDF drawings page by page | No |
+
+## Rules for these
+
+- LGPL libraries are linked dynamically, and their license texts come with the app.
+- FFmpeg is built with vcpkg features that keep it under the LGPL. Never turn on `gpl`, `nonfree`, `x264`, `x265` or a feature that needs them. A test will check the license that the built library reports.
+- H.264 is covered by patents in some countries. Check the terms before the app is sold.
+
+## Left out on purpose
+
+| Software | Why |
+| --- | --- |
+| ONNX Runtime | Needs a trained model for assembly order, which does not exist yet. Local AI servers cover the need first. |
+| spdlog | A small log of our own is enough. |
+| libdxfrw | GPL. The DXF reader of Spark3D replaces it. |

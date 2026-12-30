@@ -1,0 +1,71 @@
+# Roadmap
+
+Each phase ends with a working version, passing tests and a commit.
+
+| | Windows | Linux | Android |
+| --- | --- | --- | --- |
+| Desktop app | Yes | Yes | No |
+| Tablet app | Yes | Yes | Later, in Phase 9 |
+
+## Phase 1: foundation
+
+1. Folder, rules and repository. **Done**
+2. Review of Spark3D. **Done**
+3. Check of the build tools, then a report to the owner. **Done, waiting for approval**
+4. Build of both apps, empty, with one local script that builds and tests. No hosted CI.
+5. Desktop: open STEP and `.SPARK` files, assembly tree, 3D view, select and hide parts, explode slider.
+6. Tablet: open the same model, Next and Previous buttons.
+7. Save and load projects (`.winst`) with steps, tool pop-ups and instruction pop-ups. Simple step editor.
+   - The project file has a place for pictures, video and audio from the start, so that later phases do not change the format.
+8. Tests for the project file, STEP import and `.SPARK` files, and a sample assembly.
+9. `architecture.md` and an updated roadmap.
+
+## Phase 2: steps, pictures and playback
+
+- Fasteners with quantity, size and torque.
+- Animated steps and finished pop-ups.
+- **Pictures:** import into a step or pop-up, and export of the 3D view and of a step.
+- **Video clips:** import into a step, play, and export again.
+- **Audio:** record with the microphone in a step, play, import, and export as WAV.
+
+## Phase 3: voice, drawings and PDF
+
+- **Spoken commands** in both apps, without internet: move between steps, control the view, add a step, add a tool or warning, and dictate instruction text. English first.
+- PDF, DXF, SVG and picture drawings beside the model, linked to steps.
+- PDF export of the work instruction.
+
+## Phase 4: video export
+
+- The assembly animation as MP4, with recorded audio.
+- Export of audio as MP3.
+
+## Phase 5: rule-based step order
+
+- Order from collision checks and removal directions, with rules for the base part and for fasteners.
+
+## Phase 6: exchange with Spark3D
+
+- Export of steps as a Spark3D presentation, with tests in both directions.
+
+## Phase 7: AI help
+
+- AI that ranks the order and drafts instruction text, with a local or cloud model. The engineer always reviews the result.
+
+## Phase 8: installers and tablet polish
+
+- Windows installer, Linux AppImage, tests on real tablets.
+
+## Phase 9: Android
+
+- The tablet app for Android. It has a lower priority than Windows and Linux, and nothing is built for it before.
+- Spark3D already runs on Android with the same main libraries, so its build setup is the starting point.
+- What keeps this possible until then: the tablet app uses Qt Quick only, `src/` has no Qt, files are opened through an interface, and no feature of the tablet app depends on starting another program.
+
+## How it is tested
+
+| Where | What |
+| --- | --- |
+| The project's Windows computer | Every build and all tests |
+| Ubuntu 24.04 in WSL on it | Linux build and tests |
+| Ubuntu 22.04 in WSL on it | The oldest Linux that is supported, before each release |
+| A real tablet | Touch, before each release |

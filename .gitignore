@@ -1,0 +1,26 @@
+# Build results
+/build/
+/out/
+/install/
+CMakeUserPresets.json
+
+# Fetched libraries, tools and models
+/vcpkg_installed/
+/downloads/
+/toolchains/
+
+# Editors
+/.vs/
+/.vscode/
+*.user
+
+# Local settings and secrets
+/.claude/settings.local.json
+.env
+*.key
+*.pem
+
+# System files
+Thumbs.db
+desktop.ini
+.DS_Store
