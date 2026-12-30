@@ -44,20 +44,6 @@ QString ModelPatterns() {
     return patterns.join(QLatin1Char(' '));
 }
 
-core::Result<core::Project> Read(const std::filesystem::path& file, bool isProject) {
-    if (isProject) {
-        return core::LoadProject(file);
-    }
-    auto model = cad::OpenModel(file);
-    if (!model) {
-        return core::Result<core::Project>::Failure(std::move(model.error));
-    }
-    core::Project project;
-    project.title = model.value.name;
-    project.model = std::move(model.value);
-    return core::Result<core::Project>::Success(std::move(project));
-}
-
 } // namespace
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
@@ -195,8 +181,7 @@ void MainWindow::OpenFile(const QString& path) {
     open_->setEnabled(false);
     setCursor(Qt::BusyCursor);
     statusBar()->showMessage(tr("Opening %1...").arg(QFileInfo(path).fileName()));
-    const bool isProject = path.endsWith(ProjectEnding(), Qt::CaseInsensitive);
-    reading_.setFuture(QtConcurrent::run([file = std::filesystem::path(path.toStdU16String()), isProject] { return Read(file, isProject); }));
+    reading_.setFuture(QtConcurrent::run([file = std::filesystem::path(path.toStdU16String())] { return cad::OpenProject(file); }));
 }
 
 void MainWindow::Finish(core::Result<core::Project> result) {
@@ -208,8 +193,7 @@ void MainWindow::Finish(core::Result<core::Project> result) {
         emit opened(problem);
         return;
     }
-    const bool isProject = opening_.endsWith(ProjectEnding(), Qt::CaseInsensitive);
-    ShowProject(std::move(result.value), isProject ? opening_ : QString());
+    ShowProject(std::move(result.value), cad::IsProjectFile(opening_.toStdU16String()) ? opening_ : QString());
     emit opened({});
 }
 

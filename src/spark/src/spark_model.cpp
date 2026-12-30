@@ -400,21 +400,54 @@ private:
     std::vector<std::string> warnings_;
 };
 
+/// The view whose steps count. Null when no view has steps.
+const json* ViewWithSteps(const json& presentation) {
+    const auto hasSteps = [](const json& view) { return view.contains("steps") && !view.at("steps").empty(); };
+    const json* first = nullptr;
+    for (const auto& view : presentation.at("views")) {
+        if (hasSteps(view)) {
+            if (view.value("id", json()) == presentation.value("shown", json())) {
+                return &view;
+            }
+            first = first ? first : &view;
+        }
+    }
+    return first;
+}
+
+void AddSteps(const json& presentation, core::Project& project) {
+    const auto* view = ViewWithSteps(presentation);
+    if (!view) {
+        return;
+    }
+    for (const auto& from : view->at("steps")) {
+        auto& step = project.AddStep(project.steps.size());
+        step.title = from.at("title").get<std::string>();
+        step.parts = from.at("bodies").get<std::vector<std::string>>();
+        if (step.title.empty() && !step.parts.empty()) {
+            const auto* part = FindNode(project.model, step.parts.front());
+            step.title = part ? part->name : std::string();
+        }
+    }
+}
+
 } // namespace
 
 bool IsSparkFile(const std::filesystem::path& path) {
     return package::OwnFileOf(Utf8(path.filename())) != package::OwnFile::None;
 }
 
-core::Result<Model> ReadSparkModel(const std::filesystem::path& path) {
-    using Out = core::Result<Model>;
+core::Result<core::Project> ReadSparkProject(const std::filesystem::path& path) {
+    using Out = core::Result<core::Project>;
     try {
         Source source{std::filesystem::absolute(path), {}, nullptr};
-        if (const auto document = OpenDocument(source); document.isPresentation) {
+        const auto document = OpenDocument(source);
+        if (document.isPresentation) {
             source = FollowLink(document, document.text.at("model").get<std::string>());
         }
         ModelReader reader;
-        Model model;
+        core::Project project;
+        auto& model = project.model;
         model.name = Utf8(path.stem());
         model.file = path;
         model.roots = reader.Read(source);
@@ -422,12 +455,21 @@ core::Result<Model> ReadSparkModel(const std::filesystem::path& path) {
         if (model.roots.empty()) {
             return Out::Failure(model.warnings.empty() ? "The file has no bodies to show." : model.warnings.front());
         }
-        return Out::Success(std::move(model));
+        project.title = model.name;
+        if (document.isPresentation) {
+            AddSteps(document.text, project);
+        }
+        return Out::Success(std::move(project));
     } catch (const ReadError& problem) {
         return Out::Failure(problem.what());
     } catch (const std::exception&) { // Values of the wrong type, or no memory
         return Out::Failure("The file " + Utf8(path.filename()) + " is damaged.");
     }
+}
+
+core::Result<Model> ReadSparkModel(const std::filesystem::path& path) {
+    auto project = ReadSparkProject(path);
+    return project ? core::Result<Model>::Success(std::move(project.value.model)) : core::Result<Model>::Failure(std::move(project.error));
 }
 
 } // namespace instructor::spark

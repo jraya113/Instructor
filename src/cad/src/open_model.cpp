@@ -1,9 +1,12 @@
 #include "instructor/cad/open_model.hpp"
 
+#include "instructor/core/project_file.hpp"
 #include "instructor/spark/spark_model.hpp"
 #include "spark3d/io/file_formats.hpp"
 #include "spark3d/io/io_pipeline.hpp"
 
+#include <algorithm>
+#include <cctype>
 #include <exception>
 #include <utility>
 
@@ -88,6 +91,30 @@ core::Result<core::Model> OpenModel(const std::filesystem::path& path) try {
     return ReadExchangeFile(path, *format);
 } catch (const std::exception& problem) {
     return core::Result<core::Model>::Failure("The file " + Utf8(path.filename()) + " cannot be read. " + problem.what());
+}
+
+bool IsProjectFile(const std::filesystem::path& path) {
+    std::string ending = Utf8(path.extension());
+    std::transform(ending.begin(), ending.end(), ending.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return ending == core::kProjectEnding;
+}
+
+core::Result<core::Project> OpenProject(const std::filesystem::path& path) {
+    if (IsProjectFile(path)) {
+        return core::LoadProject(path);
+    }
+    std::error_code failed;
+    if (spark::IsSparkFile(path) && std::filesystem::is_regular_file(path, failed)) {
+        return spark::ReadSparkProject(path);
+    }
+    auto model = OpenModel(path);
+    if (!model) {
+        return core::Result<core::Project>::Failure(std::move(model.error));
+    }
+    core::Project project;
+    project.title = model.value.name;
+    project.model = std::move(model.value);
+    return core::Result<core::Project>::Success(std::move(project));
 }
 
 } // namespace instructor::cad

@@ -143,6 +143,26 @@ TEST(SparkModel, OpensThePresentedModel) {
     EXPECT_EQ(PartsOf(model.value).size(), 1U);
 }
 
+TEST(SparkModel, TakesTheStepsOfAPresentation) {
+    const TestFolder folder;
+    Save(folder / "Pump.SPARK", package::Kind::Assembly,
+         {DocumentEntry(DocumentWith({Imported("Housing", "body_1", Box(9, 9, 9)), Imported("Lid", "body_2", Box(9, 9, 1, {0, 0, 9}))}))});
+    const auto view = [](int id, const char* title) {
+        return json{{"id", id}, {"steps", {{{"title", title}, {"bodies", {"body_1"}}}, {{"title", ""}, {"bodies", {"body_2", "body_9"}}}}}};
+    };
+    json presentation{{"format", "SPARK3D presentation"}, {"version", 2}, {"model", "Pump.SPARK"}, {"shown", 2}};
+    presentation["views"] = json::array({view(1, "Other"), view(2, "Start here")});
+    Save(folder / "Show.SPARK", package::Kind::Presentation, {{std::string(package::kPresentationEntry), presentation.dump(), 2}});
+    const auto project = instructor::spark::ReadSparkProject(folder / "Show.SPARK");
+    ASSERT_TRUE(project) << project.error;
+    const auto& steps = project.value.steps;
+    ASSERT_EQ(steps.size(), 2U);
+    EXPECT_EQ(steps[0].title, "Start here") << "From the view that is shown";
+    EXPECT_EQ(steps[1].title, "Lid") << "A step without a title gets the name of its part";
+    EXPECT_EQ(steps[1].parts, (std::vector<std::string>{"body_2", "body_9"})) << "Unknown bodies can come back";
+    EXPECT_EQ(project.value.PartsStillMissing(0), (std::set<std::string>{"body_2"}));
+}
+
 TEST(SparkModel, ShowsTheRestWhenAPartIsMissing) {
     const TestFolder folder;
     Save(folder / "Pump.SPARK", package::Kind::Assembly,

@@ -70,4 +70,4 @@ Look at the exit code of the script, not at the last line of its output. The fir
 
 ## Status
 
-Phase 1 is done on Windows. The Linux build is still being checked. Next is Phase 2, and first the steps of Spark3D presentations and its standard parts. See `docs/roadmap.md`.
+Phase 1 is done on Windows. The Linux build is still being checked. Next is Phase 2, and first the standard parts of Spark3D. See `docs/roadmap.md`.

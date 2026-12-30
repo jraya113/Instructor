@@ -51,4 +51,4 @@ graph TD
 
 - Standard parts from Spark3D's library, such as screws and nuts, are not in a `.SPARK` file as shapes. The app says which ones are missing. A STEP export from Spark3D has them.
 - Patterns, mirrors and cuts that were made in a Spark3D assembly are not shown.
-- The steps of a Spark3D presentation are not read yet, only its model.
+- Of a Spark3D presentation, the steps and the model are read. Its animation, arrows and texts are not.

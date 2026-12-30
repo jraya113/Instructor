@@ -79,6 +79,17 @@ TEST(OpenModel, OpensBrep) {
     EXPECT_EQ(PartsOf(opened.value).size(), 1U);
 }
 
+TEST(OpenModel, StartsAProjectFromAModel) {
+    const TestFolder folder;
+    ASSERT_TRUE(io::IoPipeline::ExportStep(SmallAssembly(), folder / "bracket.step"));
+    const auto project = instructor::cad::OpenProject(folder / "bracket.step");
+    ASSERT_TRUE(project) << project.error;
+    EXPECT_EQ(project.value.title, "bracket");
+    EXPECT_TRUE(project.value.steps.empty());
+    EXPECT_TRUE(instructor::cad::IsProjectFile("a.WINST"));
+    EXPECT_FALSE(instructor::cad::OpenProject(folder / "none.SPARK"));
+}
+
 TEST(OpenModel, SaysWhatIsWrong) {
     const TestFolder folder;
     EXPECT_EQ(OpenModel(folder / "none.step").error, "There is no file none.step.");

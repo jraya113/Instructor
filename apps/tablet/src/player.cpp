@@ -1,7 +1,6 @@
 #include "player.hpp"
 
 #include "instructor/cad/open_model.hpp"
-#include "instructor/core/project_file.hpp"
 
 #include <QVariantMap>
 #include <QtConcurrentRun>
@@ -14,21 +13,13 @@ namespace instructor::tablet {
 
 namespace {
 
-core::Result<core::Project> Read(const std::filesystem::path& file, bool isProject) {
-    if (isProject) {
-        return core::LoadProject(file);
+core::Result<core::Project> Read(const std::filesystem::path& file) {
+    auto project = cad::OpenProject(file);
+    if (project && project.value.steps.empty()) {
+        project.value.steps = PlaceholderSteps(project.value.model);
     }
-    auto model = cad::OpenModel(file);
-    if (!model) {
-        return core::Result<core::Project>::Failure(std::move(model.error));
-    }
-    core::Project project;
-    project.title = model.value.name;
-    project.model = std::move(model.value);
-    project.steps = PlaceholderSteps(project.model);
-    return core::Result<core::Project>::Success(std::move(project));
+    return project;
 }
-
 QString NameOf(core::NoteKind kind) {
     switch (kind) {
     case core::NoteKind::Info: return QStringLiteral("info");
@@ -64,9 +55,7 @@ void Player::open(const QUrl& file) {
     }
     SetProblem({});
     const QString path = file.toLocalFile();
-    const auto ending = QString::fromUtf8(core::kProjectEnding.data(), static_cast<qsizetype>(core::kProjectEnding.size()));
-    const bool isProject = path.endsWith(ending, Qt::CaseInsensitive);
-    reading_.setFuture(QtConcurrent::run([from = std::filesystem::path(path.toStdU16String()), isProject] { return Read(from, isProject); }));
+    reading_.setFuture(QtConcurrent::run([from = std::filesystem::path(path.toStdU16String())] { return Read(from); }));
     emit busyChanged();
 }
 

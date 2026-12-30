@@ -1,6 +1,6 @@
 #pragma once
 
-#include "instructor/core/model.hpp"
+#include "instructor/core/project.hpp"
 #include "instructor/core/result.hpp"
 
 #include <filesystem>
@@ -14,5 +14,10 @@ namespace instructor::cad {
 
 /// Opens a STEP, IGES, BREP or SPARK file. The file is only read. The error is a sentence for the user.
 [[nodiscard]] core::Result<core::Model> OpenModel(const std::filesystem::path& path);
+
+/// Opens a project, or starts a new one from a model file. Presentations of Spark3D bring their steps.
+[[nodiscard]] core::Result<core::Project> OpenProject(const std::filesystem::path& path);
+/// True for the ending of Instructor's own projects.
+[[nodiscard]] bool IsProjectFile(const std::filesystem::path& path);
 
 } // namespace instructor::cad
