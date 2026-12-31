@@ -106,7 +106,7 @@ private:
     void MakePanels();
     void MakeActions();
     void ChooseFile();
-    void Finish(core::Result<core::Project> result);
+    void Finish(core::Result<core::Project> result); // Of the reading. In opening.cpp, like OpenFile and ShowWarnings
     // These are false when the project was not saved.
     bool Save();
     bool SaveAs();

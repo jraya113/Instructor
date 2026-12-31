@@ -5,7 +5,6 @@
 #include "cable_page.hpp"
 #include "feedback_page.hpp"
 #include "flexible_page.hpp"
-#include "look_dialog.hpp"
 #include "media_list.hpp"
 #include "model_tree.hpp"
 #include "step_editor.hpp"
@@ -29,7 +28,6 @@
 #include <QStatusBar>
 #include <QToolBar>
 #include <QVBoxLayout>
-#include <QtConcurrentRun>
 
 #include <filesystem>
 #include <utility>
@@ -39,7 +37,6 @@ namespace instructor::desktop {
 namespace {
 
 constexpr int kSliderSteps = 1000;
-constexpr int kMostWarnings = 10;
 
 QString ProjectEnding() {
     return QString::fromUtf8(core::kProjectEnding.data(), static_cast<qsizetype>(core::kProjectEnding.size()));
@@ -65,7 +62,6 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), voice_(shared::Ma
     resize(1500, 900);
     MakePanels();
     MakeActions();
-    MakeAssistant();
 
     connect(explosion_, &QSlider::valueChanged, this, [this](int value) {
         view_->View().SetExplosion(static_cast<double>(value) / kSliderSteps);
@@ -223,6 +219,7 @@ void MainWindow::MakeActions() {
     view->addActions({hide_, showAll, fit, followSteps_, play_});
     AddLookActions(*view);
     menuBar()->addMenu(tr("&Checklists"))->addActions({checklists_, shop});
+    MakeAssistant();
     AddHelpMenu();
 
     auto* tools = addToolBar(tr("Tools"));
@@ -247,50 +244,6 @@ void MainWindow::ChooseFile() {
         settings.setValue(kFolderSetting, QFileInfo(path).absolutePath());
         OpenFile(path);
     }
-}
-
-void MainWindow::OpenFile(const QString& path, std::function<void(const QString& problem)> tell) {
-    if (reading_.isRunning()) {
-        if (tell) {
-            tell(tr("Another file is still being opened."));
-        }
-        return;
-    }
-    tellOpened_ = std::move(tell);
-    opening_ = path;
-    openingState_ = core::StateOf(PathFrom(path)); // Before the reading, so that a change during it counts.
-    open_->setEnabled(false);
-    setCursor(Qt::BusyCursor);
-    statusBar()->showMessage(tr("Opening %1...").arg(QFileInfo(path).fileName()));
-    reading_.setFuture(QtConcurrent::run([file = std::filesystem::path(path.toStdU16String())] { return cad::OpenProject(file); }));
-}
-
-void MainWindow::Finish(core::Result<core::Project> result) {
-    open_->setEnabled(true);
-    unsetCursor();
-    const auto tell = std::exchange(tellOpened_, {});
-    if (!result) {
-        const QString problem = QString::fromStdString(result.error);
-        statusBar()->showMessage(problem);
-        if (tell) {
-            tell(problem);
-        } else {
-            emit opened(problem);
-        }
-        return;
-    }
-    const bool isNew = !cad::IsProjectFile(opening_.toStdU16String());
-    if (isNew) {
-        result.value.look = LookForNewInstructions();
-    }
-    ShowProject(std::move(result.value), isNew ? QString() : opening_);
-    if (!file_.isEmpty()) {
-        fileState_ = openingState_;
-    }
-    if (tell) {
-        tell({});
-    }
-    emit opened({});
 }
 
 void MainWindow::ShowProject(core::Project project, const QString& file) {
@@ -325,26 +278,6 @@ void MainWindow::ShowProject(core::Project project, const QString& file) {
     SetEdited(false);
     ShowPartCount();
     ShowWarnings();
-}
-
-void MainWindow::ShowWarnings() {
-    const auto& warnings = project_.model.warnings;
-    if (warnings.empty()) {
-        return;
-    }
-    QStringList shown;
-    for (const auto& warning : warnings) {
-        if (shown.size() == kMostWarnings) {
-            shown << tr("And %1 more.").arg(warnings.size() - kMostWarnings);
-            break;
-        }
-        shown << QString::fromStdString(warning);
-    }
-    auto* box = new QMessageBox(QMessageBox::Information, tr("Not everything is shown"), shown.join(QStringLiteral("\n\n")), QMessageBox::Ok, this);
-    box->setObjectName(kWarningsName);
-    box->setTextFormat(Qt::PlainText); // The names in it come from the file.
-    box->setAttribute(Qt::WA_DeleteOnClose);
-    box->open();
 }
 
 QString MainWindow::SaveTo(const QString& path) {

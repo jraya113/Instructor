@@ -30,6 +30,7 @@ function Copy-Apps {
     if (Test-Path $to) { Remove-Item -Recurse -Force $to } # Only this script makes it.
     New-Item -ItemType Directory "$to\licenses", "$to\plugins", "$to\qml", "$to\samples", "$to\speech" -Force | Out-Null
     Copy-Item "$bin\InstructorAuthor.exe", "$bin\InstructorOperator.exe", "$bin\cadmpeg.exe" $to
+    Copy-Item "$bin\instructor-connect.exe", "$bin\Instructor.mcpb" $to # For AI programs
     Copy-Item "$bin\speech\*.bin" "$to\speech"
     Copy-Item "$root\samples\shaft_support.*" "$to\samples"
     foreach ($kind in 'iconengines', 'imageformats', 'multimedia', 'networkinformation', 'platforms', 'styles', 'tls') {
@@ -107,6 +108,21 @@ function Test-Unwanted($app) {
     Get-ChildItem $app -Recurse -File | Where-Object Name -match '^(lib)?(x264|x265|fftw|jack|gtest|gmock|Qt6Test)|\.pdb$' | ForEach-Object { "$($_.Name) must not be there" }
 }
 
+# What an AI program sees when it starts instructor-connect while Author is closed. The one in the extension runs alone in
+# another folder, so it may need nothing but Windows.
+function Test-Connection($app) {
+    $dumpbin = Get-ChildItem "$studio\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -Last 1
+    foreach ($line in (& $dumpbin.FullName /nologo /dependents "$app\instructor-connect.exe")) {
+        if ($line -match '^\s+(\S+\.dll)\s*$' -and ((Test-Path "$app\$($Matches[1])") -or -not (Test-Path "$env:SystemRoot\System32\$($Matches[1])"))) {
+            "instructor-connect needs $($Matches[1])"
+        }
+    }
+    $env:INSTRUCTOR_CONNECTION_FILE = "$app\none.json"
+    $answer = '{"jsonrpc":"2.0","id":1,"method":"ping"}' | & "$app\instructor-connect.exe"
+    Remove-Item Env:INSTRUCTOR_CONNECTION_FILE
+    if ($answer -notmatch '"result"') { "instructor-connect does not answer: $answer" }
+}
+
 # Starts the apps with nothing but Windows on the search path, as on another computer.
 function Test-Apps($app) {
     $runs = @('InstructorAuthor', ''), @('InstructorOperator', '')
@@ -149,7 +165,7 @@ New-Zip
 $copy = "$pack\unpacked copy" # With a space, as people have
 if (Test-Path $copy) { Remove-Item -Recurse -Force $copy }
 [IO.Compression.ZipFile]::ExtractToDirectory($zip, $copy)
-$problems = @(Test-Private "$copy\$folder") + @(Test-Unwanted "$copy\$folder") + @(Test-Apps "$copy\$folder")
+$problems = @(Test-Private "$copy\$folder") + @(Test-Unwanted "$copy\$folder") + @(Test-Connection "$copy\$folder") + @(Test-Apps "$copy\$folder")
 "Commit:  $commit"
 "Package: $zip, $([math]::Round((Get-Item $zip).Length / 1MB)) MB"
 "SHA-256: $((Get-FileHash $zip).Hash)"

@@ -1,5 +1,7 @@
 # Files of other CAD programs
 
+This page is about files. For taking the open model straight from Spark3D, Alibre or Inventor, see `assistant.md`.
+
 Models come first from Spark3D, Alibre Design and Autodesk Inventor. This page says what can be opened directly and what has to go through STEP. The direct way was tried with the test files of cadmpeg, see `tests/files/cad`. Real models of a machine have not been tried yet.
 
 ## What Instructor needs from a model

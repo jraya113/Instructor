@@ -68,6 +68,11 @@ instructor_add_tests(instructor_tools_tests
     LIBRARIES instructor::tools spark3d::kernel
 )
 
+instructor_add_tests(instructor_assistant_tests
+    SOURCES assistant/server_tests.cpp assistant/steps_tests.cpp
+    LIBRARIES instructor::assistant httplib::httplib
+)
+
 instructor_add_tests(instructor_voice_tests
     SOURCES voice/commands_tests.cpp voice/conversation_tests.cpp
     LIBRARIES instructor::voice
@@ -145,9 +150,9 @@ if(WIN32)
     set_tests_properties(recognizer_hears_commands PROPERTIES TIMEOUT 120)
 endif()
 # This one has a main of its own, for the QApplication.
-add_executable(instructor_desktop_tests apps/about_dialog_tests.cpp apps/browser_notes_tests.cpp apps/cable_page_tests.cpp apps/camera_dialog_tests.cpp apps/checklist_dialog_tests.cpp apps/desktop_tests.cpp apps/feedback_page_tests.cpp apps/flexible_page_tests.cpp apps/look_dialog_tests.cpp)
+add_executable(instructor_desktop_tests apps/about_dialog_tests.cpp apps/assistant_tests.cpp apps/browser_notes_tests.cpp apps/cable_page_tests.cpp apps/camera_dialog_tests.cpp apps/checklist_dialog_tests.cpp apps/desktop_tests.cpp apps/feedback_page_tests.cpp apps/flexible_page_tests.cpp apps/look_dialog_tests.cpp)
 target_include_directories(instructor_desktop_tests PRIVATE support)
-target_link_libraries(instructor_desktop_tests PRIVATE instructor_desktop_ui instructor::media Qt6::MultimediaWidgets Qt6::Network Qt6::Test GTest::gtest)
+target_link_libraries(instructor_desktop_tests PRIVATE instructor_desktop_ui instructor::media httplib::httplib Qt6::Concurrent Qt6::MultimediaWidgets Qt6::Network Qt6::Test GTest::gtest)
 gtest_discover_tests(instructor_desktop_tests
     DISCOVERY_MODE PRE_TEST
     PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 60

@@ -74,6 +74,7 @@ VIAddVersionKey "LegalCopyright" ""
 !macro WaitUntilClosed FOLDER
     !insertmacro WaitForProgram "${FOLDER}" "InstructorAuthor.exe" "Instructor Author"
     !insertmacro WaitForProgram "${FOLDER}" "InstructorOperator.exe" "Instructor Operator"
+    !insertmacro WaitForProgram "${FOLDER}" "instructor-connect.exe" "The connection for AI programs, such as Claude Code,"
 !macroend
 
 !macro TellWindows ; Shows new and removed file types at once.

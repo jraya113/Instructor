@@ -87,7 +87,7 @@ public:
             json entry{{"name", isOpened ? node->name : name}, {"ids", {node->id}}};
             if (box) {
                 entry["size"] = size;
-                entry["centers"] = {CenterOf(*box)};
+                entry["centers"] = json::array({CenterOf(*box)});
             }
             if (node->IsAssembly()) {
                 entry["parts"] = count;

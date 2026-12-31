@@ -60,6 +60,7 @@ qt_add_library(instructor_desktop_ui STATIC
     src/model_tree.hpp
     src/networks.cpp
     src/networks.hpp
+    src/opening.cpp
     src/pdf_export.cpp
     src/pdf_export.hpp
     src/phone_dialog.cpp

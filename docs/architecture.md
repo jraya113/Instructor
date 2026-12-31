@@ -26,6 +26,9 @@ graph TD
     viewer --> flexible[src/flexible: parts that bend]
     flexible --> core
     desktop --> tools[src/tools: hand tools in 3D]
+    desktop --> assistant[src/assistant: AI and CAD programs]
+    assistant --> tools
+    assistant --> core
     tools --> core
     checklists[src/checklists: answers, gages, records] --> core
     feedback[src/feedback: notes to the author] --> checklists
@@ -51,6 +54,7 @@ graph TD
 | `src/feedback` | Keeps the notes of operators and the answers of the author as files in the shop folder. See `feedback.md` | `feedback.hpp` |
 | `src/flexible` | Bends cables, sheets and seals to other shapes. See `flexible_parts.md`. The 3D view draws them | `middle_line.hpp`, `line.hpp`, `bending.hpp` |
 | `src/tools` | Makes 3D models of common hand tools, which are our own designs. See `tools.md` | `tool_library.hpp` |
+| `src/assistant` | Lets AI programs fetch models from CAD programs and draft the steps. See `assistant.md` | `mcp_server.hpp`, `cad_programs.hpp` |
 | `src/voice` | Turns spoken words into commands or dictated text, see `voice.md` | `commands.hpp`, `conversation.hpp` |
 | `apps/shared` | What both apps need from Qt: plays clips from memory, records, converts to WAV, listens for commands, and draws the pages of drawings | `clip_player.hpp`, `audio_recorder.hpp`, `voice_control.hpp`, `drawing_pages.hpp` |
 | `apps/desktop` | Qt Widgets. `MainWindow` owns the project, `StepEditor` changes it | `main_window.hpp` |

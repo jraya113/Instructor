@@ -32,7 +32,7 @@ The modules `package`, `kernel`, `io`, `process`, `assembly` and `voice` of Spar
 | OpenH264 | 2.7.0 | BSD-2-Clause | H.264 pictures in videos taken with the camera, on Linux. Windows has an encoder of its own | Only for MP4 there |
 | LAME (`mp3lame`) | 3.100 | LGPL-2.0 | MP3 export | No |
 | Assimp | 6.0.6 | BSD-3-Clause and similar | FBX import | Only for FBX there |
-| cpp-httplib | 0.69.0 | MIT | Sharing on the shop network | No |
+| cpp-httplib | 0.69.0 | MIT | Sharing on the shop network, connection for AI programs | No |
 | QR Code generator by Nayuki | 1.8.0 | MIT | QR code of the shared address | No |
 | three.js | 0.188.0 | MIT | 3D in the browser viewer. Its license text is inside the packed viewer | No |
 | esbuild | 0.28.2 | MIT | Packs the browser viewer. Build only | No |
