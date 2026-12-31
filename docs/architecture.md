@@ -69,6 +69,7 @@ graph TD
 - **IDs of parts** connect steps with the model. For models from Spark3D they are Spark3D's body IDs, so steps can go back to Spark3D later. For others they are the path of names.
 - **Which parts a step shows:** a part is hidden until the step that adds it. A part that no step adds is always there, and so is an assembly fixture (see `fixtures.md`). `Project::PartsStillMissing` has this rule for both apps.
 - **Projects contain the model**, so the tablet needs only one file. See `project_file.md`.
+- **The model file changes later:** a project has its own copy of the model, and a link to the file. Author compares the two and offers the newer model. See `model_link.md`.
 - **FBX files:** `src/cad` reads them with Assimp. All other mesh files go through the copied Spark3D code.
 - **Files of other CAD programs:** `src/cad` starts the program cadmpeg, which turns them into STEP. It is only looked for beside the app.
 - **Drawings** are attachments of a step, with the page that the step begins with. `DrawingPages` draws PDF, SVG and pictures for both apps. DXF becomes SVG when it is added. What cannot be shown, such as hatches, is counted, and Author says so.

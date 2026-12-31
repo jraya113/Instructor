@@ -94,6 +94,8 @@ Look at the exit code of the script, not at the last line of its output. The fir
 
 `docs/preview.md` describes the preview in Author, which starts the real Operator. Nothing in Operator may record or send anything when `shared::IsPreview()` is true.
 
+`docs/model_link.md` describes the link from an instruction to its assembly. Spark Vault reads it too, so its format in the project file stays as it is.
+
 `docs/fixtures.md` describes assembly fixtures. Ask `core::AddsPart` whether a step adds a part, because no step adds a fixture.
 
 `scripts/make_icons.py` draws the icons in `packaging/icons`: Instructor, Author, Operator and the picture in the installer. Change the script, not the files, and run it with `--all`. They share colors and sparks with the icons of Spark3D and Spark Vault.
@@ -107,6 +109,8 @@ Look at the exit code of the script, not at the last line of its output. The fir
 ## Status
 
 Phases 1 and 3 are done. Phase 2 is done except for Inventor assemblies, which need a real assembly with its parts to test with. Phase 2b publishes steps, media and the 3D model for browsers and shares them on the network. Open there: the layout for TVs, the light version and tests on real devices. Phase 3b is done: tools beside the instruction, a library of hand tools, and tools on the screw in 3D. Work for several people, parts that bend and checklists are in both apps. See `docs/roadmap.md`.
+
+Since Trial 7, on `main` only: the link from an instruction to its assembly. The tests it affects passed on Windows, and it was tried with copies of a real Spark3D assembly. The full tests run once the preview for Author is in too.
 
 Trial 7 for Windows is on GitHub, made from commit `db6e668`. It adds the user manual and assembly fixtures. All tests without windows passed on Windows and Linux, except those for voice and sound on Windows. The new windows still have to be looked at on a real screen. Trial 6 was made from commit `131ee4c` and has the connection for AI programs. Trial 5 was made from commit `7399abb`. Trial 4 was never published. Trial 5 corrects these faults of Trial 3: videos did not start in Operator, drawings always opened on their first page, dragging a point of a cable also turned the view, the note for the next shift was hidden above its list, the first page of a PDF showed a pale shape, flat faces of mesh files such as STL and 3MF looked round, and check boxes in Author looked ticked on a dark Windows. New in it are cables that are drawn in Author, plugs, parts that stretch, connectors that follow the end of their cable, and the choice of colors and fonts.
 

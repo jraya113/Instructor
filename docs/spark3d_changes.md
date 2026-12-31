@@ -15,8 +15,9 @@ Found with Spark3D v0.8.0-review.13. Add an entry as soon as a gap is found, and
 | 5 | Put the library of standard parts in a module of its own | Helpful | Any | In v0.8.0-review.14 |
 | 6 | Read texts and dimensions from DXF files | Helpful | 3 | In v0.8.0-review.14 |
 | 7 | Save the shapes of parts that are placed in another version | Needed | 2 | In v0.8.0-review.14 |
+| 8 | Spark Vault lists an instruction with its assembly | Needed | Any | Approved on 31 December 2026, not made yet |
 
-Spark3D v0.8.0-review.14, made from commit `c3d6edfa`, has all of them. Instructor reads its files. Files that Spark3D made itself are among the tests, and some of them were changed and saved with the finished program: parts in several versions, an assembly with cuts, patterns, a mirrored part and unfolded sheet metal, and a presentation with instructions and media. Volumes, boxes and steps are compared with what Spark3D says they should be.
+Spark3D v0.8.0-review.14, made from commit `c3d6edfa`, has 1 to 7. Instructor reads its files. Files that Spark3D made itself are among the tests, and some of them were changed and saved with the finished program: parts in several versions, an assembly with cuts, patterns, a mirrored part and unfolded sheet metal, and a presentation with instructions and media. Volumes, boxes and steps are compared with what Spark3D says they should be.
 
 ## What Spark3D made of it
 
@@ -217,6 +218,15 @@ Not needed: the value of a dimension as a number, and the points that it measure
 - **Change:** Store the body of such a component in the assembly like one that the assembly made, as in 1. The first one has a `file`, and others of the same version have `copyOf`. Do this also when the assembly has no features of its own. Describe `configuration` in `FILE_FORMAT.md`.
 - **Where:** `IsAsPlaced` and `BodiesToKeep` in `core/document/src/shown_bodies.cpp`, on the branch with the changes 1 to 6.
 - **How it was found:** By reading the code of both programs. No such file was tried yet.
+
+## 8. Instructions in Spark Vault
+
+- **Now:** Spark Vault stores `.winst` files, but it knows only the links in the files of Spark3D. It does not say which instruction belongs to which assembly.
+- **Effect:** Someone who changes an assembly does not see in the vault that an instruction was made from it. A link can break when the vault renames or moves one of the two files.
+- **Change:** Read `model.source` from the project in the `.winst` file. List the instruction with its assembly, and correct the path after a rename or a move.
+- **Where:** The part of `services/pdm` that finds the links of a file. The format and the rules for a vault are in `model_link.md`.
+- **Found:** By the question of the owner whether instructions can be stored in the vault and linked to the assembly.
+- **Until then:** Author follows the link by itself as long as both files keep their places, and the user can choose the file again after that.
 
 ## Not a change, but needed
 

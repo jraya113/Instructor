@@ -16,6 +16,7 @@ namespace instructor::cad {
 [[nodiscard]] core::Result<core::Model> OpenModel(const std::filesystem::path& path);
 
 /// Opens a project, or starts a new one from a model file. Presentations of Spark3D bring their steps.
+/// A new project is linked to the file that its model is from.
 [[nodiscard]] core::Result<core::Project> OpenProject(const std::filesystem::path& path);
 /// True for the ending of Instructor's own projects.
 [[nodiscard]] bool IsProjectFile(const std::filesystem::path& path);

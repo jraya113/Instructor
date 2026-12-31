@@ -10,8 +10,8 @@ function(instructor_add_tests name)
 endfunction()
 
 instructor_add_tests(instructor_core_tests
-    SOURCES core/fasteners_tests.cpp core/fixtures_tests.cpp core/look_tests.cpp core/model_tests.cpp core/needed_tests.cpp core/project_tests.cpp core/sharp_edges_tests.cpp core/version_tests.cpp
-    LIBRARIES instructor::core spark3d::package
+    SOURCES core/fasteners_tests.cpp core/fixtures_tests.cpp core/look_tests.cpp core/model_changes_tests.cpp core/model_link_tests.cpp core/model_tests.cpp core/needed_tests.cpp core/project_tests.cpp core/sharp_edges_tests.cpp core/version_tests.cpp
+    LIBRARIES instructor::core spark3d::kernel spark3d::package nlohmann_json::nlohmann_json
 )
 instructor_add_tests(instructor_checklists_tests
     SOURCES checklists/checklists_tests.cpp checklists/records_tests.cpp checklists/shop_tests.cpp
@@ -27,9 +27,10 @@ instructor_add_tests(instructor_spark_tests
 )
 target_compile_definitions(instructor_spark_tests PRIVATE INSTRUCTOR_SPARK_FILES="${CMAKE_CURRENT_SOURCE_DIR}/files/spark")
 instructor_add_tests(instructor_cad_tests
-    SOURCES cad/fbx_file_tests.cpp cad/native_file_tests.cpp cad/open_model_tests.cpp cad/sample_tests.cpp
-    LIBRARIES instructor::cad spark3d::io assimp::assimp
+    SOURCES cad/fbx_file_tests.cpp cad/model_check_tests.cpp cad/native_file_tests.cpp cad/open_model_tests.cpp cad/sample_tests.cpp
+    LIBRARIES instructor::cad spark3d::io spark3d::kernel spark3d::package assimp::assimp nlohmann_json::nlohmann_json
 )
+target_include_directories(instructor_cad_tests PRIVATE spark)
 target_compile_definitions(instructor_cad_tests PRIVATE
     INSTRUCTOR_SAMPLES="${PROJECT_SOURCE_DIR}/samples"
     INSTRUCTOR_TEST_FILES="${CMAKE_CURRENT_SOURCE_DIR}/files/cad"
@@ -165,9 +166,9 @@ if(WIN32)
     set_tests_properties(recognizer_hears_commands PROPERTIES TIMEOUT 120)
 endif()
 # This one has a main of its own, for the QApplication.
-add_executable(instructor_desktop_tests apps/about_dialog_tests.cpp apps/assistant_tests.cpp apps/browser_notes_tests.cpp apps/cable_page_tests.cpp apps/camera_dialog_tests.cpp apps/checklist_dialog_tests.cpp apps/desktop_tests.cpp apps/feedback_page_tests.cpp apps/flexible_page_tests.cpp apps/look_dialog_tests.cpp apps/manual_window_tests.cpp)
+add_executable(instructor_desktop_tests apps/about_dialog_tests.cpp apps/assistant_tests.cpp apps/browser_notes_tests.cpp apps/cable_page_tests.cpp apps/camera_dialog_tests.cpp apps/checklist_dialog_tests.cpp apps/desktop_tests.cpp apps/feedback_page_tests.cpp apps/flexible_page_tests.cpp apps/look_dialog_tests.cpp apps/manual_window_tests.cpp apps/model_file_tests.cpp)
 target_include_directories(instructor_desktop_tests PRIVATE support)
-target_link_libraries(instructor_desktop_tests PRIVATE instructor_desktop_ui instructor::media httplib::httplib Qt6::Concurrent Qt6::MultimediaWidgets Qt6::Network Qt6::Test GTest::gtest)
+target_link_libraries(instructor_desktop_tests PRIVATE instructor_desktop_ui instructor::cad instructor::media spark3d::io spark3d::package httplib::httplib nlohmann_json::nlohmann_json Qt6::Concurrent Qt6::MultimediaWidgets Qt6::Network Qt6::Test GTest::gtest)
 gtest_discover_tests(instructor_desktop_tests
     DISCOVERY_MODE PRE_TEST
     PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 60

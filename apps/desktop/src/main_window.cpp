@@ -1,6 +1,6 @@
 #include "main_window.hpp"
 
-#include "instructor/cad/open_model.hpp"
+#include "instructor/core/model_link.hpp"
 #include "assistant_connection.hpp"
 #include "cable_page.hpp"
 #include "feedback_page.hpp"
@@ -44,15 +44,6 @@ QString ProjectEnding() {
 
 std::filesystem::path PathFrom(const QString& path) {
     return path.toStdU16String();
-}
-
-/// For the file dialog, such as "*.step *.stp"
-QString ModelPatterns() {
-    QStringList patterns;
-    for (const auto& ending : cad::ModelEndings()) {
-        patterns << QStringLiteral("*") + QString::fromStdString(ending);
-    }
-    return patterns.join(QLatin1Char(' '));
 }
 
 } // namespace
@@ -117,6 +108,8 @@ MainWindow::~MainWindow() {
     flexible_->parentWidget()->disconnect(this); // The panels hide when they go, and that would still be a signal.
     reading_.disconnect(this);
     reading_.waitForFinished();
+    checking_.disconnect(this);
+    checking_.waitForFinished();
 }
 
 void MainWindow::MakePanels() {
@@ -211,6 +204,8 @@ void MainWindow::MakeActions() {
     auto* file = menuBar()->addMenu(tr("&File"));
     file->addActions({open_, save_, saveAs_});
     file->addSeparator();
+    MakeModelFileActions(*file);
+    file->addSeparator();
     file->addActions({picture_, stepPicture_, pdf_});
     auto* publish = file->addMenu(tr("Publish for &browsers"));
     publish->addActions({publishFolder_, publishFile_, share_});
@@ -275,7 +270,8 @@ void MainWindow::ShowProject(core::Project project, const QString& file) {
     picture_->setEnabled(true);
     SelectionChanged();
     UpdateShownParts();
-    fileState_ = file_.isEmpty() ? std::nullopt : core::StateOf(PathFrom(file_));
+    RememberFile();
+    ShowModelFile();
     ShowFileState();
     SetEdited(false);
     ShowPartCount();
@@ -288,11 +284,21 @@ QString MainWindow::SaveTo(const QString& path) {
         return QString::fromStdString(saved.error);
     }
     file_ = path;
-    fileState_ = core::StateOf(PathFrom(path));
+    RememberFile();
     ShowFileState();
     SetEdited(false);
-    statusBar()->showMessage(tr("Saved %1").arg(QFileInfo(path).fileName()));
+    QString message = tr("Saved %1").arg(QFileInfo(path).fileName());
+    if (const auto& source = project_.model.source; source && !core::PathToModel(source->file, PathFrom(path))) {
+        message += tr(". It has no link to %1, because that file is on another drive, or in your home folder while the instruction is not.").arg(QString::fromStdU16String(source->file.filename().u16string()));
+    }
+    statusBar()->showMessage(message);
     return {};
+}
+
+void MainWindow::RememberFile() {
+    fileState_ = file_.isEmpty() ? std::nullopt : core::StateOf(PathFrom(file_));
+    const auto mark = fileState_ ? core::MarkOf(PathFrom(file_)) : std::nullopt;
+    fileMark_ = mark ? mark->content : std::string();
 }
 
 bool MainWindow::TrySave(const QString& path) {
@@ -331,9 +337,22 @@ bool MainWindow::IsFileReadOnly() const {
     return !file_.isEmpty() && core::IsReadOnly(PathFrom(file_));
 }
 
-bool MainWindow::HasChangedOnDisk() const {
+bool MainWindow::HasChangedOnDisk() {
     const auto now = file_.isEmpty() ? std::nullopt : core::StateOf(PathFrom(file_));
-    return now && now != fileState_; // Saving simply makes a file again that is gone.
+    if (!now || now == fileState_) { // Saving simply makes a file again that is gone.
+        return false;
+    }
+    const auto mark = core::MarkOf(PathFrom(file_));
+    if (!mark || mark->content != fileMark_) {
+        return true;
+    }
+    // A vault corrected the path to the model, because one of the two files has another name or folder now.
+    fileState_ = now;
+    if (auto& source = project_.model.source; source && mark->source && !core::StateOf(source->file)) {
+        source->file = mark->source->file;
+        modelFileState_ = core::StateOf(source->file);
+    }
+    return false;
 }
 
 void MainWindow::ShowFileState() {
@@ -345,8 +364,14 @@ void MainWindow::ShowFileState() {
 }
 
 void MainWindow::changeEvent(QEvent* event) {
-    if (event->type() == QEvent::ActivationChange && isActiveWindow() && !file_.isEmpty()) {
-        ShowFileState();
+    if (event->type() == QEvent::ActivationChange && isActiveWindow()) {
+        if (!file_.isEmpty()) {
+            ShowFileState();
+            static_cast<void>(HasChangedOnDisk()); // Learns where the model file is now.
+        }
+        if (const auto& source = project_.model.source; source && core::StateOf(source->file) != modelFileState_) {
+            CheckModelFile(false); // Such as after a change in the CAD program
+        }
     }
     QMainWindow::changeEvent(event);
 }

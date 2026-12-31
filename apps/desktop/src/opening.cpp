@@ -15,7 +15,7 @@
 
 namespace instructor::desktop {
 
-void MainWindow::OpenFile(const QString& path, std::function<void(const QString& problem)> tell) {
+void MainWindow::OpenFile(const QString& path, std::function<void(const QString& problem)> tell, bool isCopy) {
     if (reading_.isRunning()) {
         if (tell) {
             tell(tr("Another file is still being opened."));
@@ -24,6 +24,7 @@ void MainWindow::OpenFile(const QString& path, std::function<void(const QString&
     }
     tellOpened_ = std::move(tell);
     opening_ = path;
+    openingCopy_ = isCopy;
     openingState_ = core::StateOf(std::filesystem::path(path.toStdU16String())); // Before the reading, so that a change during it counts.
     open_->setEnabled(false);
     setCursor(Qt::BusyCursor);
@@ -49,14 +50,21 @@ void MainWindow::Finish(core::Result<core::Project> result) {
     if (isNew) {
         result.value.look = LookForNewInstructions();
     }
+    if (openingCopy_) {
+        result.value.model.source.reset();
+    }
     ShowProject(std::move(result.value), isNew ? QString() : opening_);
-    if (!file_.isEmpty()) {
-        fileState_ = openingState_;
+    if (!file_.isEmpty() && fileState_ != openingState_) {
+        fileState_ = openingState_; // It was changed during the reading.
+        fileMark_.clear();
     }
     if (tell) {
         tell({});
     }
     emit opened({});
+    if (!isNew) {
+        CheckModelFile(false);
+    }
 }
 
 void MainWindow::ShowWarnings() {

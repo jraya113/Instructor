@@ -64,8 +64,8 @@ std::string WhyNotToOpen(const QString& path) {
     return file.isFile() ? std::string() : "There is no such file.";
 }
 
-/// Opens it in the window and waits. `more` goes into the answer.
-ToolAnswer Open(MainWindow& window, AssistantConnection& connection, const QString& path, json more) {
+/// Opens it in the window and waits. `more` goes into the answer. `isCopy` as in MainWindow::OpenFile.
+ToolAnswer Open(MainWindow& window, AssistantConnection& connection, const QString& path, json more, bool isCopy = false) {
     struct Opening {
         std::mutex mutex;
         std::optional<QString> problem; // Empty when it is open
@@ -80,7 +80,7 @@ ToolAnswer Open(MainWindow& window, AssistantConnection& connection, const QStri
         window.OpenFile(path, [opening](const QString& problem) {
             const std::lock_guard lock(opening->mutex);
             opening->problem = problem;
-        });
+        }, isCopy);
     });
     if (!ran) {
         return Failed(kEnded);
@@ -139,7 +139,9 @@ ToolAnswer Fetch(MainWindow& window, AssistantConnection& connection, const std:
     if (!model.remark.empty()) {
         more["remark"] = model.remark;
     }
-    return Open(window, connection, QString::fromStdU16String(model.file.u16string()), std::move(more));
+    const std::filesystem::path folder(fetching->folder.path().toStdU16String());
+    const bool isCopy = model.file.parent_path() == folder; // Otherwise it is the file that the CAD program has open.
+    return Open(window, connection, QString::fromStdU16String(model.file.u16string()), std::move(more), isCopy);
 }
 
 /// In the thread of the window

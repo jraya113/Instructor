@@ -1,5 +1,6 @@
 #include "instructor/cad/open_model.hpp"
 
+#include "instructor/core/model_link.hpp"
 #include "instructor/core/project_file.hpp"
 #include "instructor/spark/spark_model.hpp"
 #include "fbx_file.hpp"
@@ -228,10 +229,9 @@ bool IsProjectFile(const std::filesystem::path& path) {
     return ending == core::kProjectEnding;
 }
 
-core::Result<core::Project> OpenProject(const std::filesystem::path& path) {
-    if (IsProjectFile(path)) {
-        return core::LoadProject(path);
-    }
+namespace {
+
+core::Result<core::Project> NewProject(const std::filesystem::path& path) {
     std::error_code failed;
     if (spark::IsSparkFile(path) && std::filesystem::is_regular_file(path, failed)) {
         return spark::ReadSparkProject(path);
@@ -244,6 +244,24 @@ core::Result<core::Project> OpenProject(const std::filesystem::path& path) {
     project.title = model.value.name;
     project.model = std::move(model.value);
     return core::Result<core::Project>::Success(std::move(project));
+}
+
+} // namespace
+
+core::Result<core::Project> OpenProject(const std::filesystem::path& path) {
+    if (IsProjectFile(path)) {
+        return core::LoadProject(path);
+    }
+    auto project = NewProject(path);
+    if (project) {
+        auto& source = project.value.model.source;
+        if (!source) { // Only presentations name another file.
+            std::error_code failed;
+            source = core::ModelSource{std::filesystem::absolute(path, failed)};
+        }
+        source->sha256 = core::Sha256Of(source->file);
+    }
+    return project;
 }
 
 } // namespace instructor::cad
