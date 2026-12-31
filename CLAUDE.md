@@ -40,6 +40,7 @@ The same libraries and versions as Spark3D, pinned by the same vcpkg baseline `2
 | `src/drawings` | DXF import for drawings |
 | `src/motion` | From which side each part of a step comes, so that it does not move through others |
 | `src/checklists` | Checklists for shifts and quality: judging answers, the gage list, records. See `docs/checklists.md` |
+| `src/feedback` | Notes from operators to the author, and the answers. See `docs/feedback.md` |
 | `src/flexible` | Parts that change their shape: cables, insulation, gaskets. See `docs/flexible_parts.md` |
 | `src/tools` | Our own 3D models of hand tools, and their pictures. Never add models, names or logos of tool makers: Instructor is to be sold. See `docs/tools.md` |
 | `src/viewer` | 3D scene, explode, animation, cameras |
@@ -90,7 +91,7 @@ Look at the exit code of the script, not at the last line of its output. The fir
 
 `docs/look.md` says where colors and fonts come from. Screens take them from there and have none of their own.
 
-`docs/architecture.md` explains how the parts fit together. `src/spark`, `src/cad`, `src/viewer`, `src/media`, `src/drawings`, `src/tools`, `src/motion`, `src/checklists`, `src/flexible`, `src/voice`, `src/publish`, `src/share` and `src/core` exist, and `apps/browser` has the viewer for web browsers. The other folders of the layout come with later phases.
+`docs/architecture.md` explains how the parts fit together. `src/spark`, `src/cad`, `src/viewer`, `src/media`, `src/drawings`, `src/tools`, `src/motion`, `src/checklists`, `src/feedback`, `src/flexible`, `src/voice`, `src/publish`, `src/share` and `src/core` exist, and `apps/browser` has the viewer for web browsers. The other folders of the layout come with later phases.
 
 ## Status
 

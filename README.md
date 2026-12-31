@@ -23,6 +23,7 @@ The apps are then `InstructorAuthor.exe` and `InstructorOperator.exe` in `build\
 
 - [Architecture](docs/architecture.md)
 - [The project file](docs/project_file.md)
+- [Feedback from operators](docs/feedback.md)
 - [Spoken commands](docs/voice.md)
 - [Browser viewer](docs/browser_viewer.md)
 - [Roadmap](docs/roadmap.md)

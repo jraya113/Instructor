@@ -29,6 +29,7 @@ The tablet app takes the tablet mode of Spark3D v0.8.0-review.13 as its model, s
 - **A tool** can have a picture. A tap on it shows it large.
 - **Checks** have a box to tick. While one is open, Next opens the instruction and marks what is missing. The ticks are kept until the project is opened again, and are not saved. Autoplay does not wait for them. A check that asks for a measurement or an answer opens its question instead of taking a tick.
 - **Checklists** cover the screen, because the work waits for them. On the last step, Next becomes **Finish unit**. **Shop folder** chooses the folder for the checklists of a shift, and **End shift** takes its place while a shift runs. See `checklists.md`.
+- **Report a problem** takes a picture of the screen, on which the operator circles what is wrong, and sends it to the author. See `feedback.md`.
 - **Display** changes the colors, the main color, the text size and the font of this device. Without a choice, the screen has the look that the author gave the instruction. See `look.md`.
 - **Microphone:** one tap starts listening, and the screen shows what was understood. See `voice.md`.
 - **Viewing is the normal state.** Editing is switched on, so that nobody changes an instruction by accident.

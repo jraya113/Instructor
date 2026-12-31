@@ -18,6 +18,7 @@ Panel {
     signal checkTapped(int note)
     property var waitsFor: [] // Steps of other people that have to be finished first
     signal finishedConfirmed()
+    property var operatorNotes: [] // To the author
     title: qsTr("Instruction")
 
     Text {
@@ -184,5 +185,9 @@ Panel {
         color: Theme.quiet
         font.family: Theme.family
         font.pixelSize: Theme.px(16)
+    }
+    OperatorNotes {
+        width: parent.width
+        notes: panel.operatorNotes
     }
 }

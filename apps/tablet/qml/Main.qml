@@ -32,7 +32,7 @@ Window {
 
     // Going on needs all checks of the step, also when a voice asks for it.
     function goTo(step) {
-        if (checklists.open) {
+        if (checklists.open || feedback.open) {
             return
         }
         window.playing = false
@@ -42,6 +42,23 @@ Window {
             window.openPanel = "instruction"
         } else {
             player.goTo(wanted)
+        }
+    }
+
+    // Begins a note to the author. The picture for it has to be made before anything on the screen changes.
+    function report() {
+        window.playing = false
+        feedback.begin(model)
+        window.shownVideo = null
+        arriving.complete()
+    }
+
+    // The operator marked this place of the screen, from 0 to 1. When the model is there, the note is about that part.
+    function findMarked(x, y) {
+        const place = model.mapFromItem(null, x * window.width, y * window.height)
+        const isCovered = pictureView.visible || (window.openPanel !== "" && !window.isWide)
+        if (!isCovered && y * window.height > leftButtons.y + leftButtons.height) {
+            model.findPart(place.x, place.y)
         }
     }
 
@@ -94,6 +111,11 @@ Window {
         player: player
     }
 
+    FeedbackBox {
+        id: feedback
+        player: player
+    }
+
     Player {
         id: player
         Component.onCompleted: Appearance.player = player // Its instruction can bring a look of its own.
@@ -127,6 +149,7 @@ Window {
         anchors.rightMargin: panelButtons.visible && window.openPanel !== "" && window.isWide ? window.panelWidth + 2 * Theme.gap : 0
         visible: player.hasProject
         player: player
+        onPartFound: (name) => { if (feedback.open) feedbackView.choose(name) }
     }
     NumberAnimation {
         id: arriving
@@ -218,6 +241,13 @@ Window {
             onClicked: voice.toggle()
         }
         PanelButton {
+            objectName: "reportButton"
+            isLarge: true
+            visible: player.count > 0
+            text: qsTr("Report a problem")
+            onClicked: window.report()
+        }
+        PanelButton {
             objectName: "lookButton"
             text: qsTr("Display")
             open: window.showLook
@@ -284,6 +314,7 @@ Window {
         doneChecks: player.doneChecks
         waitsFor: player.waitsFor
         onFinishedConfirmed: player.confirmFinished()
+        operatorNotes: feedback.notes
         remind: window.remindOfChecks
         onCheckTapped: (note) => player.notes[note].asks ? checklists.askForStep() : player.toggleCheck(note)
         tools: player.tools
@@ -396,10 +427,49 @@ Window {
         }
     }
 
+    PanelButton { // Over a picture or a video, which cover the other one
+        anchors { right: parent.right; top: parent.top; margins: Theme.gap }
+        isLarge: true
+        visible: pictureView.visible || window.shownVideo !== null
+        text: qsTr("Report a problem")
+        onClicked: window.report()
+    }
+    FeedbackView {
+        id: feedbackView
+        objectName: "feedbackView"
+        anchors.fill: parent
+        visible: feedback.open
+        box: feedback
+        onMarked: (x, y) => window.findMarked(x, y)
+        onShopFolderWanted: shopFolder.open()
+    }
+    Rectangle { // What became of the note
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: steps.top; bottomMargin: Theme.gap }
+        visible: feedback.result !== "" && !feedback.open
+        width: Math.min(560, parent.width - 2 * Theme.gap)
+        height: told.implicitHeight + 2 * Theme.gap
+        radius: Theme.radius
+        color: Theme.good
+        Text {
+            id: told
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.gap }
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.Wrap
+            textFormat: Text.PlainText
+            text: feedback.result
+            color: Theme.noteInk
+            font.family: Theme.family
+            font.pixelSize: Theme.px(18)
+        }
+    }
+
     FolderDialog {
         id: shopFolder
-        title: qsTr("Folder for the checklists, gages and records of the shop")
-        onAccepted: checklists.setShopFolder(selectedFolder)
+        title: qsTr("Folder for the checklists, records and feedback of the shop")
+        onAccepted: {
+            checklists.setShopFolder(selectedFolder)
+            feedback.refresh()
+        }
     }
     FileDialog {
         id: files

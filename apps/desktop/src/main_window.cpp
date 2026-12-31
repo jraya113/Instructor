@@ -2,6 +2,7 @@
 
 #include "instructor/cad/open_model.hpp"
 #include "cable_page.hpp"
+#include "feedback_page.hpp"
 #include "flexible_page.hpp"
 #include "look_dialog.hpp"
 #include "media_list.hpp"
@@ -153,6 +154,7 @@ void MainWindow::MakePanels() {
     addDockWidget(Qt::RightDockWidgetArea, steps);
     MakeFlexiblePanel(steps);
     MakeCablePanel(steps);
+    MakeFeedbackPanel(parts);
     resizeDocks({parts, steps}, {280, 440}, Qt::Horizontal);
 }
 
@@ -292,6 +294,8 @@ void MainWindow::ShowProject(core::Project project, const QString& file) {
     steps_->SetProject(&project_);
     flexible_->SetProject(&project_);
     cables_->SetProject(&project_);
+    openNotes_ = 0;
+    feedback_->SetProject(&project_);
     steps_->setEnabled(true);
     explosion_->setValue(0);
     saveAs_->setEnabled(true);

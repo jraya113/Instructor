@@ -19,6 +19,9 @@ qt_add_library(instructor_desktop_ui STATIC
     src/drag_route.hpp
     src/drawing_dialog.cpp
     src/drawing_dialog.hpp
+    src/feedback_page.cpp
+    src/feedback_page.hpp
+    src/feedback_panel.cpp
     src/flexible_page.cpp
     src/flexible_page.hpp
     src/flexible_page_connectors.cpp
@@ -76,6 +79,7 @@ target_link_libraries(instructor_desktop_ui
         instructor_compile_options
         instructor::checklists
         instructor::core
+        instructor::feedback
         instructor::flexible
         instructor::motion
         instructor::publish
@@ -85,6 +89,7 @@ target_link_libraries(instructor_desktop_ui
         instructor_sound_and_video
         instructor_voice_control
         instructor_drawing_pages
+        instructor_shop_place
         Qt6::Widgets
         VTK::GUISupportQt
     PRIVATE

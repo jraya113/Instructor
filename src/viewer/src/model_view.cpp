@@ -364,7 +364,10 @@ std::string ModelView::PartAt(double x, double y) const {
     if (picker->Pick(x, y, 0.0, renderer_) == 0) {
         return {};
     }
-    const auto* actor = picker->GetActor();
+    return PartOf(picker->GetActor());
+}
+
+std::string ModelView::PartOf(const vtkActor* actor) const {
     const auto found = std::find_if(parts_.begin(), parts_.end(), [actor](const auto& entry) { return entry.second.actor == actor; });
     return found == parts_.end() ? std::string() : found->first;
 }
@@ -391,7 +394,7 @@ std::optional<ModelView::Spot> ModelView::SpotAt(double x, double y, const std::
     picker->GetPickNormal(normal);
     renderer_->GetActiveCamera()->GetDirectionOfProjection(view);
     const double side = vtkMath::Dot(normal, view) > 0.0 ? -1.0 : 1.0; // Some CAD files have faces that are inside out.
-    return Spot{{place[0], place[1], place[2]}, {normal[0] * side, normal[1] * side, normal[2] * side}};
+    return Spot{{place[0], place[1], place[2]}, {normal[0] * side, normal[1] * side, normal[2] * side}, PartOf(picker->GetActor())};
 }
 
 void ModelView::Turn(double right, double down) {

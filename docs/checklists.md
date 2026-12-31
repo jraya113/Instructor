@@ -85,6 +85,7 @@ Finishing a checklist writes a record, which the app never changes afterwards: t
 | --- | --- |
 | `checklists/<id>.json` | One checklist, in the format above, with the `stations` that it is for. Empty means all |
 | `gages.csv` | `id,name,due,status`. `due` is a date such as `2027-04-30`. `4/30/2027` works too, because Excel in the USA writes it that way, and always means the month first. A row with a mistake makes the app refuse the list and name the row |
+| `feedback/` | Notes from operators to the author, see `feedback.md` |
 | `records/2026-12/<UTC time>_<station>_<random>.json` | One record each, in the folder of its local month. No file is ever written by two devices, so nothing has to be locked |
 
 Stations, shifts and their times come from the design for dividing work between stations. A shift begins when its first checklist is finished at a station, and ends with "End shift". If nobody ends it, it is over after 16 hours.

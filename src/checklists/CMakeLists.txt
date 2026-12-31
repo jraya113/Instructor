@@ -1,5 +1,6 @@
 add_library(instructor_checklists STATIC
     include/instructor/checklists/calendar.hpp
+    include/instructor/checklists/files.hpp
     include/instructor/checklists/gages.hpp
     include/instructor/checklists/number.hpp
     include/instructor/checklists/records.hpp
@@ -13,7 +14,6 @@ add_library(instructor_checklists STATIC
     src/records.cpp
     src/run.cpp
     src/files.cpp
-    src/files.hpp
     src/shop.cpp
     src/standard.cpp
 )

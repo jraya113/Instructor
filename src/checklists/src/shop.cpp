@@ -1,6 +1,6 @@
 #include "instructor/checklists/shop.hpp"
 
-#include "files.hpp"
+#include "instructor/checklists/files.hpp"
 #include "instructor/checklists/standard.hpp"
 #include "spark3d/package/safe_file.hpp"
 

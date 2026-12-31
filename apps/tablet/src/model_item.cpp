@@ -5,6 +5,9 @@
 #include "instructor/motion/tool_places.hpp"
 #include "instructor/viewer/model_view.hpp"
 
+#include <QPointer>
+#include <QQuickWindow>
+
 #include <vtkObject.h>
 #include <vtkObjectFactory.h>
 #include <vtkRenderWindow.h>
@@ -159,6 +162,27 @@ void ModelItem::zoom(double factor) {
 
 void ModelItem::fit() {
     Change([](ViewHolder& holder) { holder.view.Fit(); });
+}
+
+void ModelItem::findPart(double x, double y) {
+    const auto project = player_ ? player_->Project() : nullptr;
+    if (!project || !contains(QPointF(x, y))) {
+        return;
+    }
+    const double scale = window() ? window()->effectiveDevicePixelRatio() : 1.0;
+    // VTK counts from the bottom. The answer goes through the player, because VTK's item keeps events of its own from Qt.
+    Change([item = QPointer(this), player = QPointer(player_), project, across = x * scale, up = (height() - y) * scale](ViewHolder& holder) {
+        const auto spot = holder.view.SpotAt(across, up);
+        const auto* part = spot ? core::FindNode(project->model, spot->part) : nullptr;
+        if (part && player) {
+            const auto tell = [item, name = QString::fromStdString(part->name)] {
+                if (item) {
+                    emit item->partFound(name);
+                }
+            };
+            QMetaObject::invokeMethod(player.data(), tell, Qt::QueuedConnection);
+        }
+    });
 }
 
 } // namespace instructor::tablet

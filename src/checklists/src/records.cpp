@@ -1,7 +1,7 @@
 #include "instructor/checklists/records.hpp"
 
 #include "csv.hpp"
-#include "files.hpp"
+#include "instructor/checklists/files.hpp"
 #include "spark3d/package/package.hpp"
 #include "spark3d/package/safe_file.hpp"
 
@@ -10,7 +10,6 @@
 #include <algorithm>
 #include <array>
 #include <optional>
-#include <random>
 #include <stdexcept>
 #include <utility>
 
@@ -44,30 +43,6 @@ Verdict VerdictFrom(const std::string& text) {
         }
     }
     throw std::runtime_error("Unknown verdict: " + text);
-}
-
-/// The time, the station and a random number, so that two devices never choose the same name
-std::string NewId(const Moment& now, const std::string& station) {
-    std::string id = ToText(Moment{now.utc, {}}).substr(0, 19); // In UTC, so that the names are in order
-    std::erase_if(id, [](char c) { return c == ':' || c == '-'; });
-    id += "Z_";
-    for (const char c : station.substr(0, 40)) {
-        const bool isSafe = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-';
-        id += isSafe ? c : '-';
-    }
-    id += '_';
-    std::random_device random;
-    for (int i = 0; i < 8; ++i) {
-        id += "0123456789abcdef"[random() & 0xfU];
-    }
-    return id;
-}
-
-/// Only names as NewId makes them. A file from elsewhere could otherwise lead out of the folder.
-bool IsSafeId(std::string_view id) {
-    return !id.empty() && std::ranges::all_of(id, [](char c) {
-        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_';
-    });
 }
 
 /// The questions go through the format of checklists, so that there is only one.
@@ -109,7 +84,7 @@ core::Result<Record> Finish(const Run& run, Circumstances circumstances, const M
         return Out::Failure("Enter your name first.");
     }
     Record record;
-    record.id = NewId(now, circumstances.station);
+    record.id = NewFileId(now, circumstances.station);
     record.checklist = run.Checklist().id;
     record.title = run.Checklist().title;
     record.when = run.Checklist().when;

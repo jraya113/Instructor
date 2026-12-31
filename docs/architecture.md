@@ -28,6 +28,9 @@ graph TD
     desktop --> tools[src/tools: hand tools in 3D]
     tools --> core
     checklists[src/checklists: answers, gages, records] --> core
+    feedback[src/feedback: notes to the author] --> checklists
+    desktop --> feedback
+    tablet --> feedback
     core --> s3d[third_party/spark3d: unchanged modules of Spark3D]
 ```
 
@@ -45,6 +48,7 @@ graph TD
 | `src/drawings` | Turns the lines of a DXF file into an SVG picture | `dxf_drawing.hpp` |
 | `src/motion` | Finds from which side each part of a step can come without moving through others, and how flexible parts change their shape | `arrival.hpp`, `shape_changes.hpp` |
 | `src/checklists` | Judges the answers of a checklist, knows which gages are due for calibration, and keeps records. Operator uses it through `ChecklistRunner` | `run.hpp`, `records.hpp`, `shop.hpp` |
+| `src/feedback` | Keeps the notes of operators and the answers of the author as files in the shop folder. See `feedback.md` | `feedback.hpp` |
 | `src/flexible` | Bends cables, sheets and seals to other shapes. See `flexible_parts.md`. The 3D view draws them | `middle_line.hpp`, `line.hpp`, `bending.hpp` |
 | `src/tools` | Makes 3D models of common hand tools, which are our own designs. See `tools.md` | `tool_library.hpp` |
 | `src/voice` | Turns spoken words into commands or dictated text, see `voice.md` | `commands.hpp`, `conversation.hpp` |

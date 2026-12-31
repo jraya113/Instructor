@@ -17,6 +17,10 @@ instructor_add_tests(instructor_checklists_tests
     SOURCES checklists/checklists_tests.cpp checklists/records_tests.cpp checklists/shop_tests.cpp
     LIBRARIES instructor::checklists
 )
+instructor_add_tests(instructor_feedback_tests
+    SOURCES feedback/feedback_tests.cpp
+    LIBRARIES instructor::feedback
+)
 instructor_add_tests(instructor_spark_tests
     SOURCES spark/spark_model_tests.cpp
     LIBRARIES instructor::spark spark3d::kernel spark3d::package nlohmann_json::nlohmann_json
@@ -131,7 +135,7 @@ if(WIN32)
     set_tests_properties(recognizer_hears_commands PROPERTIES TIMEOUT 120)
 endif()
 # This one has a main of its own, for the QApplication.
-add_executable(instructor_desktop_tests apps/cable_page_tests.cpp apps/checklist_dialog_tests.cpp apps/desktop_tests.cpp apps/flexible_page_tests.cpp apps/look_dialog_tests.cpp)
+add_executable(instructor_desktop_tests apps/cable_page_tests.cpp apps/checklist_dialog_tests.cpp apps/desktop_tests.cpp apps/feedback_page_tests.cpp apps/flexible_page_tests.cpp apps/look_dialog_tests.cpp)
 target_include_directories(instructor_desktop_tests PRIVATE support)
 target_link_libraries(instructor_desktop_tests PRIVATE instructor_desktop_ui instructor::media Qt6::Test GTest::gtest)
 gtest_discover_tests(instructor_desktop_tests
@@ -145,7 +149,7 @@ target_link_libraries(instructor_tablet_tests PRIVATE instructor_tablet_ui Qt6::
 # One after the other, because the tests of the checklists share their settings and their folder.
 gtest_discover_tests(instructor_tablet_tests DISCOVERY_MODE PRE_TEST PROPERTIES TIMEOUT 60 RESOURCE_LOCK tablet_settings)
 
-add_executable(instructor_checklist_view_tests apps/checklist_view_tests.cpp)
+add_executable(instructor_checklist_view_tests apps/checklist_view_tests.cpp apps/feedback_tests.cpp)
 target_link_libraries(instructor_checklist_view_tests PRIVATE instructor_tablet_ui instructor_tablet_uiplugin Qt6::Test GTest::gtest)
 gtest_discover_tests(instructor_checklist_view_tests
     DISCOVERY_MODE PRE_TEST
@@ -194,6 +198,13 @@ target_include_directories(instructor_view_widget_tests PRIVATE support)
 target_link_libraries(instructor_view_widget_tests PRIVATE instructor_desktop_ui Qt6::Test GTest::gtest)
 add_test(NAME view_widget_follows_the_mouse COMMAND ${_on_screen} $<TARGET_FILE:instructor_view_widget_tests>)
 set_tests_properties(view_widget_follows_the_mouse PROPERTIES TIMEOUT 60 LABELS window)
+
+# The operator circles a part of the 3D model.
+add_executable(instructor_feedback_window_tests apps/feedback_window_tests.cpp)
+target_compile_definitions(instructor_feedback_window_tests PRIVATE INSTRUCTOR_SAMPLES="${PROJECT_SOURCE_DIR}/samples")
+target_link_libraries(instructor_feedback_window_tests PRIVATE instructor_tablet_ui instructor_tablet_uiplugin Qt6::QuickControls2 Qt6::Test GTest::gtest)
+add_test(NAME feedback_knows_the_circled_part COMMAND ${_on_screen} $<TARGET_FILE:instructor_feedback_window_tests>)
+set_tests_properties(feedback_knows_the_circled_part PROPERTIES TIMEOUT 60 LABELS window)
 
 set_tests_properties(app_desktop_publishes PROPERTIES TIMEOUT 60 LABELS window FIXTURES_SETUP author)
 if(INSTRUCTOR_NODE AND INSTRUCTOR_CHROME)
