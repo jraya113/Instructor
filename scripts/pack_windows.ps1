@@ -71,8 +71,9 @@ function Copy-Libraries {
 }
 
 function Copy-Texts {
-    # GoogleTest is only for our tests.
-    Get-ChildItem "$lib\share" -Directory | Where-Object { $_.Name -ne 'gtest' -and (Test-Path "$($_.FullName)\copyright") } | ForEach-Object {
+    # These are only for our tests, or tools that build the libraries. The About window of the apps shows all others.
+    $onlyTools = '^(gtest|gperf|pkgconf|ffmpeg-bin2c|vcpkg-.*)$'
+    Get-ChildItem "$lib\share" -Directory | Where-Object { $_.Name -notmatch $onlyTools -and (Test-Path "$($_.FullName)\copyright") } | ForEach-Object {
         Copy-Item "$($_.FullName)\copyright" "$to\licenses\$($_.Name).txt"
     }
     Copy-Item "$root\packaging\licenses\*" "$to\licenses"
@@ -132,6 +133,10 @@ function Test-Apps($app) {
     }
 }
 
+$release = 'Trial ' + ($Name -replace '^trial-')
+if (-not (Select-String -Path "$root\CMakeLists.txt" -SimpleMatch "INSTRUCTOR_RELEASE `"$release`"")) {
+    throw "The apps do not show the name $release. Change INSTRUCTOR_RELEASE in CMakeLists.txt, and build and test again."
+}
 $commit = git -C $root rev-parse HEAD # Now, because Test-Apps takes git off the search path.
 $changes = git -C $root status --porcelain
 if ($changes) { Write-Warning 'There are changes that are not committed. Do not publish this package.' }

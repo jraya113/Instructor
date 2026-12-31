@@ -7,6 +7,9 @@ project(
     LANGUAGES C CXX
 )
 
+# The name that the apps show. The next package has the same one.
+set(INSTRUCTOR_RELEASE "Trial 6")
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)

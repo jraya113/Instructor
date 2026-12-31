@@ -13,6 +13,7 @@
 namespace instructor::desktop {
 
 void MainWindow::AddLookActions(QMenu& menu) {
+    menu.addSeparator();
     look_ = menu.addAction(tr("&Look of this instruction..."), this, &MainWindow::EditLook);
     look_->setObjectName(QStringLiteral("look"));
     look_->setEnabled(false);

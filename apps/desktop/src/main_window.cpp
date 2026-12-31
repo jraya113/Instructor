@@ -218,9 +218,9 @@ void MainWindow::MakeActions() {
     file->addAction(quit);
     auto* view = menuBar()->addMenu(tr("&View"));
     view->addActions({hide_, showAll, fit, followSteps_, play_});
-    view->addSeparator();
     AddLookActions(*view);
     menuBar()->addMenu(tr("&Checklists"))->addActions({checklists_, shop});
+    AddHelpMenu();
 
     auto* tools = addToolBar(tr("Tools"));
     tools->setObjectName(QStringLiteral("toolBar"));

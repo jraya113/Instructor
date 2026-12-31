@@ -6,6 +6,8 @@ qt_add_qml_module(instructor_tablet_ui
     URI Instructor.Tablet
     VERSION 1.0
     SOURCES
+        src/about_info.cpp
+        src/about_info.hpp
         src/appearance.cpp
         src/appearance.hpp
         src/checklist_runner.cpp
@@ -23,6 +25,7 @@ qt_add_qml_module(instructor_tablet_ui
         src/voice_input.cpp
         src/voice_input.hpp
     QML_FILES
+        qml/AboutView.qml
         qml/ChecklistQuestion.qml
         qml/ChecklistView.qml
         qml/InputField.qml
@@ -61,6 +64,7 @@ target_link_libraries(instructor_tablet_ui
         Qt6::Quick
         VTK::GUISupportQtQuick
     PRIVATE
+        instructor_about
         instructor::cad
         instructor::motion
         Qt6::Concurrent

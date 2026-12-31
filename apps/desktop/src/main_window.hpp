@@ -106,6 +106,7 @@ private:
     void ShowWarnings();
     void EditChecklists(); // Of the instruction
     void EditShop();       // Checklists of a shift, gages and records
+    void AddHelpMenu(); // In help_menu.cpp
     // These are in look_menu.cpp.
     void AddLookActions(QMenu& menu);
     void EditLook();    // Of the instruction

@@ -1,8 +1,8 @@
 # Third-party software
 
-Every library, tool and model that Instructor uses or plans to use. Update this file in the same commit that adds one.
+Every library, tool and model that Instructor uses or plans to use. Update this file in the same commit that adds one. Both apps show the two tables of what is used in their About window. So the first four columns are for the user, and a library that is only planned is not in the tables.
 
-Versions come from the vcpkg baseline `2b79905aad2ce7189465c685f90636347f3ba767`, the one that Spark3D pins. Those that say 1, 2 or 3 in the last column are linked.
+Versions come from the vcpkg baseline `2b79905aad2ce7189465c685f90636347f3ba767`, the one that Spark3D pins.
 
 ## The same as in Spark3D
 
@@ -20,7 +20,6 @@ Versions come from the vcpkg baseline `2b79905aad2ce7189465c685f90636347f3ba767`
 | whisper.cpp, with ggml 1.0.0 | 1.8.6 | MIT | Speech recognition | 3 |
 | Whisper model `small.en` | small.en-q5_1 | MIT | Speech recognition, English | 3 |
 | cadmpeg, run as a separate program | 0.7.15 | Apache-2.0 | Reads files of Alibre and Inventor | 2 |
-| QtKeychain | 0.18.0 | BSD-3-Clause | Stores AI keys | 7 |
 
 The modules `package`, `kernel`, `io`, `process`, `assembly` and `voice` of Spark3D itself, and the library of standard parts from `generators`, are copied into `third_party/spark3d`. The owner of this project also owns them. `COMMIT` there says which version.
 
@@ -40,7 +39,7 @@ The modules `package`, `kernel`, `io`, `process`, `assembly` and `voice` of Spar
 | NSIS | 3.13 | Zlib, its LZMA compression CPL-1.0 with an exception for installers | Makes the Windows installer. A small part of it is in the installer, not in the apps | Spark3D uses the same |
 | Qt PDF, with PDFium inside | With Qt 6.12.0 | LGPL-3.0, PDFium BSD-3-Clause and Apache-2.0 | Showing PDF drawings page by page | No |
 
-Planned for tests of the browser viewer, not used yet: Playwright 1.66.1 (Apache-2.0). Spark3D does not need it.
+Planned, not used yet: QtKeychain 0.18.0 (BSD-3-Clause), which stores AI keys, for Phase 7, as in Spark3D. Playwright 1.66.1 (Apache-2.0), for tests of the browser viewer. Spark3D does not need that one.
 
 `scripts/pack_windows.ps1` puts the license texts of all libraries into the folder `licenses` of the package. `scripts/make_installer.ps1` adds the one of NSIS.
 

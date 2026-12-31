@@ -4,6 +4,7 @@ import QtQuick
 Panel {
     id: panel
     signal closed()
+    signal aboutWanted()
     title: qsTr("Display")
     color: Theme.field // The list of steps must not show through.
 
@@ -122,6 +123,11 @@ Panel {
                 TapHandler { onTapped: Appearance.font = row.modelData }
             }
         }
+    }
+    PanelButton {
+        objectName: "aboutButton"
+        text: qsTr("About Instructor")
+        onClicked: panel.aboutWanted()
     }
     PanelButton {
         text: qsTr("Close")

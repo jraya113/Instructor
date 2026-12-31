@@ -196,6 +196,11 @@ Window {
             text: player.title ? player.title : qsTr("Open")
             onClicked: files.open()
         }
+        PanelButton { // Later it is under "Display", to keep the row short.
+            visible: !player.hasProject
+            text: qsTr("About")
+            onClicked: about.show()
+        }
         PanelButton {
             objectName: "placeButton"
             visible: player.placeName !== ""
@@ -377,6 +382,7 @@ Window {
         maximumHeight: steps.y - y - Theme.gap
         visible: window.showLook
         onClosed: window.showLook = false
+        onAboutWanted: about.show()
     }
 
     PlaceView {
@@ -469,6 +475,12 @@ Window {
             font.family: Theme.family
             font.pixelSize: Theme.px(18)
         }
+    }
+
+    AboutView {
+        id: about
+        objectName: "aboutView"
+        anchors.fill: parent
     }
 
     FolderDialog {
