@@ -273,6 +273,11 @@ TEST(Publish, SimplifiesLargeModels) {
 
 TEST(Publish, NamesClipsThatFewBrowsersPlay) {
     EXPECT_EQ(ClipsForFewBrowsers(TwoSteps()), std::vector<std::string>{"close.avi"});
+
+    Project phone;
+    const auto name = phone.AddMedia("phone.mp4", std::string("\0\0\0\x0c" "ftypmp42" "\0\0\0\x20" "moov" "\0\0\0\x18" "stsd" "\0\0\0\0\0\0\0\1\0\0\0\x08" "hvc1", 44));
+    phone.AddStep(0).attachments.push_back({MediaKind::Video, name, ""});
+    EXPECT_EQ(ClipsForFewBrowsers(phone), std::vector<std::string>{"phone.mp4"}) << "H.265 from a new phone";
 }
 
 TEST(Publish, GivesDrawingsAsPictures) {

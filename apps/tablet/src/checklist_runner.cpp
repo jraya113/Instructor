@@ -1,11 +1,11 @@
 #include "checklist_runner.hpp"
 
 #include "instructor/core/needed.hpp"
+#include "shop_place.hpp"
 
 #include <QDate>
 #include <QDateTime>
 #include <QSettings>
-#include <QStandardPaths>
 #include <QVariantMap>
 #include <QtConcurrentRun>
 
@@ -18,19 +18,12 @@ namespace {
 
 using core::AnswerKind;
 using core::When;
+using shared::DeviceFolder;
+using shared::Now;
+using shared::PathOf;
 
-constexpr auto kShopSetting = "shopFolder";
 constexpr qint64 kFresh = 60 * 1000;           // Milliseconds
 constexpr qint64 kLongestShift = 16 * 60 * 60; // Seconds. After that, someone forgot to end it.
-
-std::filesystem::path PathOf(const QString& text) { return text.toStdU16String(); }
-
-std::filesystem::path DeviceFolder() { return PathOf(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)); }
-
-checklists::Moment Now() {
-    const auto now = QDateTime::currentDateTime();
-    return {std::chrono::sys_seconds{std::chrono::seconds{now.toSecsSinceEpoch()}}, std::chrono::minutes{now.offsetFromUtc() / 60}};
-}
 
 QString NameOf(AnswerKind kind) {
     switch (kind) {
@@ -70,7 +63,7 @@ void AddHandovers(const std::filesystem::path& records, std::map<std::string, ch
 
 } // namespace
 
-ChecklistRunner::ChecklistRunner(QObject* parent) : QObject(parent), shopFolder_(PathOf(QSettings().value(kShopSetting).toString())) {
+ChecklistRunner::ChecklistRunner(QObject* parent) : QObject(parent), shopFolder_(shared::ShopFolder()) {
     connect(this, &ChecklistRunner::opened, this, &ChecklistRunner::answered);
     connect(this, &ChecklistRunner::answered, this, [this] { SetProblem(problemHere_, {}); }); // It counted what was open before.
     connect(&reading_, &QFutureWatcherBase::finished, this, [this] {
@@ -127,7 +120,7 @@ void ChecklistRunner::SetPlayer(Player* player) {
 void ChecklistRunner::setShopFolder(const QUrl& folder) {
     WaitForShop();
     const QString path = folder.toLocalFile();
-    QSettings().setValue(kShopSetting, path);
+    shared::SetShopFolder(path);
     shopFolder_ = PathOf(path);
     shop_ = {};
     sinceRead_.invalidate();

@@ -109,6 +109,7 @@ TEST(ModelView, FindsTheSpotUnderTheMouse) {
     ASSERT_TRUE(top);
     EXPECT_NEAR(top->place.z, 15.0, 0.01);
     EXPECT_NEAR(top->outward.z, 1.0, 1e-6) << "Towards the user";
+    EXPECT_EQ(top->part, "cable");
     const auto below = view.SpotAt(200, 200, "cable");
     ASSERT_TRUE(below);
     EXPECT_NEAR(below->place.z, 10.0, 0.01) << "The cable itself is not in the way";

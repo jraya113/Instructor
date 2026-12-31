@@ -28,6 +28,9 @@ graph TD
     desktop --> tools[src/tools: hand tools in 3D]
     tools --> core
     checklists[src/checklists: answers, gages, records] --> core
+    feedback[src/feedback: notes to the author] --> checklists
+    desktop --> feedback
+    tablet --> feedback
     core --> s3d[third_party/spark3d: unchanged modules of Spark3D]
 ```
 
@@ -40,11 +43,12 @@ graph TD
 | `src/cad` | Picks the reader for a file ending | `open_model.hpp` |
 | `src/viewer` | Shows a model, hides and selects parts, explodes, turns the camera | `model_view.hpp` |
 | `src/publish` | Writes a project for browsers, as a folder or one file | `publish.hpp` |
-| `src/share` | Lets browsers on the private network read a published folder | `server.hpp` |
+| `src/share` | Lets browsers on the private network read a published folder, and takes pictures from the author's phone, see `camera.md` | `server.hpp`, `phone_inbox.hpp` |
 | `src/media` | Tells pictures, videos, sounds and drawings by their first bytes, and writes WAV files | `media_type.hpp`, `wav.hpp` |
 | `src/drawings` | Turns the lines of a DXF file into an SVG picture | `dxf_drawing.hpp` |
 | `src/motion` | Finds from which side each part of a step can come without moving through others, and how flexible parts change their shape | `arrival.hpp`, `shape_changes.hpp` |
 | `src/checklists` | Judges the answers of a checklist, knows which gages are due for calibration, and keeps records. Operator uses it through `ChecklistRunner` | `run.hpp`, `records.hpp`, `shop.hpp` |
+| `src/feedback` | Keeps the notes of operators and the answers of the author as files in the shop folder. See `feedback.md` | `feedback.hpp` |
 | `src/flexible` | Bends cables, sheets and seals to other shapes. See `flexible_parts.md`. The 3D view draws them | `middle_line.hpp`, `line.hpp`, `bending.hpp` |
 | `src/tools` | Makes 3D models of common hand tools, which are our own designs. See `tools.md` | `tool_library.hpp` |
 | `src/voice` | Turns spoken words into commands or dictated text, see `voice.md` | `commands.hpp`, `conversation.hpp` |
@@ -71,7 +75,7 @@ graph TD
 
 ## The browser viewer
 
-`src/publish` turns a project into a folder for browsers, `src/share` shares it on the shop network, and `apps/browser` has the page. `cmake/BrowserViewer.cmake` packs the page's script together with three.js. `browser_viewer.md` has the design and its reasons.
+`src/publish` turns a project into a folder for browsers, `src/share` shares it on the shop network, and `apps/browser` has the page. `apps/browser/phone` is another page, for taking pictures with a phone (see `camera.md`). `cmake/BrowserViewer.cmake` packs the page's script together with three.js. `browser_viewer.md` has the design and its reasons.
 
 ## Decisions
 

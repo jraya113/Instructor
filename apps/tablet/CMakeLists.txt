@@ -10,6 +10,10 @@ qt_add_qml_module(instructor_tablet_ui
         src/appearance.hpp
         src/checklist_runner.cpp
         src/checklist_runner.hpp
+        src/feedback_box.cpp
+        src/feedback_box.hpp
+        src/marked_picture.cpp
+        src/marked_picture.hpp
         src/media_images.cpp
         src/media_images.hpp
         src/model_item.cpp
@@ -23,12 +27,14 @@ qt_add_qml_module(instructor_tablet_ui
         qml/ChecklistView.qml
         qml/InputField.qml
         qml/DrawingPanel.qml
+        qml/FeedbackView.qml
         qml/GestureSurface.qml
         qml/HelpPanel.qml
         qml/InstructionPanel.qml
         qml/LookPanel.qml
         qml/Main.qml
         qml/MessageWindow.qml
+        qml/OperatorNotes.qml
         qml/Panel.qml
         qml/PanelButton.qml
         qml/PictureView.qml
@@ -46,10 +52,12 @@ target_link_libraries(instructor_tablet_ui
         instructor_compile_options
         instructor::checklists
         instructor::core
+        instructor::feedback
         instructor::viewer
         instructor_sound_and_video
         instructor_voice_control
         instructor_drawing_pages
+        instructor_shop_place
         Qt6::Quick
         VTK::GUISupportQtQuick
     PRIVATE

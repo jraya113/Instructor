@@ -37,12 +37,15 @@ public:
     Q_INVOKABLE void move(double dx, double dy);
     Q_INVOKABLE void zoom(double factor);
     Q_INVOKABLE void fit();
+    /// Looks which part is there, and then emits partFound when there is one.
+    Q_INVOKABLE void findPart(double x, double y);
 
     vtkUserData initializeVTK(vtkRenderWindow* window) override;
 
 signals:
     void playerChanged();
     void arrivalChanged();
+    void partFound(const QString& name);
 
 private:
     void Change(std::function<void(ViewHolder&)> change);

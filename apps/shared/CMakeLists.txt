@@ -54,3 +54,11 @@ qt_add_library(instructor_graphics_check STATIC
 )
 target_include_directories(instructor_graphics_check PUBLIC src)
 target_link_libraries(instructor_graphics_check PUBLIC instructor_compile_options Qt6::Gui)
+
+# The shop folder, and the folder of this device
+qt_add_library(instructor_shop_place STATIC
+    src/shop_place.cpp
+    src/shop_place.hpp
+)
+target_include_directories(instructor_shop_place PUBLIC src)
+target_link_libraries(instructor_shop_place PUBLIC instructor_compile_options instructor::checklists Qt6::Core)

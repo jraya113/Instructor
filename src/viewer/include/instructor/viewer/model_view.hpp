@@ -87,6 +87,7 @@ public:
     struct Spot {
         core::Vec3 place{};
         core::Vec3 outward{}; // Away from the surface, towards the user. The length is 1.
+        std::string part{};   // The ID of the part there. Empty on a tool
     };
     /// The spot at this place of the window, as for PartAt. Looks through the part `without`. Nothing beside the model.
     [[nodiscard]] std::optional<Spot> SpotAt(double x, double y, const std::string& without = {}) const;
@@ -119,6 +120,7 @@ private:
         core::Vec3 side{};
     };
 
+    [[nodiscard]] std::string PartOf(const vtkActor* actor) const; // Its ID. Empty for one that is no part
     void PlaceParts();
     void Carry(); // The parts that go with a cable, to where that has them now
     static void Paint(const Part& part); // In its color, or as selected

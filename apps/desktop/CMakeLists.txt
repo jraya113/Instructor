@@ -7,6 +7,8 @@ qt_add_library(instructor_desktop_ui STATIC
     src/cable_page.cpp
     src/cable_page.hpp
     src/cable_panel.cpp
+    src/camera_dialog.cpp
+    src/camera_dialog.hpp
     src/checklist_dialog.cpp
     src/checklist_dialog.hpp
     src/checklist_editor.cpp
@@ -19,6 +21,9 @@ qt_add_library(instructor_desktop_ui STATIC
     src/drag_route.hpp
     src/drawing_dialog.cpp
     src/drawing_dialog.hpp
+    src/feedback_page.cpp
+    src/feedback_page.hpp
+    src/feedback_panel.cpp
     src/flexible_page.cpp
     src/flexible_page.hpp
     src/flexible_page_connectors.cpp
@@ -41,6 +46,8 @@ qt_add_library(instructor_desktop_ui STATIC
     src/model_tree.hpp
     src/pdf_export.cpp
     src/pdf_export.hpp
+    src/phone_dialog.cpp
+    src/phone_dialog.hpp
     src/publishing.cpp
     src/question_dialog.cpp
     src/question_dialog.hpp
@@ -76,6 +83,7 @@ target_link_libraries(instructor_desktop_ui
         instructor_compile_options
         instructor::checklists
         instructor::core
+        instructor::feedback
         instructor::flexible
         instructor::motion
         instructor::publish
@@ -85,6 +93,7 @@ target_link_libraries(instructor_desktop_ui
         instructor_sound_and_video
         instructor_voice_control
         instructor_drawing_pages
+        instructor_shop_place
         Qt6::Widgets
         VTK::GUISupportQt
     PRIVATE
@@ -104,6 +113,12 @@ qt_add_resources(instructor_desktop_ui "browser_viewer"
     FILES ${INSTRUCTOR_VIEWER_FILES}
 )
 add_dependencies(instructor_desktop_ui instructor_browser_viewer)
+# The page that a phone opens to take pictures for Author
+qt_add_resources(instructor_desktop_ui "phone_page"
+    PREFIX "/phone"
+    BASE "${PROJECT_SOURCE_DIR}/apps/browser/phone"
+    FILES "${PROJECT_SOURCE_DIR}/apps/browser/phone/phone.html"
+)
 # Made by instructor_tool_pictures from the designs, so that Author needs no time to draw them.
 file(GLOB tool_pictures CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/src/tools/pictures/*.jpg")
 qt_add_resources(instructor_desktop_ui "tool_pictures"

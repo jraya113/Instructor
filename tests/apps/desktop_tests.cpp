@@ -5,6 +5,7 @@
 #include "instructor/media/wav.hpp"
 #include "flexible_page.hpp"
 #include "media_list.hpp"
+#include "model_tree.hpp"
 #include "pdf_export.hpp"
 #include "share_dialog.hpp"
 #include "step_editor.hpp"
@@ -71,7 +72,7 @@ TEST(Desktop, SliderAndBoxesReachTheView) {
     auto& view = window.findChild<ViewWidget*>()->View();
     Find<QSlider>(window, "explosion").setValue(500);
     EXPECT_DOUBLE_EQ(view.Explosion(), 0.5);
-    window.findChild<QTreeWidget*>()->topLevelItem(1)->setCheckState(0, Qt::Unchecked);
+    window.findChild<instructor::desktop::ModelTree*>()->topLevelItem(1)->setCheckState(0, Qt::Unchecked);
     EXPECT_TRUE(view.IsHidden("Post"));
     EXPECT_FALSE(view.IsHidden("Plate"));
 }
@@ -87,7 +88,7 @@ TEST(Desktop, StepsAreEditedSavedAndOpenedAgain) {
         emit Find<QLineEdit>(window, "stepTitle").textEdited(QStringLiteral("Plate"));
         Click(window, "addStep");
         emit Find<QLineEdit>(window, "stepTitle").textEdited(QStringLiteral("Post"));
-        window.findChild<QTreeWidget*>()->topLevelItem(1)->setSelected(true);
+        window.findChild<instructor::desktop::ModelTree*>()->topLevelItem(1)->setSelected(true);
         Click(window, "addParts");
         Click(window, "addTool");
         Click(window, "addNote");
@@ -281,7 +282,7 @@ TEST(Desktop, PlayingAStepEndsWithThePartsInPlace) {
     MainWindow window;
     window.ShowProject(TwoParts(), {});
     EXPECT_FALSE(Find<QAction>(window, "playStep").isEnabled()) << "There is no step";
-    window.findChild<QTreeWidget*>()->topLevelItem(1)->setSelected(true);
+    window.findChild<instructor::desktop::ModelTree*>()->topLevelItem(1)->setSelected(true);
     Click(window, "addStep");
     Click(window, "addParts");
     auto* scene = window.findChild<ViewWidget*>()->View().Renderer();
@@ -318,7 +319,7 @@ TEST(Desktop, TheAuthorBendsAPartInTheView) {
     MainWindow window;
     window.ShowProject(std::move(project), {});
     Find<QListWidget>(window, "steps").setCurrentRow(0);
-    window.findChild<QTreeWidget*>()->topLevelItem(1)->setSelected(true);
+    window.findChild<instructor::desktop::ModelTree*>()->topLevelItem(1)->setSelected(true);
     auto& page = *window.findChild<instructor::desktop::FlexiblePage*>();
     auto& view = *window.findChild<ViewWidget*>();
     auto* scene = view.View().Renderer();
@@ -350,7 +351,7 @@ TEST(Desktop, TheAuthorDrawsACableAndBendsIt) {
     MainWindow window;
     window.ShowProject(std::move(project), {});
     Find<QListWidget>(window, "steps").setCurrentRow(0);
-    auto& tree = *window.findChild<QTreeWidget*>();
+    auto& tree = *window.findChild<instructor::desktop::ModelTree*>();
     auto& page = *window.findChild<instructor::desktop::CablePage*>();
     auto& view = *window.findChild<ViewWidget*>();
     auto* scene = view.View().Renderer();
@@ -393,7 +394,7 @@ TEST(Desktop, TheAuthorDrawsACableAndBendsIt) {
 TEST(Desktop, TheAuthorChoosesFromWhereAPartComes) {
     MainWindow window;
     window.ShowProject(TwoParts(), {});
-    window.findChild<QTreeWidget*>()->topLevelItem(1)->setSelected(true);
+    window.findChild<instructor::desktop::ModelTree*>()->topLevelItem(1)->setSelected(true);
     Click(window, "addStep");
     Click(window, "addParts");
     auto& arrival = Find<QComboBox>(window, "arrival");
@@ -427,7 +428,7 @@ TEST(Desktop, FastenersComeFromThePartsOnce) {
     MainWindow window;
     window.ShowProject(std::move(project), {});
     Click(window, "addStep");
-    window.findChild<QTreeWidget*>()->selectAll();
+    window.findChild<instructor::desktop::ModelTree*>()->selectAll();
     Click(window, "addParts");
     Click(window, "fillFasteners");
     Click(window, "fillFasteners");
@@ -611,7 +612,7 @@ TEST(Desktop, ClipsAreKnownByTheirContent) {
 TEST(Desktop, APartBelongsToOneStep) {
     MainWindow window;
     window.ShowProject(TwoParts(), {});
-    window.findChild<QTreeWidget*>()->topLevelItem(1)->setSelected(true);
+    window.findChild<instructor::desktop::ModelTree*>()->topLevelItem(1)->setSelected(true);
     Click(window, "addStep");
     Click(window, "addParts");
     Click(window, "addStep");

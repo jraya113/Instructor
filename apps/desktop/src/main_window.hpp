@@ -26,6 +26,7 @@ class QSlider;
 namespace instructor::desktop {
 
 class CablePage;
+class FeedbackPage;
 class FlexiblePage;
 class ModelTree;
 class StepEditor;
@@ -126,12 +127,15 @@ private:
     void ShowPartCount();
     void ShowCableList();   // In the tree and the steps, after cables were added, removed or renamed
     void ShowChosenCable(); // The one that the author draws, with its points
+    void MakeFeedbackPanel(QDockWidget* beside); // In feedback_panel.cpp
 
     ModelTree* tree_ = nullptr;
     ViewWidget* view_ = nullptr;
     StepEditor* steps_ = nullptr;
     FlexiblePage* flexible_ = nullptr;
     CablePage* cables_ = nullptr;
+    FeedbackPage* feedback_ = nullptr;
+    int openNotes_ = 0; // Of operators, about this instruction
     bool editsShapes_ = false; // The panel for flexible parts is in front.
     bool editsCables_ = false; // The panel for cables is in front.
     QSlider* explosion_ = nullptr;
