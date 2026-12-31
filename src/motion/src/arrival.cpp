@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <iterator>
 #include <limits>
 #include <optional>
 #include <set>
@@ -210,6 +211,39 @@ std::optional<Vec3> SideOfPlug(const core::Project& project, const std::string& 
     return Normalized({wide[0] - narrow[0], wide[1] - narrow[1], wide[2] - narrow[2]});
 }
 
+/// The same for parts that come together. Nothing unless all of them are plugs that go the same way
+std::optional<Vec3> SideOfPlugs(const core::Project& project, const std::vector<const core::Node*>& group) {
+    constexpr double kSameWay = 0.999;
+    std::optional<Vec3> side;
+    for (const auto* part : group) {
+        const auto own = SideOfPlug(project, part->id);
+        if (!own || (side && Dot(*side, *own) < kSameWay)) {
+            return std::nullopt;
+        }
+        side = own;
+    }
+    return side;
+}
+
+/// Connectors that come in the same step as their cable come from its side, unless the author chose another one.
+void BringAlong(const core::Project& project, const core::Step& step, std::map<std::string, Vec3>& sides) {
+    for (const auto& [cable, part] : project.flexible) {
+        const auto from = sides.find(cable);
+        if (from == sides.end()) {
+            continue;
+        }
+        const Vec3 side = from->second;
+        for (const auto& [carried, place] : part.carries) {
+            for (auto& [id, own] : sides) {
+                const auto isChosen = [&id = id](const auto& arrival) { return core::IsInNode(id, arrival.first); };
+                if (core::IsInNode(id, carried) && std::ranges::none_of(step.arrivals, isChosen)) {
+                    own = side;
+                }
+            }
+        }
+    }
+}
+
 } // namespace
 
 std::map<std::string, Vec3> SidesOfArrival(const core::Project& project, std::size_t position) {
@@ -244,7 +278,7 @@ std::map<std::string, Vec3> SidesOfArrival(const core::Project& project, std::si
         Vec3 side;
         if (chosen != step.arrivals.end()) {
             side = Normalized({chosen->second.x, chosen->second.y, chosen->second.z});
-        } else if (const auto along = SideOfPlug(project, id)) {
+        } else if (const auto along = SideOfPlugs(project, group)) {
             side = *along;
         } else {
             side = FreeSide(group, others, SideInExplodedView(group, moves));
@@ -253,7 +287,22 @@ std::map<std::string, Vec3> SidesOfArrival(const core::Project& project, std::si
             sides[part->id] = side;
         }
     }
+    BringAlong(project, step, sides);
     return sides;
+}
+
+bool GoesThroughItsHole(const core::Project& project, std::size_t position, const std::string& plug) {
+    if (position >= project.steps.size()) {
+        return false;
+    }
+    const auto& added = project.steps[position].parts;
+    const auto id = std::ranges::find_if(added, [&plug](const auto& each) { return core::IsInNode(plug, each); });
+    if (id == added.end()) {
+        return false;
+    }
+    std::vector<const core::Node*> group;
+    std::ranges::copy_if(PartsOf(project.model), std::back_inserter(group), [&id](const auto* part) { return core::IsInNode(part->id, *id); });
+    return SideOfPlugs(project, group).has_value();
 }
 
 } // namespace instructor::motion

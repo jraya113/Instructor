@@ -90,4 +90,25 @@ std::vector<Vec3> Rolled(const Line& line, double radius, double space) {
     });
 }
 
+std::vector<Vec3> Widened(const Line& line, double by) {
+    constexpr int kPoints = 16;
+    auto points = Evenly(line.points, kPoints, LengthOf(line.points));
+    if (points.empty()) {
+        return points;
+    }
+    points.pop_back(); // It is the first one again.
+    ScaleAroundMiddle(points, by * LengthOf(line.points) / LengthOf(Smooth(points, true))); // Few points cut the corners.
+    return points;
+}
+
+void ScaleAroundMiddle(std::vector<Vec3>& points, double by) {
+    Vec3 middle{};
+    for (const auto& point : points) {
+        middle = middle + point * (1.0 / static_cast<double>(points.size()));
+    }
+    for (auto& point : points) {
+        point = middle + (point - middle) * by;
+    }
+}
+
 } // namespace instructor::flexible

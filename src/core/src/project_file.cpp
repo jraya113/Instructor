@@ -33,7 +33,9 @@ constexpr const char* kShiftChecklists = "shiftChecklists";
 constexpr const char* kFlexible = "flexible";
 constexpr const char* kDrawnCables = "drawn-cables";
 constexpr const char* kPlugs = "plugs";
-constexpr std::array kKnownNeeds{kStations, kChecklists, kFlexible, kDrawnCables, kPlugs};
+constexpr const char* kConnectors = "connectors";
+constexpr const char* kStretching = "stretching";
+constexpr std::array kKnownNeeds{kStations, kChecklists, kFlexible, kDrawnCables, kPlugs, kConnectors, kStretching};
 
 // These names are in saved files. Add new ones, but never change one.
 constexpr std::array kNoteKinds{std::pair{NoteKind::Info, "info"}, std::pair{NoteKind::Caution, "caution"},
@@ -194,6 +196,12 @@ std::vector<Station> StationsFrom(const json& all) {
 }
 
 /// The words for what this project uses beyond version 1
+bool Stretches(const Step& step) {
+    return std::ranges::any_of(step.shapes, [](const auto& entry) {
+        return std::ranges::any_of(entry.second, [](const PartShape& shape) { return shape.stretch != 1.0; });
+    });
+}
+
 std::vector<std::string> NeedsOf(const Project& project) {
     std::vector<std::string> needs;
     const auto isDivided = [](const Step& step) { return !step.station.empty() || !step.place.empty() || !step.after.empty(); };
@@ -212,6 +220,12 @@ std::vector<std::string> NeedsOf(const Project& project) {
     }
     if (std::ranges::any_of(project.flexible, [](const auto& entry) { return entry.second.kind == FlexibleKind::Plug; })) {
         needs.emplace_back(kPlugs);
+    }
+    if (std::ranges::any_of(project.flexible, [](const auto& entry) { return !entry.second.carries.empty(); })) {
+        needs.emplace_back(kConnectors);
+    }
+    if (std::ranges::any_of(project.steps, Stretches)) {
+        needs.emplace_back(kStretching);
     }
     return needs;
 }

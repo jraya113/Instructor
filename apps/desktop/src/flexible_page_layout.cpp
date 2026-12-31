@@ -34,6 +34,7 @@ FlexiblePage::FlexiblePage(MeshOf meshOf, QWidget* parent) : QWidget(parent), me
     plugHelp_ = new QLabel(tr("The plug squeezes through its hole in the step that adds it, and is wide again behind it. It comes from the side of its wider end, unless you choose another side for the part in the step."), this);
     plugHelp_->setWordWrap(true);
     rows->addWidget(plugHelp_);
+    MakeConnectorRow();
     details_ = new QWidget(this);
     MakeShapeRows();
     rows->addWidget(details_, 1);
@@ -127,12 +128,19 @@ void FlexiblePage::MakeShapeRows() {
     height_->setDecimals(0);
     height_->setSuffix(tr(" %"));
     height_->setToolTip(tr("Compared with the model. 130 % is a seal that is not squeezed yet."));
+    length_ = new QDoubleSpinBox(details_);
+    length_->setObjectName(QStringLiteral("shapeLength"));
+    length_->setRange(10.0, 1000.0);
+    length_->setDecimals(0);
+    length_->setSuffix(tr(" %"));
+    length_->setToolTip(tr("Compared with the model. Rubber that is stretched gets longer and thinner."));
     held_ = new QComboBox(details_);
     held_->setObjectName(QStringLiteral("shapeHeld"));
     held_->setToolTip(tr("Which place of the part leads the movement to this shape"));
     held_->addItems({tr("The start"), tr("The middle"), tr("The end")});
     auto* form = new QFormLayout();
     form->addRow(tr("Height"), height_);
+    form->addRow(tr("Length"), length_);
     form->addRow(tr("Led by"), held_);
     rows->addLayout(form);
 
@@ -155,6 +163,7 @@ void FlexiblePage::MakeShapeRows() {
             emit shownChanged();
         }
     });
+    connect(length_, &QDoubleSpinBox::valueChanged, this, &FlexiblePage::SetLength);
     connect(held_, &QComboBox::activated, this, [this](int index) {
         if (auto* shape = Selected()) {
             shape->held = kHeld[static_cast<std::size_t>(index)];

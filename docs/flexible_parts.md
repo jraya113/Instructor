@@ -46,6 +46,7 @@ Checklists and stations use version 2 too. So a file of version 2 has a list `ne
 | `smallestRadius` | Number | The tightest bend that is allowed, in millimeters. Can be missing |
 | `drawn` | `{"route": [[x, y, z], ...], "diameter": n}` | Only for a cable that was drawn in Author. A smooth curve goes through the points of the route, and `line` follows from it. The project then also has `drawn-cables` in `needs`, because Trial 3 knows `flexible` but would drop this value |
 | `neck` | `{"from": a, "to": b, "diameter": d}` | Only for a plug: where its neck begins and ends along the line, from 0 to 1, and its diameter. The project then also has `plugs` in `needs` |
+| `carries` | `{"part or assembly": place, ...}` | Only for a cable: the stiff parts that go with it, by their IDs, and where along the cable each one sits, from 0 at the start to 1 at the end. The project then also has `connectors` in `needs`. See "Connectors" |
 
 `shapes` in a step has a list for the ID of each part that changes its shape there, first to last:
 
@@ -56,6 +57,7 @@ Checklists and stations use version 2 too. So a file of version 2 has a list `ne
 | `points` | List of `[x, y, z]` | A smooth curve goes through them. It gives the places in the model. The part keeps its own length: it goes on straight when the curve is too short, and ends early when it is too long. Only a ring takes the length of its curve, because its ends have to meet |
 | `up` | `[x, y, z]` | Which side of the part is up at its start. Can be missing |
 | `squeeze` | Number | The height compared with the model. 1.3 is a seal that is still 30% higher. The lowest side stays where it is. More than 0, and 1 when it is missing |
+| `stretch` | Number | The length compared with the model. 1.2 is a fifth longer. Missing when it is 1. Not for a ring, whose points say how long it is |
 | `held` | Number from 0 to 1 | The place along the line that leads the movement: 0 for the start, 0.5 for the middle of a sheet. 0 when it is missing |
 
 ```json
@@ -110,13 +112,33 @@ A plug of rubber or silicone has a **neck**: the narrow place that sits in the h
 - It comes from the side of its wider end, so the narrow end goes through the hole first. The author can choose another side in the step.
 - A plug has no shapes in the steps, because its arrival decides its shape.
 
+A plug that comes as a piece of an assembly with other parts is in its hole already, so it stays as wide as in the model. An assembly that has only a plug, as STEP files often do, goes through the hole like the plug alone.
+
+## Stretching
+
+Rubber can be longer than in the model for a while, such as an O-ring that goes over a shaft and then snaps into its groove. It gets thinner by as much as it gets longer, because rubber keeps its volume.
+
+- A **ring** is as long as the curve through its points. **Stretched** in the list of shapes makes it 20 % longer, and **Length** changes that. To put an O-ring on a shaft: add "Stretched", move all of it to the end of the shaft with Shift, add "The same as the selected one" and move that to the groove, and end with "As in the model".
+- **Any other part** has `stretch` in its shape, which **Length** sets too. The project then has `stretching` in `needs`.
+
+Author does not know how far a material can stretch.
+
+## Connectors
+
+A cable takes stiff parts along, such as its plugs, and turns them with its end. **Connectors** on the page for flexible parts lists what is at the two ends of the cable, the smallest first. It can be a part or an assembly.
+
+- When a step adds the cable and its connector together, both come from the same side, unless the author chose one for the connector.
+- When a step adds the **connector after its cable**, it comes to where the cable is at that time, and goes with it from then on.
+- When the **connector is there before its cable**, it stays in its place: then the cable is plugged into it, and it does not follow.
+- A part goes with **one cable only**. Author takes it from the other cable. If a file still has it twice, the cable whose ID comes first in the alphabet has it.
+
 ## What it cannot do at first
 
 - **Cables with branches in one body.** Those with one body for each branch work, each as a part of its own.
 - **Bending in two directions at once**, such as a mat over a ball, or a sheet that is folded crosswise.
+- **Rubber that gets wider**, such as a sleeve or a boot that is pushed over a pipe. Parts stretch along their line, and get thinner.
 - **Plugs without a neck**, and plugs that are not round about one axis. Instructor does not look at the real hole, only at the neck.
-- **Stiff connectors on a cable.** In one body with the cable, they bend too. As a part of their own, they do not follow it.
-- **Stretching**, such as an O-ring that is pulled over a shaft. A `stretch` value beside `squeeze` can come later.
+- **Stiff connectors in one body with their cable.** They bend too. They have to be parts of their own, see "Connectors".
 - For such parts, a second model of the part in its other shape can come later. Instructor would then fade from one to the other.
 
 ## Where the code goes
@@ -143,9 +165,9 @@ Spark3D needs no new feature for this. An export to a Spark3D presentation can c
 2. Operator and Author show and play the shapes. **Written.**
 3. Author: the page for flexible parts, with shapes from the list and dragging. **Written.**
 4. The browser viewer. Then the PDF export. **Written.**
-5. Cables that are not in the model. **Written**, not tried on a screen yet.
-6. Plugs of rubber or silicone, which get narrow while they pass their hole and wide again behind it. **Written**, not tried on a screen yet.
-7. Stretching, and stiff connectors that follow the end of their cable.
+5. Cables that are not in the model. **Written.**
+6. Plugs of rubber or silicone, which get narrow while they pass their hole and wide again behind it. **Written.**
+7. Stretching, and stiff connectors that follow the end of their cable. **Written**, not tried in the apps yet.
 
 ## What was tried
 

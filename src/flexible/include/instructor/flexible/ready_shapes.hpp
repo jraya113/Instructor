@@ -26,4 +26,10 @@ namespace instructor::flexible {
 /// A sheet that is rolled up from its start, around a hole of this radius. `space` is from one layer to the next.
 [[nodiscard]] std::vector<core::Vec3> Rolled(const Line& line, double radius, double space);
 
+/// A ring that is this many times as large, around the same middle. `line` is closed.
+[[nodiscard]] std::vector<core::Vec3> Widened(const Line& line, double by);
+
+/// Makes a ring through these points this many times as large.
+void ScaleAroundMiddle(std::vector<core::Vec3>& points, double by);
+
 } // namespace instructor::flexible

@@ -88,6 +88,9 @@ QString FlexiblePage::LetBend(std::optional<FlexibleKind> kind) {
     }
     if (const auto* before = Flexible()) {
         found.value.smallestRadius = before->smallestRadius;
+        if (found.value.kind == FlexibleKind::Cable) {
+            found.value.carries = before->carries;
+        }
     }
     project_->flexible[part_] = std::move(found.value);
     Fill();
@@ -123,6 +126,7 @@ void FlexiblePage::Fill() {
     const bool isPlug = part && part->kind == FlexibleKind::Plug;
     name_->setText(node ? QString::fromStdString(node->name) : tr("Select one part to say how it bends."));
     plugHelp_->setVisible(isPlug);
+    FillConnectors();
     kind_->setEnabled(node && !(part && part->drawn)); // A drawn cable is always a cable.
     kind_->setCurrentIndex(part ? IndexIn(kKinds, part->kind) + 1 : 0);
     across_->setVisible(isPlug || (part && part->kind == FlexibleKind::Sheet));
@@ -167,6 +171,8 @@ void FlexiblePage::FillMenu() {
         auto points = flexible::Evenly(line.points, kPoints, flexible::LengthOf(line.points));
         points.pop_back(); // It is the first one again.
         add(tr("As in the model, to change"), std::move(points));
+        constexpr double kWider = 1.2; // Enough to see it, and not too much for rubber
+        add(tr("Stretched"), flexible::Widened(line, kWider));
         return;
     }
     // Wide enough also near the ends of the curve, see ready_shapes.hpp
@@ -223,6 +229,7 @@ void FlexiblePage::ShowSelected() {
 }
 
 void FlexiblePage::ShowProblem() {
+    ShowLength();
     const auto* shapes = Shapes();
     ending_->setVisible(shapes && !shapes->empty() && !(shapes->back().installed && shapes->back().squeeze == 1.0));
     QStringList problems;
@@ -256,9 +263,8 @@ QString FlexiblePage::ProblemOfShape() const {
         std::vector<Vec3> rest;
         std::ranges::transform(part->line, std::back_inserter(rest), Vec3Of);
         const double change = flexible::LengthOf(shown->line.points) / flexible::LengthOf(rest) - 1.0;
-        if (constexpr double kMuch = 0.03; std::abs(change) > kMuch) {
-            const auto percent = QString::number(std::lround(std::abs(change) * 100.0));
-            return change > 0.0 ? tr("The ring is %1 % longer here than in the model.").arg(percent) : tr("The ring is %1 % shorter here than in the model.").arg(percent);
+        if (constexpr double kMuch = 0.03; change < -kMuch) { // It can be longer, because rubber stretches.
+            return tr("The ring is %1 % shorter here than in the model.").arg(std::lround(-change * 100.0));
         }
     }
     return {};
@@ -392,6 +398,42 @@ void FlexiblePage::PullEndBack() {
         shape->points.back() = PointOf(shown->line.points.back());
     }
     ShowProblem();
+    emit shownChanged();
+}
+
+void FlexiblePage::ShowLength() {
+    const auto* shape = Selected();
+    const auto* part = Flexible();
+    double percent = 100.0;
+    if (const auto shown = Shown(); shown && !shape->installed) {
+        std::vector<Vec3> rest;
+        std::ranges::transform(part->line, std::back_inserter(rest), Vec3Of);
+        percent = 100.0 * (part->closed ? flexible::LengthOf(shown->line.points) / flexible::LengthOf(rest) : shape->stretch);
+    }
+    length_->setEnabled(shape && !shape->installed);
+    if (std::lround(length_->value()) != std::lround(percent)) {
+        const QSignalBlocker quiet(length_);
+        length_->setValue(percent);
+    }
+}
+
+void FlexiblePage::SetLength(double percent) {
+    auto* shape = Selected();
+    const auto shown = Shown();
+    if (!shape || !shown || shape->installed) {
+        return;
+    }
+    if (const auto* part = Flexible(); part->closed) {
+        std::vector<Vec3> rest;
+        std::ranges::transform(part->line, std::back_inserter(rest), Vec3Of);
+        auto points = Points();
+        flexible::ScaleAroundMiddle(points, percent / 100.0 * flexible::LengthOf(rest) / flexible::LengthOf(shown->line.points));
+        std::ranges::transform(points, shape->points.begin(), PointOf);
+    } else {
+        shape->stretch = percent / 100.0;
+    }
+    ShowProblem();
+    emit edited();
     emit shownChanged();
 }
 

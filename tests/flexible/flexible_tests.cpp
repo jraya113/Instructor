@@ -1,6 +1,7 @@
 #include "instructor/flexible/bending.hpp"
 #include "instructor/flexible/line.hpp"
 #include "instructor/flexible/middle_line.hpp"
+#include "instructor/flexible/ready_shapes.hpp"
 #include "pulled_mesh.hpp"
 
 #include <gtest/gtest.h>
@@ -154,6 +155,27 @@ TEST(FindMiddleLineTest, SaysWhyThereIsNone) {
     const auto found = FindMiddleLine(two, 80);
     ASSERT_FALSE(found);
     EXPECT_NE(found.error.find("several bodies"), std::string::npos) << found.error;
+}
+
+TEST(Flexible, AConnectorFollowsTheEndOfItsCable) {
+    const Line rest = WithFrames({{0, 0, 0}, {10, 0, 0}, {20, 0, 0}});
+    const Line now = WithFrames({{5, 5, 0}, {5, 15, 0}, {5, 25, 0}});
+    const auto [turn, shift] = CarriedBy(rest, now, 1.0);
+    // A point 3 mm behind the end, and 1 mm beside it. Moved by hand: turn, then shift.
+    const auto moved = [&, r = turn, s = shift](const Vec3& p) {
+        return Vec3{(1 - 2 * (r.y * r.y + r.z * r.z)) * p.x + 2 * (r.x * r.y - r.z * r.w) * p.y + s.x, 2 * (r.x * r.y + r.z * r.w) * p.x + (1 - 2 * (r.x * r.x + r.z * r.z)) * p.y + s.y, p.z + s.z};
+    };
+    EXPECT_LT(Distance(moved({23, 1, 0}), {4, 28, 0}), 1e-9);
+    const auto same = CarriedBy(rest, rest, 0.3);
+    EXPECT_NEAR(same.turn.w, 1.0, 1e-12);
+    EXPECT_LT(Distance(same.shift, {}), 1e-9);
+}
+
+TEST(Flexible, ARingCanBeWidened) {
+    const Line ring = WithFrames(RingWay(), {.closed = true});
+    const auto wider = Widened(ring, 1.2);
+    EXPECT_EQ(wider.size(), 16U);
+    EXPECT_NEAR(LengthOf(Smooth(wider, true)), 1.2 * LengthOf(ring.points), 0.03 * LengthOf(ring.points));
 }
 
 } // namespace

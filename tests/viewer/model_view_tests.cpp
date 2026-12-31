@@ -229,4 +229,57 @@ TEST(ModelView, APlugIsNarrowInItsHoleWhileItArrives) {
     EXPECT_GT(widestIn(-100, 100), 6.9);
 }
 
+TEST(ModelView, ACableTakesItsConnectorAlong) {
+    ModelView view;
+    Model model;
+    model.roots = {{"connector", "Connector", Box(10, 4, 4, {100, -2, -2}), std::nullopt, {}}, {"xcable", "Cable", Box(100, 2, 2, {0, -1, -1}), std::nullopt, {}}};
+    view.SetModel(model);
+    std::vector<instructor::core::Vec3> along;
+    std::vector<instructor::core::Vec3> up;
+    for (int i = 0; i <= 20; ++i) {
+        along.push_back({5.0 * i, 0, 0});
+        up.push_back({0, 0, 5.0 * i});
+    }
+    instructor::flexible::Bendable cable;
+    cable.line = instructor::flexible::WithFrames(along);
+    cable.carries = {{"connector", 1.0}};
+    view.SetFlexible({{"xcable", cable}});
+    auto* connector = vtkActor::SafeDownCast(view.Renderer()->GetActors()->GetItemAsObject(0));
+    EXPECT_NEAR(connector->GetBounds()[1], 110.0, 1e-6);
+    view.SetShapes({{"xcable", {instructor::flexible::WithFrames(up)}}});
+    EXPECT_NEAR(connector->GetBounds()[5], 110.0, 1e-3) << "It is on top of the cable now";
+    EXPECT_NEAR(connector->GetBounds()[4], 100.0, 1e-3);
+    view.SetArrival({{"connector", {0, 0, 1}}}, 0.5);
+    EXPECT_GT(connector->GetBounds()[4], 101.0) << "It also arrives there";
+    view.SetArrival({}, 1.0);
+    view.SetShapes({});
+    EXPECT_NEAR(connector->GetBounds()[1], 110.0, 1e-3);
+}
+
+TEST(ModelView, APlugWithAShapeStaysStiff) {
+    ModelView view;
+    Model model;
+    model.roots = {{"plug", "Plug", Box(10, 10, 40, {-5, -5, 0}), std::nullopt, {}}};
+    view.SetModel(model);
+    instructor::flexible::Bendable plug;
+    plug.line = instructor::flexible::WithFrames({{0, 0, 0}, {0, 0, 10}, {0, 0, 20}, {0, 0, 30}, {0, 0, 40}});
+    plug.neck = {0.4, 0.8, 4.0};
+    view.SetFlexible({{"plug", plug}});
+    auto* mapper = view.Renderer()->GetActors()->GetLastActor()->GetMapper();
+    const auto lowestWidth = [mapper] {
+        auto* data = vtkPolyData::SafeDownCast(mapper->GetInput());
+        double least = 1e9;
+        for (vtkIdType i = 0; i < data->GetNumberOfPoints(); ++i) {
+            least = std::min(least, std::hypot(data->GetPoint(i)[0], data->GetPoint(i)[1]));
+        }
+        return least;
+    };
+    const double own = lowestWidth();
+    view.SetShapes({{"plug", {plug.line}}});
+    view.SetArrival({{"plug", {0, 0, 1}}}, 0.4);
+    EXPECT_NEAR(lowestWidth(), own, 1e-6);
+    view.SetShapes({});
+    EXPECT_LT(lowestWidth(), own - 0.5);
+}
+
 } // namespace

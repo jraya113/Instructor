@@ -23,7 +23,7 @@ export class Bend {
         this.rest = new Float32Array(bytes, bend.rest, bend.line * kNumbers);
         this.along = new Uint16Array(bytes, bend.along, points.length / 3);
         this.steps = bend.steps.map(
-            (step) => step && { heights: step.heights, lines: new Float32Array(bytes, step.start, step.heights.length * bend.line * kNumbers) },
+            (step) => step && { heights: step.heights, widths: step.widths, lines: new Float32Array(bytes, step.start, step.heights.length * bend.line * kNumbers) },
         );
         this.line = new Float32Array(bend.line * kNumbers);
         this.places = new Float64Array(bend.line * kMatrix); // Moves a point from the shape of the model
@@ -33,6 +33,27 @@ export class Bend {
     /// Whether the part changes its shape during the step
     changesIn(step) {
         return (this.steps[step]?.heights.length ?? 0) > 1;
+    }
+
+    /// The stiff parts that go with this one, such as connectors: the number of each, and how it has moved since the shape
+    /// of the model. `turn` is a quaternion about the origin, and `shift` comes after it.
+    carried() {
+        return (this.bend.carries ?? []).map(([part, at]) => {
+            const rest = this.rest.subarray(at * kNumbers, (at + 1) * kNumbers);
+            const now = this.line.subarray(at * kNumbers, (at + 1) * kNumbers);
+            const [ax, ay, az, aw] = now.subarray(3);
+            const [x, y, z, bw] = rest.subarray(3);
+            const [bx, by, bz] = [-x, -y, -z]; // Back to the axes of the model first
+            const turn = [
+                aw * bx + ax * bw + ay * bz - az * by,
+                aw * by - ax * bz + ay * bw + az * bx,
+                aw * bz + ax * by - ay * bx + az * bw,
+                aw * bw - ax * bx - ay * by - az * bz
+            ];
+            const m = rotation(...turn);
+            const shift = [0, 1, 2].map((k) => now[k] - m[3 * k] * rest[0] - m[3 * k + 1] * rest[1] - m[3 * k + 2] * rest[2]);
+            return { part, turn, shift };
+        });
     }
 
     get isPlug() {
@@ -71,6 +92,7 @@ export class Bend {
         if (!shapes) {
             outPoints.set(this.points);
             outNormals.set(this.normals);
+            this.line.set(this.rest);
             return;
         }
         this.setLine(shapes, Math.min(1, Math.max(0, progress)));
@@ -106,7 +128,7 @@ export class Bend {
     }
 
     /// The line at this moment, between two of the shapes that Author has worked out
-    setLine({ heights, lines }, progress) {
+    setLine({ heights, widths, lines }, progress) {
         const at = progress * (heights.length - 1);
         const before = Math.min(Math.max(0, heights.length - 2), Math.floor(at));
         const after = Math.min(heights.length - 1, before + 1);
@@ -126,8 +148,9 @@ export class Bend {
             }
         }
         const height = heights[before] * (1 - share) + heights[after] * share;
+        const width = widths ? widths[before] * (1 - share) + widths[after] * share : 1;
         for (let i = 0; i < this.bend.line; ++i) {
-            this.setMatrices(i, height);
+            this.setMatrices(i, height, width);
         }
     }
 

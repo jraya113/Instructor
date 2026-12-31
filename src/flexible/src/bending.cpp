@@ -58,6 +58,17 @@ double LongestEdgeFor(const Line& line) {
     return line.points.size() < 2 ? 0.0 : kPieces * LengthOf(line.points) / static_cast<double>(line.points.size() - 1);
 }
 
+double WidthWhenStretched(double stretch) {
+    return 1.0 / std::sqrt(stretch);
+}
+
+Placement CarriedBy(const Line& rest, const Line& now, double place) {
+    const auto last = std::min(rest.points.size(), now.points.size()) - 1;
+    const auto at = static_cast<std::size_t>(std::lround(std::clamp(place, 0.0, 1.0) * static_cast<double>(last)));
+    const Rotation turn = now.frames[at] * Back(rest.frames[at]);
+    return {turn, now.points[at] - Turned(turn, rest.points[at])};
+}
+
 BendingMesh::BendingMesh(Mesh mesh, Bendable rest) : mesh_(std::move(mesh)), rest_(std::move(rest.line)) {
     const auto direction = rest.across ? std::optional(Unit(*rest.across)) : std::nullopt;
     ties_.reserve(mesh_.points.size());
@@ -85,7 +96,7 @@ Mesh BendingMesh::In(const BentShape& shape) const {
     const auto& [points, frames] = shape.line;
     const double wider = 1.0 / std::sqrt(shape.squeeze);
     const auto pressed = [&](const Vec3& p, std::size_t at) {
-        const double width = shape.widths.empty() ? 1.0 : shape.widths[at];
+        const double width = shape.width * (shape.widths.empty() ? 1.0 : shape.widths[at]);
         return Vec3{p.x, p.y * wider * width, (floor_ + (p.z - floor_) * shape.squeeze) * width};
     };
     Mesh out;

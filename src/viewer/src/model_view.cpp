@@ -80,6 +80,17 @@ vtkSmartPointer<vtkActor> ActorOf(vtkPolyData* triangles, const core::Color& col
     return actor;
 }
 
+/// Puts a part where `placement` has it, and `off` further
+void Place(vtkActor& actor, const flexible::Placement& placement, const core::Vec3& off) {
+    const auto& [turn, shift] = placement;
+    const double sine = std::sqrt(turn.x * turn.x + turn.y * turn.y + turn.z * turn.z);
+    actor.SetOrientation(0.0, 0.0, 0.0);
+    if (sine > 0.0) {
+        actor.RotateWXYZ(vtkMath::DegreesFromRadians(2.0 * std::atan2(sine, turn.w)), turn.x, turn.y, turn.z);
+    }
+    actor.SetPosition(shift.x + off.x, shift.y + off.y, shift.z + off.z);
+}
+
 } // namespace
 
 ModelView::ModelView() : renderer_(vtkSmartPointer<vtkRenderer>::New()) {
@@ -238,8 +249,9 @@ void ModelView::SetTools(const std::vector<Tool>& tools) {
 
 void ModelView::PlaceParts() {
     for (auto& [id, part] : parts_) {
-        part.actor->SetPosition(part.move.x * explosion_ + part.start.x * part.missing, part.move.y * explosion_ + part.start.y * part.missing,
-                                part.move.z * explosion_ + part.start.z * part.missing);
+        Place(*part.actor, part.carried.value_or(flexible::Placement()),
+              {part.move.x * explosion_ + part.start.x * part.missing, part.move.y * explosion_ + part.start.y * part.missing,
+               part.move.z * explosion_ + part.start.z * part.missing});
         if (part.bent && part.bent->IsPlug()) {
             part.bent->ShowOnTheWay({part.start.x * part.missing, part.start.y * part.missing, part.start.z * part.missing});
         }
@@ -262,23 +274,51 @@ void ModelView::SetFlexible(const std::map<std::string, flexible::Bendable>& par
         if (!canBend && !part.bent) {
             continue;
         }
+        if (canBend && part.bent && part.bent->IsLike(found->second)) {
+            part.bent->SetCarries(found->second.carries);
+            continue;
+        }
         part.bent = canBend ? std::make_shared<BentPart>(*part.triangles, found->second) : nullptr;
         vtkPolyDataMapper::SafeDownCast(part.actor->GetMapper())->SetInputData(canBend ? part.bent->Triangles() : part.triangles.Get());
+    }
+    Carry();
+    PlaceParts();
+}
+
+void ModelView::Carry() {
+    for (auto& [id, part] : parts_) {
+        part.carried.reset();
+    }
+    for (const auto& [id, cable] : parts_) {
+        if (!cable.bent) {
+            continue;
+        }
+        for (const auto& [carried, place] : cable.bent->Carries()) {
+            if (const auto part = parts_.find(carried); part != parts_.end()) {
+                part->second.carried = flexible::CarriedBy(cable.bent->AtRest(), cable.bent->Now(), place);
+            }
+        }
     }
 }
 
 void ModelView::SetShapes(const std::map<std::string, flexible::BentShape>& shapes) {
     for (auto& [id, part] : parts_) {
-        if (!part.bent || part.bent->IsPlug()) {
-            continue; // The shape of a plug follows from its arrival.
+        if (!part.bent) {
+            continue;
         }
         const auto shape = shapes.find(id);
+        if (part.bent->IsPlug()) {
+            part.bent->SetStiff(shape != shapes.end()); // Otherwise its shape follows from its arrival.
+            continue;
+        }
         if (shape != shapes.end() && shape->second.line.points.size() == part.bent->AtRest().points.size()) {
             part.bent->Show(shape->second);
         } else {
             part.bent->Show({part.bent->AtRest()});
         }
     }
+    Carry();
+    PlaceParts();
 }
 
 void ModelView::SetPale(const std::map<std::string, flexible::BentShape>& shapes) {
@@ -287,16 +327,25 @@ void ModelView::SetPale(const std::map<std::string, flexible::BentShape>& shapes
         renderer_->RemoveActor(actor);
     }
     pale_.clear();
+    const auto addPale = [this](vtkPolyData* triangles, const core::Color& color, const flexible::Placement& placement) {
+        const auto actor = ActorOf(triangles, color);
+        actor->GetProperty()->SetOpacity(kOpacity);
+        actor->PickableOff();
+        Place(*actor, placement, {});
+        renderer_->AddActor(actor);
+        pale_.push_back(actor);
+    };
     for (const auto& [id, shape] : shapes) {
         const auto part = parts_.find(id);
         if (part == parts_.end() || IsHidden(id) || !part->second.bent || shape.line.points.size() != part->second.bent->AtRest().points.size()) {
             continue;
         }
-        const auto actor = ActorOf(part->second.bent->CopyIn(shape), part->second.color);
-        actor->GetProperty()->SetOpacity(kOpacity);
-        actor->PickableOff();
-        renderer_->AddActor(actor);
-        pale_.push_back(actor);
+        addPale(part->second.bent->CopyIn(shape), part->second.color, {});
+        for (const auto& [carried, place] : part->second.bent->Carries()) {
+            if (const auto stiff = parts_.find(carried); stiff != parts_.end() && !IsHidden(carried)) {
+                addPale(stiff->second.triangles, stiff->second.color, flexible::CarriedBy(part->second.bent->AtRest(), shape.line, place));
+            }
+        }
     }
 }
 

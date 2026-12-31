@@ -80,6 +80,12 @@ private:
     void RemoveShape();
     void MoveShape(int by);
     void PullEndBack(); // The last point, to where the part ends when it is too short to reach it
+    void MakeConnectorRow();
+    void FillConnectors();
+    void FillConnectorMenu(); // The parts at the ends of the cable
+    void Carry(const std::string& node, double place, bool isCarried); // With the cable
+    void SetLength(double percent); // Of the selected shape
+    void ShowLength();
     void AddPoint(); // Behind the chosen one
     void RemovePoint();
 
@@ -95,6 +101,7 @@ private:
     QComboBox* across_ = nullptr;
     QDoubleSpinBox* smallest_ = nullptr;
     QLabel* plugHelp_ = nullptr;
+    QToolButton* connectors_ = nullptr; // Only for a cable
     QWidget* details_ = nullptr; // Only for a part that can bend
     QListWidget* shapes_ = nullptr;
     QLabel* ending_ = nullptr; // Says when the part does not end in its place
@@ -103,6 +110,7 @@ private:
     QPushButton* up_ = nullptr;
     QPushButton* down_ = nullptr;
     QDoubleSpinBox* height_ = nullptr;
+    QDoubleSpinBox* length_ = nullptr;
     QComboBox* held_ = nullptr;
     QPushButton* addPoint_ = nullptr;
     QPushButton* removePoint_ = nullptr;

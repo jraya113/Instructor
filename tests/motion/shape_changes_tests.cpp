@@ -1,8 +1,11 @@
 #include "instructor/motion/shape_changes.hpp"
 
+#include "test_files.hpp"
+
 #include <gtest/gtest.h>
 
 #include <cmath>
+#include <map>
 #include <string>
 #include <utility>
 #include <vector>
@@ -137,6 +140,39 @@ TEST(ShapeChanges, SurvivesWhatMakesNoSense) {
     EXPECT_TRUE(ShapeChanges(project, 0).ShapesAt(1.0).empty());
     EXPECT_EQ(ShapeChanges(project, 9).Legs(), 0);
     EXPECT_NEAR(ShapeChanges(project, 9).ArrivalAt(0.0), 1.0, 1e-9);
+}
+
+TEST(ShapeChanges, StretchedPartsGetLongerAndThinner) {
+    auto project = WithCable();
+    auto longer = kUp;
+    longer.stretch = 1.44;
+    project.steps[0].shapes[kCable] = {kInstalled, longer};
+    const ShapeChanges changes(project, 0);
+    const auto shape = changes.ShapesAt(1.0).at(kCable);
+    EXPECT_NEAR(LengthOf(shape.line.points), 1.44 * kLength, 1e-6);
+    EXPECT_NEAR(shape.width, 1.0 / 1.2, 1e-6);
+    const auto half = changes.ShapesAt(0.5).at(kCable);
+    EXPECT_NEAR(LengthOf(half.line.points), 1.22 * kLength, 1e-6);
+    EXPECT_NEAR(changes.ShapesAt(0.0).at(kCable).width, 1.0, 1e-9);
+}
+
+TEST(ShapeChanges, ACableCarriesAllPartsOfAConnector) {
+    const auto box = instructor::test::Box(1, 1, 1);
+    auto project = WithCable();
+    project.model.roots = {{kCable, "Cable", box, {}, {}}, {"Plug", "Plug", {}, {}, {{"Plug/Shell", "Shell", box, {}, {}}, {"Plug/Pin", "Pin", box, {}, {}}}}};
+    project.flexible[kCable].carries = {{"Plug", 1.0}};
+    project.flexible["Other"] = Straight();
+    project.flexible["Other"].carries = {{"Plug/Pin", 0.0}};
+    const auto carriedBy = [&project](const std::string& cable) { return BendableParts(project).at(cable).carries; };
+    EXPECT_EQ(carriedBy(kCable), (std::map<std::string, double>{{"Plug/Pin", 1.0}, {"Plug/Shell", 1.0}}));
+    EXPECT_TRUE(carriedBy("Other").empty()) << "A part goes with one cable";
+    project.steps[1].parts = {kCable};
+    EXPECT_TRUE(carriedBy(kCable).empty()) << "The connector is there first, so the cable is plugged into it";
+    project.steps[1].parts = {kCable, "Plug"};
+    EXPECT_EQ(carriedBy(kCable).size(), 2U);
+    project.steps[1].parts = {kCable};
+    project.steps[2].parts = {"Plug"};
+    EXPECT_EQ(carriedBy(kCable).size(), 2U) << "It is put on the cable later";
 }
 
 } // namespace

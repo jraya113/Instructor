@@ -6,6 +6,7 @@
 
 #include <nlohmann/json_fwd.hpp>
 
+#include <cstddef>
 #include <map>
 #include <string>
 #include <vector>
@@ -25,7 +26,9 @@ public:
     [[nodiscard]] spark3d::io::TriangleMesh Refined(const std::string& part, const spark3d::io::TriangleMesh& mesh) const;
 
     /// How the mesh from Refined follows its line, and the line in each step. The numbers go to the end of `bytes`.
-    [[nodiscard]] nlohmann::json Write(const std::string& part, const spark3d::io::TriangleMesh& mesh, std::string& bytes) const;
+    /// `places` has the place of each part in the list of the viewer, by its ID.
+    [[nodiscard]] nlohmann::json Write(const std::string& part, const spark3d::io::TriangleMesh& mesh, const std::map<std::string, std::size_t>& places,
+                                       std::string& bytes) const;
 
     /// For each step, how many movements it has, one after the other
     [[nodiscard]] std::vector<int> Legs() const;

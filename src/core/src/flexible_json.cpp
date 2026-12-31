@@ -46,6 +46,9 @@ json FlexiblePartToJson(const FlexiblePart& part) {
     if (part.drawn) {
         j["drawn"] = {{"route", part.drawn->route}, {"diameter", part.drawn->diameter}};
     }
+    if (!part.carries.empty()) {
+        j["carries"] = part.carries;
+    }
     return j;
 }
 
@@ -79,6 +82,7 @@ FlexiblePart FlexiblePartFrom(const json& j) {
             throw std::runtime_error("A drawn cable cannot be read");
         }
     }
+    part.carries = j.value("carries", std::map<std::string, double>());
     return part;
 }
 
@@ -98,6 +102,9 @@ json PartShapeToJson(const PartShape& shape) {
     if (shape.squeeze != 1.0) {
         j["squeeze"] = shape.squeeze;
     }
+    if (shape.stretch != 1.0) {
+        j["stretch"] = shape.stretch;
+    }
     if (shape.held != 0.0) {
         j["held"] = shape.held;
     }
@@ -113,8 +120,9 @@ PartShape PartShapeFrom(const json& j) {
         shape.up = PointIn(j, "up");
     }
     shape.squeeze = j.value("squeeze", 1.0);
+    shape.stretch = j.value("stretch", 1.0);
     shape.held = j.value("held", 0.0);
-    if (!(shape.squeeze > 0.0)) {
+    if (!(shape.squeeze > 0.0) || !(shape.stretch > 0.0)) {
         throw std::runtime_error("A shape cannot be read");
     }
     return shape;

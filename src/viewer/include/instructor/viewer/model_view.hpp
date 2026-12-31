@@ -65,10 +65,12 @@ public:
     /// Shows these tools in place of the ones before. SetModel removes them.
     void SetTools(const std::vector<Tool>& tools);
 
-    /// Lets these parts bend, by their IDs, and no others. SetModel ends it.
+    /// Lets these parts bend, by their IDs, and no others. SetModel ends it. Parts that bend as before keep their
+    /// triangles, so this is fast after small changes.
     void SetFlexible(const std::map<std::string, flexible::Bendable>& parts);
 
-    /// Shows flexible parts in these shapes, by their IDs. Those that are not here have the shape of the model.
+    /// Shows flexible parts in these shapes, by their IDs. Those that are not here have the shape of the model. A plug
+    /// that is here keeps its shape while it arrives. The parts that a cable carries go with it.
     void SetShapes(const std::map<std::string, flexible::BentShape>& shapes);
 
     /// Also shows flexible parts pale in these shapes, by their IDs, such as those from before a step. For pictures,
@@ -107,6 +109,7 @@ private:
         double missing = 0.0;    // The way that is still ahead
         vtkSmartPointer<vtkPolyData> triangles; // In the shape of the model
         std::shared_ptr<BentPart> bent{};       // Only for a part that can bend
+        std::optional<flexible::Placement> carried{}; // Where a cable has taken it. Nothing when it is in its place
         bool isSelected = false;
     };
 
@@ -117,6 +120,7 @@ private:
     };
 
     void PlaceParts();
+    void Carry(); // The parts that go with a cable, to where that has them now
     static void Paint(const Part& part); // In its color, or as selected
 
     vtkSmartPointer<vtkRenderer> renderer_;

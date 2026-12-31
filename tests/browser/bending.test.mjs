@@ -74,3 +74,17 @@ test("A plug is as narrow as its neck in the hole, and has its own shape in the 
     near([...out], [...points]);
     assert.equal(makeBend(kPoints, kNormals).isPlug, false);
 });
+
+test("Connectors go with the end of their cable, and stretched parts get thinner", () => {
+    const bend = makeBend(kPoints, kNormals);
+    bend.bend.carries = [[4, 2]];
+    shown(bend, 0, 1, 3);
+    near(bend.carried()[0].shift, [0, 0, 0]);
+    shown(bend, 1, 1, 3);
+    const [{ part, turn, shift }] = bend.carried();
+    assert.equal(part, 4);
+    near(turn, kToY);
+    near(shift, [0, 0, 0]); // The end was at x = 20, and is at y = 20 now. Only the turn is left.
+    bend.steps[1].widths = [1, 0.5];
+    near(shown(bend, 1, 1, 3).points, [-1.5, 5, 0, 0, 20, 1, 0, 10, -1]);
+});

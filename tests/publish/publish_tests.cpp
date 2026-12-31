@@ -194,6 +194,26 @@ TEST(Publish, WritesTheNeckOfAPlug) {
     EXPECT_TRUE(bend["steps"][1].is_null()) << "Its arrival decides its shape";
 }
 
+TEST(Publish, WritesConnectorsAndStretchedShapes) {
+    const TestFolder folder;
+    auto project = TwoSteps();
+    project.model.roots = {{"cord", "Cord", Box(60, 4, 4), {}, {}}, {"plug", "Plug", Box(10, 10, 10, {60, -3, -3}), {}, {}}};
+    project.steps[0].parts = {"cord", "plug"};
+    project.steps[1].parts = {};
+    auto& cord = project.flexible["cord"];
+    cord.line = {{0, 2, 2}, {20, 2, 2}, {40, 2, 2}, {60, 2, 2}};
+    cord.carries = {{"plug", 1.0}};
+    project.steps[0].shapes["cord"] = {{.points = {{0, 2, 2}, {0, 2, 90}}, .stretch = 1.44}, {.installed = true}};
+    const auto done = PublishFolder(project, {}, Viewer(), folder / "Cord");
+    ASSERT_TRUE(done) << done.error;
+    const auto model = ModelIn(Read(folder / "Cord" / "model.js"));
+    const auto& bend = model["parts"][0]["bend"];
+    EXPECT_EQ(bend["carries"], nlohmann::json::parse("[[1, 3]]")) << "The second part goes with the last point";
+    EXPECT_NEAR(bend["steps"][0]["widths"][0].get<double>(), 1.0 / 1.2, 1e-6);
+    EXPECT_NEAR(bend["steps"][0]["widths"].back().get<double>(), 1.0, 1e-9);
+    EXPECT_FALSE(model["parts"][1].contains("bend"));
+}
+
 TEST(Publish, SimplifiesLargeModels) {
     const TestFolder folder;
     const auto ball = spark3d::kernel::KernelAdapter::MakeSphere(50.0);

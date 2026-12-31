@@ -5,7 +5,9 @@
 #include "instructor/flexible/mesh.hpp"
 
 #include <cstddef>
+#include <map>
 #include <optional>
+#include <string>
 #include <vector>
 
 namespace instructor::flexible {
@@ -23,6 +25,7 @@ struct Bendable {
     Line line;
     std::optional<core::Vec3> across{};
     std::optional<core::Neck> neck{}; // Only for a plug
+    std::map<std::string, double> carries{}; // The parts that move with a cable, as in core::FlexiblePart. No assemblies
 };
 
 /// A shape of such a part. Its line has as many points as the one in Bendable.
@@ -33,7 +36,22 @@ struct BentShape {
     double squeeze = 1.0;
     /// How wide the part is around each point of the line, compared with the model. Empty when it is as wide everywhere.
     std::vector<double> widths{};
+    /// How wide the part is everywhere, on top of that. A part that is stretched gets thinner, see WidthWhenStretched.
+    double width = 1.0;
 };
+
+/// How wide a part is when it is this many times as long as in the model, because rubber keeps its volume
+[[nodiscard]] double WidthWhenStretched(double stretch);
+
+/// How a stiff part has moved: first turned about the origin, and then shifted
+struct Placement {
+    Rotation turn{};
+    core::Vec3 shift{};
+};
+
+/// How a part moves with the cable that carries it at this place, from 0 at the start of the cable to 1 at its end.
+/// `rest` is the line in the shape of the model, and `now` has as many points.
+[[nodiscard]] Placement CarriedBy(const Line& rest, const Line& now, double place);
 
 /// A mesh that follows a line.
 class BendingMesh {

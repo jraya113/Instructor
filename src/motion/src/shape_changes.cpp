@@ -1,10 +1,12 @@
 #include "instructor/motion/shape_changes.hpp"
 
 #include "instructor/flexible/line.hpp"
+#include "instructor/motion/arrival.hpp"
 
 #include <algorithm>
 #include <cmath>
 #include <optional>
+#include <set>
 #include <utility>
 
 namespace instructor::motion {
@@ -45,8 +47,8 @@ std::optional<flexible::Line> LineOf(const PartShape& shape, const core::Flexibl
         return rest;
     }
     const auto curve = flexible::Smooth(ToVec3(shape.points), part.closed);
-    // The ends of a ring have to meet, so it is as long as its curve. All others keep their length.
-    const double length = flexible::LengthOf(part.closed ? curve : rest.points);
+    // The ends of a ring have to meet, so it is as long as its curve. All others keep their length, unless they stretch.
+    const double length = part.closed ? flexible::LengthOf(curve) : flexible::LengthOf(rest.points) * shape.stretch;
     auto points = flexible::Evenly(curve, static_cast<int>(rest.points.size()) - 1, length);
     if (points.empty()) {
         return std::nullopt;
@@ -97,15 +99,41 @@ const PartShape* ShapeBefore(const std::vector<core::Step>& steps, std::size_t p
     return shape;
 }
 
+/// The first step that adds the part, counted from 1. 0 when it is there from the start.
+std::size_t FirstStepWith(const core::Project& project, const std::string& part) {
+    const auto step = std::ranges::find_if(project.steps, [&part](const auto& each) { return Adds(each, part); });
+    return step == project.steps.end() ? 0 : static_cast<std::size_t>(step - project.steps.begin()) + 1;
+}
+
+/// The parts that move with this cable. An assembly stands for all of its parts. A part that is there before its cable
+/// stays in its place, because then the cable is plugged into it.
+std::map<std::string, double> CarriedParts(const core::Project& project, const std::string& cable, const core::FlexiblePart& part) {
+    std::map<std::string, double> carried;
+    if (part.carries.empty()) {
+        return carried;
+    }
+    const auto start = FirstStepWith(project, cable);
+    for (const auto* node : PartsOf(project.model)) {
+        const auto by = std::ranges::find_if(part.carries, [node](const auto& entry) { return core::IsInNode(node->id, entry.first); });
+        if (by != part.carries.end() && FirstStepWith(project, node->id) >= start) {
+            carried.emplace(node->id, by->second);
+        }
+    }
+    return carried;
+}
+
 } // namespace
 
 std::map<std::string, flexible::Bendable> BendableParts(const core::Project& project) {
     std::map<std::string, flexible::Bendable> parts;
+    std::set<std::string> taken; // A part goes with one cable only: the one whose ID comes first.
     for (const auto& [id, part] : project.flexible) {
         const bool lacksSomething = (part.kind == core::FlexibleKind::Sheet && !part.across) || (part.kind == core::FlexibleKind::Plug && !part.neck);
         if (part.line.size() > 1 && !lacksSomething) {
             const auto options = FramesOf(part);
-            parts.emplace(id, flexible::Bendable{flexible::WithFrames(ToVec3(part.line), options), options.across, part.neck});
+            auto carried = CarriedParts(project, id, part);
+            std::erase_if(carried, [&taken](const auto& entry) { return !taken.insert(entry.first).second; });
+            parts.emplace(id, flexible::Bendable{flexible::WithFrames(ToVec3(part.line), options), options.across, part.neck, std::move(carried)});
         }
     }
     return parts;
@@ -113,7 +141,11 @@ std::map<std::string, flexible::Bendable> BendableParts(const core::Project& pro
 
 std::optional<flexible::BentShape> BentShapeOf(const PartShape& shape, const core::FlexiblePart& part, const flexible::Bendable& rest) {
     auto line = LineOf(shape, part, rest.line);
-    return line ? std::optional(flexible::BentShape{std::move(*line), shape.squeeze}) : std::nullopt;
+    if (!line) {
+        return std::nullopt;
+    }
+    const double stretch = shape.installed ? 1.0 : flexible::LengthOf(line->points) / flexible::LengthOf(rest.line.points);
+    return flexible::BentShape{std::move(*line), shape.squeeze, {}, flexible::WidthWhenStretched(stretch)};
 }
 
 ShapeChanges::ShapeChanges(const core::Project& project, std::size_t position) {
@@ -126,7 +158,11 @@ ShapeChanges::ShapeChanges(const core::Project& project, std::size_t position) {
     for (const auto& [id, rest] : BendableParts(project)) {
         const auto& part = project.flexible.at(id);
         if (part.kind == core::FlexibleKind::Plug) {
-            continue; // The 3D view makes it narrow while it arrives.
+            // The 3D view makes it narrow while it arrives, unless it has a shape here.
+            if (Adds(step, id) && !GoesThroughItsHole(project, position, id)) {
+                parts_.emplace(id, PartChanges{{{{rest.line}}}, false});
+            }
+            continue;
         }
         std::vector<PartShape> wanted;
         const auto* before = ShapeBefore(project.steps, position, id);
@@ -182,7 +218,7 @@ std::map<std::string, flexible::BentShape> ShapeChanges::ShapesAt(double progres
         const auto& a = part.stages[from].shape;
         const auto& b = part.stages[from + 1];
         shapes.emplace(id, flexible::BentShape{flexible::Between(a.line, b.shape.line, eased, {b.held, part.closed}),
-                                               std::lerp(a.squeeze, b.shape.squeeze, eased)});
+                                               std::lerp(a.squeeze, b.shape.squeeze, eased), {}, std::lerp(a.width, b.shape.width, eased)});
     }
     return shapes;
 }

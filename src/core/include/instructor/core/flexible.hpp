@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -46,6 +47,9 @@ struct FlexiblePart {
     double smallestRadius = 0.0; // The tightest bend that is allowed. 0 when nobody has said
     std::optional<Neck> neck{};        // Only for a plug. Its line is its axis, and ends at its wider end
     std::optional<DrawnCable> drawn{}; // Only for a cable that Author made. `line` follows from it
+    /// Stiff parts or assemblies that move with a cable, such as its connectors, by their IDs. The numbers say where
+    /// along the cable each of them sits: 0 is its start, and 1 its end.
+    std::map<std::string, double> carries{};
 
     friend bool operator==(const FlexiblePart&, const FlexiblePart&) = default;
 };
@@ -57,6 +61,7 @@ struct PartShape {
     std::vector<Point> points{}; // A smooth curve goes through them. A part that is not a ring keeps its own length
     std::optional<Point> up{};   // Which side of the part is up at its start
     double squeeze = 1.0;        // The height compared with the model. Above 0
+    double stretch = 1.0;        // The length compared with the model. Above 0. Not for a ring, which is as long as its points say
     double held = 0.0;           // The place along the part that leads the way here: 0 is its start, and 1 its end
 
     friend bool operator==(const PartShape&, const PartShape&) = default;

@@ -195,6 +195,10 @@ WebModel MeshesOf(const core::Project& project, std::size_t mostTriangles) {
         }
     }
     out.isEmpty = parts.empty();
+    std::map<std::string, std::size_t> places; // In the list for the viewer
+    for (const auto& part : parts) {
+        places.emplace(part.node->id, places.size());
+    }
 
     const auto sides = SidesOf(project);
     std::string bytes;
@@ -218,7 +222,7 @@ WebModel MeshesOf(const core::Project& project, std::size_t mostTriangles) {
                         {"side", {side.x, side.y, side.z}},
                         {"from", FirstStepWith(part.node->id, project.steps)}});
         if (bends.Has(part.node->id)) {
-            list.back()["bend"] = bends.Write(part.node->id, part.mesh, bytes);
+            list.back()["bend"] = bends.Write(part.node->id, part.mesh, places, bytes);
         }
     }
     json arrivals = json::array(); // For each step, the parts that it adds

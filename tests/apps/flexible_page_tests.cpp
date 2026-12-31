@@ -12,6 +12,7 @@
 
 #include <gtest/gtest.h>
 
+#include <cmath>
 #include <string>
 
 namespace {
@@ -238,6 +239,65 @@ TEST(FlexiblePageTest, SaysWhenThePartDoesNotEndInItsPlace) {
     EXPECT_FALSE(ending.isHidden());
     Add(page, "As in the model");
     EXPECT_TRUE(ending.isHidden());
+}
+
+TEST(FlexiblePageTest, StretchesRubber) {
+    auto project = FlexibleProject();
+    FlexiblePage page(MeshOfPart);
+    page.SetProject(&project);
+    page.ShowPart("Seal", 0);
+    ASSERT_EQ(page.LetBend(FlexibleKind::Seal), QString());
+    Add(page, "As in the model");
+    auto& length = Find<QDoubleSpinBox>(page, "shapeLength");
+    EXPECT_FALSE(length.isEnabled());
+    Add(page, "Stretched");
+    EXPECT_TRUE(length.isEnabled());
+    EXPECT_NEAR(length.value(), 120.0, 1.1);
+    EXPECT_NEAR(page.Shown()->width, 1.0 / std::sqrt(1.2), 0.01) << "It gets thinner";
+    EXPECT_EQ(Problem(page), QString());
+    length.setValue(150);
+    EXPECT_NEAR(LengthOf(page.Shown()->line.points), 1.5 * LengthOf(RingWay()), 0.03 * LengthOf(RingWay()));
+    page.ShowPart("Cable", 0);
+    ASSERT_EQ(page.LetBend(FlexibleKind::Cable), QString());
+    Add(page, "Straight");
+    const double before = LengthOf(page.Shown()->line.points);
+    length.setValue(130);
+    EXPECT_NEAR(LengthOf(page.Shown()->line.points), 1.3 * before, 0.01 * before);
+    EXPECT_DOUBLE_EQ(project.steps[0].shapes.at("Cable")[0].stretch, 1.3);
+}
+
+TEST(FlexiblePageTest, ACableTakesItsConnectorsAlong) {
+    auto project = FlexibleProject();
+    FlexiblePage page(MeshOfPart); // The cube is around the start of the cable, and the seal is not at an end.
+    page.SetProject(&project);
+    page.ShowPart("Seal", 0);
+    ASSERT_EQ(page.LetBend(FlexibleKind::Seal), QString());
+    auto& connectors = Find<QToolButton>(page, "connectors");
+    EXPECT_TRUE(connectors.isHidden());
+    page.ShowPart("Cable", 0);
+    ASSERT_EQ(page.LetBend(FlexibleKind::Cable), QString());
+    EXPECT_FALSE(connectors.isHidden());
+    emit connectors.menu()->aboutToShow();
+    QAction* cube = nullptr;
+    for (auto* action : connectors.menu()->actions()) {
+        EXPECT_FALSE(action->text().startsWith("Cable"));
+        cube = action->text().startsWith("Cube") ? action : cube;
+    }
+    ASSERT_TRUE(cube);
+    const QSignalSpy bending(&page, &FlexiblePage::bendingChanged);
+    cube->trigger();
+    const auto& cable = project.flexible.at("Cable");
+    ASSERT_TRUE(cable.carries.contains("Cube"));
+    const auto& end = cable.carries.at("Cube") < 0.5 ? cable.line.front() : cable.line.back();
+    EXPECT_NEAR(end[0], 0.0, 0.5) << "The cube is around this end";
+    EXPECT_EQ(bending.count(), 1);
+    EXPECT_TRUE(connectors.text().contains("1"));
+    ASSERT_EQ(page.LetBend(FlexibleKind::Cable), QString());
+    EXPECT_EQ(cable.carries.size(), 1U) << "They stay when the line is found again";
+    emit connectors.menu()->aboutToShow();
+    EXPECT_TRUE(connectors.menu()->actions().front()->isChecked());
+    connectors.menu()->actions().front()->trigger();
+    EXPECT_TRUE(cable.carries.empty());
 }
 
 } // namespace

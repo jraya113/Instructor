@@ -77,7 +77,7 @@ TriangleMesh Bends::Refined(const std::string& part, const TriangleMesh& mesh) c
     return out;
 }
 
-json Bends::Write(const std::string& part, const TriangleMesh& mesh, std::string& bytes) const {
+json Bends::Write(const std::string& part, const TriangleMesh& mesh, const std::map<std::string, std::size_t>& places, std::string& bytes) const {
     const auto& bendable = parts_.at(part);
     const auto count = bendable.line.points.size();
     const flexible::BendingMesh bending(ToFlexible(mesh), bendable);
@@ -95,6 +95,12 @@ json Bends::Write(const std::string& part, const TriangleMesh& mesh, std::string
         out["radii"] = flexible::RadiiAlong(ToFlexible(mesh), bendable.line);
     }
 
+    for (const auto& [carried, place] : bendable.carries) {
+        if (const auto found = places.find(carried); found != places.end()) {
+            out["carries"].push_back({found->second, std::lround(std::clamp(place, 0.0, 1.0) * static_cast<double>(count - 1))});
+        }
+    }
+
     json steps = json::array();
     for (const auto& step : steps_) {
         if (!step.ShapesAt(1.0).contains(part)) {
@@ -103,13 +109,18 @@ json Bends::Write(const std::string& part, const TriangleMesh& mesh, std::string
         }
         const int last = step.Changes(part) ? kShapesPerLeg * step.Legs() : 0;
         json heights = json::array();
+        json widths = json::array();
         const auto start = bytes.size();
         for (int i = 0; i <= last; ++i) {
             const auto shape = step.ShapesAt(last == 0 ? 1.0 : static_cast<double>(i) / last).at(part);
             AppendLine(bytes, shape.line);
             heights.push_back(shape.squeeze);
+            widths.push_back(shape.width);
         }
         steps.push_back({{"start", start}, {"heights", heights}});
+        if (std::ranges::any_of(widths, [](const json& width) { return width != 1.0; })) {
+            steps.back()["widths"] = std::move(widths);
+        }
     }
     out["steps"] = std::move(steps);
     return out;

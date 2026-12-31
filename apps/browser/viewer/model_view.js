@@ -117,7 +117,8 @@ export class ModelView {
             mesh.frustumCulled = !bent; // The box of the mesh is not worked out again when it bends.
             this.scene.add(mesh);
             const color = new Color().setRGB(...part.color, SRGBColorSpace);
-            return { mesh, color, from: part.from, place, side: new Vector3(...part.side), shapes: bent?.shapes };
+            // `home` is where the part belongs at this moment. It is not `place` when a cable has taken the part along.
+            return { mesh, color, from: part.from, place, home: place.clone(), side: new Vector3(...part.side), shapes: bent?.shapes };
         });
         this.selected = new Color().setRGB(...kSelected, SRGBColorSpace);
         this.scene.updateMatrixWorld(true);
@@ -201,6 +202,12 @@ export class ModelView {
             const { position, normal } = mesh.geometry.attributes;
             shapes.show(this.position, progress, position.array, normal.array);
             position.needsUpdate = normal.needsUpdate = true;
+            for (const { part, turn, shift } of shapes.carried()) {
+                const { mesh: stiff, place, home } = this.parts[part];
+                stiff.quaternion.set(...turn);
+                home.copy(place).applyQuaternion(stiff.quaternion).add(new Vector3(...shift));
+                stiff.position.copy(home);
+            }
         }
     }
 
@@ -208,7 +215,9 @@ export class ModelView {
     play() {
         cancelAnimationFrame(this.moving);
         for (const part of this.parts) {
+            part.home.copy(part.place);
             part.mesh.position.copy(part.place);
+            part.mesh.quaternion.identity();
         }
         this.bend(1, this.parts.filter((part) => part.shapes));
         this.requestDraw();
@@ -222,15 +231,15 @@ export class ModelView {
         const move = (now) => {
             const progress = Math.min(1, Math.max(0, now - start) / (kLegTime * legs));
             const ahead = Math.max(0, 1 - progress * legs); // The parts arrive in the first movement.
+            this.bend(progress, bending); // This also moves the parts that go with a cable.
             for (const part of this.arriving) {
-                part.mesh.position.copy(part.place).addScaledVector(part.side, way * ahead ** 3);
-                if (part.shapes?.isPlug) {
+                part.mesh.position.copy(part.home).addScaledVector(part.side, way * ahead ** 3);
+                if (part.shapes?.isPlug && !part.shapes.steps[this.position]) {
                     const { position } = part.mesh.geometry.attributes;
                     part.shapes.showOnTheWay(part.side.toArray().map((each) => each * way * ahead ** 3), position.array);
                     position.needsUpdate = true;
                 }
             }
-            this.bend(progress, bending);
             this.requestDraw();
             if (progress < 1) {
                 this.moving = requestAnimationFrame(move);

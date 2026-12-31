@@ -98,6 +98,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), voice_(shared::Ma
     connect(steps_, &StepEditor::edited, this, [this] {
         SetEdited(true);
         flexible_->ShowProblem(); // Another person may do the step now.
+        view_->View().SetFlexible(motion::BendableParts(project_)); // Connectors go with their cable only in some orders of the steps.
         UpdateShownParts();
     });
     connect(&voice_, &shared::VoiceControl::commanded, this, [this](const voice::Command& command) {

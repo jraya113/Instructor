@@ -94,4 +94,42 @@ TEST(Arrival, AnAssemblyStaysTogetherAndLaterPartsAreNotInTheWay) {
     EXPECT_TRUE(SidesOfArrival(project, 9).empty());
 }
 
+/// A plate, and an assembly with a plug and other parts
+Project WithPlugIn(std::vector<Node> others) {
+    others.push_back({"", "Plug", Box(10, 10, 30, {45, 45, 60}), std::nullopt, {}});
+    auto project = TwoSteps({{"", "Block", Box(100, 100, 60), std::nullopt, {}}, {"", "Unit", {}, std::nullopt, std::move(others)}});
+    auto& plug = project.flexible["Unit/Plug"];
+    plug.kind = instructor::core::FlexibleKind::Plug;
+    plug.line = {{50, 50, 90}, {50, 50, 60}};
+    return project;
+}
+
+TEST(Arrival, APlugInAnAssemblyOfItsOwnGoesThroughItsHole) {
+    const auto project = WithPlugIn({});
+    ExpectSide(SidesOfArrival(project, 1).at("Unit/Plug"), {0, 0, -1});
+    EXPECT_TRUE(instructor::motion::GoesThroughItsHole(project, 1, "Unit/Plug"));
+    EXPECT_FALSE(instructor::motion::GoesThroughItsHole(project, 0, "Unit/Plug")) << "Another step adds it";
+}
+
+TEST(Arrival, APlugThatIsMountedAlreadyComesWithItsAssembly) {
+    const auto project = WithPlugIn({{"", "Cover", Box(80, 80, 5, {10, 10, 65}), std::nullopt, {}}});
+    const auto sides = SidesOfArrival(project, 1);
+    ExpectSide(sides.at("Unit/Plug"), {0, 0, 1});
+    ExpectSide(sides.at("Unit/Cover"), {0, 0, 1});
+    EXPECT_FALSE(instructor::motion::GoesThroughItsHole(project, 1, "Unit/Plug"));
+}
+
+TEST(Arrival, ConnectorsComeWithTheirCable) {
+    auto project = TwoSteps({{"", "Block", Box(100, 100, 60), std::nullopt, {}},
+                             {"", "Cable", Box(80, 5, 5, {10, 10, 60}), std::nullopt, {}},
+                             {"", "Connector", Box(10, 10, 10, {90, 5, 60}), std::nullopt, {}}});
+    auto& cable = project.flexible["Cable"];
+    cable.line = {{10, 12, 62}, {90, 12, 62}};
+    cable.carries = {{"Connector", 1.0}};
+    project.steps[1].arrivals["Cable"] = {0, -1, 0};
+    ExpectSide(SidesOfArrival(project, 1).at("Connector"), {0, -1, 0});
+    project.steps[1].arrivals["Connector"] = {1, 0, 0};
+    ExpectSide(SidesOfArrival(project, 1).at("Connector"), {1, 0, 0});
+}
+
 } // namespace

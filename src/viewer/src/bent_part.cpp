@@ -9,6 +9,7 @@
 #include <vtkPointData.h>
 #include <vtkPoints.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <utility>
@@ -34,7 +35,11 @@ flexible::Mesh MeshFrom(vtkPolyData& triangles) {
 }
 
 BentPart::BentPart(vtkPolyData& triangles, const flexible::Bendable& rest)
-    : mesh_(flexible::Refined(MeshFrom(triangles), flexible::LongestEdgeFor(rest.line), rest.across), rest), neck_(rest.neck), drawn_(vtkSmartPointer<vtkPolyData>::New()) {
+    : mesh_(flexible::Refined(MeshFrom(triangles), flexible::LongestEdgeFor(rest.line), rest.across), rest),
+      across_(rest.across),
+      neck_(rest.neck),
+      carries_(rest.carries),
+      drawn_(vtkSmartPointer<vtkPolyData>::New()) {
     const auto mesh = mesh_.In({rest.line});
     if (neck_) {
         radii_ = flexible::RadiiAlong(mesh, rest.line);
@@ -53,8 +58,16 @@ BentPart::BentPart(vtkPolyData& triangles, const flexible::Bendable& rest)
     Show({rest.line});
 }
 
+bool BentPart::IsLike(const flexible::Bendable& rest) const {
+    const auto isSame = [](const core::Vec3& a, const core::Vec3& b) { return a.x == b.x && a.y == b.y && a.z == b.z; };
+    const auto isSameTurn = [](const flexible::Rotation& a, const flexible::Rotation& b) { return a.x == b.x && a.y == b.y && a.z == b.z && a.w == b.w; };
+    return std::ranges::equal(rest.line.points, AtRest().points, isSame) && std::ranges::equal(rest.line.frames, AtRest().frames, isSameTurn) &&
+           rest.across.has_value() == across_.has_value() && (!across_ || isSame(*rest.across, *across_)) && rest.neck == neck_;
+}
+
 void BentPart::Show(const flexible::BentShape& shape) {
     Fill(*drawn_, shape);
+    now_ = shape.line;
 }
 
 void BentPart::ShowOnTheWay(const core::Vec3& ahead) {
@@ -64,10 +77,18 @@ void BentPart::ShowOnTheWay(const core::Vec3& ahead) {
     const core::Vec3 along{to.x - from.x, to.y - from.y, to.z - from.z};
     const double length = std::sqrt(along.x * along.x + along.y * along.y + along.z * along.z);
     const double way = (ahead.x * along.x + ahead.y * along.y + ahead.z * along.z) / length;
-    if (neck_ && way != shownAhead_) { // Most of the time, nothing moves.
+    if (neck_ && !isStiff_ && way != shownAhead_) { // Most of the time, nothing moves.
         shownAhead_ = way;
         Show({line, 1.0, flexible::WidthsOnTheWay(line, *neck_, radii_, way)});
     }
+}
+
+void BentPart::SetStiff(bool isStiff) {
+    if (isStiff && !isStiff_) {
+        shownAhead_ = 0.0;
+        Show({AtRest()});
+    }
+    isStiff_ = isStiff;
 }
 
 vtkSmartPointer<vtkPolyData> BentPart::CopyIn(const flexible::BentShape& shape) const {

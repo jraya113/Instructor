@@ -315,6 +315,26 @@ TEST(ProjectFile, KeepsTheNeckOfAPlug) {
     EXPECT_FALSE(LoadProject(file)) << "It would end before it begins";
 }
 
+TEST(ProjectFile, KeepsConnectorsAndStretchedShapes) {
+    const TestFolder folder;
+    const auto file = folder / "pump.winst";
+    auto project = SmallProject();
+    auto& cable = project.flexible["Lid"];
+    cable.line = {{0, 0, 0}, {0, 0, 10}};
+    ASSERT_TRUE(SaveProject(project, file));
+    EXPECT_EQ(JsonOf(file).find("\"connectors\""), std::string::npos);
+    EXPECT_EQ(JsonOf(file).find("\"stretching\""), std::string::npos);
+    cable.carries = {{"Unit", 1.0}, {"Clip", 0.25}};
+    project.steps[0].shapes["Lid"] = {{.points = {{0, 0, 0}, {0, 0, 5}}, .stretch = 1.2}};
+    ASSERT_TRUE(SaveProject(project, file));
+    EXPECT_NE(JsonOf(file).find("\"connectors\""), std::string::npos) << "Among the needs";
+    EXPECT_NE(JsonOf(file).find("\"stretching\""), std::string::npos) << "Among the needs";
+    const auto loaded = LoadProject(file);
+    ASSERT_TRUE(loaded) << loaded.error;
+    EXPECT_EQ(loaded.value.flexible, project.flexible);
+    EXPECT_EQ(loaded.value.steps[0].shapes, project.steps[0].shapes);
+}
+
 TEST(ProjectFile, RefusesWhatItWouldLose) {
     const TestFolder folder;
     const auto file = folder / "new.winst";
