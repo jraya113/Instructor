@@ -109,6 +109,11 @@ std::map<std::string, flexible::Bendable> BendableParts(const core::Project& pro
     return parts;
 }
 
+std::optional<flexible::BentShape> BentShapeOf(const PartShape& shape, const core::FlexiblePart& part, const flexible::Bendable& rest) {
+    auto line = LineOf(shape, part, rest.line);
+    return line ? std::optional(flexible::BentShape{std::move(*line), shape.squeeze}) : std::nullopt;
+}
+
 ShapeChanges::ShapeChanges(const core::Project& project, std::size_t position) {
     if (position >= project.steps.size()) {
         return;
@@ -138,8 +143,8 @@ ShapeChanges::ShapeChanges(const core::Project& project, std::size_t position) {
         Changes changes;
         changes.closed = part.closed;
         for (const auto& shape : wanted) {
-            if (auto line = LineOf(shape, part, rest.line)) {
-                changes.stages.push_back({{std::move(*line), shape.squeeze}, shape.held});
+            if (auto bent = BentShapeOf(shape, part, rest)) {
+                changes.stages.push_back({std::move(*bent), shape.held});
             }
         }
         if (!changes.stages.empty()) {

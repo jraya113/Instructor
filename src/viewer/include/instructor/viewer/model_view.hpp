@@ -63,6 +63,9 @@ public:
     /// Shows flexible parts in these shapes, by their IDs. Those that are not here have the shape of the model.
     void SetShapes(const std::map<std::string, flexible::BentShape>& shapes);
 
+    /// The triangles of a part in the shape of the model. Empty for an ID that is not a part.
+    [[nodiscard]] flexible::Mesh MeshOf(const std::string& partId) const;
+
     /// The part at this place of the window, counted in pixels from its lower left corner. Empty beside the model.
     [[nodiscard]] std::string PartAt(double x, double y) const;
 

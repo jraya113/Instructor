@@ -31,7 +31,7 @@ target_compile_definitions(instructor_cad_tests PRIVATE
 )
 
 instructor_add_tests(instructor_viewer_tests
-    SOURCES viewer/model_view_tests.cpp
+    SOURCES viewer/drag_points_tests.cpp viewer/model_view_tests.cpp
     LIBRARIES instructor::viewer
 )
 
@@ -53,7 +53,7 @@ instructor_add_tests(instructor_motion_tests
 )
 
 instructor_add_tests(instructor_flexible_tests
-    SOURCES flexible/flexible_tests.cpp flexible/ready_shapes_tests.cpp
+    SOURCES flexible/flexible_tests.cpp flexible/ready_shapes_tests.cpp flexible/suggestion_tests.cpp
     LIBRARIES instructor::flexible
 )
 
@@ -128,7 +128,7 @@ if(WIN32)
     set_tests_properties(recognizer_hears_commands PROPERTIES TIMEOUT 120)
 endif()
 # This one has a main of its own, for the QApplication.
-add_executable(instructor_desktop_tests apps/desktop_tests.cpp)
+add_executable(instructor_desktop_tests apps/desktop_tests.cpp apps/flexible_page_tests.cpp)
 target_include_directories(instructor_desktop_tests PRIVATE support)
 target_link_libraries(instructor_desktop_tests PRIVATE instructor_desktop_ui instructor::media Qt6::Test GTest::gtest)
 gtest_discover_tests(instructor_desktop_tests

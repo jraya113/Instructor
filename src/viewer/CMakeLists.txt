@@ -1,8 +1,10 @@
 add_library(instructor_viewer STATIC
+    include/instructor/viewer/drag_points.hpp
     include/instructor/viewer/model_picture.hpp
     include/instructor/viewer/model_view.hpp
     src/bent_part.cpp
     src/bent_part.hpp
+    src/drag_points.cpp
     src/model_picture.cpp
     src/model_view.cpp
 )
@@ -18,6 +20,7 @@ target_link_libraries(instructor_viewer
         VTK::RenderingCore
     PRIVATE
         spark3d::io
+        VTK::FiltersSources
         VTK::IOImage
         VTK::InteractionStyle
         VTK::RenderingOpenGL2

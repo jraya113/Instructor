@@ -5,6 +5,7 @@
 
 #include <cstddef>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -13,6 +14,10 @@ namespace instructor::motion {
 /// The parts of a project that can bend, by their IDs, ready for the 3D view. Leaves out a part whose line makes no
 /// sense.
 [[nodiscard]] std::map<std::string, flexible::Bendable> BendableParts(const core::Project& project);
+
+/// One shape of a part, ready for the 3D view. `rest` is what BendableParts gives for the part. Nothing when no line
+/// goes through the points of the shape.
+[[nodiscard]] std::optional<flexible::BentShape> BentShapeOf(const core::PartShape& shape, const core::FlexiblePart& part, const flexible::Bendable& rest);
 
 /// How flexible parts change their shapes in one step. New parts arrive first, all together, and then the shapes
 /// change. One progress from 0 to 1 runs all of it, in legs of the same length.

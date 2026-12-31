@@ -4,6 +4,9 @@ qt_add_library(instructor_desktop_ui STATIC
     src/clip_dialog.hpp
     src/drawing_dialog.cpp
     src/drawing_dialog.hpp
+    src/flexible_page.cpp
+    src/flexible_page.hpp
+    src/flexible_page_layout.cpp
     src/main_window.cpp
     src/main_window.hpp
     src/media_file.cpp
@@ -44,6 +47,7 @@ target_link_libraries(instructor_desktop_ui
     PUBLIC
         instructor_compile_options
         instructor::core
+        instructor::flexible
         instructor::motion
         instructor::publish
         instructor::share

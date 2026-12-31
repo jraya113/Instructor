@@ -7,6 +7,8 @@
 
 namespace instructor::viewer {
 
+[[nodiscard]] flexible::Mesh MeshFrom(vtkPolyData& triangles);
+
 /// The triangles of a part that can bend, as VTK draws them.
 class BentPart {
 public:
