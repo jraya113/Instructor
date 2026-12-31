@@ -93,6 +93,19 @@ TEST(Publish, TellsWhoDoesWhat) {
     EXPECT_EQ(instruction["steps"][0]["station"], "a");
 }
 
+TEST(Publish, TakesThePhasesAlong) {
+    const TestFolder folder;
+    auto project = TwoSteps();
+    ASSERT_TRUE(PublishFolder(project, {}, Viewer(), folder / "without"));
+    EXPECT_FALSE(InstructionIn(Read(folder / "without" / "instruction.js")).contains("phases"));
+    const auto id = project.StartPhase(1, "Finish");
+    ASSERT_TRUE(PublishFolder(project, {}, Viewer(), folder / "with"));
+    const auto instruction = InstructionIn(Read(folder / "with" / "instruction.js"));
+    EXPECT_EQ(instruction["phases"][0]["name"], "Finish");
+    EXPECT_EQ(instruction["steps"][1]["phase"], id);
+    EXPECT_FALSE(instruction["steps"][0].contains("phase"));
+}
+
 TEST(Publish, SaysWhichPartsTheModelDoesNotShow) {
     const TestFolder folder;
     auto project = TwoSteps();

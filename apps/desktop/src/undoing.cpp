@@ -65,6 +65,11 @@ QString NameOf(const core::Change& change) {
     case ChangeKind::PartName: return MainWindow::tr("name of a part");
     case ChangeKind::Fixtures: return MainWindow::tr("assembly fixture");
     case ChangeKind::Bending: return MainWindow::tr("how a part bends");
+    case ChangeKind::PhaseAdded: return MainWindow::tr("new phase");
+    case ChangeKind::PhaseRemoved: return MainWindow::tr("removed phase");
+    case ChangeKind::PhaseMoved: return MainWindow::tr("moved phase");
+    case ChangeKind::PhaseName: return MainWindow::tr("name of a phase");
+    case ChangeKind::Phases: return MainWindow::tr("phases");
     case ChangeKind::Steps: return MainWindow::tr("several steps");
     default: return NameOfStepChange(change.kind, change.position);
     }
@@ -203,8 +208,7 @@ void MainWindow::ShowOtherState(const core::Change& change, const core::Model& b
     view.UpdateExplosion(project_.model);
     tree_->ShowFixtures(project_.model);
     toolsOf_.reset();
-    steps_->ShowAgain(StepToShow(change));
-    steps_->ShowTabOf(change.kind);
+    ShowStepOrPhase(change);
     cables_->ShowAgain();
     SelectionChanged();
     flexible_->ChooseShape(shape);
@@ -219,6 +223,17 @@ void MainWindow::ShowOtherState(const core::Change& change, const core::Model& b
         cables_->GoOnDrawing(added.empty() ? drawing->id : added, drawing->cable);
     }
     UpdateShownParts();
+}
+
+void MainWindow::ShowStepOrPhase(const core::Change& change) {
+    const auto selected = steps_->SelectedPhase();
+    const auto phase = change.phase.empty() && change.step.empty() ? selected.value_or(std::string()) : change.phase;
+    if (std::ranges::find(project_.phases, phase, &core::Phase::id) != project_.phases.end()) {
+        steps_->SelectPhase(phase);
+        return;
+    }
+    steps_->ShowAgain(StepToShow(change));
+    steps_->ShowTabOf(change.kind);
 }
 
 std::size_t MainWindow::StepToShow(const core::Change& change) const {

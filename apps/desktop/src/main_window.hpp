@@ -186,6 +186,7 @@ private:
     [[nodiscard]] bool HasOwnUndo(const QWidget* widget) const;
     void GoInHistory(bool back);
     void ShowOtherState(const core::Change& change, const core::Model& before);
+    void ShowStepOrPhase(const core::Change& change); // Where the change was
     [[nodiscard]] std::size_t StepToShow(const core::Change& change) const;
     void ShowOtherModel();                            // With other parts from the model file
     void ShowChangedParts(const core::Model& before); // Names and cables

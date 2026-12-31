@@ -226,7 +226,7 @@ TEST_F(UndoTest, HiddenAndSeeThroughParts) {
     editor.GoTo(1);
     Find<QAction>("sightHidden").trigger();
     ASSERT_EQ(Steps()[1].hidden, std::set<std::string>{"Plate"});
-    EXPECT_FALSE(view.IsShown("Plate"));
+    EXPECT_TRUE(view.IsHidden("Plate"));
     Find<QAction>("sightSeeThrough").trigger();
     ASSERT_EQ(Steps()[1].seeThrough, std::set<std::string>{"Plate"});
     EXPECT_EQ(Find<QAction>("undo").text(), QStringLiteral("&Undo: hidden and see-through parts in step 2"));
@@ -236,13 +236,92 @@ TEST_F(UndoTest, HiddenAndSeeThroughParts) {
     EXPECT_EQ(Steps()[1].hidden, std::set<std::string>{"Plate"});
     EXPECT_TRUE(Steps()[1].seeThrough.empty());
     EXPECT_TRUE(Find<QAction>("sightHidden").isChecked());
-    EXPECT_FALSE(view.IsShown("Plate"));
+    EXPECT_TRUE(view.IsHidden("Plate"));
     window.Undo();
     EXPECT_TRUE(Steps()[1].hidden.empty());
     EXPECT_TRUE(Find<QAction>("sightNormal").isChecked());
-    EXPECT_TRUE(view.IsShown("Plate"));
+    EXPECT_FALSE(view.IsHidden("Plate"));
     window.Redo();
-    EXPECT_FALSE(view.IsShown("Plate"));
+    EXPECT_TRUE(view.IsHidden("Plate"));
+}
+
+TEST_F(UndoTest, AddsAndNamesAPhase) {
+    auto& list = Find<QListWidget>("steps");
+    const auto& phases = window.Project().phases;
+    editor.GoTo(1);
+    Click("addPhase");
+    ASSERT_EQ(phases.size(), 1U);
+    Press(Qt::Key_Z); // Its name is being edited, but nothing was typed.
+    EXPECT_TRUE(phases.empty());
+    EXPECT_EQ(list.count(), 2);
+    EXPECT_EQ(editor.CurrentStep(), 1U) << "The step that it began with";
+    window.Redo();
+    ASSERT_EQ(phases.size(), 1U);
+    EXPECT_EQ(list.currentRow(), 1) << "The phase is selected";
+    list.currentItem()->setText(QStringLiteral("frame"));
+    EXPECT_EQ(Find<QAction>("undo").text(), QStringLiteral("&Undo: name of a phase"));
+    editor.GoTo(0);
+    window.Undo();
+    EXPECT_NE(phases[0].name, "frame");
+    EXPECT_EQ(list.item(1)->text().toStdString(), phases[0].name);
+    EXPECT_EQ(list.currentRow(), 1);
+    window.Redo();
+    EXPECT_EQ(list.item(1)->text(), QStringLiteral("frame"));
+}
+
+TEST_F(UndoTest, MovesAndRemovesPhases) {
+    auto& list = Find<QListWidget>("steps");
+    for (const std::size_t step : {0U, 1U}) {
+        editor.GoTo(step);
+        Click("addPhase");
+        list.currentItem()->setText(step == 0 ? QStringLiteral("frame") : QStringLiteral("motor"));
+    }
+    editor.GoTo(0);
+    window.findChild<ModelTree*>()->SelectId(QStringLiteral("Post"));
+    Find<QAction>("sightSeeThrough").trigger();
+    const auto steps = Steps();
+    const auto phases = window.Project().phases;
+
+    list.setCurrentRow(2);
+    Click("moveUp");
+    ASSERT_EQ(Steps()[1].id, steps[0].id);
+    EXPECT_EQ(Steps()[1].seeThrough, std::set<std::string>{"Post"}) << "It goes with its step";
+    EXPECT_EQ(Find<QAction>("undo").text(), QStringLiteral("&Undo: moved phase"));
+    window.Undo();
+    EXPECT_EQ(Steps(), steps);
+    EXPECT_EQ(window.Project().phases, phases);
+
+    list.setCurrentRow(2);
+    Click("removeStep");
+    ASSERT_EQ(window.Project().phases.size(), 1U);
+    window.Undo();
+    EXPECT_EQ(Steps(), steps) << "The steps are in the phase again";
+    EXPECT_EQ(window.Project().phases, phases);
+    EXPECT_EQ(list.currentRow(), 2);
+    EXPECT_EQ(list.count(), 4);
+
+    editor.GoTo(0);
+    Click("moveDown"); // Only into the other phase
+    EXPECT_EQ(Steps()[0].phase, phases[1].id);
+    EXPECT_EQ(Steps()[0].seeThrough, std::set<std::string>{"Post"});
+    EXPECT_EQ(Find<QAction>("undo").text(), QStringLiteral("&Undo: moved step 1"));
+    window.Undo();
+    EXPECT_EQ(Steps(), steps);
+    EXPECT_EQ(editor.CurrentStep(), 0U);
+}
+
+TEST_F(UndoTest, WorksWhileAPhaseIsSelected) {
+    auto& list = Find<QListWidget>("steps");
+    editor.GoTo(1);
+    Click("addPhase");
+    list.currentItem()->setText(QStringLiteral("frame"));
+    auto& title = Find<QLineEdit>("instructionTitle");
+    title.setFocus();
+    QTest::keyClicks(&title, QStringLiteral("Lamp"));
+    window.Undo();
+    EXPECT_EQ(window.Project().title, "Stand");
+    EXPECT_EQ(list.currentRow(), 1) << "The phase stays selected";
+    EXPECT_FALSE(editor.CurrentStep());
 }
 
 TEST_F(UndoTest, SavingIsWhereTheWindowIsNotModified) {

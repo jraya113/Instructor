@@ -280,6 +280,9 @@ json DescribeStep(const core::Project& project, std::size_t position) {
     if (const auto where = project.WhereOf(step); !where.empty()) {
         out["station"] = where;
     }
+    if (const auto* phase = project.PhaseOf(step)) {
+        out["phase"] = phase->name;
+    }
     return out;
 }
 
@@ -288,11 +291,15 @@ json DescribeInstruction(const core::Project& project) {
     for (std::size_t i = 0; i < project.steps.size(); ++i) {
         steps.push_back(DescribeStep(project, i));
     }
-    return {{"title", project.title},
-            {"model", project.model.name},
-            {"parts_in_model", core::PartsOf(project.model).size()},
-            {"fixtures", project.model.fixtures},
-            {"steps", std::move(steps)}};
+    json out{{"title", project.title},
+             {"model", project.model.name},
+             {"parts_in_model", core::PartsOf(project.model).size()},
+             {"fixtures", project.model.fixtures},
+             {"steps", std::move(steps)}};
+    for (const auto& phase : project.phases) {
+        out["phases"].push_back(phase.name); // The person can have named some that have no steps yet.
+    }
+    return out;
 }
 
 } // namespace instructor::assistant

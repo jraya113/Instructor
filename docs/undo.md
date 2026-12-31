@@ -7,8 +7,9 @@ Author can take back every change that is saved in the instruction. `core::Histo
 1. Keep what the author chose in `core::Project` or something in it, with an `operator==` that compares it. The defaulted one does.
 2. When an action has changed the project completely, report it once: call `MainWindow::SetEdited(true)`, or emit the signal `edited` that leads there. Each report is one step back. Never change the project without a report.
 3. Show it from the project in `StepEditor::ShowCurrent`, `FillSteps` or `MainWindow::UpdateShownParts`, which run after undo. What none of them shows needs a line in `MainWindow::ShowOtherState`.
-4. Keep no pointers into the project from one event to the next, because undo replaces its lists.
-5. For words of its own in the menu, add a `ChangeKind`, a line in `history.cpp` and a name in `undoing.cpp`. Without that, it is called "step 3" or "last change".
+4. The rows in the list of steps are steps and phases. After undo, the list goes to `Change::step` or `Change::phase`, and to the phase that was selected when a change is about neither.
+5. Keep no pointers into the project from one event to the next, because undo replaces its lists.
+6. For words of its own in the menu, add a `ChangeKind`, a line in `history.cpp` and a name in `undoing.cpp`. Without that, it is called "step 3" or "last change".
 
 ## How it works
 

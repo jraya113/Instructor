@@ -198,7 +198,9 @@ QImage MakeStepSheet(const core::Project& project, std::size_t position, const Q
     WriteStepText(project, position, text);
 
     const QString title = QStringLiteral("%1. %2").arg(position + 1).arg(QString::fromStdString(step.title));
-    const QString under = Tr("%1, step %2 of %3").arg(name).arg(position + 1).arg(project.steps.size());
+    const auto* phase = project.PhaseOf(step);
+    const QString place = phase ? QStringLiteral("%1, %2").arg(name, QString::fromStdString(phase->name)) : name;
+    const QString under = Tr("%1, step %2 of %3").arg(place).arg(position + 1).arg(project.steps.size());
     // Drawn once to nowhere, to know how high it is
     QImage nowhere(1, 1, QImage::Format_RGB888);
     QPainter measuring(&nowhere);

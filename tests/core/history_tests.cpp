@@ -221,4 +221,31 @@ TEST_F(HistoryTest, APartThatMovesToAnotherStepIsAboutThatStep) {
     EXPECT_EQ(change.position, 1U);
 }
 
+TEST_F(HistoryTest, TellsWhatHappenedToPhases) {
+    project.steps[1].hidden = {"Plate"};
+    const auto frame = project.StartPhase(0, "frame");
+    const auto motor = project.StartPhase(1, "motor");
+    const auto changeOf = [this](const auto& change) {
+        Project changed = project;
+        change(changed);
+        return DescribeChange(project, changed);
+    };
+    using P = Project;
+    const auto added = changeOf([](P& p) { p.StartPhase(2, "lid"); });
+    EXPECT_EQ(added.kind, ChangeKind::PhaseAdded);
+    EXPECT_TRUE(added.step.empty()) << "It has no steps yet";
+    const auto removed = changeOf([](P& p) { p.SetPhases({p.phases[0]}); });
+    EXPECT_EQ(removed.kind, ChangeKind::PhaseRemoved);
+    EXPECT_EQ(removed.phase, motor);
+    EXPECT_EQ(removed.step, project.steps[1].id);
+    EXPECT_EQ(changeOf([](P& p) { p.SetPhases({p.phases[1], p.phases[0]}); }).kind, ChangeKind::PhaseMoved);
+    const auto renamed = changeOf([](P& p) { p.phases[0].name = "stand"; });
+    EXPECT_EQ(renamed.kind, ChangeKind::PhaseName);
+    EXPECT_EQ(renamed.phase, frame);
+    EXPECT_EQ(changeOf([](P& p) { p.SetPhases({}); }).kind, ChangeKind::Phases);
+    EXPECT_EQ(changeOf([](P& p) { p.phases[0].name = p.phases[1].name = "x"; }).kind, ChangeKind::Phases);
+    EXPECT_EQ(changeOf([&](P& p) { p.MoveStep(0, 0, motor); }).kind, ChangeKind::StepMoved);
+    EXPECT_EQ(changeOf([](P& p) { p.steps[0].seeThrough = {"Post"}; }).kind, ChangeKind::StepSight);
+}
+
 } // namespace

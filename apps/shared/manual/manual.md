@@ -73,6 +73,7 @@ New since Trial 8:
 - **Title:** give the instruction a [title of its own](#save). Operator, browsers and the PDF show it.
 - **Files with several models:** Author asks [which one you mean](#open-models), with the assembly first.
 - **Hidden and see-through parts:** a step can [hide parts, or let operators look through them](#step-sight), such as a housing with the work inside.
+- **Phases:** [group the steps](#phases) of a long instruction under names such as "Build the frame".
 - **Names of parts:** mirrored parts and copies of a pattern are named after their part, and you can [rename every part](#rename).
 - **Author:** parts have dark edges, so that pale ones stand out. **Home view** goes back to the first view, and a triple click selects the whole instruction of a step.
 - **Operator:** warnings and cautions have a color and a heading, a drawing no longer takes the instruction away, and **Finish unit** says [where the record is](#records).
@@ -96,7 +97,7 @@ New in Trial 6:
 
 New in Trial 5: [cables that you draw](#cables), [plugs, stretching and connectors](#flexible), [colors and fonts](#look), [notes from operators](#feedback), and [pictures from a camera or a phone](#camera).
 
-**Older versions:** Instructor opens the files of all earlier trials. An earlier trial refuses files with features that it does not know, and says so. Trial 7 and older lose the [link to the model file](#model-file) when they save, and Trial 3 also loses the colors and fonts of an instruction. Trial 8 and older lose the names that you gave to parts, and which model of a file you chose. They cannot open a file with [parts that a step hides](#step-sight).
+**Older versions:** Instructor opens the files of all earlier trials. An earlier trial refuses files with features that it does not know, and says so. Trial 7 and older lose the [link to the model file](#model-file) when they save, and Trial 3 also loses the colors and fonts of an instruction. Trial 8 and older lose the names that you gave to parts, and which model of a file you chose. They cannot open a file with [phases](#phases), or with [parts that a step hides or makes see-through](#step-sight).
 
 ## Write instructions in Author {#author}
 
@@ -180,6 +181,7 @@ Nobody has tried the connection with Claude itself yet, only with test programs.
 
 **Check everything it wrote.** An AI program can be wrong. It is told not to make up a torque, an adhesive or another value that the model does not show, and to name what is missing. But only you know how the product is really built. Look above all at the order of the steps, the torques, the tools and the warnings.
 
+- It can group the steps into [phases](#phases).
 - It sees which parts are [assembly fixtures](#fixtures), and cannot put them into a step. If the name of another part has "fixture" or "jig" in it, it is told to ask you, and to mark the part only after your yes.
 - **Take back its last change** undoes one change. It no longer works after you have changed the instruction by hand. [Undo](#undo) still works then, and goes back through your changes first.
 - **Only look, change nothing** lets it read the instruction and see the model, but not write.
@@ -199,7 +201,7 @@ Nobody has tried the connection with Claude itself yet, only with test programs.
 
 **Ctrl+Z** takes back the last change, and **Ctrl+Y** or **Ctrl+Shift+Z** brings it back. Both are also in the bar and in the menu **Edit**, which says what comes next, such as **Undo: removed step 3**. Author goes to the step where the change was.
 
-- It covers everything that is saved in the instruction: steps, texts, parts, tools, checks, pictures, checklists, stations, colors, fixtures, names of parts, cables and bending. It also covers a [newer model](#model-file) that you took over, and what an AI program changed.
+- It covers everything that is saved in the instruction: steps, phases, texts, parts, which of them a step hides, tools, checks, pictures, checklists, stations, colors, fixtures, names of parts, cables and bending. It also covers a [newer model](#model-file) that you took over, and what an AI program changed.
 - You can go back 200 changes. What you type without a pause counts as one.
 - It still works after you save. The list begins again when you open an instruction.
 - While you write in a cell of a table, such as the name of a tool, **Ctrl+Z** first takes back what you typed there. The same goes for an answer to an operator.
@@ -233,12 +235,37 @@ Another file name, a new revision or another part color is no change here, becau
 | Add a step | Click **Add step**. It comes behind the current one |
 | Change the order | Drag the step in the list, or use **Up** and **Down** |
 | Remove a step | Click **Remove**. Its parts are then in no step |
+| Group the steps | Click **Add phase**. See [phases](#phases) |
 | See the model as it is in a step | Turn on **Show the current step** |
 | Play how the parts arrive | Press **F5**, or click **Play step** |
 
 Write the **Title** as a short order, such as "Fasten the bearing". It is what people see in the list and at the bottom of the screen. In **Instruction**, say what to do and what to look out for, one action in each sentence.
 
 The tabs below hold everything else. The number on a tab says how much is in it.
+
+### Group the steps into phases {#phases}
+
+A long instruction is easier to follow in parts, such as "Build the frame", "Mount the motor" and "Final check". Such a part is a phase. Without phases, an instruction works as before.
+
+1. Click the first step of the phase in the list.
+2. Click **Add phase**. The name of the phase appears above the step. Type it, and press **Enter**.
+3. Do the same at the first step of the next phase.
+
+![The list of steps in Author with two phases.](images/phases.png)
+
+A phase goes on until the next one begins. Steps above the first phase belong to none.
+
+| To do this | Do this |
+| --- | --- |
+| Put a step into another phase | Drag it below the name of that phase, or use **Up** and **Down** |
+| Change the name | Double-click it |
+| Move a whole phase | Drag its name, or click it and use **Up** and **Down**. Its steps come along |
+| Remove a phase, but not its steps | Click its name, then **Remove**. Its steps join the phase above |
+| Plan the phases before the steps | Click the name of a phase, then **Add phase** for an empty one behind it, or **Add step** for a step in it |
+
+The numbers of the steps go on through all phases. The names are in the list of steps in Operator and in the browser, with the number of the current step, and in the PDF. Phases without steps are only shown in Author.
+
+**With stations:** a phase can have steps of [several stations](#stations). Each station sees only the phases in which it has something to do.
 
 ### Parts of a step {#step-parts}
 
@@ -515,7 +542,7 @@ Both work without internet. The model in them has shapes to look at and the name
 
 ### PDF and pictures {#pdf}
 
-**File > Export as PDF...** begins with an overview of the tools, fasteners and steps. Then each step has a page with the model, the text, the limits of its checks, and a list of its new parts. These parts are blue in the picture. The drawings are at the end. Author asks for two things first:
+**File > Export as PDF...** begins with an overview of the tools, fasteners and steps with their [phases](#phases). Then each step has a page with the model, the text, the limits of its checks, and a list of its new parts. These parts are blue in the picture. The drawings are at the end. Author asks for two things first:
 
 - **Paper:** A4 or Letter. Author remembers it.
 - **Model:** **As Operator opens it** shows all steps from the front, right and top. **As the 3D view shows it now** takes over how you turned and zoomed the model, how far it is moved apart, and which parts you hid.
@@ -652,7 +679,7 @@ Operator is made for tablets, with large buttons that also work with gloves. It 
 
 | To do this | Do this |
 | --- | --- |
-| Go to any step | Tap it in the list at the left. **Steps** shows and hides the list |
+| Go to any step | Tap it in the list at the left. **Steps** shows and hides the list. The names between the steps are [phases](#phases) |
 | Go to the next step without the button | Swipe to the left on the bar at the bottom |
 | See the instruction | Tap **Instruction** at the top right |
 | See a drawing | Tap **Drawing** at the top right. The instruction stays below it. On a small screen, there is room for only one of them |

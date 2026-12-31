@@ -90,6 +90,7 @@ qt_add_library(instructor_desktop_ui STATIC
     src/station_dialog.hpp
     src/step_editor.cpp
     src/step_editor.hpp
+    src/step_editor_phases.cpp
     src/step_editor_stations.cpp
     src/step_editor_tables.cpp
     src/spoken_commands.cpp

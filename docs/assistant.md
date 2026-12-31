@@ -30,7 +30,7 @@ Nothing changes in the CAD program. A CAD program that was started as administra
 | `get_model_from_cad`, `open_model`, `save_instruction` | Files. None is replaced unless the person said so, and an instruction with changes that are not saved is never closed |
 | `list_parts`, `find_neighbors`, `look` | The model: names, sizes, what touches what, pictures from all sides, apart or as in a step |
 | `get_instruction`, `check_instruction`, `list_tools`, `show_step` | The steps, and what is missing in them |
-| `add_steps`, `change_step`, `remove_steps`, `move_step`, `set_title`, `mark_fixtures`, `take_back` | Writing |
+| `add_steps`, `change_step`, `remove_steps`, `move_step`, `set_phases`, `set_title`, `mark_fixtures`, `take_back` | Writing |
 
 The server tells AI programs not to make up torques, adhesives and other values that the model does not show, and to name them at the end. `check_instruction` lists fasteners without a torque. The author still has to check everything.
 

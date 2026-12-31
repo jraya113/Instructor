@@ -419,6 +419,7 @@ Window {
         onFinished: window.finishUnit()
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: Theme.gap }
         title: player.stepTitle
+        phase: player.phase
         step: player.step
         count: player.count
         onPrevious: window.goTo(player.step - 1)
@@ -431,6 +432,7 @@ Window {
         width: window.stepsWidth
         visible: window.showSteps && player.count > 0
         titles: player.stepTitles
+        phaseStarts: player.phaseStarts
         step: player.step
         doneSteps: player.doneSteps
         onStepTapped: (step) => {

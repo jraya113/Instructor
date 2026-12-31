@@ -25,6 +25,11 @@ enum class ChangeKind {
     PartName,
     Fixtures,
     Bending, // How a part can bend
+    PhaseAdded,
+    PhaseRemoved,
+    PhaseMoved,
+    PhaseName,
+    Phases, // Several of them
     StepAdded,
     StepRemoved,
     StepMoved,
@@ -44,7 +49,8 @@ enum class ChangeKind {
 
 struct Change {
     ChangeKind kind = ChangeKind::Other;
-    std::string step{};       // The ID of the step that it is about. Empty for the others
+    std::string step{};       // The ID of the step that it is about, or of the first one in the phase. Empty for the others
+    std::string phase{};      // The ID of the phase that it is about
     std::size_t position = 0; // Of that step. For one that was removed, where it was
     bool byAssistant = false; // An AI program made it.
 };

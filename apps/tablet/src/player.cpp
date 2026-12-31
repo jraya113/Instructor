@@ -497,6 +497,20 @@ QStringList Player::StepTitles() const {
     return titles;
 }
 
+QStringList Player::PhaseStarts() const {
+    QStringList names;
+    for (const auto position : own_) {
+        names << QString::fromStdString(project_->PhaseStartingAt(own_, position));
+    }
+    return names;
+}
+
+QString Player::Phase() const {
+    const auto* step = Current();
+    const auto* phase = step ? project_->PhaseOf(*step) : nullptr;
+    return phase ? QString::fromStdString(phase->name) : QString();
+}
+
 QList<int> Player::DoneSteps() const {
     QList<int> done;
     for (std::size_t i = 0; i < own_.size(); ++i) {

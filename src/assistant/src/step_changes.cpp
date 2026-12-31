@@ -181,6 +181,7 @@ template <typename Work>
 Out AllOrNothing(core::Project& project, const Work& work) {
     const auto steps = project.steps;
     const auto nextStep = project.nextStep;
+    const auto phases = project.phases;
     try {
         const std::size_t first = work();
         DropLaterWaits(project);
@@ -188,6 +189,7 @@ Out AllOrNothing(core::Project& project, const Work& work) {
     } catch (const Refused& refused) {
         project.steps = steps;
         project.nextStep = nextStep;
+        project.phases = phases;
         return Out::Failure(refused.what());
     }
 }
@@ -281,6 +283,44 @@ Out MoveStep(core::Project& project, const std::string& id, const std::string& a
         to -= to > from ? 1 : 0; // The step itself is no longer before it.
         project.MoveStep(from, to);
         return to;
+    });
+}
+
+json PhasesSchema() {
+    return ListOf(ObjectWith({{"name", Property("string", "Short, such as \"Mount the motor\"")},
+                              {"first_step", Property("string", "The ID of the step that it begins with")}},
+                             {"name", "first_step"}),
+                  "In the order of their steps. An empty list removes all phases");
+}
+
+Out SetPhases(core::Project& project, const json& phases) {
+    return AllOrNothing(project, [&] {
+        const auto old = project.phases;
+        project.SetPhases({});
+        std::size_t next = 0; // Each phase has to begin behind the one before it.
+        std::size_t first = 0;
+        for (const auto& each : phases) {
+            const auto name = each.at("name").get<std::string>();
+            if (name.empty()) {
+                throw Refused("A phase needs a name.");
+            }
+            if (std::ranges::find(project.phases, name, &core::Phase::name) != project.phases.end()) {
+                throw Refused("There are two phases with the name \"" + name + "\".");
+            }
+            const auto position = static_cast<std::size_t>(FindStep(project, each.at("first_step").get<std::string>()) - project.steps.begin());
+            if (position < next) {
+                throw Refused("The phase \"" + name + "\" does not begin behind the first step of the phase before it. Give the phases in the order of the steps, each with a first "
+                              "step of its own.");
+            }
+            first = project.phases.empty() ? position : first;
+            next = position + 1;
+            const auto id = project.StartPhase(position, name);
+            if (const auto known = std::ranges::find(old, name, &core::Phase::name); known != old.end()) {
+                std::ranges::find(project.phases, id, &core::Phase::id)->id = known->id;
+                std::ranges::for_each(project.steps, [&](auto& step) { step.phase = step.phase == id ? known->id : step.phase; });
+            }
+        }
+        return first;
     });
 }
 

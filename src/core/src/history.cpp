@@ -63,6 +63,7 @@ constexpr std::array kFields{
               to.place = from.place;
               to.after = from.after;
           }},
+    Field{ChangeKind::StepMoved, [](Step& to, const Step& from) { to.phase = from.phase; }}, // Into the phase beside it
     Field{ChangeKind::StepParts,
           [](Step& to, const Step& from) {
               to.parts = from.parts;
@@ -134,6 +135,43 @@ Change DescribeSteps(const std::vector<Step>& before, const std::vector<Step>& n
     return About(ChangeKind::StepMoved, now, wentDown ? last : first);
 }
 
+/// The first ID in `more` that `fewer` does not have. The end when there is none
+auto FirstMissing(const std::vector<Phase>& fewer, const std::vector<Phase>& more) {
+    return std::ranges::find_if(more, [&fewer](const auto& phase) { return std::ranges::find(fewer, phase.id, &Phase::id) == fewer.end(); });
+}
+
+Change AboutPhase(ChangeKind kind, const std::string& phase, const std::vector<Step>& steps) {
+    const auto first = std::ranges::find(steps, phase, &Step::phase);
+    return {.kind = kind, .step = first == steps.end() ? std::string() : first->id, .phase = phase};
+}
+
+Change DescribePhases(const Project& before, const Project& now) {
+    const auto& old = before.phases;
+    const auto added = FirstMissing(old, now.phases);
+    const auto removed = FirstMissing(now.phases, old);
+    if (now.phases.size() == old.size() + 1 && removed == old.end()) {
+        return AboutPhase(ChangeKind::PhaseAdded, added->id, now.steps);
+    }
+    if (now.phases.size() + 1 == old.size() && added == now.phases.end()) {
+        return AboutPhase(ChangeKind::PhaseRemoved, removed->id, before.steps);
+    }
+    if (added != now.phases.end() || removed != old.end()) {
+        return {.kind = ChangeKind::Phases};
+    }
+    const auto first = std::ranges::mismatch(old, now.phases, {}, &Phase::id, &Phase::id);
+    if (first.in1 != old.end()) {
+        std::size_t last = old.size() - 1;
+        while (old[last].id == now.phases[last].id) {
+            --last;
+        }
+        const bool wentDown = first.in1->id == now.phases[last].id;
+        return AboutPhase(ChangeKind::PhaseMoved, wentDown ? first.in1->id : first.in2->id, now.steps);
+    }
+    const auto renamed = std::ranges::mismatch(old, now.phases);
+    const bool isOnlyOne = std::equal(std::next(renamed.in1), old.end(), std::next(renamed.in2));
+    return isOnlyOne ? AboutPhase(ChangeKind::PhaseName, renamed.in2->id, now.steps) : Change{.kind = ChangeKind::Phases};
+}
+
 /// All but the model
 Change DescribeRest(const Project& before, const Project& now) {
     if (before.stations != now.stations) { // It can also change steps, like the others here.
@@ -141,6 +179,9 @@ Change DescribeRest(const Project& before, const Project& now) {
     }
     if (before.flexible != now.flexible) {
         return {.kind = ChangeKind::Bending};
+    }
+    if (before.phases != now.phases) { // Its steps change with it.
+        return DescribePhases(before, now);
     }
     if (before.steps != now.steps) {
         return DescribeSteps(before.steps, now.steps);

@@ -16,7 +16,7 @@ Author stays the program that writes instructions, and Operator the app for tabl
 2. The same folder is used in every way below. The page never loads anything from the internet.
 3. For Android tablets, Author can also write **one file** with the same content.
 
-`instruction.js` has the steps as in a [project file](project_file.md), `stations` when the work is divided, and `look` when the author chose colors, a font or a text size (see [Colors and fonts](look.md)).
+`instruction.js` has the steps as in a [project file](project_file.md), `stations` when the work is divided, `phases` when the steps are grouped, and `look` when the author chose colors, a font or a text size (see [Colors and fonts](look.md)).
 
 | Entry | What it is |
 | --- | --- |
