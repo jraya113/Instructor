@@ -83,6 +83,9 @@ if(INSTRUCTOR_NODE AND INSTRUCTOR_CHROME)
         set_tests_properties(publish_${form} PROPERTIES FIXTURES_SETUP "${form}")
         set_tests_properties(browser_uses_${form} PROPERTIES FIXTURES_REQUIRED "${form}" ENVIRONMENT "CHROME=${INSTRUCTOR_CHROME}" TIMEOUT 60)
     endforeach()
+    add_test(NAME browser_uses_stations
+        COMMAND "${INSTRUCTOR_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/browser/stations_check.mjs" "${CMAKE_CURRENT_BINARY_DIR}/Sample/index.html")
+    set_tests_properties(browser_uses_stations PROPERTIES FIXTURES_REQUIRED Sample ENVIRONMENT "CHROME=${INSTRUCTOR_CHROME}" TIMEOUT 60)
 endif()
 
 find_package(FFMPEG REQUIRED)
@@ -151,6 +154,18 @@ foreach(app desktop tablet)
     )
     set_tests_properties(app_${app}_opens_sample PROPERTIES TIMEOUT 60 LABELS window)
 endforeach()
+
+# A computer that cannot draw 3D gets a message. Only on Windows, because "offscreen" can have OpenGL on Linux.
+if(WIN32)
+    foreach(app desktop tablet)
+        add_test(NAME app_${app}_says_that_3d_is_missing COMMAND instructor_${app} --self-test "${PROJECT_SOURCE_DIR}/samples/shaft_support.winst")
+        set_tests_properties(app_${app}_says_that_3d_is_missing PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1"
+            PASS_REGULAR_EXPRESSION "cannot show 3D models"
+            TIMEOUT 60
+        )
+    endforeach()
+endif()
 
 # Author publishes the sample with pictures of its real 3D view, and a browser shows them.
 set(_page "${CMAKE_CURRENT_BINARY_DIR}/author.html")

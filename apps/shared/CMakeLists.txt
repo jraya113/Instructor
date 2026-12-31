@@ -46,3 +46,11 @@ target_link_libraries(instructor_drawing_pages
         Qt6::Pdf
         Qt6::Svg
 )
+
+# Whether the 3D view can work on this computer
+qt_add_library(instructor_graphics_check STATIC
+    src/graphics_check.cpp
+    src/graphics_check.hpp
+)
+target_include_directories(instructor_graphics_check PUBLIC src)
+target_link_libraries(instructor_graphics_check PUBLIC instructor_compile_options Qt6::Gui)

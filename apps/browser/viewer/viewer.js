@@ -19,6 +19,9 @@ import { ModelView } from "./model_view.js";
     let position = 0;
     let modelView = null; // Stays null when the browser cannot show 3D. Then there is a picture for each step.
     let isTurning = false; // The arrow keys turn the model and do not change the step.
+    let place = null; // Where the operator works: the IDs of the station and the place, and the name. Null for all steps
+    let own = instructionSteps(); // The positions of the steps for that place
+    const doneSteps = new Set(); // The positions of those left with all checks ticked, and those of others that were seen finished
     const doneChecks = new Map(); // The places of the ticked checks in the notes, by the ID of the step
 
     function make(tag, className, ...inside) {
@@ -28,7 +31,30 @@ import { ModelView } from "./model_view.js";
         return element;
     }
 
+    /// As Project::StepsAt in src/core. Steps for everyone are at each place.
+    function instructionSteps(station = "", at = "") {
+        const all = typeof instruction === "undefined" ? [] : instruction.steps;
+        const isHere = (each) => !station || !each.station || (each.station === station && (!at || !each.place || each.place === at));
+        return [...all.keys()].filter((i) => isHere(all[i]));
+    }
+
     const step = () => instruction.steps[position];
+    const number = () => own.indexOf(position); // Among the steps for this place, from 0
+
+    /// Such as "Station 1, Left side"
+    function whereOf(each) {
+        const station = instruction.stations?.find((one) => one.id === each.station);
+        const at = station?.places.find((one) => one.id === each.place);
+        return [station?.name, at?.name].filter((name) => name).join(", ");
+    }
+
+    /// The positions of the steps of others that have to be finished before this one
+    function waitsFor() {
+        const all = (step().after ?? []).map((id) => instruction.steps.findIndex((each) => each.id === id));
+        return all.filter((i) => i >= 0 && !doneSteps.has(i));
+    }
+
+    const isHeld = () => openChecks() > 0 || waitsFor().length > 0;
     const doneIn = (each) => doneChecks.get(each.id) ?? new Set();
     const openChecks = () => step().notes.filter((note, i) => note.kind === "check" && !doneIn(step()).has(i)).length;
 
@@ -82,6 +108,35 @@ import { ModelView } from "./model_view.js";
         return button;
     }
 
+    function waitElement() {
+        const waiting = waitsFor();
+        const names = waiting.map((i) => {
+            const where = whereOf(instruction.steps[i]);
+            return instruction.steps[i].title + (where ? " (" + where + ")" : "");
+        });
+        const button = make("button", "main", "It is finished");
+        button.addEventListener("click", () => {
+            waiting.forEach((i) => doneSteps.add(i));
+            showStep();
+        });
+        return make("div", "note caution wait", make("span", "", "Wait until this is finished:\n" + names.join("\n")), button);
+    }
+
+    /// The list of the steps, with the current one highlighted
+    function showList() {
+        const buttons = own.map((i, at) => {
+            const isDone = doneSteps.has(i);
+            const button = make("button", isDone ? "done" : "", (isDone ? "\u2713" : at + 1) + "  " + instruction.steps[i].title);
+            if (i === position) {
+                button.setAttribute("aria-current", "step");
+            }
+            button.addEventListener("click", () => choose(i));
+            return button;
+        });
+        get("steps").replaceChildren(...buttons);
+        get("steps").querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
+    }
+
     function noteElement(note, place) {
         const text = make("span", "", (kBeforeNote[note.kind] ?? "") + note.text);
         if (note.kind !== "check") {
@@ -106,7 +161,7 @@ import { ModelView } from "./model_view.js";
             }
             doneChecks.set(step().id, done);
             update();
-            if (openChecks() === 0) {
+            if (!isHeld()) {
                 panel.querySelector(".reminder")?.remove();
             }
         });
@@ -153,9 +208,10 @@ import { ModelView } from "./model_view.js";
     function showStep() {
         const now = step();
         get("title").textContent = now.title;
-        get("number").textContent = "Step " + (position + 1) + " of " + instruction.steps.length;
-        get("previous").disabled = position === 0;
-        get("next").disabled = position + 1 === instruction.steps.length;
+        get("number").textContent = "Step " + (number() + 1) + " of " + own.length;
+        get("previous").disabled = number() === 0;
+        get("next").disabled = number() + 1 === own.length;
+        showList();
         get("model").alt = now.view ? "The model in this step" : "";
         if (now.view) {
             get("model").src = now.view;
@@ -166,6 +222,9 @@ import { ModelView } from "./model_view.js";
         updateView();
 
         const parts = now.notes.map(noteElement);
+        if (waitsFor().length > 0) {
+            parts.unshift(waitElement());
+        }
         if (now.text) {
             parts.push(make("p", "", now.text));
         }
@@ -235,28 +294,80 @@ import { ModelView } from "./model_view.js";
         }[key];
     }
 
-    function goTo(wanted) {
-        if (wanted >= 0 && wanted < instruction.steps.length && wanted !== position) {
-            position = wanted;
-            showStep();
-        }
-    }
-
-    /// The operator has to make the checks before going on.
-    function next() {
-        if (openChecks() === 0) {
-            goTo(position + 1);
+    /// Goes to the step at this position. The operator has to make the checks before going on.
+    function choose(wanted) {
+        if (wanted === undefined || wanted === position) {
             return;
         }
-        if (!panel.querySelector(".reminder")) {
-            panel.prepend(make("p", "reminder", "Tick the checks before you go on."));
+        if (wanted > position && isHeld()) {
+            remind();
+            return;
         }
-        const missing = [...panel.querySelectorAll('[aria-checked="false"]')];
+        if (wanted > position) {
+            doneSteps.add(position);
+        }
+        position = wanted;
+        showStep();
+    }
+
+    function remind() {
+        const isWaiting = waitsFor().length > 0;
+        panel.querySelector(".reminder")?.remove();
+        panel.prepend(make("p", "reminder", isWaiting ? "This step has to wait for others." : "Tick the checks before you go on."));
+        const missing = isWaiting ? [panel.querySelector(".wait button")] : [...panel.querySelectorAll('[aria-checked="false"]')];
         missing.forEach((each) => each.classList.add("missing"));
         missing[0].focus();
     }
 
-    const previous = () => goTo(position - 1);
+    const next = () => choose(own[number() + 1]);
+    const previous = () => choose(own[number() - 1]);
+
+    /// All that an operator can choose, when the work is divided between stations
+    function allPlaces() {
+        const all = [];
+        for (const station of instruction.stations ?? []) {
+            station.places.forEach((at) => all.push({ station: station.id, at: at.id, name: station.name + ", " + at.name }));
+            all.push({ station: station.id, at: "", name: station.name + (station.places.length > 0 ? ", all places" : "") });
+        }
+        return all.length > 0 ? [...all, { station: "", at: "", name: "All steps" }] : [];
+    }
+
+    function setPlace(wanted) {
+        place = wanted;
+        own = instructionSteps(place.station, place.at);
+        get("place").textContent = place.name;
+        get("place").hidden = false;
+        get("places").close();
+        if (own.length === 0) {
+            sayInstead("There are no steps for this place.");
+            return;
+        }
+        get("view").hidden = false;
+        position = own.includes(position) ? position : own[0];
+        showStep();
+    }
+
+    function startPlaces() {
+        const all = allPlaces();
+        if (all.length === 0) {
+            return;
+        }
+        get("placeButtons").replaceChildren(
+            ...all.map((each) => {
+                const button = make("button", "main", each.name);
+                button.addEventListener("click", () => setPlace(each));
+                return button;
+            }),
+        );
+        get("places").addEventListener("cancel", (event) => place || event.preventDefault()); // The first time, there has to be an answer.
+        get("place").addEventListener("click", () => get("places").showModal());
+        get("places").showModal();
+    }
+
+    function showSteps(on) {
+        get("steps").hidden = !on;
+        get("list").setAttribute("aria-pressed", on);
+    }
 
     function toggleFullScreen() {
         const change = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
@@ -278,7 +389,7 @@ import { ModelView } from "./model_view.js";
 
     function onKey(event) {
         const at = event.target;
-        if (event.ctrlKey || event.altKey || event.metaKey || enlarged.open || at instanceof HTMLMediaElement) {
+        if (event.ctrlKey || event.altKey || event.metaKey || enlarged.open || get("places").open || own.length === 0 || at instanceof HTMLMediaElement) {
             return;
         }
         const actions = {
@@ -323,7 +434,9 @@ import { ModelView } from "./model_view.js";
         });
     }
 
+    /// Such as when there is nothing to show
     function sayInstead(text) {
+        get("steps").replaceChildren();
         panel.replaceChildren(make("p", "", text));
         get("view").hidden = true;
         get("previous").disabled = true;
@@ -359,8 +472,11 @@ import { ModelView } from "./model_view.js";
         get("fit").addEventListener("click", () => modelView?.fit());
         get("canvas").addEventListener("dblclick", () => modelView?.fit());
         get("play").addEventListener("click", () => modelView?.play());
+        get("list").addEventListener("click", () => showSteps(get("steps").hidden));
+        showSteps(window.matchMedia("(min-width: 1000px)").matches); // Smaller screens need the room.
         listenForSwipes();
         showStep();
+        startPlaces();
         start3D();
     }
 

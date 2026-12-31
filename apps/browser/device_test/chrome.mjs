@@ -12,6 +12,19 @@ const kPlaces = [
     "/usr/bin/chromium",
 ];
 
+/// On a busy computer, Chrome still shows its empty first page for a while.
+async function openedPage(port) {
+    for (let i = 0; i < 200; ++i) {
+        const pages = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+        const page = pages.find((each) => each.type === "page" && each.url !== "about:blank" && each.url !== "");
+        if (page) {
+            return page;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    throw new Error("Chrome did not open the page.");
+}
+
 /// Opens `url`, evaluates `expression` in it, which can be a promise, and gives its value.
 export async function evaluateIn(url, expression, flags = []) {
     const browser = kPlaces.find((place) => place && existsSync(place));
@@ -34,8 +47,7 @@ export async function evaluateIn(url, expression, flags = []) {
             chrome.once("error", reject);
             chrome.once("exit", () => reject(new Error("Chrome ended: " + text)));
         });
-        const pages = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
-        const socket = new WebSocket(pages.find((page) => page.type === "page").webSocketDebuggerUrl);
+        const socket = new WebSocket((await openedPage(port)).webSocketDebuggerUrl);
         await new Promise((resolve, reject) => {
             socket.onopen = resolve;
             socket.onerror = () => reject(new Error("No connection to Chrome"));

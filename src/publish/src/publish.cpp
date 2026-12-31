@@ -82,6 +82,13 @@ std::string ModelScript(const WebModel& model) {
 template <typename Source>
 std::string InstructionScript(const core::Project& project, const Pictures& pictures, const Source& source) {
     json out{{"version", kVersion}, {"title", project.title}, {"steps", json::parse(core::StepsToJson(project.steps))}};
+    for (const auto& station : project.stations) { // Only there when the work is divided
+        json places = json::array();
+        for (const auto& place : station.places) {
+            places.push_back({{"id", place.id}, {"name", place.name}});
+        }
+        out["stations"].push_back({{"id", station.id}, {"name", station.name}, {"places", places}});
+    }
     const auto& views = pictures.views;
     for (std::size_t i = 0; i < project.steps.size() && i < views.size(); ++i) {
         if (!views[i].empty()) {
