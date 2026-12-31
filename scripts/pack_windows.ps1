@@ -131,6 +131,7 @@ function Test-Apps($app) {
     }
 }
 
+$commit = git -C $root rev-parse HEAD # Now, because Test-Apps takes git off the search path.
 $changes = git -C $root status --porcelain
 if ($changes) { Write-Warning 'There are changes that are not committed. Do not publish this package.' }
 Install-Libraries
@@ -143,7 +144,7 @@ $copy = "$pack\unpacked copy" # With a space, as people have
 if (Test-Path $copy) { Remove-Item -Recurse -Force $copy }
 [IO.Compression.ZipFile]::ExtractToDirectory($zip, $copy)
 $problems = @(Test-Private "$copy\$folder") + @(Test-Unwanted "$copy\$folder") + @(Test-Apps "$copy\$folder")
-"Commit:  $(git -C $root rev-parse HEAD)"
+"Commit:  $commit"
 "Package: $zip, $([math]::Round((Get-Item $zip).Length / 1MB)) MB"
 "SHA-256: $((Get-FileHash $zip).Hash)"
 if ($problems) { $problems | ForEach-Object { "PROBLEM: $_" }; exit 1 }
