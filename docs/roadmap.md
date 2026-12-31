@@ -93,7 +93,7 @@ The owner asked for this after trying Trial 2.
 
 ## Phase 8: installers and tablet polish
 
-- Linux AppImage, tests on real tablets. The Windows installer is done: `packaging/windows/setup.nsi`, made and tested by `scripts/make_installer.ps1`.
+- Linux packages, tests on real tablets. Each download says in its name, in its label on GitHub and in its description which systems it is for, and so does the installer. For Linux this names each system that the package was tested on, such as `linux-mint` or `fedora`. Which packages are made is decided then. None goes out before the question about H.264 in `THIRD_PARTY.md` is decided. The Windows installer is done: `packaging/windows/setup.nsi`, made and tested by `scripts/make_installer.ps1`.
 - So that Spark Vault finds the app: on Windows the installer writes (done) `HKCU\Software\Classes\Applications\InstructorAuthor.exe\shell\open\command`, like Spark3D's setup does for its own program. On Linux `InstructorAuthor` is on the `PATH`.
 
 ## Phase 9: Android

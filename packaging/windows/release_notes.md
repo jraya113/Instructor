@@ -1,12 +1,14 @@
-An early test version of both apps for 64-bit Windows 10 and 11. You can skip the earlier trials.
+**For Windows 10 (version 1809 or later) and Windows 11, 64-bit, with an Intel or AMD processor.** Both downloads below, the installer and the ZIP file, are for these systems only. There is no version for Linux yet, so not for Linux Mint or Fedora either. The tests ran on Windows 11.
 
-1. Download `Instructor-trial-7-windows-x64-setup.exe` below and start it. It needs no administrator rights.
+This is an early test version of both apps. You can skip the earlier trials.
+
+1. Download the Windows installer `Instructor-trial-7-windows-x64-setup.exe` below and start it. It needs no administrator rights.
 2. Windows may show "Windows protected your PC", because the programs are not signed yet. Choose **More info**, then **Run anyway**.
 3. Open the Start menu and type `Instructor`. **Instructor Author** writes instructions, **Instructor Operator** follows them, and **Instructor sample** opens a sample.
 
 A double-click on a `.winst` file opens it in Author. To remove the programs, open **Installed apps** in the Windows settings. Your own files and settings stay.
 
-**Without installing:** download `Instructor-trial-7-windows-x64.zip` instead, right-click it and choose **Extract All**. Start `InstructorAuthor.exe` or `InstructorOperator.exe` in the new folder. Both downloads have the same programs.
+**Without installing:** download the ZIP file for Windows, `Instructor-trial-7-windows-x64.zip`, instead, right-click it and choose **Extract All**. Start `InstructorAuthor.exe` or `InstructorOperator.exe` in the new folder. Both downloads have the same programs.
 
 **New since Trial 6**
 

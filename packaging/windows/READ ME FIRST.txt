@@ -1,4 +1,7 @@
-INSTRUCTOR, TRIAL 7 FOR WINDOWS (64-BIT)
+INSTRUCTOR, TRIAL 7 FOR WINDOWS
+
+For Windows 10 (version 1809 or later) and Windows 11, 64-bit, with an Intel
+or AMD processor. It does not run on Linux.
 
 This is an early test version.
 

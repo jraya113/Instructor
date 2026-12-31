@@ -27,6 +27,7 @@ RequestExecutionLevel user
     !define APP "Instructor"
     !define CLASSES "Software\Classes"
 !endif
+!define SYSTEMS "Windows 10 (version 1809 or later) and Windows 11, 64-bit"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP}"
 !define FILE_CLASS "Instructor.Instruction"
 
@@ -42,15 +43,15 @@ VIProductVersion "${FILE_VERSION}"
 VIAddVersionKey "ProductName" "${APP}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "FileVersion" "${VERSION}"
-VIAddVersionKey "FileDescription" "${APP} Setup"
+VIAddVersionKey "FileDescription" "${APP} Setup for Windows 10 and 11, 64-bit"
 VIAddVersionKey "LegalCopyright" ""
 
 !define MUI_ICON "${ICONS}\instructor.ico"
 !define MUI_UNICON "${ICONS}\instructor.ico"
 !define MUI_WELCOMEFINISHPAGE_BITMAP "${ICONS}\setup-side.bmp"
 !define MUI_ABORTWARNING
-!define MUI_WELCOMEPAGE_TITLE "Install ${APP} ${VERSION}"
-!define MUI_WELCOMEPAGE_TEXT "Instructor Author writes assembly work instructions. Instructor Operator shows them where the work is done.$\r$\n$\r$\nThis is an early test version. An earlier version that was installed with a setup is replaced. Your own files and settings stay.$\r$\n$\r$\nClose both programs before you go on."
+!define MUI_WELCOMEPAGE_TITLE "Install ${APP} ${VERSION} for Windows"
+!define MUI_WELCOMEPAGE_TEXT "Instructor Author writes assembly work instructions. Instructor Operator shows them where the work is done.$\r$\n$\r$\nFor ${SYSTEMS}, with an Intel or AMD processor.$\r$\n$\r$\nThis is an early test version. An earlier version that was installed with a setup is replaced. Your own files and settings stay.$\r$\n$\r$\nClose both programs before you go on."
 !define MUI_COMPONENTSPAGE_NODESC
 !define MUI_FINISHPAGE_NOAUTOCLOSE
 !define MUI_FINISHPAGE_TEXT "Instructor Author, Instructor Operator and a sample are in the Start menu.$\r$\n$\r$\nTo remove them, open Installed apps in the Windows settings."
@@ -96,8 +97,8 @@ VIAddVersionKey "LegalCopyright" ""
 
 Function .onInit
     ${IfNot} ${RunningX64}
-    ${OrIfNot} ${AtLeastWin10}
-        MessageBox MB_OK|MB_ICONSTOP "${APP} needs a 64-bit version of Windows 10 or 11." /SD IDOK
+    ${OrIfNot} ${AtLeastBuild} 17763 ; Version 1809, the oldest one that Qt 6.12 supports
+        MessageBox MB_OK|MB_ICONSTOP "${APP} is for ${SYSTEMS}." /SD IDOK
         SetErrorLevel 3
         Quit
     ${EndIf}
