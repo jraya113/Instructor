@@ -84,7 +84,10 @@ std::vector<double> BendingMesh::PlacesAlong() const {
 Mesh BendingMesh::In(const BentShape& shape) const {
     const auto& [points, frames] = shape.line;
     const double wider = 1.0 / std::sqrt(shape.squeeze);
-    const auto pressed = [&](const Vec3& p) { return Vec3{p.x, p.y * wider, floor_ + (p.z - floor_) * shape.squeeze}; };
+    const auto pressed = [&](const Vec3& p, std::size_t at) {
+        const double width = shape.widths.empty() ? 1.0 : shape.widths[at];
+        return Vec3{p.x, p.y * wider * width, (floor_ + (p.z - floor_) * shape.squeeze) * width};
+    };
     Mesh out;
     out.triangles = mesh_.triangles;
     out.points.reserve(ties_.size());
@@ -92,7 +95,7 @@ Mesh BendingMesh::In(const BentShape& shape) const {
     for (const auto& tie : ties_) {
         const auto& start = frames[tie.piece];
         const auto& end = frames[tie.piece + 1];
-        out.points.push_back(Mix(points[tie.piece] + Turned(start, pressed(tie.fromStart)), points[tie.piece + 1] + Turned(end, pressed(tie.fromEnd)), tie.share));
+        out.points.push_back(Mix(points[tie.piece] + Turned(start, pressed(tie.fromStart, tie.piece)), points[tie.piece + 1] + Turned(end, pressed(tie.fromEnd, tie.piece + 1)), tie.share));
         out.normals.push_back(Unit(Mix(Turned(start, tie.normalAtStart), Turned(end, tie.normalAtEnd), tie.share)));
     }
     return out;

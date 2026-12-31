@@ -32,7 +32,8 @@ constexpr const char* kChecklists = "checklists";
 constexpr const char* kShiftChecklists = "shiftChecklists";
 constexpr const char* kFlexible = "flexible";
 constexpr const char* kDrawnCables = "drawn-cables";
-constexpr std::array kKnownNeeds{kStations, kChecklists, kFlexible, kDrawnCables};
+constexpr const char* kPlugs = "plugs";
+constexpr std::array kKnownNeeds{kStations, kChecklists, kFlexible, kDrawnCables, kPlugs};
 
 // These names are in saved files. Add new ones, but never change one.
 constexpr std::array kNoteKinds{std::pair{NoteKind::Info, "info"}, std::pair{NoteKind::Caution, "caution"},
@@ -208,6 +209,9 @@ std::vector<std::string> NeedsOf(const Project& project) {
     }
     if (std::ranges::any_of(project.flexible, [](const auto& entry) { return entry.second.drawn.has_value(); })) {
         needs.emplace_back(kDrawnCables); // A word of its own, because Trial 3 knows flexible parts but would drop the routes.
+    }
+    if (std::ranges::any_of(project.flexible, [](const auto& entry) { return entry.second.kind == FlexibleKind::Plug; })) {
+        needs.emplace_back(kPlugs);
     }
     return needs;
 }
