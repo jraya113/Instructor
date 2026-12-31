@@ -416,8 +416,10 @@ std::vector<QImage> MainWindow::ModelIn(const std::vector<std::size_t>& steps) {
     std::vector<QImage> pictures;
     for (const auto step : steps) {
         ShowPartsOf(step);
+        ShowShapesBefore();
         pictures.push_back(view_->Picture());
     }
+    view.SetPale({});
     SelectionChanged(); // Back to what the user looked at
     UpdateShownParts();
     return pictures;

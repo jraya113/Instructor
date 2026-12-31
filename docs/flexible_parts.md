@@ -1,6 +1,6 @@
 # Flexible parts
 
-Cables, hoses, insulation, gaskets and seals change their shape while they are installed. This is the design for showing that. The project file has the shapes, and Author and Operator play them. The PDF export shows only the last shape of a step. See [What was tried](#what-was-tried).
+Cables, hoses, insulation, gaskets and seals change their shape while they are installed. This is the design for showing that. The project file has the shapes, and Author and Operator play them. The PDF export shows the last shape of a step, with the first one pale behind it. See [What was tried](#what-was-tried).
 
 ## What it has to do
 
@@ -121,7 +121,7 @@ Spark3D needs no new feature for this. An export to a Spark3D presentation can c
 1. `src/flexible`, with tests. Then the project file. **Written**, see below.
 2. Operator and Author show and play the shapes. **Written.**
 3. Author: the page for flexible parts, with shapes from the list and dragging. **Written.**
-4. The browser viewer. **Written**. Then the PDF export.
+4. The browser viewer. Then the PDF export. **Written.**
 5. Cables that are not in the model.
 
 ## What was tried

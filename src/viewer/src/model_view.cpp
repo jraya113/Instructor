@@ -101,6 +101,7 @@ void ModelView::SetModel(const core::Model& model) {
     renderer_->RemoveAllViewProps();
     parts_.clear();
     tools_.clear();
+    pale_.clear();
     ahead_ = 0.0;
     explosion_ = 0.0;
     const auto moves = core::FullyExploded(model);
@@ -234,6 +235,25 @@ void ModelView::SetShapes(const std::map<std::string, flexible::BentShape>& shap
         } else {
             part.bent->Show({part.bent->AtRest()});
         }
+    }
+}
+
+void ModelView::SetPale(const std::map<std::string, flexible::BentShape>& shapes) {
+    constexpr double kOpacity = 0.3;
+    for (const auto& actor : pale_) {
+        renderer_->RemoveActor(actor);
+    }
+    pale_.clear();
+    for (const auto& [id, shape] : shapes) {
+        const auto part = parts_.find(id);
+        if (part == parts_.end() || IsHidden(id) || !part->second.bent || shape.line.points.size() != part->second.bent->AtRest().points.size()) {
+            continue;
+        }
+        const auto actor = ActorOf(part->second.bent->CopyIn(shape), part->second.color);
+        actor->GetProperty()->SetOpacity(kOpacity);
+        actor->PickableOff();
+        renderer_->AddActor(actor);
+        pale_.push_back(actor);
     }
 }
 

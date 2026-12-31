@@ -63,6 +63,10 @@ public:
     /// Shows flexible parts in these shapes, by their IDs. Those that are not here have the shape of the model.
     void SetShapes(const std::map<std::string, flexible::BentShape>& shapes);
 
+    /// Also shows flexible parts pale in these shapes, by their IDs, such as those from before a step. For pictures,
+    /// which cannot show the movement. Leaves out hidden parts. Takes the place of the pale ones before, and SetModel removes them.
+    void SetPale(const std::map<std::string, flexible::BentShape>& shapes);
+
     /// The triangles of a part in the shape of the model. Empty for an ID that is not a part.
     [[nodiscard]] flexible::Mesh MeshOf(const std::string& partId) const;
 
@@ -100,6 +104,7 @@ private:
     vtkSmartPointer<vtkRenderer> renderer_;
     std::map<std::string, Part> parts_;
     std::vector<ShownTool> tools_;
+    std::vector<vtkSmartPointer<vtkActor>> pale_;
     double explosion_ = 0.0;
     double arrivalLength_ = 0.0; // How far away parts start
     double ahead_ = 0.0;         // The share of the arrival that is still to come
