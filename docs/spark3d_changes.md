@@ -16,7 +16,7 @@ Checked against Spark3D v0.8.0-review.13. Add an entry as soon as a gap is found
 | 6 | Read texts and dimensions from DXF files | Helpful | 3 | Written, for v0.8.0-review.14 |
 | 7 | Save the shapes of parts that are placed in another version | Needed | 2 | Written, for v0.8.0-review.14 |
 
-"Written" means that the change is on the branch `claude/instructor-changes` of Spark3D, and not in a release yet. Instructor reads these files. Three files that Spark3D saved itself are among the tests: a part, an assembly that shows it in two versions, and a presentation. Patterns, cuts and unfolded sheet metal of an assembly, and instructions and media in the steps, were tested only with files made for the tests.
+"Written" means that the change is on the branch `claude/instructor-changes` of Spark3D, and not in a release yet. Instructor reads these files. Files that Spark3D made itself are among the tests: parts in several versions, an assembly with cuts, patterns, a mirrored part and unfolded sheet metal, and a presentation with instructions and media. Volumes, boxes and steps are compared with what Spark3D says they should be.
 
 ## What Spark3D made of it
 
