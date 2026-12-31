@@ -96,11 +96,23 @@ QQuickVTKItem::vtkUserData ModelItem::initializeVTK(vtkRenderWindow* window) {
     // Qt calls this again when it made the drawing surface new, so everything is set here.
     auto holder = vtkSmartPointer<ViewHolder>::New();
     window->AddRenderer(holder->view.Renderer());
+    holder->view.SetPixelRatio(PixelRatio());
     if (player_ && player_->Project()) {
         ShowProjectIn(*holder, *player_->Project());
         ShowStepIn(*holder, *player_->Project(), player_->Position(), player_->MissingParts(), player_->NewParts(), arrival_);
     }
     return holder;
+}
+
+void ModelItem::itemChange(ItemChange change, const ItemChangeData& data) {
+    QQuickVTKItem::itemChange(change, data);
+    if (change == ItemDevicePixelRatioHasChanged) {
+        Change([ratio = PixelRatio()](ViewHolder& holder) { holder.view.SetPixelRatio(ratio); });
+    }
+}
+
+double ModelItem::PixelRatio() const {
+    return window() ? window()->effectiveDevicePixelRatio() : 1.0;
 }
 
 void ModelItem::Change(std::function<void(ViewHolder&)> change) {
@@ -172,7 +184,7 @@ void ModelItem::findPart(double x, double y) {
     if (!project || !contains(QPointF(x, y))) {
         return;
     }
-    const double scale = window() ? window()->effectiveDevicePixelRatio() : 1.0;
+    const double scale = PixelRatio();
     // VTK counts from the bottom. The answer goes through the player, because VTK's item keeps events of its own from Qt.
     Change([item = QPointer(this), player = QPointer(player_), project, across = x * scale, up = (height() - y) * scale](ViewHolder& holder) {
         const auto spot = holder.view.SpotAt(across, up);

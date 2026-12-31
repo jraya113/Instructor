@@ -132,7 +132,7 @@ void SplitAtSharpEdges(std::vector<Point>& points, std::vector<Point>& normals, 
     }
 }
 
-std::vector<std::pair<std::uint32_t, std::uint32_t>> SharpEdgesOf(const std::vector<Point>& points, const std::vector<Triangle>& triangles) {
+SharpEdges SharpEdgesOf(const std::vector<Point>& points, const std::vector<Triangle>& triangles) {
     struct Side {
         std::pair<std::uint32_t, std::uint32_t> ends;
         std::size_t triangle;
@@ -153,12 +153,14 @@ std::vector<std::pair<std::uint32_t, std::uint32_t>> SharpEdgesOf(const std::vec
         units.push_back(normal);
     }
     std::ranges::sort(sides, {}, &Side::ends);
-    std::vector<std::pair<std::uint32_t, std::uint32_t>> edges;
+    SharpEdges edges;
     for (auto from = sides.begin(); from != sides.end();) {
         const auto to = std::find_if(from, sides.end(), [&from](const Side& side) { return side.ends != from->ends; });
         const auto turns = [&](const Side& side) { return Dot(units[side.triangle], units[from->triangle]) < kCosineOfSharp; };
-        if (to - from == 1 || std::any_of(from + 1, to, turns)) {
-            edges.push_back(from->ends);
+        const bool isAlone = to - from == 1;
+        edges.isClosed = edges.isClosed && !isAlone;
+        if (isAlone || std::any_of(from + 1, to, turns)) {
+            edges.lines.push_back(from->ends);
         }
         from = to;
     }

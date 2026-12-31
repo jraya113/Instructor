@@ -102,6 +102,8 @@ Look at the exit code of the script, not at the last line of its output. The fir
 
 `docs/step_sight.md` describes parts that one step hides or makes see-through. Whoever draws a step asks `core::SightIn`.
 
+`docs/edges.md` describes the dark lines around shaded parts. A change of them goes into `src/viewer/src/part_lines.cpp` and `apps/browser/viewer/part_lines.js` in the same commit.
+
 `scripts/make_icons.py` draws the icons in `packaging/icons`: Instructor, Author, Operator and the picture in the installer. Change the script, not the files, and run it with `--all`. They share colors and sparks with the icons of Spark3D and Spark Vault.
 
 `docs/manual.md` describes the user manual that both apps show. A change of a screen changes `apps/shared/manual/manual.md` in the same commit.
@@ -113,6 +115,8 @@ Look at the exit code of the script, not at the last line of its output. The fir
 ## Status
 
 Phases 1 and 3 are done. Phase 2 is done except for Inventor assemblies, which need a real assembly with its parts to test with. Phase 2b publishes steps, media and the 3D model for browsers and shares them on the network. Open there: the layout for TVs, the light version and tests on real devices. Phase 3b is done: tools beside the instruction, a library of hand tools, and tools on the screw in 3D. Work for several people, parts that bend and checklists are in both apps. See `docs/roadmap.md`.
+
+Trial 9 for Windows is packed from commit `4df74ff`, and waits for the owner's approval to be published. It adds undo and redo, parts that a step hides or makes see-through, and phases, and corrects the faults that an operator test of Trial 6 found. All tests passed on Linux, and on Windows all without windows, except those for voice and sound. The new windows still have to be looked at on a real screen. What comes after that commit is for Trial 10.
 
 Trial 8 for Windows is on GitHub, made from commit `bcebb7b`. It adds the preview in Author and the link from an instruction to its assembly. All tests passed on Linux, and on Windows all without windows, except those for voice and sound. The preview still has to be looked at on a real screen. It still has the faults that a test of Trial 6 on a real screen found.
 

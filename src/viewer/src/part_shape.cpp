@@ -73,43 +73,4 @@ vtkSmartPointer<vtkActor> ActorOf(vtkPolyData* triangles, const core::Color& col
     return actor;
 }
 
-vtkSmartPointer<vtkActor> EdgesOf(vtkPolyData& triangles) {
-    std::vector<std::array<float, 3>> points(static_cast<std::size_t>(triangles.GetNumberOfPoints()));
-    for (std::size_t i = 0; i < points.size(); ++i) {
-        double p[3];
-        triangles.GetPoint(static_cast<vtkIdType>(i), p);
-        points[i] = {static_cast<float>(p[0]), static_cast<float>(p[1]), static_cast<float>(p[2])};
-    }
-    std::vector<std::array<std::uint32_t, 3>> cells;
-    const vtkNew<vtkIdList> corners;
-    auto* polygons = triangles.GetPolys();
-    for (polygons->InitTraversal(); polygons->GetNextCell(corners) != 0;) {
-        if (corners->GetNumberOfIds() == 3) {
-            cells.push_back({static_cast<std::uint32_t>(corners->GetId(0)), static_cast<std::uint32_t>(corners->GetId(1)), static_cast<std::uint32_t>(corners->GetId(2))});
-        }
-    }
-    const vtkNew<vtkCellArray> lines;
-    for (const auto& [from, to] : core::SharpEdgesOf(points, cells)) {
-        lines->InsertNextCell({static_cast<vtkIdType>(from), static_cast<vtkIdType>(to)});
-    }
-    const vtkNew<vtkPolyData> data;
-    data->SetPoints(triangles.GetPoints());
-    data->SetLines(lines);
-    const vtkNew<vtkPolyDataMapper> mapper;
-    mapper->SetInputData(data);
-    auto actor = vtkSmartPointer<vtkActor>::New();
-    actor->SetMapper(mapper);
-    actor->GetProperty()->LightingOff();
-    actor->GetProperty()->SetLineWidth(1.2F);
-    actor->PickableOff();
-    return actor;
-}
-
-core::Color EdgeColorOf(const core::Color& part) {
-    const double brightness = 0.3 * part.r + 0.59 * part.g + 0.11 * part.b;
-    constexpr double kDark = 0.3;
-    const auto mix = [isDark = brightness < kDark](double value) { return isDark ? value + 0.45 * (1.0 - value) : 0.42 * value; };
-    return {mix(part.r), mix(part.g), mix(part.b)};
-}
-
 } // namespace instructor::viewer

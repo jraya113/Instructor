@@ -73,6 +73,7 @@ bool ViewWidget::event(QEvent* event) {
             return true;
         }
         break;
+    case QEvent::DevicePixelRatioChange: view_.SetPixelRatio(devicePixelRatioF()); break;
     default: break;
     }
     return QVTKOpenGLNativeWidget::event(event);
@@ -109,6 +110,7 @@ bool ViewWidget::MovesPoint(const QMouseEvent& event) {
 
 void ViewWidget::resizeEvent(QResizeEvent* event) {
     QVTKOpenGLNativeWidget::resizeEvent(event);
+    view_.SetPixelRatio(devicePixelRatioF());
     if (width() <= 0 || height() <= 0) {
         return;
     }

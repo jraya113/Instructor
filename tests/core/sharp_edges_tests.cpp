@@ -78,16 +78,17 @@ TEST(SharpEdges, SurviveATriangleWithoutAnArea) {
 
 TEST(SharpEdges, AreFoundOnceEach) {
     const auto square = Pipe(4);
-    EXPECT_EQ(SharpEdgesOf(square.points, square.triangles).size(), 12U) << "Four along the pipe, and four at each end";
+    EXPECT_EQ(SharpEdgesOf(square.points, square.triangles).lines.size(), 12U) << "Four along the pipe, and four at each end";
     const auto round = Pipe(48);
-    EXPECT_EQ(SharpEdgesOf(round.points, round.triangles).size(), 96U) << "Only its ends";
+    EXPECT_EQ(SharpEdgesOf(round.points, round.triangles).lines.size(), 96U) << "Only its ends";
+    EXPECT_FALSE(SharpEdgesOf(round.points, round.triangles).isClosed) << "The pipe has no wall";
 }
 
 TEST(SharpEdges, FacesWithPointsOfTheirOwnMeet) {
     auto square = Pipe(4);
     square.Split();
     ASSERT_EQ(square.points.size(), 16U);
-    EXPECT_EQ(SharpEdgesOf(square.points, square.triangles).size(), 12U);
+    EXPECT_EQ(SharpEdgesOf(square.points, square.triangles).lines.size(), 12U);
 }
 
 } // namespace

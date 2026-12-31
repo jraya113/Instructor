@@ -10,7 +10,7 @@ It has three parts:
 | [Instructor Operator](#operator) | The person who builds, on a tablet or a computer at the bench | Follow the steps, answer checklists, report problems |
 | [The browser page](#browser) | Anyone with a phone, tablet, computer or TV | Follow the steps without installing anything |
 
-This manual is for Trial 9. See [what is new](#whats-new) in it. Trials are early test versions, so keep a copy of your files.
+This manual is for Trial 10. See [what is new](#whats-new) in it. Trials are early test versions, so keep a copy of your files.
 
 New here? Go through [your first instruction](#first-instruction). If you build with an instruction that someone else wrote, go to [Follow an instruction in Operator](#operator).
 
@@ -66,6 +66,11 @@ This uses a model of your own. Any assembly with a few parts will do, for exampl
 To look at a finished instruction first, open **Instructor sample** from the Start menu.
 
 ### What is new {#whats-new}
+
+New in Trial 10:
+
+- **Clearer models:** the dark edges of the parts are stronger, and round and bending parts have an outline too, in Author, Operator, browsers and the PDF. So parts of one color stand out from each other. Publish an instruction again to have the edges in its browser page.
+- **Newer models:** in STEP and mesh files, a part that got another name [keeps its steps](#model-file) while its shape and place are the same.
 
 New in Trial 9:
 

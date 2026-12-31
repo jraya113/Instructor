@@ -111,6 +111,9 @@ if(INSTRUCTOR_NODE AND INSTRUCTOR_CHROME)
     add_test(NAME browser_hides_parts_in_one_step
         COMMAND "${INSTRUCTOR_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/browser/sight_check.mjs" "${CMAKE_CURRENT_BINARY_DIR}/Sample")
     set_tests_properties(browser_hides_parts_in_one_step PROPERTIES FIXTURES_REQUIRED Sample ENVIRONMENT "CHROME=${INSTRUCTOR_CHROME}" TIMEOUT 60)
+    add_test(NAME browser_draws_edges
+        COMMAND "${INSTRUCTOR_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/browser/edges_check.mjs" "${CMAKE_CURRENT_BINARY_DIR}/Sample")
+    set_tests_properties(browser_draws_edges PROPERTIES FIXTURES_REQUIRED Sample ENVIRONMENT "CHROME=${INSTRUCTOR_CHROME}" TIMEOUT 60)
 endif()
 
 find_package(FFMPEG REQUIRED)

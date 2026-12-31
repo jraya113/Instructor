@@ -3,12 +3,14 @@
 #include "bent_part.hpp"
 #include "instructor/core/explode.hpp"
 #include "instructor/core/project.hpp"
+#include "part_lines.hpp"
 #include "part_shape.hpp"
 
 #include <vtkActor.h>
 #include <vtkBoundingBox.h>
 #include <vtkCamera.h>
 #include <vtkCellPicker.h>
+#include <vtkCommand.h>
 #include <vtkLight.h>
 #include <vtkMath.h>
 #include <vtkNew.h>
@@ -29,7 +31,7 @@ namespace {
 constexpr core::Color kPlain{0.72, 0.76, 0.81};
 constexpr core::Color kSelected{0.12, 0.44, 0.90};
 constexpr double kSeeThrough = 0.2; // How much is left of a see-through part
-constexpr double kSeeThroughEdges = 0.5;
+constexpr double kLineWidth = 1.5; // Of the lines around the parts, in pixels of an ordinary screen
 constexpr double kArrivalLength = 0.6; // How far away parts start, as a share of the size of the model
 
 /// Puts a part where `placement` has it, and `off` further
@@ -45,7 +47,11 @@ void Place(vtkActor& actor, const flexible::Placement& placement, const core::Ve
 
 } // namespace
 
-ModelView::ModelView() : renderer_(vtkSmartPointer<vtkRenderer>::New()) {
+ModelView::ModelView()
+    : renderer_(vtkSmartPointer<vtkRenderer>::New()),
+      outlines_(std::make_unique<OutlineShader>()),
+      lineWidth_(kLineWidth),
+      beforeDrawing_(renderer_->AddObserver(vtkCommand::StartEvent, this, &ModelView::PrepareOutlines)) {
     vtkMapper::SetResolveCoincidentTopologyToPolygonOffset(); // Edges are drawn in front of the surfaces that they bound.
     renderer_->SetBackground(0.86, 0.89, 0.93);
     renderer_->SetBackground2(0.97, 0.98, 0.99);
@@ -60,7 +66,50 @@ ModelView::ModelView() : renderer_(vtkSmartPointer<vtkRenderer>::New()) {
     }
 }
 
-ModelView::~ModelView() = default;
+ModelView::~ModelView() {
+    renderer_->RemoveObserver(beforeDrawing_); // A window can have the renderer for longer.
+}
+
+void ModelView::SetPixelRatio(double ratio) {
+    lineWidth_ = kLineWidth * std::max(ratio, 1.0);
+    for (const auto& [id, part] : parts_) {
+        part.lines->SetWidth(lineWidth_);
+    }
+    for (const auto& tool : tools_) {
+        for (const auto& actor : tool.actors) {
+            actor->GetProperty()->SetLineWidth(static_cast<float>(lineWidth_)); // This changes nothing for their surfaces.
+        }
+    }
+}
+
+void ModelView::PrepareOutlines() {
+    const int* size = renderer_->GetSize();
+    outlines_->SetSize(size[0], size[1], lineWidth_);
+}
+
+std::shared_ptr<PartLines> ModelView::AddLinesTo(vtkPolyData& triangles) const {
+    auto lines = std::make_shared<PartLines>(triangles, *outlines_);
+    lines->SetWidth(lineWidth_);
+    for (const auto& actor : lines->Actors()) {
+        renderer_->AddActor(actor);
+    }
+    return lines;
+}
+
+void ModelView::RenewLines(Part& part) const {
+    if (part.lines) {
+        Remove(*part.lines);
+    }
+    part.lines = AddLinesTo(*vtkPolyDataMapper::SafeDownCast(part.actor->GetMapper())->GetInput());
+    Paint(part);
+    Show(part, part.actor->GetVisibility() != 0);
+}
+
+void ModelView::Remove(const PartLines& lines) const {
+    for (const auto& actor : lines.Actors()) {
+        renderer_->RemoveActor(actor);
+    }
+}
 
 void ModelView::SetModel(const core::Model& model) {
     renderer_->RemoveAllViewProps();
@@ -81,10 +130,8 @@ void ModelView::SetModel(const core::Model& model) {
         if (const auto move = moves.find(node->id); move != moves.end()) {
             part.move = move->second;
         }
-        part.edges = EdgesOf(*part.triangles);
-        Paint(part);
-        renderer_->AddActor(part.edges);
         renderer_->AddActor(part.actor);
+        RenewLines(part);
         parts_.emplace(node->id, std::move(part));
     }
     const vtkBoundingBox all(renderer_->ComputeVisiblePropBounds());
@@ -104,22 +151,16 @@ void ModelView::SetPart(const core::Node& node) {
         part.actor = ActorOf(triangles, kPlain);
         renderer_->AddActor(part.actor);
     }
-    if (part.edges) {
-        renderer_->RemoveActor(part.edges);
-    }
-    part.edges = EdgesOf(*triangles);
-    renderer_->AddActor(part.edges);
     part.triangles = std::move(triangles);
     part.bent.reset();
-    Show(part, part.actor->GetVisibility() != 0);
     part.color = node.color.value_or(kPlain);
-    Paint(part);
+    RenewLines(part);
 }
 
 void ModelView::RemovePart(const std::string& partId) {
     if (const auto part = parts_.find(partId); part != parts_.end()) {
         renderer_->RemoveActor(part->second.actor);
-        renderer_->RemoveActor(part->second.edges);
+        Remove(*part->second.lines);
         parts_.erase(part);
     }
 }
@@ -176,15 +217,13 @@ void ModelView::SetSeeThrough(const std::set<std::string>& partIds) {
 void ModelView::Paint(const Part& part) {
     const auto& color = part.isSelected ? kSelected : part.color;
     part.actor->GetProperty()->SetColor(color.r, color.g, color.b);
-    const auto edges = EdgeColorOf(color);
-    part.edges->GetProperty()->SetColor(edges.r, edges.g, edges.b);
     part.actor->GetProperty()->SetOpacity(part.isSeeThrough ? kSeeThrough : 1.0);
-    part.edges->GetProperty()->SetOpacity(part.isSeeThrough ? kSeeThroughEdges : 1.0);
+    part.lines->Paint(color, part.isSeeThrough);
 }
 
 void ModelView::Show(const Part& part, bool isShown) {
     part.actor->SetVisibility(isShown ? 1 : 0);
-    part.edges->SetVisibility(isShown && !part.bent ? 1 : 0);
+    part.lines->Show(isShown);
 }
 
 void ModelView::SetExplosion(double amount) {
@@ -213,10 +252,14 @@ void ModelView::SetTools(const std::vector<Tool>& tools) {
         ShownTool shown{{}, tool.part, tool.side};
         for (const auto* piece : PartsOf(tool.model)) {
             if (const auto triangles = PolygonsOf(piece->shape)) {
-                const auto actor = ActorOf(triangles, piece->color.value_or(kPlain));
+                const auto color = piece->color.value_or(kPlain);
+                const auto actor = ActorOf(triangles, color);
                 actor->PickableOff(); // A tap goes to the part behind it.
                 renderer_->AddActor(actor);
                 shown.actors.push_back(actor);
+                const auto lines = AddLinesTo(*triangles);
+                lines->Paint(color, false);
+                shown.actors.insert(shown.actors.end(), lines->Actors().begin(), lines->Actors().end());
             }
         }
         tools_.push_back(std::move(shown));
@@ -228,7 +271,8 @@ void ModelView::PlaceParts() {
     for (auto& [id, part] : parts_) {
         const core::Vec3 off{part.move.x * explosion_ + part.start.x * part.missing, part.move.y * explosion_ + part.start.y * part.missing,
                              part.move.z * explosion_ + part.start.z * part.missing};
-        for (auto* actor : {part.actor.Get(), part.edges.Get()}) {
+        Place(*part.actor, part.carried.value_or(flexible::Placement()), off);
+        for (const auto& actor : part.lines->Actors()) {
             Place(*actor, part.carried.value_or(flexible::Placement()), off);
         }
         if (part.bent && part.bent->IsPlug()) {
@@ -259,7 +303,7 @@ void ModelView::SetFlexible(const std::map<std::string, flexible::Bendable>& par
         }
         part.bent = canBend ? std::make_shared<BentPart>(*part.triangles, found->second) : nullptr;
         vtkPolyDataMapper::SafeDownCast(part.actor->GetMapper())->SetInputData(canBend ? part.bent->Triangles() : part.triangles.Get());
-        Show(part, part.actor->GetVisibility() != 0);
+        RenewLines(part);
     }
     Carry();
     PlaceParts();

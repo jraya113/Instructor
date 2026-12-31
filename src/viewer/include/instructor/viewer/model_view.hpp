@@ -20,6 +20,8 @@
 namespace instructor::viewer {
 
 class BentPart;
+class OutlineShader;
+class PartLines;
 
 /// Draws a model with VTK. It knows no window: both apps put its renderer into theirs, and draw again
 /// after a change.
@@ -31,6 +33,10 @@ public:
     ModelView& operator=(const ModelView&) = delete;
 
     [[nodiscard]] vtkRenderer* Renderer() const { return renderer_; }
+
+    /// How many pixels of the window one pixel of an ordinary screen has. The lines around the parts get wider with it, so
+    /// that they are as clear on the fine screen of a tablet.
+    void SetPixelRatio(double ratio);
 
     /// Shows this model in place of the one before, whole and seen from the front, right and top.
     void SetModel(const core::Model& model);
@@ -121,7 +127,7 @@ public:
 private:
     struct Part {
         vtkSmartPointer<vtkActor> actor;
-        vtkSmartPointer<vtkActor> edges; // Thin lines, always where `actor` is. Not shown while the part can bend
+        std::shared_ptr<PartLines> lines; // Always where `actor` is
         core::Color color;
         core::Vec3 move{};       // When fully apart
         core::Vec3 start{};      // From where it arrives, seen from its place. The length is 1 or 0.
@@ -134,7 +140,7 @@ private:
     };
 
     struct ShownTool {
-        std::vector<vtkSmartPointer<vtkActor>> actors;
+        std::vector<vtkSmartPointer<vtkActor>> actors; // Their surfaces and lines
         std::string part;
         core::Vec3 side{};
     };
@@ -144,10 +150,19 @@ private:
     bool PickAt(vtkAbstractPicker& picker, double x, double y, const std::string& without) const;
     void PlaceParts();
     void Carry(); // The parts that go with a cable, to where that has them now
+    /// Makes the lines of these triangles, and adds them to what is drawn.
+    [[nodiscard]] std::shared_ptr<PartLines> AddLinesTo(vtkPolyData& triangles) const;
+    /// Gives the part new lines, after its triangles have changed.
+    void RenewLines(Part& part) const;
+    void Remove(const PartLines& lines) const;
+    void PrepareOutlines(); // For the size that the view has now
     static void Paint(const Part& part); // In its color or as selected, and see-through or not
     static void Show(const Part& part, bool isShown);
 
     vtkSmartPointer<vtkRenderer> renderer_;
+    std::unique_ptr<OutlineShader> outlines_;
+    double lineWidth_;
+    unsigned long beforeDrawing_; // VTK's number for the call of PrepareOutlines
     std::map<std::string, Part> parts_;
     std::vector<ShownTool> tools_;
     std::vector<vtkSmartPointer<vtkActor>> pale_;

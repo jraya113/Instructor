@@ -84,6 +84,8 @@ graph TD
 
 `src/publish` turns a project into a folder for browsers, `src/share` shares it on the shop network, and `apps/browser` has the page. `apps/browser/phone` is another page, for taking pictures with a phone (see `camera.md`). `cmake/BrowserViewer.cmake` packs the page's script together with three.js. `browser_viewer.md` has the design and its reasons.
 
+`edges.md` describes the dark lines around the parts, which the apps and the browser viewer draw in the same way.
+
 ## Decisions
 
 | Decision | Why |
