@@ -124,7 +124,7 @@ Packed Pack(const TriangleMesh& mesh) {
     for (const auto& triangle : mesh.triangles) {
         std::ranges::for_each(triangle, appendPoint);
     }
-    const auto edges = core::SharpEdgesOf(mesh.positions, mesh.triangles);
+    const auto edges = core::SharpEdgesOf(mesh.positions, mesh.normals, mesh.triangles);
     for (const auto& [from, to] : edges.lines) {
         appendPoint(from);
         appendPoint(to);

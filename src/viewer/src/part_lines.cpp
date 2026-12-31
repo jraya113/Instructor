@@ -82,7 +82,14 @@ core::SharpEdges SharpEdgesIn(vtkPolyData& triangles, const Triangles& cells) {
         triangles.GetPoint(static_cast<vtkIdType>(i), p);
         points[i] = {static_cast<float>(p[0]), static_cast<float>(p[1]), static_cast<float>(p[2])};
     }
-    return core::SharpEdgesOf(points, cells);
+    std::vector<std::array<float, 3>> normals;
+    if (auto* given = triangles.GetPointData()->GetNormals()) {
+        for (vtkIdType i = 0; i < given->GetNumberOfTuples(); ++i) {
+            const double* n = given->GetTuple3(i);
+            normals.push_back({static_cast<float>(n[0]), static_cast<float>(n[1]), static_cast<float>(n[2])});
+        }
+    }
+    return core::SharpEdgesOf(points, normals, cells);
 }
 
 vtkSmartPointer<vtkActor> EdgesOf(vtkPolyData& triangles, const core::SharpEdges& edges) {

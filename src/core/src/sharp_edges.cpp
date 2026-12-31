@@ -132,9 +132,10 @@ void SplitAtSharpEdges(std::vector<Point>& points, std::vector<Point>& normals, 
     }
 }
 
-SharpEdges SharpEdgesOf(const std::vector<Point>& points, const std::vector<Triangle>& triangles) {
+SharpEdges SharpEdgesOf(const std::vector<Point>& points, const std::vector<Point>& normals, const std::vector<Triangle>& triangles) {
     struct Side {
         std::pair<std::uint32_t, std::uint32_t> ends;
+        std::pair<std::uint32_t, std::uint32_t> own; // The points that this triangle has there
         std::size_t triangle;
     };
     const auto joined = Joined(points);
@@ -147,16 +148,26 @@ SharpEdges SharpEdgesOf(const std::vector<Point>& points, const std::vector<Tria
             continue; // Without an area, it bounds nothing.
         }
         for (std::size_t k = 0; k < 3; ++k) {
-            const auto ends = std::minmax({joined[t[k]], joined[t[(k + 1) % 3]]});
-            sides.push_back({ends, units.size()});
+            std::pair own(t[k], t[(k + 1) % 3]);
+            if (joined[own.first] > joined[own.second]) {
+                std::swap(own.first, own.second);
+            }
+            sides.push_back({{joined[own.first], joined[own.second]}, own, units.size()});
         }
         units.push_back(normal);
     }
     std::ranges::sort(sides, {}, &Side::ends);
+    const auto differ = [&normals](std::uint32_t a, std::uint32_t b) {
+        const auto direction = [&normals](std::uint32_t point) { return Direction{normals[point][0], normals[point][1], normals[point][2]}; };
+        return a != b && Dot(direction(a), direction(b)) < kCosineOfHalfSharp;
+    };
     SharpEdges edges;
     for (auto from = sides.begin(); from != sides.end();) {
         const auto to = std::find_if(from, sides.end(), [&from](const Side& side) { return side.ends != from->ends; });
-        const auto turns = [&](const Side& side) { return Dot(units[side.triangle], units[from->triangle]) < kCosineOfSharp; };
+        const auto turns = [&](const Side& side) {
+            return Dot(units[side.triangle], units[from->triangle]) < kCosineOfSharp &&
+                   (normals.empty() || differ(side.own.first, from->own.first) || differ(side.own.second, from->own.second));
+        };
         const bool isAlone = to - from == 1;
         edges.isClosed = edges.isClosed && !isAlone;
         if (isAlone || std::any_of(from + 1, to, turns)) {

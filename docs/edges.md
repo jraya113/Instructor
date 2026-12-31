@@ -4,7 +4,7 @@ All 3D views draw parts shaded, with dark lines on them, as CAD programs do. Wit
 
 | Line | Where | How it is drawn |
 | --- | --- | --- |
-| Edge | Where the surface turns by more than 40 degrees or ends (`core::SharpEdgesOf`) | As a line |
+| Edge | Where the surface turns by more than 40 degrees or ends (`core::SharpEdgesOf`). Not inside a smooth face, where coarse triangles can turn as much | As a line |
 | Outline | Around round faces, such as those of shafts, balls and cables. They have no edge where they turn away from the user | The back of the part is drawn once more in the color of the line, 1.5 pixels larger on the screen. So only a rim of it is seen. The graphics card does this, and the lines follow when the view turns |
 
 `src/viewer/src/part_lines.cpp` draws them in Author, Operator, the PDF and the pictures for AI programs. `apps/browser/viewer/part_lines.js` does the same for browsers. Keep the numbers in both alike.

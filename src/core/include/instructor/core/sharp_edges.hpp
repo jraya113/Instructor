@@ -21,7 +21,9 @@ struct SharpEdges {
 };
 
 /// The sides of triangles where the surface turns sharply or ends, each once. Points in the same place count as one,
-/// because the faces of CAD models have points of their own.
-[[nodiscard]] SharpEdges SharpEdgesOf(const std::vector<std::array<float, 3>>& points, const std::vector<std::array<std::uint32_t, 3>>& triangles);
+/// because the faces of CAD models have points of their own. Where the normals on both sides are alike, the surface is
+/// smooth, even if coarse triangles on a narrow fillet turn sharply. Without normals, only the triangles count.
+[[nodiscard]] SharpEdges SharpEdgesOf(const std::vector<std::array<float, 3>>& points, const std::vector<std::array<float, 3>>& normals,
+                                      const std::vector<std::array<std::uint32_t, 3>>& triangles);
 
 } // namespace instructor::core

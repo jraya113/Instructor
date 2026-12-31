@@ -77,18 +77,26 @@ TEST(SharpEdges, SurviveATriangleWithoutAnArea) {
 }
 
 TEST(SharpEdges, AreFoundOnceEach) {
-    const auto square = Pipe(4);
-    EXPECT_EQ(SharpEdgesOf(square.points, square.triangles).lines.size(), 12U) << "Four along the pipe, and four at each end";
+    auto square = Pipe(4);
+    square.Split();
+    EXPECT_EQ(SharpEdgesOf(square.points, square.normals, square.triangles).lines.size(), 12U) << "Four along the pipe, and four at each end";
     const auto round = Pipe(48);
-    EXPECT_EQ(SharpEdgesOf(round.points, round.triangles).lines.size(), 96U) << "Only its ends";
-    EXPECT_FALSE(SharpEdgesOf(round.points, round.triangles).isClosed) << "The pipe has no wall";
+    EXPECT_EQ(SharpEdgesOf(round.points, round.normals, round.triangles).lines.size(), 96U) << "Only its ends";
+    EXPECT_FALSE(SharpEdgesOf(round.points, round.normals, round.triangles).isClosed) << "The pipe has no wall";
 }
 
 TEST(SharpEdges, FacesWithPointsOfTheirOwnMeet) {
     auto square = Pipe(4);
     square.Split();
     ASSERT_EQ(square.points.size(), 16U);
-    EXPECT_EQ(SharpEdgesOf(square.points, square.triangles).lines.size(), 12U);
+    EXPECT_EQ(SharpEdgesOf(square.points, square.normals, square.triangles).lines.size(), 12U);
+}
+
+/// As the triangles on the narrow fillet of a flange, which are too coarse for it
+TEST(SharpEdges, AreNotInsideASmoothFace) {
+    const auto smooth = Pipe(4); // Its triangles turn by 90 degrees, but both sides have the same normal.
+    EXPECT_EQ(SharpEdgesOf(smooth.points, smooth.normals, smooth.triangles).lines.size(), 8U) << "Only its ends";
+    EXPECT_EQ(SharpEdgesOf(smooth.points, {}, smooth.triangles).lines.size(), 12U) << "Nothing says that it is smooth";
 }
 
 } // namespace
