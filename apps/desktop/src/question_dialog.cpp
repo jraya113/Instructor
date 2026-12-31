@@ -1,6 +1,7 @@
 #include "question_dialog.hpp"
 
 #include "instructor/checklists/number.hpp"
+#include "instructor/checklists/run.hpp"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -36,6 +37,14 @@ QString NameOf(AnswerKind kind) {
     case AnswerKind::Tools: return QuestionDialog::tr("Each tool of the instruction");
     }
     return {};
+}
+
+QString DescriptionOf(const core::Question& question) {
+    const auto limits = QString::fromStdString(checklists::LimitsOf(question));
+    const auto gage = QString::fromStdString(question.gage);
+    QStringList parts{limits.isEmpty() ? NameOf(question.kind) : limits, gage};
+    parts.removeAll(QString());
+    return parts.join(QStringLiteral(", "));
 }
 
 QuestionDialog::QuestionDialog(const core::Question& question, QWidget* parent) : QDialog(parent), question_(question) {

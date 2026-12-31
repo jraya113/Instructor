@@ -4,6 +4,7 @@ qt_add_library(instructor_desktop_ui STATIC
     src/checklist_dialog.hpp
     src/checklist_editor.cpp
     src/checklist_editor.hpp
+    src/checklists_menu.cpp
     src/clip_dialog.cpp
     src/clip_dialog.hpp
     src/drawing_dialog.cpp

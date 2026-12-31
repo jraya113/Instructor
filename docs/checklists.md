@@ -1,6 +1,6 @@
 # Checklists
 
-Status: `src/checklists` is built, with the types in `src/core/checklist.hpp`. Project files keep checklists and measurements. Operator shows them at their moments, asks for measurements in the steps, and keeps the records. The windows of Author for checklists, gages and records are built, but its menu does not open them yet.
+Status: `src/checklists` is built, with the types in `src/core/checklist.hpp`. Project files keep checklists and measurements. Operator shows them at their moments, asks for measurements in the steps, and keeps the records. Author edits them, the measurements of a check and the gage list, and shows the records. Open: spoken answers, the browser viewer and PDF.
 
 Today a step can have checks that the operator ticks before going on. The ticks are gone when the project is closed. This design adds checklists for the shift, measurements and gages for quality, and records that stay.
 

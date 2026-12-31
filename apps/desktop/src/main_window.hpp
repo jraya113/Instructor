@@ -57,6 +57,8 @@ public:
     void Publish(bool asOneFile);
     /// Opens the window that shares the instruction on the network.
     void Share();
+    /// Those before and after each unit
+    void SetChecklists(std::vector<core::Checklist> checklists);
     /// Gives what went wrong, or nothing.
     [[nodiscard]] QString ExportPdfTo(const QString& path);
     [[nodiscard]] core::Result<publish::Published> PublishTo(const QString& path, bool asOneFile);
@@ -93,6 +95,8 @@ private:
     void SelectionChanged();
     void UpdateShownParts();
     void ShowWarnings();
+    void EditChecklists(); // Of the instruction
+    void EditShop();       // Checklists of a shift, gages and records
     // These are false when the command is not for them.
     bool ObeyInSteps(const voice::Command& command);
     bool ObeyInView(voice::Action action);
@@ -115,6 +119,7 @@ private:
     QAction* publishFolder_ = nullptr;
     QAction* publishFile_ = nullptr;
     QAction* share_ = nullptr;
+    QAction* checklists_ = nullptr;
     QAction* hide_ = nullptr;
     QAction* play_ = nullptr;
     QAction* followSteps_ = nullptr; // Shows the model as it is in the current step

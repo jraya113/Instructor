@@ -1,6 +1,5 @@
 #include "checklist_editor.hpp"
 
-#include "instructor/checklists/run.hpp"
 #include "instructor/checklists/standard.hpp"
 #include "question_dialog.hpp"
 
@@ -35,14 +34,6 @@ QString MomentName(When when) {
     case When::Step: break; // Only in records
     }
     return {};
-}
-
-QString AnswerOf(const core::Question& question) {
-    const auto limits = QString::fromStdString(checklists::LimitsOf(question));
-    const auto gage = QString::fromStdString(question.gage);
-    QStringList parts{limits.isEmpty() ? NameOf(question.kind) : limits, gage};
-    parts.removeAll(QString());
-    return parts.join(QStringLiteral(", "));
 }
 
 } // namespace
@@ -245,7 +236,7 @@ void ChecklistEditor::ShowQuestions(int current) {
     questions_->clear();
     if (const auto* checklist = Current()) {
         for (const auto& question : checklist->questions) {
-            new QTreeWidgetItem(questions_, {QString::fromStdString(question.heading), QString::fromStdString(question.text), AnswerOf(question),
+            new QTreeWidgetItem(questions_, {QString::fromStdString(question.heading), QString::fromStdString(question.text), DescriptionOf(question),
                                              question.stop ? tr("Stops the work") : tr("Asks for a note")});
         }
     }

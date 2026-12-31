@@ -47,6 +47,8 @@ public:
     /// A tool that the built-in library has gets the picture from there.
     void AddTool(core::Tool tool);
     void AddNote(const core::Note& note);
+    /// What the selected note asks for. It becomes a check then. Without a question, it is only a tick.
+    void SetQuestion(std::optional<core::Question> question);
     /// Changes the work stations of the whole project.
     void SetStations(std::vector<core::Station> stations);
     /// Lets the step that is shown wait for another one, or not any more.
@@ -91,6 +93,7 @@ private:
     void ReadFasteners();
     void FillFasteners(); // From the parts of the step
     void ReadNotes();
+    void ChooseQuestion(); // For the selected check
     void AddFastenerRow(const core::Fastener& fastener);
     void AddToolRow(const core::Tool& tool);
     void AddNoteRow(const core::Note& note);

@@ -17,6 +17,9 @@ namespace instructor::desktop {
 /// "OK or not OK", "Number" and so on, as the author reads it
 [[nodiscard]] QString NameOf(core::AnswerKind kind);
 
+/// The limits of a measurement or the kind of answer, and the gage
+[[nodiscard]] QString DescriptionOf(const core::Question& question);
+
 /// Edits one question of a checklist, or what a check in a step asks for.
 class QuestionDialog final : public QDialog {
     Q_OBJECT
