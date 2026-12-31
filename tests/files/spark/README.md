@@ -10,7 +10,7 @@ They are unchanged, and everything in them was made up for these tests. Spark3D 
 
 ## The folder `examples`
 
-They come from the branch `claude/instructor-examples` of Spark3D, commit `f9807a2f`. A program made them there with Spark3D's own code, and the pictures, sound, video and drawing in them were made for this too. The `.expected.json` files are from there as well. They say what a program should show: the volume of each body in mm³, and the corners of the box around it in mm.
+They come from the branch `claude/instructor-examples` of Spark3D, commit `007a5208`. A program made them there with Spark3D's own code, and the pictures, sound, video and drawing in them were made for this too. The `.expected.json` files are from there as well. They say what a program should show: the volume of each body in mm³, the corners of the box around it in mm, and the axes of its holes and screws.
 
 | File | What is in it |
 | --- | --- |

@@ -4,8 +4,10 @@
 #include "spark_files.hpp"
 
 #include <array>
+#include <cmath>
 #include <fstream>
 #include <map>
+#include <numbers>
 
 namespace {
 
@@ -82,6 +84,28 @@ json Expected(const std::string& name) {
     return json::parse(file);
 }
 
+/// How much of a cylinder along Z the body fills
+double FilledIn(const instructor::core::Shape& body, const json& face, double diameter) {
+    const double from = face.at("zMin").get<double>();
+    const auto cylinder = KernelAdapter::MakeCylinder(diameter / 2.0, face.at("zMax").get<double>() - from, {{face.at("x"), face.at("y"), from}, {0.0, 0.0, 1.0}});
+    EXPECT_TRUE(cylinder) << cylinder.error;
+    const auto common = KernelAdapter::Boolean(body, cylinder.value, spark3d::kernel::BooleanOp::Common);
+    return common ? VolumeOf(common.value) : 0.0; // Nothing in common gives no shape.
+}
+
+/// A hole is empty inside and has material around it. A screw is the other way round. Volume and box alone would not
+/// show a hole in the wrong place.
+void ExpectRoundFace(const instructor::core::Shape& body, const json& face) {
+    SCOPED_TRACE(face.dump());
+    const double diameter = face.at("diameter").get<double>();
+    const double wider = 1.1 * diameter;
+    const double height = face.at("zMax").get<double>() - face.at("zMin").get<double>();
+    const auto volume = [height](double across) { return std::numbers::pi / 4.0 * across * across * height; };
+    const double inside = FilledIn(body, face, diameter);
+    const double around = FilledIn(body, face, wider) - inside;
+    EXPECT_NEAR(std::abs(inside / volume(diameter) - around / (volume(wider) - volume(diameter))), 1.0, 0.02);
+}
+
 /// Compares every body with what Spark3D says about it. The order in the tree may be another one.
 void ExpectBodies(const instructor::core::Model& model, const json& bodies) {
     EXPECT_TRUE(model.warnings.empty()) << model.warnings.front();
@@ -104,6 +128,9 @@ void ExpectBodies(const instructor::core::Model& model, const json& bodies) {
         EXPECT_NEAR(box.max.x, max[0], 2e-3);
         EXPECT_NEAR(box.max.y, max[1], 2e-3);
         EXPECT_NEAR(box.max.z, max[2], 2e-3);
+        for (const auto& face : body.value("roundFaces", json::array())) {
+            ExpectRoundFace(node->shape, face);
+        }
     }
 }
 
