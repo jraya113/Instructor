@@ -1,6 +1,6 @@
 #include "csv.hpp"
 
-#include "number.hpp"
+#include "instructor/checklists/number.hpp"
 
 #include <algorithm>
 #include <utility>

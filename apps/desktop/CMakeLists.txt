@@ -1,9 +1,15 @@
 # The window is a library, so that the tests can use it.
 qt_add_library(instructor_desktop_ui STATIC
+    src/checklist_dialog.cpp
+    src/checklist_dialog.hpp
+    src/checklist_editor.cpp
+    src/checklist_editor.hpp
     src/clip_dialog.cpp
     src/clip_dialog.hpp
     src/drawing_dialog.cpp
     src/drawing_dialog.hpp
+    src/gage_table.cpp
+    src/gage_table.hpp
     src/main_window.cpp
     src/main_window.hpp
     src/media_file.cpp
@@ -15,6 +21,10 @@ qt_add_library(instructor_desktop_ui STATIC
     src/pdf_export.cpp
     src/pdf_export.hpp
     src/publishing.cpp
+    src/question_dialog.cpp
+    src/question_dialog.hpp
+    src/records_page.cpp
+    src/records_page.hpp
     src/share_dialog.cpp
     src/share_dialog.hpp
     src/station_dialog.cpp
@@ -42,6 +52,7 @@ target_include_directories(instructor_desktop_ui SYSTEM PRIVATE "${INSTRUCTOR_QR
 target_link_libraries(instructor_desktop_ui
     PUBLIC
         instructor_compile_options
+        instructor::checklists
         instructor::core
         instructor::publish
         instructor::share

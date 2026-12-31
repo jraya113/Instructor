@@ -27,6 +27,10 @@ struct Shop {
 /// that wants none has one without questions.
 [[nodiscard]] std::vector<core::Checklist> ChecklistsFor(const Shop& shop, core::When when, std::string_view station);
 
+/// Writes what is different between the two: `before` as ReadShop gave it, and `after` as someone changed it. Writes
+/// nothing when someone else has changed the same things meanwhile. Without any gage, the shop keeps no list.
+[[nodiscard]] core::Result<bool> SaveChanges(const Shop& before, const Shop& after, const std::filesystem::path& shop);
+
 [[nodiscard]] core::Result<bool> SaveChecklist(const core::Checklist& checklist, const std::filesystem::path& shop);
 [[nodiscard]] core::Result<bool> SaveGages(const GageList& gages, const std::filesystem::path& shop);
 
