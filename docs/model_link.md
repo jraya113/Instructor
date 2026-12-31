@@ -20,7 +20,7 @@ An instruction holds a copy of its model, so it opens without any other file. Th
 - `path` names a file, never a document inside of one. A file of Spark3D can hold several documents. When the user chose another one than the main one, `model.sourceDocument` beside `source` has its name in the file, such as `parts/Pump`. A vault needs not read it, and keeps it like all unknown values. When the document is a presentation of a model in another file, the link names the file of the model.
 - Without `source`, there is no link. That is so in all projects from before it, and in models that a CAD program handed over in a temporary file. `model.file` is only a name to show, and is no link.
 - There is no path when none can be written: the two files are on different drives, or the path would lead into the home folder of a user from outside of it, and so give away the user's name.
-- `source` is not among the `needs`. An older version of Instructor opens the project, and drops the link when it saves.
+- `source` is not among the `needs`. An older version of Instructor opens the project, and drops the link when it saves. With `sourceDocument`, `needs` has `source-document`, and programs up to Trial 8 refuse the project.
 
 ## What a vault does with it
 

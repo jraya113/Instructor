@@ -39,13 +39,14 @@ constexpr const char* kConnectors = "connectors";
 constexpr const char* kStretching = "stretching";
 constexpr const char* kNotShown = "not-shown"; // An older program would show the model as if it were whole.
 constexpr const char* kFixtures = "fixtures";  // An older program would lose which parts are no part of the product.
-constexpr std::array kKnownNeeds{kStations, kChecklists, kFlexible, kDrawnCables, kPlugs, kConnectors, kStretching, kNotShown, kFixtures};
+constexpr const char* kOtherDocument = "source-document"; // Trial 8 would compare with the main model of the file.
+constexpr std::array kKnownNeeds{kStations, kChecklists, kFlexible, kDrawnCables, kPlugs, kConnectors, kStretching, kNotShown, kFixtures, kOtherDocument};
 // Not among the needs: a program that does not know it shows the same steps in the standard look.
 constexpr const char* kLook = "look";
 // Not among the needs either: without the link, the instruction itself is still whole.
 constexpr const char* kSource = "source";
 constexpr const char* kChosenNames = "chosenNames"; // The same, because the nodes have these names already
-constexpr const char* kSourceDocument = "sourceDocument"; // The same
+constexpr const char* kSourceDocument = "sourceDocument"; // Needs kOtherDocument
 
 // These names are in saved files. Add new ones, but never change one.
 constexpr std::array kNoteKinds{std::pair{NoteKind::Info, "info"}, std::pair{NoteKind::Caution, "caution"},
@@ -366,7 +367,12 @@ Result<bool> SaveProject(const Project& project, const std::filesystem::path& pa
         for (const auto& step : project.steps) {
             steps.push_back(ToJson(step));
         }
-        const auto needs = NeedsOf(project);
+        const json source = SourceToJson(project.model.source, path);
+        const bool isOtherDocument = !source.empty() && !project.model.source->document.empty();
+        auto needs = NeedsOf(project);
+        if (isOtherDocument) {
+            needs.emplace_back(kOtherDocument);
+        }
         json j{{"format", kFormat},
                {"version", needs.empty() ? 1 : kProjectVersion},
                {"title", project.title},
@@ -386,11 +392,11 @@ Result<bool> SaveProject(const Project& project, const std::filesystem::path& pa
         if (!project.model.chosenNames.empty()) {
             j["model"][kChosenNames] = project.model.chosenNames;
         }
-        if (const json source = SourceToJson(project.model.source, path); !source.empty()) {
+        if (!source.empty()) {
             j["model"][kSource] = source;
-            if (!project.model.source->document.empty()) {
-                j["model"][kSourceDocument] = project.model.source->document;
-            }
+        }
+        if (isOtherDocument) {
+            j["model"][kSourceDocument] = project.model.source->document;
         }
         if (!project.stations.empty()) {
             j["stations"] = ToJson(project.stations);

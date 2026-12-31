@@ -55,6 +55,25 @@ TEST(ModelLink, FindsTheFileFromTheFolderOfTheInstruction) {
     }
 }
 
+TEST(ModelLink, AnOlderProgramRefusesALinkToAnotherModelInTheFile) {
+    const TestFolder folder;
+    auto project = MadeFrom(folder / "Pump.SPARK");
+    ASSERT_TRUE(SaveProject(project, folder / "main.winst"));
+    EXPECT_FALSE(ProjectIn(folder / "main.winst").contains("needs"));
+
+    project.model.source->document = "parts/Whole";
+    ASSERT_TRUE(SaveProject(project, folder / "other.winst"));
+    const auto text = ProjectIn(folder / "other.winst");
+    EXPECT_EQ(text["needs"], json{"source-document"}) << "Trial 8 would offer to take over the main model.";
+    EXPECT_EQ(text["model"]["sourceDocument"], "parts/Whole");
+    const auto loaded = LoadProject(folder / "other.winst");
+    ASSERT_TRUE(loaded) << loaded.error;
+    EXPECT_EQ(loaded.value.model.source->document, "parts/Whole");
+
+    project.model.source->file.clear(); // Such as on another drive: then there is no link that can be misread.
+    ASSERT_TRUE(SaveProject(project, folder / "none.winst"));
+    EXPECT_FALSE(ProjectIn(folder / "none.winst").contains("needs"));
+}
 TEST(ModelLink, IsSavedAndFollowsTheInstructionToAnotherFolder) {
     const TestFolder folder;
     fs::create_directories(folder / "Work");
