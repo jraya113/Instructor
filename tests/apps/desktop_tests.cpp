@@ -124,6 +124,34 @@ TEST(Desktop, KeepsTheMeasurementOfACheckWhoseTextChanges) {
     EXPECT_EQ(notes[1].question, height);
 }
 
+TEST(Desktop, ChangesWhatAChecklistAndACheckAskFor) {
+    auto project = TwoParts();
+    project.AddStep(0).notes = {{instructor::core::NoteKind::Info, "Height"}};
+    MainWindow window;
+    window.ShowProject(project, {});
+    window.SetChecklists({});
+    EXPECT_FALSE(window.isWindowModified()) << "Nothing is different";
+    auto& notes = Find<QTableWidget>(window, "notes");
+    notes.selectRow(0);
+    instructor::core::Question height;
+    height.kind = instructor::core::AnswerKind::Measure;
+    height.min = 4.9;
+    window.findChild<instructor::desktop::StepEditor*>()->SetQuestion(height);
+    EXPECT_TRUE(window.isWindowModified());
+    const auto& note = window.Project().steps[0].notes.at(0);
+    EXPECT_EQ(note.kind, instructor::core::NoteKind::Check);
+    ASSERT_TRUE(note.question);
+    EXPECT_FALSE(note.question->id.empty()) << "Records refer to it";
+    EXPECT_TRUE(notes.item(0, 2)->text().contains(QStringLiteral("4.9")));
+    window.findChild<instructor::desktop::StepEditor*>()->SetQuestion(std::nullopt);
+    EXPECT_FALSE(window.Project().steps[0].notes.at(0).question);
+
+    instructor::core::Checklist last;
+    last.id = "last";
+    window.SetChecklists({last});
+    EXPECT_EQ(window.Project().checklists.size(), 1U);
+}
+
 TEST(Desktop, ObeysSpokenCommands) {
     using instructor::voice::ParseSpeech;
     MainWindow window;

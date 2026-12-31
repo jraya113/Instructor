@@ -157,11 +157,13 @@ StepEditor::StepEditor(QWidget* parent) : QWidget(parent) {
     tools_->setIconSize(kToolPicture);
     tabs_->addTab(MakePage(tools_, {library, addTool, toolPicture, removeTool}), {});
 
-    notes_ = MakeTable({tr("Kind"), tr("Text")}, 1, QStringLiteral("notes"));
+    notes_ = MakeTable({tr("Kind"), tr("Text"), tr("Asks for")}, 1, QStringLiteral("notes"));
     auto* addNote = new QPushButton(tr("Add note"), details_);
     addNote->setObjectName(QStringLiteral("addNote"));
     auto* removeNote = new QPushButton(tr("Remove"), details_);
-    tabs_->addTab(MakePage(notes_, {addNote, removeNote}), {});
+    auto* question = new QPushButton(tr("Asks for..."), details_);
+    question->setToolTip(tr("Lets the selected check ask for a measurement or an answer"));
+    tabs_->addTab(MakePage(notes_, {addNote, question, removeNote}), {});
 
     media_ = new MediaList(details_);
     tabs_->addTab(media_, {});
@@ -227,6 +229,7 @@ StepEditor::StepEditor(QWidget* parent) : QWidget(parent) {
         ReadNotes();
         notes_->editItem(notes_->item(notes_->rowCount() - 1, 1));
     });
+    connect(question, &QPushButton::clicked, this, &StepEditor::ChooseQuestion);
     connect(removeNote, &QPushButton::clicked, this, [this] {
         RemoveSelectedRows(notes_);
         ReadNotes();

@@ -3,6 +3,7 @@
 #include "csv.hpp"
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <optional>
 
@@ -53,6 +54,9 @@ core::Result<GageList> GagesFromCsv(std::string_view csv) {
 
     GageList list;
     list.state = ListState::Read;
+    list.hasOtherColumns = std::ranges::any_of(rows.front(), [](const auto& cell) {
+        return !cell.empty() && std::ranges::none_of(std::array{"id", "name", "due", "status"}, [&cell](const char* known) { return IsSame(cell, known); });
+    });
     for (std::size_t i = 1; i < rows.size(); ++i) {
         const auto cell = [&row = rows[i]](std::optional<std::size_t> at) { return at && *at < row.size() ? row[*at] : std::string(); };
         const auto wrong = [&](const std::string& what) {

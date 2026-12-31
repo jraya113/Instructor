@@ -33,6 +33,7 @@ struct GageList {
     std::vector<Gage> gages;
     Day changed{}; // When the list was last saved. A device whose clock is before that cannot judge dates
     int warnDays = 7;
+    bool hasOtherColumns = false; // The file says more than this about the gages, and writing the list would lose it
 
     /// Capital and small letters are the same. Null when the list does not have it.
     [[nodiscard]] const Gage* Find(std::string_view id) const;

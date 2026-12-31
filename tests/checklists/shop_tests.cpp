@@ -84,4 +84,42 @@ TEST_F(ShopFolder, TakesOnlySafeNames) {
     EXPECT_FALSE(SaveChecklist(checklist, shop_));
 }
 
+TEST_F(ShopFolder, GetsOnlyWhatHasChanged) {
+    const auto empty = ReadShop(shop_, device_);
+    auto first = empty;
+    first.checklists = {Ours()};
+    first.gages.gages = {{"CAL-14", "Caliper", 2099y / 4 / 30, true}};
+    const auto saved = SaveChanges(empty, first, shop_);
+    ASSERT_TRUE(saved) << saved.error;
+    const auto before = ReadShop(shop_, device_);
+    EXPECT_EQ(before.checklists, first.checklists);
+    EXPECT_EQ(before.gages.gages, first.gages.gages);
+
+    auto mine = before, theirs = before;
+    mine.checklists[0].title = "Mine";
+    theirs.checklists[0].title = "Theirs";
+    ASSERT_TRUE(SaveChanges(before, theirs, shop_));
+    EXPECT_FALSE(SaveChanges(before, mine, shop_)) << "It would undo the work of someone else";
+    EXPECT_EQ(ReadShop(shop_, device_).checklists.at(0).title, "Theirs");
+    auto gages = before;
+    gages.gages.gages.clear();
+    EXPECT_TRUE(SaveChanges(before, gages, shop_)) << "Nobody else has changed the gages";
+    EXPECT_EQ(ReadShop(shop_, device_).gages.state, ListState::None);
+    EXPECT_TRUE(SaveChanges(ReadShop(shop_, device_), empty, shop_));
+    EXPECT_TRUE(ReadShop(shop_, device_).checklists.empty());
+
+    fs::rename(shop_, folder_ / "away");
+    EXPECT_FALSE(SaveChanges(empty, first, shop_)) << "The folder must not appear in a wrong place";
+}
+
+TEST_F(ShopFolder, KeepsTheOtherColumnsOfAGageList) {
+    std::ofstream(shop_ / "gages.csv") << "ID,Name,Due,Location\nCAL-14,Caliper,2099-04-30,Room 2\n";
+    const auto before = ReadShop(shop_, device_);
+    ASSERT_EQ(before.gages.gages.size(), 1U);
+    auto after = before;
+    after.gages.gages[0].name = "Other";
+    EXPECT_FALSE(SaveChanges(before, after, shop_));
+    EXPECT_EQ(ReadShop(shop_, device_).gages.gages, before.gages.gages);
+}
+
 } // namespace

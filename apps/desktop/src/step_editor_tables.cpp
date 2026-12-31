@@ -4,6 +4,7 @@
 
 #include "instructor/core/fasteners.hpp"
 #include "media_file.hpp"
+#include "question_dialog.hpp"
 #include "tool_dialog.hpp"
 
 #include <QComboBox>
@@ -181,8 +182,11 @@ void StepEditor::AddNoteRow(const core::Note& note) {
     kind->setCurrentIndex(kind->findData(static_cast<int>(note.kind)));
     notes_->setCellWidget(row, 0, kind);
     auto* text = new QTableWidgetItem(QString::fromStdString(note.text));
-    text->setData(kQuestionRole, QVariant::fromValue(note.question)); // The table does not show it, but must not lose it.
+    text->setData(kQuestionRole, QVariant::fromValue(note.question));
     notes_->setItem(row, 1, text);
+    auto* question = new QTableWidgetItem(note.question ? DescriptionOf(*note.question) : QString());
+    question->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable); // It has a window of its own.
+    notes_->setItem(row, 2, question);
     connect(kind, &QComboBox::currentIndexChanged, this, &StepEditor::ReadNotes);
 }
 
@@ -198,6 +202,35 @@ void StepEditor::ReadNotes() {
                                CellText(notes_, row, 1).toStdString(),
                                notes_->item(row, 1)->data(kQuestionRole).value<std::optional<core::Question>>()});
     }
+    emit edited();
+}
+
+void StepEditor::ChooseQuestion() {
+    const auto* step = Current();
+    const int row = notes_->currentRow();
+    if (!step || row < 0) {
+        QMessageBox::information(this, tr("Checks"), tr("Choose a check first."));
+        return;
+    }
+    if (QuestionDialog dialog(step->notes[static_cast<std::size_t>(row)].question, CellText(notes_, row, 1), this); dialog.exec() == QDialog::Accepted) {
+        SetQuestion(dialog.Question());
+    }
+}
+
+void StepEditor::SetQuestion(std::optional<core::Question> question) {
+    auto* step = Current();
+    const int row = notes_->currentRow();
+    if (!step || row < 0) {
+        return;
+    }
+    if (question && question->id.empty()) {
+        question->id = core::RandomId();
+    }
+    auto& note = step->notes[static_cast<std::size_t>(row)];
+    note.kind = question ? core::NoteKind::Check : note.kind;
+    note.question = std::move(question);
+    ShowCurrent();
+    notes_->selectRow(row);
     emit edited();
 }
 
