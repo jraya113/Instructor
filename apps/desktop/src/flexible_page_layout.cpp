@@ -87,6 +87,10 @@ void FlexiblePage::MakeShapeRows() {
     shapes_->setObjectName(QStringLiteral("shapes"));
     shapes_->setToolTip(tr("Double-click a name to change it."));
     rows->addWidget(shapes_, 1);
+    ending_ = new QLabel(tr("The part keeps the last shape after this step. To end in its place, add \"As in the model\" as the last shape."), details_);
+    ending_->setObjectName(QStringLiteral("shapeEnding"));
+    ending_->setWordWrap(true);
+    rows->addWidget(ending_);
 
     const auto button = [this](const QString& text, const char* name, auto pressed) {
         auto* made = new QPushButton(text, details_);
@@ -146,6 +150,7 @@ void FlexiblePage::MakeShapeRows() {
     connect(height_, &QDoubleSpinBox::valueChanged, this, [this](double percent) {
         if (auto* shape = Selected()) {
             shape->squeeze = percent / 100.0;
+            ShowProblem();
             emit edited();
             emit shownChanged();
         }

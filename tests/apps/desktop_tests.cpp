@@ -29,6 +29,7 @@
 #include <QTableWidget>
 #include <QTest>
 #include <QToolButton>
+#include <QStatusBar>
 #include <QTreeWidget>
 #include <QVTKOpenGLNativeWidget.h>
 
@@ -357,6 +358,7 @@ TEST(Desktop, TheAuthorDrawsACableAndBendsIt) {
     emit view.placeClicked({90, 10, 5}, {0, 0, 1});
     ASSERT_EQ(window.Project().model.roots.size(), 3U);
     EXPECT_TRUE(window.isWindowModified());
+    EXPECT_EQ(window.statusBar()->currentMessage(), QStringLiteral("3 parts"));
     ASSERT_EQ(tree.topLevelItemCount(), 3);
     EXPECT_TRUE(tree.topLevelItem(2)->isSelected());
     EXPECT_NEAR(scene->ComputeVisiblePropBounds()[1], 90.0, 0.01);

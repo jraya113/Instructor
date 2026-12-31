@@ -223,6 +223,8 @@ void FlexiblePage::ShowSelected() {
 }
 
 void FlexiblePage::ShowProblem() {
+    const auto* shapes = Shapes();
+    ending_->setVisible(shapes && !shapes->empty() && !(shapes->back().installed && shapes->back().squeeze == 1.0));
     QStringList problems;
     if (const auto problem = ProblemOfShape(); !problem.isEmpty()) {
         problems << problem;

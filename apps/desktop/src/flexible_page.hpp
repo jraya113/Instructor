@@ -97,6 +97,7 @@ private:
     QLabel* plugHelp_ = nullptr;
     QWidget* details_ = nullptr; // Only for a part that can bend
     QListWidget* shapes_ = nullptr;
+    QLabel* ending_ = nullptr; // Says when the part does not end in its place
     QToolButton* add_ = nullptr;
     QPushButton* remove_ = nullptr;
     QPushButton* up_ = nullptr;

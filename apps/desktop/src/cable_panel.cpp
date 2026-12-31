@@ -10,6 +10,7 @@
 
 #include <QDockWidget>
 #include <QSlider>
+#include <QStatusBar>
 
 #include <map>
 #include <string>
@@ -83,8 +84,14 @@ void MainWindow::ShowCableList() {
     for (const auto& node : project_.model.roots) {
         tree_->SetPart(node);
     }
-    explosion_->setEnabled(PartsOf(project_.model).size() > 1);
+    ShowPartCount();
     steps_->ShowAgain(); // It lists the parts by their names.
+}
+
+void MainWindow::ShowPartCount() {
+    const auto parts = PartsOf(project_.model).size();
+    explosion_->setEnabled(parts > 1);
+    statusBar()->showMessage(parts == 1 ? tr("1 part") : tr("%1 parts").arg(parts));
 }
 
 void MainWindow::ShowChosenCable() {

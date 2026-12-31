@@ -226,4 +226,18 @@ TEST(FlexiblePageTest, APlugNeedsNoShapes) {
     EXPECT_TRUE(page.LetBend(FlexibleKind::Plug).contains("no neck"));
 }
 
+TEST(FlexiblePageTest, SaysWhenThePartDoesNotEndInItsPlace) {
+    auto project = FlexibleProject();
+    FlexiblePage page(MeshOfPart);
+    page.SetProject(&project);
+    page.ShowPart("Cable", 0);
+    ASSERT_EQ(page.LetBend(FlexibleKind::Cable), QString());
+    const auto& ending = Find<QLabel>(page, "shapeEnding");
+    EXPECT_TRUE(ending.isHidden());
+    Add(page, "Coiled");
+    EXPECT_FALSE(ending.isHidden());
+    Add(page, "As in the model");
+    EXPECT_TRUE(ending.isHidden());
+}
+
 } // namespace

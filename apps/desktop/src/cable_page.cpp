@@ -129,6 +129,7 @@ void CablePage::MakePointButtons() {
     qobject_cast<QVBoxLayout*>(details_->layout())->addLayout(buttons);
 
     connect(draw_, &QPushButton::toggled, this, [this](bool isDrawing) {
+        draw_->setText(isDrawing ? tr("Stop drawing") : tr("Draw by clicking")); // Some styles hardly show a pressed button.
         if (!isDrawing && cable_.empty()) {
             now_.route.clear(); // One point alone is no cable.
             chosen_.reset();
@@ -290,7 +291,7 @@ void CablePage::ShowState() {
     QStringList lines;
     if (IsDrawing()) {
         lines << (points == 0 ? tr("Click on the model where the cable begins.")
-                              : tr("Click where the cable goes next. Click \"Draw by clicking\" again when it is complete."));
+                              : tr("Click where the cable goes next. Click \"Stop drawing\" when it is complete."));
     } else if (points >= 2) {
         lines << tr("Drag the points in the 3D view. With Shift, the whole cable moves.");
     }

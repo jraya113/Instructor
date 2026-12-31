@@ -116,6 +116,7 @@ private:
     void ShowChosenShape();    // The one that the author edits, with its points
     // These are in cable_panel.cpp.
     void MakeCablePanel(QDockWidget* beside);
+    void ShowPartCount();
     void ShowCableList();   // In the tree and the steps, after cables were added, removed or renamed
     void ShowChosenCable(); // The one that the author draws, with its points
 

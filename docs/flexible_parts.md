@@ -95,7 +95,7 @@ Author says when a bend is tighter than the smallest radius, and when a ring get
 Many CAD models leave out cables. The author draws them in the panel **Cables**, which is a tab beside **Flexible parts**:
 
 1. Press **New cable**. Then each click on the model adds a point. The cable lies on the surface there. A click beside the model gives a point that is as far away as the one before.
-2. Press **Draw by clicking** again when the cable is complete. Drag its points, with Shift all of them, or add and remove some. Choose its thickness, color and name.
+2. Press **Stop drawing** when the cable is complete. Drag its points, with Shift all of them, or add and remove some. Choose its thickness, color and name.
 3. Select the cable and add it to a step, like any other part. The panel **Flexible parts** gives it shapes there.
 
 With its second point, the cable becomes an ordinary part at the top of the model, with an ID of its own and a shape made of triangles. So Operator, the browser viewer and the PDF need to know nothing about it. Its route is the shape "as in the model". When the route changes, the shapes in the steps keep their points, and the cable has its new length in all of them. `drawn_cable.hpp` in `src/flexible` makes the cable. It does not use the `SweepTube` of the copied Spark3D code: a sweep of exact surfaces can fail in a tight bend, and bends are often too tight for a moment while a point is dragged. Triangles always give a shape, and Author says when a bend is too tight.
