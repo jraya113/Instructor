@@ -8,6 +8,7 @@
 #include <chrono>
 #include <exception>
 #include <iterator>
+#include <set>
 #include <system_error>
 #include <utility>
 
@@ -108,6 +109,32 @@ core::Result<bool> Save(const fs::path& file, const std::string& bytes) {
     return failure.empty() ? Out::Success(true) : Out::Failure(NameOf(file) + " cannot be saved in the shop folder. " + failure);
 }
 
+const core::Checklist* FindIn(const Shop& shop, const std::string& id) {
+    const auto found = std::ranges::find(shop.checklists, id, &core::Checklist::id);
+    return found == shop.checklists.end() ? nullptr : &*found;
+}
+
+bool AreSame(const core::Checklist* a, const core::Checklist* b) { return a && b ? *a == *b : a == b; }
+
+/// The IDs of the checklists that are new, changed or gone.
+std::set<std::string> Changed(const Shop& before, const Shop& after) {
+    std::set<std::string> changed;
+    for (const auto* shop : {&before, &after}) {
+        for (const auto& checklist : shop->checklists) {
+            if (!AreSame(FindIn(before, checklist.id), FindIn(after, checklist.id))) {
+                changed.insert(checklist.id);
+            }
+        }
+    }
+    return changed;
+}
+
+core::Result<bool> Remove(const fs::path& file) {
+    std::error_code problem;
+    fs::remove(file, problem);
+    return problem ? core::Result<bool>::Failure(NameOf(file) + " cannot be removed from the shop folder. " + problem.message()) : core::Result<bool>::Success(true);
+}
+
 } // namespace
 
 Shop ReadShop(const fs::path& shop, const fs::path& device) {
@@ -157,6 +184,34 @@ core::Result<bool> SaveChecklist(const core::Checklist& checklist, const fs::pat
 }
 
 core::Result<bool> SaveGages(const GageList& gages, const fs::path& shop) { return Save(shop / kGages, ToCsv(gages)); }
+
+core::Result<bool> SaveChanges(const Shop& before, const Shop& after, const fs::path& shop) {
+    using Out = core::Result<bool>;
+    std::error_code problem;
+    if (before.isCopy || !fs::is_directory(shop, problem)) {
+        return Out::Failure("The shop folder cannot be reached, so nothing can be saved.");
+    }
+    const auto now = Read(shop);
+    const auto changed = Changed(before, after);
+    const bool hasNewGages = before.gages.gages != after.gages.gages;
+    const bool isTaken = std::ranges::any_of(changed, [&](const auto& id) { return !AreSame(FindIn(before, id), FindIn(now, id)); });
+    if (isTaken || (hasNewGages && (now.gages.state != before.gages.state || now.gages.gages != before.gages.gages))) {
+        return Out::Failure("Someone else has changed the same list meanwhile, so nothing was saved. Open this window again to see it.");
+    }
+    if (hasNewGages && now.gages.hasOtherColumns) {
+        return Out::Failure("The gage list has more columns than Instructor knows, and they would be lost. Change gages.csv in a spreadsheet instead.");
+    }
+    for (const auto& id : changed) {
+        const auto* checklist = FindIn(after, id);
+        if (const auto done = checklist ? SaveChecklist(*checklist, shop) : Remove(shop / kChecklists / (id + ".json")); !done) {
+            return done;
+        }
+    }
+    if (hasNewGages) {
+        return after.gages.gages.empty() ? Remove(shop / kGages) : SaveGages(after.gages, shop);
+    }
+    return Out::Success(true);
+}
 
 fs::path RecordsIn(const fs::path& folder) { return folder / "records"; }
 

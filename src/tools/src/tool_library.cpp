@@ -107,6 +107,7 @@ Design SlottedScrewdrivers() {
         double length;
     };
     Design design{"slotted_screwdriver", "Slotted screwdriver", {}};
+    // Tips from ISO 2380-1, lengths from ISO 2380-2
     for (const Blade size : {Blade{"0.6 x 3.5 mm", 0.6, 3.5, 100}, {"0.8 x 4 mm", 0.8, 4, 100}, {"1 x 5.5 mm", 1.0, 5.5, 125}, {"1.2 x 6.5 mm", 1.2, 6.5, 150},
                              {"1.2 x 8 mm", 1.2, 8, 175}}) {
         design.sizes.push_back({size.name, [size] { return SlottedScrewdriver(size.thickness, size.width, size.length); }});
@@ -122,7 +123,8 @@ Design CrossScrewdrivers() {
         double length;
     };
     Design design{"cross_screwdriver", "Cross-head screwdriver", {}};
-    for (const Blade size : {Blade{"PH1", 1.3, 5, 80}, {"PH2", 2.3, 6, 100}, {"PH3", 3.8, 8, 150}}) {
+    // Points and shafts from ISO 8764-1
+    for (const Blade size : {Blade{"PH1", 1.3, 4.5, 80}, {"PH2", 2.3, 6, 100}, {"PH3", 3.8, 8, 150}}) {
         design.sizes.push_back({size.name, [size] { return CrossScrewdriver(size.point, size.shaft, size.length); }});
     }
     return design;

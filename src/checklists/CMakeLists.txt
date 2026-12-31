@@ -1,6 +1,7 @@
 add_library(instructor_checklists STATIC
     include/instructor/checklists/calendar.hpp
     include/instructor/checklists/gages.hpp
+    include/instructor/checklists/number.hpp
     include/instructor/checklists/records.hpp
     include/instructor/checklists/run.hpp
     include/instructor/checklists/shop.hpp
@@ -9,7 +10,6 @@ add_library(instructor_checklists STATIC
     src/csv.cpp
     src/csv.hpp
     src/gages.cpp
-    src/number.hpp
     src/records.cpp
     src/run.cpp
     src/files.cpp

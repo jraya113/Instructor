@@ -189,6 +189,10 @@ void MainWindow::MakeActions() {
     play_ = make(tr("&Play step"), QKeySequence(Qt::Key_F5), [this] { PlayStep(); });
     play_->setObjectName(QStringLiteral("playStep"));
     play_->setEnabled(false);
+    checklists_ = make(tr("Checklists of this &instruction..."), {}, [this] { EditChecklists(); });
+    checklists_->setObjectName(QStringLiteral("checklists"));
+    checklists_->setEnabled(false);
+    auto* shop = make(tr("&Shifts, gages and records..."), {}, [this] { EditShop(); });
     auto* quit = make(tr("&Quit"), QKeySequence::Quit, [this] { close(); });
 
     auto* file = menuBar()->addMenu(tr("&File"));
@@ -200,6 +204,8 @@ void MainWindow::MakeActions() {
     file->addSeparator();
     file->addAction(quit);
     menuBar()->addMenu(tr("&View"))->addActions({hide_, showAll, fit, followSteps_, play_});
+
+    menuBar()->addMenu(tr("&Checklists"))->addActions({checklists_, shop});
 
     auto* tools = addToolBar(tr("Tools"));
     tools->setObjectName(QStringLiteral("toolBar"));
@@ -270,6 +276,7 @@ void MainWindow::ShowProject(core::Project project, const QString& file) {
     const auto parts = PartsOf(project_.model).size();
     explosion_->setEnabled(parts > 1);
     saveAs_->setEnabled(true);
+    checklists_->setEnabled(true);
     picture_->setEnabled(true);
     SelectionChanged();
     UpdateShownParts();

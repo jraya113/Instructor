@@ -83,7 +83,7 @@ Parts SlottedScrewdriver(double thickness, double width, double blade) {
 }
 
 Parts CrossScrewdriver(double point, double shaft, double blade) {
-    constexpr double kSlope = 1.9; // Height for each millimeter of radius: 28 degrees to the axis
+    constexpr double kSlope = 2.006; // Height for each millimeter of radius: 26.5 degrees to the axis
     const double cone = (shaft - point) / 2.0 * kSlope;
     auto rod = Turned({{0.0, 0.0}, {0.0, point / 2.0}, {cone, shaft / 2.0}, {blade, shaft / 2.0}, {blade, 0.0}}, {0, 0, 0}, kZ, kX);
     // Four grooves between the wings

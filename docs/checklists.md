@@ -1,6 +1,6 @@
 # Checklists
 
-Status: `src/checklists` is built, with the types in `src/core/checklist.hpp`. Project files keep checklists and measurements. Operator shows them at their moments, asks for measurements in the steps, and keeps the records. Author cannot edit them yet.
+Status: `src/checklists` is built, with the types in `src/core/checklist.hpp`. Project files keep checklists and measurements. Operator shows them at their moments, asks for measurements in the steps, and keeps the records. Author edits them, the measurements of a check and the gage list, and shows the records. Open: spoken answers, the browser viewer and PDF.
 
 Today a step can have checks that the operator ticks before going on. The ticks are gone when the project is closed. This design adds checklists for the shift, measurements and gages for quality, and records that stay.
 
@@ -40,6 +40,7 @@ Not planned at first: photos as an answer, and questions that depend on other an
 The shop keeps one list of its gages and torque wrenches: ID, name, date of the next calibration, and status (`in use` or `out of use`). It is a CSV file, so that it can be edited in Excel or exported from calibration software.
 
 - A gage may be used up to and including the day that it is due. The app warns from 7 days before. The shop can change the number.
+- Author edits the list. A list with more columns than the four is only shown there, because saving it would lose the others. When two people change the same checklist or the gage list at the same time, the second one is told and nothing is overwritten.
 - An overdue gage, one that is out of use, and one that is not in the list are not OK. The operator can use another gage and types its ID, or a lead releases it.
 - A measurement in a step or an inspection looks at the same list.
 - A shop without any gage list can still use gages: the answer of the operator counts, and the app asks to look at the calibration label. A list that was there and cannot be read is not OK.
@@ -53,7 +54,7 @@ Finishing a checklist writes a record, which the app never changes afterwards: t
 - The serial number of a unit is the answer to the first question of the kind `text` in a checklist before or after the unit. Nobody types it twice.
 - A number with one comma and exactly three digits after it, such as `1,234`, is not accepted, because it can mean two values. The operator types it again.
 - Names are typed, without a password. A record shows who said they did the check, but does not prove it. Customers with rules for electronic signatures need more than this.
-- Records can be shown in Author by date, station, unit and gage, and exported as CSV and PDF.
+- Author finds records by date, station, unit, gage and name, and exports them as CSV. PDF comes later.
 - Names of people are in the records, so they stay in the shop folder and are never part of a project or of published instructions.
 
 ## Where it is stored
@@ -96,7 +97,7 @@ When several people work at different places of a station, each of them sees the
 
 - **Operator:** large OK and Not OK buttons (64 points), one line for each question, and a count of what is open. "Finish" marks open lines, as Next does today. A note for the next shift is part of the end of shift, and the next start of shift shows it.
 - **Voice:** "check done" answers the next open question with OK. Later: "not OK", and a number for a measurement, which the screen repeats and the operator confirms.
-- **Author:** a page for the checklists of the instruction, and a window for those of the shop and the gage list.
+- **Author:** a window for the checklists of the instruction (`ChecklistDialog`), and one for those of the shop, the gage list and the records (`ShopDialog`). The search in the records finds, for example, all units that a gage has measured.
 - **Browser viewer:** shows the checklists and takes answers, but cannot keep records at first, because sharing is read only. The page has to say so. A checklist that must leave a record needs Operator.
 - **PDF export:** prints the checklists with empty boxes, for use on paper.
 
@@ -107,7 +108,7 @@ When several people work at different places of a station, each of them sees the
 | `src/checklists` (new, no Qt) | Questions, judging answers, the gage list, records, the standard checklists, and the shop folder |
 | `src/core` | `Project::checklists`, the `question` of a note, and `version` 2 |
 | `apps/tablet` | `ChecklistRunner` beside `Player`, and `ChecklistView.qml` |
-| `apps/desktop` | Checklist editor, gage list, and records |
+| `apps/desktop` | `ChecklistEditor`, `QuestionDialog`, `GageTable` and `RecordsPage`, in the two windows of `checklist_dialog.hpp` |
 
 `src/core` has the types of a checklist, because projects contain them. `src/checklists` uses `src/core`, not the other way round.
 
