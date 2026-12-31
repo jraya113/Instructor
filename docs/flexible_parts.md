@@ -96,7 +96,18 @@ Many CAD models leave out cables. The author draws them in the panel **Cables**,
 2. Press **Draw by clicking** again when the cable is complete. Drag its points, with Shift all of them, or add and remove some. Choose its thickness, color and name.
 3. Select the cable and add it to a step, like any other part. The panel **Flexible parts** gives it shapes there.
 
-With its second point, the cable becomes an ordinary part at the top of the model, with an ID of its own and a shape made of triangles. So Operator, the browser viewer and the PDF need to know nothing about it. Its route is the shape "as in the model". When the route changes, the shapes in the steps keep their points, and the cable has its new length in all of them. `drawn_cable.hpp` in `src/flexible` makes the cable. It does not use the `SweepTube` of the copied Spark3D code: that fails when a bend is too tight, which happens all the time while a point is dragged. Author says instead that the bend is too tight.
+With its second point, the cable becomes an ordinary part at the top of the model, with an ID of its own and a shape made of triangles. So Operator, the browser viewer and the PDF need to know nothing about it. Its route is the shape "as in the model". When the route changes, the shapes in the steps keep their points, and the cable has its new length in all of them. `drawn_cable.hpp` in `src/flexible` makes the cable. It does not use the `SweepTube` of the copied Spark3D code: a sweep of exact surfaces can fail in a tight bend, and bends are often too tight for a moment while a point is dragged. Triangles always give a shape, and Author says when a bend is too tight.
+
+## Plugs
+
+This is the design. Nothing of it is written yet.
+
+A plug of rubber or silicone has a **neck**: the narrow place that sits in the hole when the plug is installed. So the model already says how wide the hole is, how deep, and where. The author does not have to choose the hole.
+
+- `kind` is `plug`, and `line` is its axis. `neck` is `{"from": a, "to": b, "diameter": d}`: the two places along the line, from 0 to 1, and how wide the plug is there. It is saved, so that every program moves the plug in the same way. The project has `plugs` in `needs`.
+- The plug arrives along its axis. While it moves, each part of it that is at the place of the hole is as narrow as the neck. Before and behind the hole it gets wide again within a short way. When the plug is in its place, it has exactly the shape of the model.
+- Author finds the neck, and says when a part has none. A plug without a neck, such as a cone, needs a diameter from the author.
+- A plug has no shapes in the steps, because its arrival decides its shape.
 
 ## What it cannot do at first
 
