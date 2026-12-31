@@ -195,6 +195,17 @@ TEST(SparkModel, ShowsTheRestWhenAPartIsMissing) {
     EXPECT_EQ(model.value.notShown, (std::vector<std::string>{"Gone:1", "M8 screw:1", "Far:1", "Self:1"}));
 }
 
+TEST(SparkModel, SaysWhenAnAssemblyMakesShapesItself) {
+    const TestFolder folder;
+    Save(folder / "Frame.SPARK", package::Kind::Assembly,
+         {DocumentEntry(DocumentWith({Imported("Housing", "body_1", Box(9, 9, 9)), Feature("LinearPattern", "Pattern1", "body_2")}))});
+    const auto model = ReadSparkModel(folder / "Frame.SPARK");
+    ASSERT_TRUE(model) << model.error;
+    EXPECT_EQ(model.value.roots.size(), 1U);
+    EXPECT_EQ(model.value.warnings.size(), 1U);
+    EXPECT_EQ(model.value.notShown, std::vector<std::string>{"Frame (1 feature)"});
+}
+
 TEST(SparkModel, UsesTheCopyOfALinkedPart) {
     const TestFolder folder;
     Save(folder / "Shaft.SPARK", package::Kind::Part, PartWithFinishedBody());

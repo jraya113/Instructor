@@ -59,6 +59,19 @@ TEST_P(StepEnding, KeepsTreeNamesColorsAndPlaces) {
 INSTANTIATE_TEST_SUITE_P(OpenModel, StepEnding, ::testing::Values(".step", ".stp", ".STEP"),
                          [](const auto& info) { return "Ending" + std::to_string(info.index); });
 
+TEST(OpenModel, NamesThePartsWithoutAShape) {
+    const TestFolder folder;
+    auto document = SmallAssembly();
+    document.roots[0].children.push_back(Part("Seal", {}));
+    ASSERT_TRUE(io::IoPipeline::ExportStep(document, folder / "bracket.step"));
+    const auto opened = OpenModel(folder / "bracket.step");
+    ASSERT_TRUE(opened) << opened.error;
+    EXPECT_EQ(PartsOf(opened.value).size(), 2U);
+    EXPECT_EQ(opened.value.notShown, std::vector<std::string>{"Seal"});
+    ASSERT_EQ(opened.value.warnings.size(), 1U);
+    EXPECT_NE(opened.value.warnings[0].find("Seal"), std::string::npos) << opened.value.warnings[0];
+}
+
 class IgesEnding : public ::testing::TestWithParam<const char*> {};
 
 TEST_P(IgesEnding, OpensAsParts) {

@@ -71,13 +71,13 @@ std::optional<core::Color> ColorOf(const aiScene& scene, const aiMesh& mesh) {
     return core::Color{part(color.r), part(color.g), part(color.b)};
 }
 
-/// Empty when there is nothing to show in it.
-core::Node NodeFrom(const aiScene& scene, const aiNode& from, const aiMatrix4x4& above, std::vector<std::string>& warnings) {
+/// Empty when there is nothing to show in it. `model` gets the warnings.
+core::Node NodeFrom(const aiScene& scene, const aiNode& from, const aiMatrix4x4& above, core::Model& model) {
     const aiMatrix4x4 place = above * from.mTransformation;
     core::Node node;
     node.name = from.mName.length > 0 ? from.mName.C_Str() : "Part";
     for (unsigned i = 0; i < from.mNumChildren; ++i) {
-        core::Node child = NodeFrom(scene, *from.mChildren[i], place, warnings);
+        core::Node child = NodeFrom(scene, *from.mChildren[i], place, model);
         if (!child.shape.IsNull() || child.IsAssembly()) {
             node.children.push_back(std::move(child));
         }
@@ -91,7 +91,8 @@ core::Node NodeFrom(const aiScene& scene, const aiNode& from, const aiMatrix4x4&
     }
     auto shape = spark3d::kernel::MakeMeshShape(spark3d::kernel::JoinCorners(triangles));
     if (!shape) {
-        warnings.push_back(node.name + " cannot be shown. " + shape.error);
+        model.warnings.push_back(node.name + " cannot be shown. " + shape.error);
+        model.notShown.push_back(node.name);
         return node;
     }
     core::Node part;
@@ -127,7 +128,7 @@ core::Result<core::Model> ReadFbxFile(const std::filesystem::path& path) {
     model.file = path;
     aiMatrix4x4 inCentimeters;
     aiMatrix4x4::Scaling(aiVector3D(UnitOf(*scene)), inCentimeters);
-    core::Node root = NodeFrom(*scene, *scene->mRootNode, inCentimeters, model.warnings);
+    core::Node root = NodeFrom(*scene, *scene->mRootNode, inCentimeters, model);
     if (root.IsAssembly()) {
         model.roots = std::move(root.children); // The file always has a root, which nobody made.
     } else if (!root.shape.IsNull()) {

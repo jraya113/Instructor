@@ -16,14 +16,14 @@ namespace instructor::cad {
 
 struct ConvertedFile {
     std::filesystem::path step;
-    std::vector<std::string> warnings; // Sentences for the user, such as about missing parts
+    std::vector<std::string> missingParts; // The names of parts whose files were not found
 };
 
 /// Turns a file of Alibre or Inventor into a STEP file in `folder`, with the program cadmpeg beside the app.
 /// The parts of an Alibre assembly are found in its folder.
 [[nodiscard]] core::Result<ConvertedFile> ConvertToStep(const std::filesystem::path& path, const std::filesystem::path& folder);
 
-/// What cadmpeg's report says about parts that were not found, as a sentence for the user. Empty when it has all parts.
-[[nodiscard]] std::string MissingParts(const std::string& report);
+/// Tells the user what to do about parts whose files were not found.
+[[nodiscard]] std::string MissingPartsText(const std::vector<std::string>& names);
 
 } // namespace instructor::cad

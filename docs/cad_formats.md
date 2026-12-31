@@ -11,7 +11,7 @@ The exact shapes, the assembly structure, part names, positions and colors. It d
 [cadmpeg](https://github.com/cadmpeg/cadmpeg) is an open-source program (Apache-2.0) that reads files of other CAD programs and writes STEP. Spark3D comes with version 0.7.15 and uses it for SolidWorks and Inventor parts. Instructor uses the same version. It starts it as a separate program, turns the file into STEP, and uses its own STEP import (`src/cad/src/native_file.cpp`).
 
 - `cmake/Cadmpeg.cmake` downloads it, checks it, and puts it beside the apps. It has 369 MB, or about 120 MB when packed.
-- It reports success even when the files of parts are missing. So Instructor reads its report, and names the missing parts.
+- It reports success even when the files of parts are missing. So Instructor reads its report, and names the missing parts in Author and to everyone who builds from the instruction (`model.notShown`).
 - Parts that are suppressed in Alibre are left out.
 
 It is young. Its makers rate each format from L0 to L9. From L3 on, it reads connected exact shapes.

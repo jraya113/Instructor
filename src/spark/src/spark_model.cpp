@@ -297,6 +297,7 @@ private:
             Warn(name + " has " + std::to_string(notShown) + (notShown == 1 ? " feature" : " features") +
                  " without a finished shape in the file. A part shows them after you save it again in Spark3D. "
                  "For patterns and cuts in an assembly, export the assembly as STEP.");
+            notShown_.push_back(name + " (" + std::to_string(notShown) + (notShown == 1 ? " feature)" : " features)"));
         }
         return nodes;
     }
@@ -329,6 +330,7 @@ private:
             nodes.push_back(MakeNode(feature.at("outputBody").get<std::string>(), name, shape.value, looks));
         } else {
             Warn("The shape of " + name + " is damaged, so it is not shown.");
+            notShown_.push_back(name);
         }
     }
 

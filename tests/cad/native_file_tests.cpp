@@ -96,6 +96,7 @@ TEST(NativeFile, NamesTheMissingParts) {
     EXPECT_EQ(NamesOf(half.value), std::vector<std::string>{"asm_box"});
     ASSERT_EQ(half.value.warnings.size(), 1U);
     EXPECT_NE(half.value.warnings[0].find("not found: asm_cylinder."), std::string::npos) << half.value.warnings[0];
+    EXPECT_EQ(half.value.notShown, std::vector<std::string>{"asm_cylinder"}) << "Operators have to know it too";
 }
 
 TEST(NativeFile, OpensFilesWithOtherLettersInTheName) {

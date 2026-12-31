@@ -50,6 +50,26 @@ std::string PartOf(const std::string& message) {
     return message.starts_with(kBefore) && end != std::string::npos ? message.substr(kBefore.size(), end - kBefore.size()) : std::string();
 }
 
+/// The parts that were not found, from cadmpeg's report
+std::vector<std::string> MissingParts(const std::string& report) {
+    const auto json = nlohmann::json::parse(report, nullptr, false);
+    const auto losses = json.is_discarded() ? nlohmann::json() : json.value("/decode_report/losses"_json_pointer, nlohmann::json());
+    std::vector<std::string> names;
+    for (const auto& loss : losses) {
+        if (loss.value("/code/value/kind"_json_pointer, "") != "assembly_components_external") {
+            continue;
+        }
+        std::string name = PartOf(loss.value("message", ""));
+        if (name.empty()) {
+            name = "a part without a name";
+        }
+        if (std::find(names.begin(), names.end(), name) == names.end()) {
+            names.push_back(std::move(name));
+        }
+    }
+    return names;
+}
+
 } // namespace
 
 const std::vector<std::string>& NativeEndings() {
@@ -62,29 +82,12 @@ bool IsNativeFile(const std::filesystem::path& path) {
     return ending == kInventorAssembly || std::find(NativeEndings().begin(), NativeEndings().end(), ending) != NativeEndings().end();
 }
 
-std::string MissingParts(const std::string& report) {
-    const auto json = nlohmann::json::parse(report, nullptr, false);
-    const auto losses = json.is_discarded() ? nlohmann::json() : json.value("/decode_report/losses"_json_pointer, nlohmann::json());
-    std::vector<std::string> names;
-    bool missing = false;
-    for (const auto& loss : losses) {
-        if (loss.value("/code/value/kind"_json_pointer, "") != "assembly_components_external") {
-            continue;
-        }
-        missing = true;
-        std::string name = PartOf(loss.value("message", ""));
-        if (!name.empty() && std::find(names.begin(), names.end(), name) == names.end()) {
-            names.push_back(std::move(name));
-        }
-    }
-    if (!missing) {
-        return {};
-    }
+std::string MissingPartsText(const std::vector<std::string>& names) {
     std::string list;
     for (const auto& name : names) {
         list += (list.empty() ? "" : ", ") + name;
     }
-    return "The files of these parts were not found: " + (list.empty() ? "unknown" : list) + ". Put them into the folder of the assembly.";
+    return "The files of these parts were not found: " + list + ". Put them into the folder of the assembly.";
 }
 
 core::Result<ConvertedFile> ConvertToStep(const std::filesystem::path& path, const std::filesystem::path& folder) {
@@ -120,9 +123,7 @@ core::Result<ConvertedFile> ConvertToStep(const std::filesystem::path& path, con
     }
     // It also succeeds when parts are missing, so only the report tells.
     std::ifstream report(folder / kReport, std::ios::binary);
-    if (auto missing = MissingParts({std::istreambuf_iterator<char>(report), {}}); !missing.empty()) {
-        converted.warnings.push_back(std::move(missing));
-    }
+    converted.missingParts = MissingParts({std::istreambuf_iterator<char>(report), {}});
     return Out::Success(std::move(converted));
 }
 

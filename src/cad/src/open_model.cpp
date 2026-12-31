@@ -32,17 +32,26 @@ bool HasGeometry(const core::Shape& shape) {
     return box && box.value.SizeX() + box.value.SizeY() + box.value.SizeZ() > 0.0;
 }
 
-core::Node NodeFrom(io::AssemblyNode&& from) {
+void AddOnce(std::vector<std::string>& names, const std::string& name) {
+    if (std::find(names.begin(), names.end(), name) == names.end()) {
+        names.push_back(name);
+    }
+}
+
+/// `notShown` gets the names of the parts without a shape.
+core::Node NodeFrom(io::AssemblyNode&& from, std::vector<std::string>& notShown) {
     core::Node node;
     node.name = std::move(from.name);
     if (HasGeometry(from.shape)) {
         node.shape = std::move(from.shape);
+    } else if (from.children.empty()) {
+        AddOnce(notShown, node.name.empty() ? "a part without a name" : node.name);
     }
     if (from.hasColor) {
         node.color = core::Color{from.color.r, from.color.g, from.color.b};
     }
     for (auto& child : from.children) {
-        core::Node inner = NodeFrom(std::move(child));
+        core::Node inner = NodeFrom(std::move(child), notShown);
         if (!inner.shape.IsNull() || inner.IsAssembly()) { // An empty assembly has nothing to show.
             node.children.push_back(std::move(inner));
         }
@@ -62,7 +71,7 @@ core::Result<core::Model> ReadExchangeFile(const std::filesystem::path& path, co
     model.name = Utf8(path.stem());
     model.file = path;
     for (auto& root : read.value.roots) {
-        core::Node node = NodeFrom(std::move(root));
+        core::Node node = NodeFrom(std::move(root), model.notShown);
         if (!node.shape.IsNull() || node.IsAssembly()) {
             model.roots.push_back(std::move(node));
         }
@@ -89,6 +98,21 @@ void RemoveNumbers(std::vector<core::Node>& nodes) {
     }
 }
 
+/// Parts whose files were not found, and those that are in the STEP file without a shape
+void AddMissingParts(core::Model& model, const ConvertedFile& converted) {
+    std::vector<std::string> all = converted.missingParts;
+    for (const auto& name : model.notShown) {
+        AddOnce(all, WithoutNumber(name));
+    }
+    model.notShown = std::move(all);
+    if (!converted.missingParts.empty()) {
+        model.warnings.push_back(MissingPartsText(converted.missingParts));
+    }
+    if (model.notShown.size() > converted.missingParts.size()) {
+        model.warnings.push_back(core::NotShownText(model));
+    }
+}
+
 core::Result<core::Model> ReadNativeFile(const std::filesystem::path& path) {
     using Out = core::Result<core::Model>;
     const spark3d::process::TemporaryFolder folder("instructor-import-");
@@ -99,17 +123,17 @@ core::Result<core::Model> ReadNativeFile(const std::filesystem::path& path) {
     if (!converted) {
         return Out::Failure(std::move(converted.error));
     }
-    auto& warnings = converted.value.warnings;
+    const auto& missing = converted.value.missingParts;
     auto read = ReadExchangeFile(converted.value.step, *io::FormatOf(converted.value.step));
     if (!read) {
         // Without its parts, an assembly is empty. The reason helps more than the result.
         return Out::Failure("The file " + Utf8(path.filename()) + " has nothing to show. " +
-                            (warnings.empty() ? "Save it as STEP in the program that made it, and open the STEP file." : warnings.front()));
+                            (missing.empty() ? "Save it as STEP in the program that made it, and open the STEP file." : MissingPartsText(missing)));
     }
     core::Model& model = read.value;
     model.name = Utf8(path.stem());
     model.file = path;
-    model.warnings.insert(model.warnings.end(), warnings.begin(), warnings.end());
+    AddMissingParts(model, converted.value);
     RemoveNumbers(model.roots);
     if (model.roots.size() == 1) { // cadmpeg does not know the name of a single part.
         model.roots[0].name = model.name;
@@ -137,6 +161,7 @@ core::Result<core::Model> ReadMeshes(const std::filesystem::path& path, const io
             model.roots.push_back(std::move(node));
         } else {
             model.warnings.push_back(node.name + " cannot be shown. " + shape.error);
+            model.notShown.push_back(node.name);
         }
     }
     if (model.roots.empty()) {
@@ -185,7 +210,14 @@ core::Result<core::Model> OpenModel(const std::filesystem::path& path) try {
     if (!format) {
         return Out::Failure("Instructor cannot open this kind of file yet: " + Utf8(path.filename()));
     }
-    return format->isMesh ? ReadMeshes(path, *format) : ReadExchangeFile(path, *format);
+    if (format->isMesh) {
+        return ReadMeshes(path, *format);
+    }
+    auto read = ReadExchangeFile(path, *format);
+    if (read && !read.value.notShown.empty()) {
+        read.value.warnings.push_back(core::NotShownText(read.value));
+    }
+    return read;
 } catch (const std::exception& problem) {
     return core::Result<core::Model>::Failure("The file " + Utf8(path.filename()) + " cannot be read. " + problem.what());
 }
