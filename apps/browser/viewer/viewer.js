@@ -443,6 +443,18 @@ import { ModelView } from "./model_view.js";
         get("next").disabled = true;
     }
 
+    /// The colors, the font and the text size that the author chose. Without them, the style has the standard look.
+    function applyLook({ font, textPercent, colors }) {
+        const style = document.documentElement.style;
+        for (const [name, color] of Object.entries(colors)) {
+            style.setProperty("--" + name, color);
+        }
+        style.setProperty("--text", textPercent / 100);
+        if (font) {
+            style.setProperty("--font", '"' + CSS.escape(font) + '"');
+        }
+    }
+
     function start() {
         get("large").addEventListener("click", () => {
             get("large").setAttribute("aria-pressed", document.documentElement.classList.toggle("large"));
@@ -456,6 +468,9 @@ import { ModelView } from "./model_view.js";
         if (instruction.version > kVersion) {
             sayInstead("This instruction needs a newer viewer. Publish it again.");
             return;
+        }
+        if (instruction.look) {
+            applyLook(instruction.look);
         }
         document.title = instruction.title;
         get("product").textContent = instruction.title;

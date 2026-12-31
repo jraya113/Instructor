@@ -10,7 +10,7 @@ function(instructor_add_tests name)
 endfunction()
 
 instructor_add_tests(instructor_core_tests
-    SOURCES core/fasteners_tests.cpp core/model_tests.cpp core/needed_tests.cpp core/project_tests.cpp core/version_tests.cpp
+    SOURCES core/fasteners_tests.cpp core/look_tests.cpp core/model_tests.cpp core/needed_tests.cpp core/project_tests.cpp core/sharp_edges_tests.cpp core/version_tests.cpp
     LIBRARIES instructor::core spark3d::package
 )
 instructor_add_tests(instructor_checklists_tests
@@ -131,7 +131,7 @@ if(WIN32)
     set_tests_properties(recognizer_hears_commands PROPERTIES TIMEOUT 120)
 endif()
 # This one has a main of its own, for the QApplication.
-add_executable(instructor_desktop_tests apps/cable_page_tests.cpp apps/checklist_dialog_tests.cpp apps/desktop_tests.cpp apps/flexible_page_tests.cpp)
+add_executable(instructor_desktop_tests apps/cable_page_tests.cpp apps/checklist_dialog_tests.cpp apps/desktop_tests.cpp apps/flexible_page_tests.cpp apps/look_dialog_tests.cpp)
 target_include_directories(instructor_desktop_tests PRIVATE support)
 target_link_libraries(instructor_desktop_tests PRIVATE instructor_desktop_ui instructor::media Qt6::Test GTest::gtest)
 gtest_discover_tests(instructor_desktop_tests

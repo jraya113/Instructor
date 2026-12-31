@@ -1,4 +1,5 @@
-// Divides the work of a published sample between two stations, and uses it like the operators there.
+// Divides the work of a published sample between two stations, and uses it like the operators there. The author has also
+// chosen a look.
 //   node tests/browser/stations_check.mjs <index.html in a published folder>
 import { appendFileSync, cpSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -12,6 +13,7 @@ Object.assign(instruction.steps[0], { station: "a" });
 Object.assign(instruction.steps[1], { station: "a", place: "l" });
 Object.assign(instruction.steps[2], { station: "a", place: "r", after: [instruction.steps[1].id, "gone"] });
 Object.assign(instruction.steps[3], { station: "b" });
+instruction.look = { font: "Some \\"font\\"", textPercent: 150, colors: { page: "#102030", accent: "#ffd400", "accent-ink": "#000000" } };
 `;
 
 /// Runs in the page. Gives what is wrong.
@@ -24,6 +26,12 @@ function useIt() {
     const tick = () => document.querySelectorAll('[aria-checked="false"]').forEach((each) => each.click());
     const titles = () => [...get("steps").children].map((each) => each.textContent.replace(/^\S+\s+/, ""));
 
+    const style = (element) => getComputedStyle(element);
+    expect(style(document.body).backgroundColor === "rgb(16, 32, 48)", "The page has the color that the author chose");
+    expect(style(get("next")).backgroundColor === "rgb(255, 212, 0)" && style(get("next")).color === "rgb(0, 0, 0)", "So have the buttons");
+    expect(style(get("panel")).backgroundColor === "rgb(255, 255, 255)", "Other colors stay as usual");
+    expect(style(document.body).fontSize === "27px", "The text is larger");
+    expect(style(document.body).fontFamily.includes("Some") && style(document.body).fontFamily.endsWith("sans-serif"), "The font is the chosen one, or a usual one");
     expect(get("places").open, "The page asks for the place");
     expect(get("placeButtons").children.length === 6, "Two places, three stations and all steps");
     choose("Station 1, Right");

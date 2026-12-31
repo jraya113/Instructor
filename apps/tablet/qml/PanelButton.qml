@@ -9,7 +9,7 @@ Rectangle {
     signal clicked()
 
     implicitWidth: label.implicitWidth + 2 * 18
-    implicitHeight: Theme.touch
+    implicitHeight: Math.max(Theme.touch, label.implicitHeight + Theme.gap)
     radius: Theme.radius
     color: open ? Theme.accent : Theme.panel
     border.color: open ? Theme.accent : Theme.line
@@ -24,8 +24,9 @@ Rectangle {
         elide: Text.ElideRight
         text: button.text
         textFormat: Text.PlainText
-        color: button.open ? "#ffffff" : Theme.ink
-        font.pixelSize: 18
+        color: button.open ? Theme.accentInk : Theme.ink
+        font.family: Theme.family
+        font.pixelSize: Theme.px(18)
     }
     MouseArea {
         anchors.fill: parent

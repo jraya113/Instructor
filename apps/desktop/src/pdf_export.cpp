@@ -36,7 +36,7 @@ QPageLayout Paper(QPageLayout::Orientation orientation) {
 /// Begins the pages and numbers them. The painter always has the units of a sheet, whose corner is at the margin.
 class Book {
 public:
-    Book(QIODevice& to, const QString& title) : writer_(&to), title_(title) {
+    Book(QIODevice& to, const QString& title, SheetLook look) : writer_(&to), title_(title), look_(std::move(look)) {
         writer_.setTitle(title);
         writer_.setCreator(QStringLiteral("Instructor"));
         writer_.setResolution(kDotsPerInch);
@@ -54,8 +54,11 @@ public:
         const double scale = writer_.width() / static_cast<double>(kSheetWidth);
         painter_.scale(scale, scale);
         height_ = writer_.height() / scale;
-        painter_.setPen(kSheetInk);
+        painter_.setPen(look_.ink);
         QFont font = painter_.font();
+        if (!look_.font.isEmpty()) {
+            font.setFamily(look_.font);
+        }
         font.setPixelSize(20);
         font.setBold(false);
         painter_.setFont(font);
@@ -66,6 +69,7 @@ public:
     }
 
     [[nodiscard]] QPainter& Painter() { return painter_; }
+    [[nodiscard]] const SheetLook& Look() const { return look_; }
     /// Without the footer
     [[nodiscard]] double Height() const { return height_ - kFooter - 10; }
     bool Finish() { return painter_.end(); }
@@ -74,6 +78,7 @@ private:
     QPdfWriter writer_;
     QPainter painter_;
     QString title_;
+    SheetLook look_;
     double height_ = 0.0;
     int number_ = 0;
 };
@@ -94,7 +99,7 @@ bool WritePages(Book& book, const QString& title, const QString& under, const QI
             return false;
         }
         auto& painter = book.Painter();
-        const int top = DrawSheetTitle(painter, page == 0 ? title : Tr("%1 (continued)").arg(title), under) + kSheetMargin;
+        const int top = DrawSheetTitle(painter, book.Look(), page == 0 ? title : Tr("%1 (continued)").arg(title), under) + kSheetMargin;
         const QSizeF room(kSheetTextWidth, book.Height() - top);
         if (page == 0) {
             text.setPageSize(room); // Breaks between lines, and not through them
@@ -103,7 +108,7 @@ bool WritePages(Book& book, const QString& title, const QString& under, const QI
         painter.translate(0, top);
         DrawInto(painter, picture, {kSheetViewWidth, room.height()});
         painter.translate(kSheetViewWidth + kSheetMargin, 0);
-        DrawSheetText(painter, text, QRectF(0, page * text.pageSize().height(), room.width(), text.pageSize().height()));
+        DrawSheetText(painter, text, book.Look(), QRectF(0, page * text.pageSize().height(), room.width(), text.pageSize().height()));
     } while (++page < pages);
     return true;
 }
@@ -167,7 +172,7 @@ bool WriteDrawings(Book& book, const core::Project& project) {
             return false;
         }
         auto& painter = book.Painter();
-        const int top = DrawSheetTitle(painter, linked.caption, Tr("For step %1").arg(linked.steps.join(QStringLiteral(", ")))) + kSheetMargin / 2;
+        const int top = DrawSheetTitle(painter, book.Look(), linked.caption, Tr("For step %1").arg(linked.steps.join(QStringLiteral(", ")))) + kSheetMargin / 2;
         painter.translate(0, top);
         DrawInto(painter, picture, {kSheetWidth - 2.0 * kSheetMargin, book.Height() - top});
     }
@@ -177,14 +182,14 @@ bool WriteDrawings(Book& book, const core::Project& project) {
 bool WriteAll(Book& book, const core::Project& project, const std::vector<QImage>& views) {
     const QString title = QString::fromStdString(project.title);
     QTextDocument overview;
-    StyleSheetText(overview);
+    StyleSheetText(overview, book.Look());
     overview.setHtml(OverviewHtml(project));
     if (!WritePages(book, title, Tr("Work instruction with %1 steps").arg(project.steps.size()), views.empty() ? QImage() : views.back(), overview)) {
         return false;
     }
     for (std::size_t i = 0; i < project.steps.size(); ++i) {
         QTextDocument text;
-        StyleSheetText(text);
+        StyleSheetText(text, book.Look());
         WriteStepText(project, project.steps[i], text);
         const QString name = QStringLiteral("%1. %2").arg(i + 1).arg(QString::fromStdString(project.steps[i].title));
         const QString under = Tr("Step %1 of %2").arg(i + 1).arg(project.steps.size());
@@ -204,7 +209,7 @@ QString ExportPdf(const core::Project& project, const std::vector<QImage>& views
     }
     bool isGood = false;
     {
-        Book book(file, QString::fromStdString(project.title));
+        Book book(file, QString::fromStdString(project.title), SheetLookOf(project.look));
         isGood = WriteAll(book, project, views);
     }
     return isGood && file.commit() ? QString() : Tr("The file could not be written. The disk may be full.");

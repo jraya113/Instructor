@@ -20,6 +20,7 @@
 
 class QAction;
 class QDockWidget;
+class QMenu;
 class QSlider;
 
 namespace instructor::desktop {
@@ -63,6 +64,8 @@ public:
     void Share();
     /// Those before and after each unit, and which ones of the shop the instruction uses
     void SetChecklists(std::vector<core::Checklist> checklists, core::ShiftChecklists shifts);
+    /// Colors and font of the instruction, wherever it is shown
+    void SetLook(core::Look look);
     /// Gives what went wrong, or nothing.
     [[nodiscard]] QString ExportPdfTo(const QString& path);
     [[nodiscard]] core::Result<publish::Published> PublishTo(const QString& path, bool asOneFile);
@@ -101,6 +104,10 @@ private:
     void ShowWarnings();
     void EditChecklists(); // Of the instruction
     void EditShop();       // Checklists of a shift, gages and records
+    // These are in look_menu.cpp.
+    void AddLookActions(QMenu& menu);
+    void EditLook();    // Of the instruction
+    void EditAppLook(); // Of this app
     // These are false when the command is not for them.
     bool ObeyInSteps(const voice::Command& command);
     bool ObeyInView(voice::Action action);
@@ -138,6 +145,7 @@ private:
     QAction* publishFile_ = nullptr;
     QAction* share_ = nullptr;
     QAction* checklists_ = nullptr;
+    QAction* look_ = nullptr;
     QAction* hide_ = nullptr;
     QAction* play_ = nullptr;
     QAction* followSteps_ = nullptr; // Shows the model as it is in the current step

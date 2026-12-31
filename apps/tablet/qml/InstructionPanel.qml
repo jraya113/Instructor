@@ -25,8 +25,9 @@ Panel {
         visible: panel.remind
         wrapMode: Text.Wrap
         text: panel.waitsFor.length > 0 ? qsTr("This step has to wait for others.") : qsTr("Tick the checks before you go on.")
-        color: Theme.accent
-        font.pixelSize: 18
+        color: Theme.emphasis
+        font.family: Theme.family
+        font.pixelSize: Theme.px(18)
         font.weight: Font.DemiBold
     }
 
@@ -47,8 +48,9 @@ Panel {
                 wrapMode: Text.Wrap
                 textFormat: Text.PlainText
                 text: qsTr("Wait until this is finished:") + "\n" + panel.waitsFor.join("\n")
-                color: Theme.ink
-                font.pixelSize: 18
+                color: Theme.noteInk
+                font.family: Theme.family
+                font.pixelSize: Theme.px(18)
                 font.weight: Font.DemiBold
             }
             StepButton {
@@ -95,8 +97,9 @@ Panel {
                     anchors.centerIn: parent
                     visible: note.isDone
                     text: "\u2713"
-                    color: "#ffffff"
-                    font.pixelSize: 22
+                    color: Theme.accentInk
+                    font.family: Theme.family
+                    font.pixelSize: Theme.px(22)
                 }
             }
             TapHandler {
@@ -110,8 +113,9 @@ Panel {
                 textFormat: Text.PlainText
                 text: ({ warning: qsTr("Warning: "), caution: qsTr("Caution: "), check: qsTr("Check: ") }[note.modelData.kind] || "") + note.modelData.text
                       + (note.modelData.limits ? "\n" + note.modelData.limits : "")
-                color: Theme.ink
-                font.pixelSize: 18
+                color: note.isSerious ? Theme.noteInk : Theme.ink
+                font.family: Theme.family
+                font.pixelSize: Theme.px(18)
                 font.weight: note.isSerious ? Font.DemiBold : Font.Normal
             }
         }
@@ -122,7 +126,8 @@ Panel {
         textFormat: Text.PlainText
         text: panel.text ? panel.text : qsTr("This step has no text.")
         color: panel.text ? Theme.ink : Theme.quiet
-        font.pixelSize: 18
+        font.family: Theme.family
+        font.pixelSize: Theme.px(18)
     }
     ToolList {
         width: parent.width
@@ -154,7 +159,8 @@ Panel {
                 textFormat: Text.PlainText
                 text: entry.modelData.caption
                 color: Theme.quiet
-                font.pixelSize: 16
+                font.family: Theme.family
+                font.pixelSize: Theme.px(16)
             }
         }
     }
@@ -176,6 +182,7 @@ Panel {
         textFormat: Text.PlainText
         text: panel.clipProblem
         color: Theme.quiet
-        font.pixelSize: 16
+        font.family: Theme.family
+        font.pixelSize: Theme.px(16)
     }
 }

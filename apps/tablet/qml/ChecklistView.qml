@@ -41,7 +41,8 @@ Rectangle {
             text: view.runner ? view.runner.title : ""
             textFormat: Text.PlainText
             color: Theme.ink
-            font.pixelSize: 28
+            font.family: Theme.family
+            font.pixelSize: Theme.px(28)
             font.weight: Font.DemiBold
         }
         PanelButton {
@@ -82,8 +83,9 @@ Rectangle {
                         wrapMode: Text.Wrap
                         textFormat: Text.PlainText
                         text: qsTr("From the last shift: %1").arg(view.runner ? view.runner.handover : "")
-                        color: Theme.ink
-                        font.pixelSize: 18
+                        color: Theme.noteInk
+                        font.family: Theme.family
+                        font.pixelSize: Theme.px(18)
                     }
                 }
             }
@@ -100,7 +102,8 @@ Rectangle {
                     text: entry.modelData.heading
                     textFormat: Text.PlainText
                     color: Theme.ink
-                    font.pixelSize: 20
+                    font.family: Theme.family
+                    font.pixelSize: Theme.px(20)
                     font.weight: Font.DemiBold
                 }
                 ChecklistQuestion {
@@ -144,19 +147,21 @@ Rectangle {
                 textFormat: Text.PlainText
                 text: view.runner ? view.runner.problem : ""
                 color: Theme.ink
-                font.pixelSize: 18
+                font.family: Theme.family
+                font.pixelSize: Theme.px(18)
                 font.weight: Font.DemiBold
             }
             Item {
                 width: parent.width
-                height: Theme.largeTouch
+                height: Math.max(Theme.largeTouch, who.implicitHeight, finish.implicitHeight)
                 Text {
                     anchors { left: parent.left; right: who.left; rightMargin: Theme.gap; verticalCenter: parent.verticalCenter }
                     readonly property int unanswered: view.runner ? view.runner.left : 0
                     elide: Text.ElideRight
                     text: unanswered > 0 ? qsTr("%1 of %2 done").arg(list.count - unanswered).arg(list.count) : qsTr("All done")
                     color: Theme.ink
-                    font.pixelSize: 20
+                    font.family: Theme.family
+                    font.pixelSize: Theme.px(20)
                 }
                 InputField {
                     id: who

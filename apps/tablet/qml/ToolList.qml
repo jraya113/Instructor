@@ -14,7 +14,8 @@ Column {
         wrapMode: Text.Wrap
         textFormat: Text.PlainText
         color: Theme.ink
-        font.pixelSize: 18
+        font.family: Theme.family
+        font.pixelSize: Theme.px(18)
     }
     // Such as "2 x Hex bit, 5 mm"
     function counted(count, parts) {
@@ -54,7 +55,8 @@ Column {
                 textFormat: Text.PlainText
                 text: list.counted(tool.modelData.count, [tool.modelData.name, tool.modelData.setting])
                 color: Theme.ink
-                font.pixelSize: 18
+                font.family: Theme.family
+                font.pixelSize: Theme.px(18)
             }
         }
     }

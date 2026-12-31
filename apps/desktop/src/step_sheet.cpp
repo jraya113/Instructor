@@ -27,6 +27,15 @@ QString Tr(const char* text) {
     return QCoreApplication::translate("StepSheet", text);
 }
 
+/// Text of this size in the font of the look
+QFont FontOf(const SheetLook& look, QFont font, int pixels) {
+    if (!look.font.isEmpty()) {
+        font.setFamily(look.font);
+    }
+    font.setPixelSize(static_cast<int>(std::lround(pixels * look.textScale)));
+    return font;
+}
+
 QString Escaped(const std::string& text) {
     return QString::fromStdString(text).toHtmlEscaped().replace(QLatin1Char('\n'), QStringLiteral("<br>"));
 }
@@ -46,7 +55,8 @@ QString NoteHtml(const core::Note& note) {
         color = QStringLiteral("#fbd5d2");
         break;
     }
-    return QStringLiteral("<table width=\"100%\" cellpadding=\"12\" bgcolor=\"%1\"><tr><td><b>%2</b>%3</td></tr></table>").arg(color, before, Escaped(note.text));
+    return QStringLiteral("<table width=\"100%\" cellpadding=\"12\" bgcolor=\"%1\"><tr><td style=\"color:%4\"><b>%2</b>%3</td></tr></table>")
+        .arg(color, before, Escaped(note.text), QString::fromUtf8(core::kNoteInk.data(), static_cast<qsizetype>(core::kNoteInk.size())));
 }
 
 /// Writes the text of a step as HTML. Its pictures are resources of the document.
@@ -111,10 +121,13 @@ QString Counted(int count, const std::vector<std::string>& texts) {
     return (count > 1 ? QStringLiteral("%1 x ").arg(count) : QString()) + shown.join(QStringLiteral(", "));
 }
 
-void StyleSheetText(QTextDocument& document, int width) {
-    QFont font = document.defaultFont();
-    font.setPixelSize(kFontPixels);
-    document.setDefaultFont(font);
+SheetLook SheetLookOf(const core::Look& look) {
+    const auto colors = core::PaperColorsOf(look);
+    return {QString::fromStdString(look.font), look.textPercent / 100.0, QColor(QString::fromStdString(colors.ink)), QColor(QString::fromStdString(colors.title))};
+}
+
+void StyleSheetText(QTextDocument& document, const SheetLook& look, int width) {
+    document.setDefaultFont(FontOf(look, document.defaultFont(), kFontPixels));
     document.setDocumentMargin(0);
     document.setTextWidth(width);
 }
@@ -123,28 +136,28 @@ void WriteStepText(const core::Project& project, const core::Step& step, QTextDo
     document.setHtml(SheetText(project, document).Html(step));
 }
 
-void DrawSheetText(QPainter& painter, const QTextDocument& document, const QRectF& part) {
+void DrawSheetText(QPainter& painter, const QTextDocument& document, const SheetLook& look, const QRectF& part) {
     painter.save();
     painter.translate(-part.topLeft());
     painter.setClipRect(part);
     QAbstractTextDocumentLayout::PaintContext context;
-    context.palette.setColor(QPalette::Text, kSheetInk); // The dark look of the system would give white text.
+    context.palette.setColor(QPalette::Text, look.ink); // The dark look of the system would give white text.
     context.clip = part;
     document.documentLayout()->draw(&painter, context);
     painter.restore();
 }
 
-int DrawSheetTitle(QPainter& painter, const QString& title, const QString& under) {
+int DrawSheetTitle(QPainter& painter, const SheetLook& look, const QString& title, const QString& under) {
     constexpr int kWhole = kSheetWidth - 2 * kSheetMargin;
-    QFont font = painter.font();
-    font.setPixelSize(kTitlePixels);
+    QFont font = FontOf(look, painter.font(), kTitlePixels);
     font.setBold(true);
-    painter.setPen(kSheetInk);
+    painter.setPen(look.title);
     painter.setFont(font);
     QRectF used;
-    painter.drawText(QRectF(0, 0, kWhole, kTitlePixels * 20), Qt::TextWordWrap, title, &used);
-    font.setPixelSize(kFontPixels);
+    painter.drawText(QRectF(0, 0, kWhole, font.pixelSize() * 20), Qt::TextWordWrap, title, &used);
+    font = FontOf(look, font, kFontPixels);
     font.setBold(false);
+    painter.setPen(look.ink);
     painter.setFont(font);
     const QFontMetrics metrics(font);
     painter.drawText(QRectF(0, used.height(), kWhole, metrics.height()), Qt::AlignLeft, metrics.elidedText(under, Qt::ElideRight, kWhole));
@@ -157,8 +170,9 @@ QImage MakeStepSheet(const core::Project& project, std::size_t position, const Q
     }
     const auto& step = project.steps[position];
     const QImage model = view.isNull() ? view : view.scaledToWidth(kSheetViewWidth, Qt::SmoothTransformation);
+    const SheetLook look = SheetLookOf(project.look);
     QTextDocument text;
-    StyleSheetText(text);
+    StyleSheetText(text, look);
     WriteStepText(project, step, text);
 
     const QString title = QStringLiteral("%1. %2").arg(position + 1).arg(QString::fromStdString(step.title));
@@ -166,18 +180,18 @@ QImage MakeStepSheet(const core::Project& project, std::size_t position, const Q
     // Drawn once to nowhere, to know how high it is
     QImage nowhere(1, 1, QImage::Format_RGB888);
     QPainter measuring(&nowhere);
-    const int top = 2 * kSheetMargin + DrawSheetTitle(measuring, title, under);
+    const int top = 2 * kSheetMargin + DrawSheetTitle(measuring, look, title, under);
     measuring.end();
 
     QImage sheet(kSheetWidth, top + std::max(model.height(), static_cast<int>(std::ceil(text.size().height()))) + kSheetMargin, QImage::Format_RGB888);
     sheet.fill(Qt::white);
     QPainter painter(&sheet);
     painter.translate(kSheetMargin, kSheetMargin);
-    DrawSheetTitle(painter, title, under);
+    DrawSheetTitle(painter, look, title, under);
     painter.translate(0, top - kSheetMargin);
     painter.drawImage(0, 0, model);
     painter.translate(kSheetMargin + kSheetViewWidth, 0);
-    DrawSheetText(painter, text, QRectF(QPointF(0, 0), text.size()));
+    DrawSheetText(painter, text, look, QRectF(QPointF(0, 0), text.size()));
     return sheet;
 }
 

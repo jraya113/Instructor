@@ -21,7 +21,8 @@ Rectangle {
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.gap }
         text: qsTr("Step %1 of %2").arg(panel.step).arg(panel.titles.length)
         color: Theme.ink
-        font.pixelSize: 20
+        font.family: Theme.family
+        font.pixelSize: Theme.px(20)
         font.weight: Font.DemiBold
     }
     Rectangle { // How far the work is
@@ -63,11 +64,12 @@ Rectangle {
             Text {
                 id: mark
                 anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
-                width: 30
+                width: Theme.px(30)
                 horizontalAlignment: Text.AlignHCenter
                 text: row.isDone && !row.isCurrent ? "\u2713" : row.index + 1
-                color: row.isCurrent ? "white" : row.isDone ? Theme.accent : Theme.quiet
-                font.pixelSize: 18
+                color: row.isCurrent ? Theme.accentInk : row.isDone ? Theme.emphasis : Theme.quiet
+                font.family: Theme.family
+                font.pixelSize: Theme.px(18)
                 font.weight: Font.DemiBold
             }
             Text {
@@ -78,8 +80,9 @@ Rectangle {
                 wrapMode: Text.Wrap
                 maximumLineCount: 2
                 elide: Text.ElideRight
-                color: row.isCurrent ? "white" : row.isDone ? Theme.quiet : Theme.ink
-                font.pixelSize: 17
+                color: row.isCurrent ? Theme.accentInk : row.isDone ? Theme.quiet : Theme.ink
+                font.family: Theme.family
+                font.pixelSize: Theme.px(17)
             }
             TapHandler { onTapped: panel.stepTapped(row.index + 1) }
         }

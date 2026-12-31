@@ -88,10 +88,12 @@ Look at the exit code of the script, not at the last line of its output. The fir
 
 **A package for other computers:** `scripts\pack_windows.ps1 -Name trial-4` makes a ZIP file and checks an unpacked copy. Update the texts in `packaging/windows` first. Publishing it needs the owner's approval each time.
 
+`docs/look.md` says where colors and fonts come from. Screens take them from there and have none of their own.
+
 `docs/architecture.md` explains how the parts fit together. `src/spark`, `src/cad`, `src/viewer`, `src/media`, `src/drawings`, `src/tools`, `src/motion`, `src/checklists`, `src/flexible`, `src/voice`, `src/publish`, `src/share` and `src/core` exist, and `apps/browser` has the viewer for web browsers. The other folders of the layout come with later phases.
 
 ## Status
 
 Phases 1 and 3 are done. Phase 2 is done except for Inventor assemblies, which need a real assembly with its parts to test with. Phase 2b publishes steps, media and the 3D model for browsers and shares them on the network. Open there: the layout for TVs, the light version and tests on real devices. Phase 3b is done: tools beside the instruction, a library of hand tools, and tools on the screw in 3D. Work for several people, parts that bend and checklists are in both apps. See `docs/roadmap.md`.
 
-Trial 3 for Windows is on GitHub. It has three faults that are fixed since: dragging a point of a cable also turned the view, the note for the next shift was hidden above its list, and the first page of a PDF showed a pale shape. Everything on Linux is still to be tested for it. A person still has to try the microphone.
+Trial 3 for Windows is on GitHub. It has faults that are fixed since: dragging a point of a cable also turned the view, the note for the next shift was hidden above its list, the first page of a PDF showed a pale shape, flat faces of mesh files such as STL and 3MF looked round, and check boxes in Author looked ticked on a dark Windows. New since then are cables that are drawn in Author, plugs, and the choice of colors and fonts. All of this was tested on Windows. Linux is still to be tested, from Trial 3 on. A person still has to try the microphone.

@@ -2,6 +2,7 @@
 
 #include "instructor/core/checklist.hpp"
 #include "instructor/core/flexible.hpp"
+#include "instructor/core/look.hpp"
 #include "instructor/core/model.hpp"
 
 #include <cstddef>
@@ -129,6 +130,7 @@ struct Project {
     ShiftChecklists shiftChecklists;
     std::map<std::string, FlexiblePart> flexible; // The parts that can bend, by their IDs
     std::map<std::string, std::string> media; // The bytes of each file, by its name
+    Look look{};                              // Colors and font, wherever the instruction is shown
     int nextStep = 1;                         // The number in the ID of the next new step
 
     /// Adds an empty step before `position`, or at the end when that is too large.

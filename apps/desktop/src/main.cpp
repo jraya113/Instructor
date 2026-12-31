@@ -1,3 +1,4 @@
+#include "app_look.hpp"
 #include "graphics_check.hpp"
 #include "instructor/core/version.hpp"
 #include "main_window.hpp"
@@ -5,6 +6,7 @@
 #include <QApplication>
 #include <QMessageBox>
 #include <QStyleFactory>
+#include <QStyleHints>
 #include <QSurfaceFormat>
 #include <QTimer>
 #include <QVTKOpenGLNativeWidget.h>
@@ -21,6 +23,11 @@ int main(int argc, char* argv[]) {
     QApplication::setApplicationName(QStringLiteral("Instructor Author"));
     QApplication::setApplicationVersion(QString::fromUtf8(version.data(), static_cast<qsizetype>(version.size())));
     QApplication::setStyle(QStyleFactory::create(QStringLiteral("Fusion"))); // Looks the same on every system
+
+    const auto applyLook = [] { instructor::desktop::Apply(instructor::desktop::LoadAppLook()); };
+    applyLook();
+    // Queued, because Qt changes its colors after this signal when the system turns dark or light.
+    QObject::connect(QApplication::styleHints(), &QStyleHints::colorSchemeChanged, &app, applyLook, Qt::QueuedConnection);
 
     // InstructorAuthor [--self-test] [--picture=file.png] [--publish=file.html] [--pdf=file.pdf] [model]
     QStringList arguments = QApplication::arguments().mid(1);

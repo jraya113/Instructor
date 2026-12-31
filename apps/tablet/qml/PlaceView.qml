@@ -16,7 +16,8 @@ Rectangle {
         anchors { top: parent.top; horizontalCenter: parent.horizontalCenter; margins: 40 }
         text: qsTr("Where do you work?")
         color: Theme.ink
-        font.pixelSize: 28
+        font.family: Theme.family
+        font.pixelSize: Theme.px(28)
         font.weight: Font.DemiBold
     }
     ListView {

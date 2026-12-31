@@ -17,6 +17,7 @@ Window {
         textFormat: Text.PlainText
         text: window.text
         color: Theme.ink
-        font.pixelSize: 20
+        font.family: Theme.family
+        font.pixelSize: Theme.px(20)
     }
 }

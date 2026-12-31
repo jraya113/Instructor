@@ -1,5 +1,9 @@
 # The window is a library, so that the tests can use it.
 qt_add_library(instructor_desktop_ui STATIC
+    src/app_look.cpp
+    src/app_look.hpp
+    src/app_look_dialog.cpp
+    src/app_look_dialog.hpp
     src/cable_page.cpp
     src/cable_page.hpp
     src/cable_panel.cpp
@@ -10,6 +14,8 @@ qt_add_library(instructor_desktop_ui STATIC
     src/checklists_menu.cpp
     src/clip_dialog.cpp
     src/clip_dialog.hpp
+    src/color_button.cpp
+    src/color_button.hpp
     src/drag_route.hpp
     src/drawing_dialog.cpp
     src/drawing_dialog.hpp
@@ -20,6 +26,11 @@ qt_add_library(instructor_desktop_ui STATIC
     src/flexible_panel.cpp
     src/gage_table.cpp
     src/gage_table.hpp
+    src/look_dialog.cpp
+    src/look_dialog.hpp
+    src/look_menu.cpp
+    src/look_preview.cpp
+    src/look_preview.hpp
     src/main_window.cpp
     src/main_window.hpp
     src/media_file.cpp

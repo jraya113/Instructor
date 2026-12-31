@@ -109,7 +109,8 @@ Rectangle {
             verticalAlignment: Text.AlignVCenter
             text: panel.drawing ? qsTr("Page %1 of %2").arg(panel.page).arg(panel.drawing.pages) : ""
             color: Theme.ink
-            font.pixelSize: 18
+            font.family: Theme.family
+            font.pixelSize: Theme.px(18)
         }
         PanelButton {
             text: "\u203a"

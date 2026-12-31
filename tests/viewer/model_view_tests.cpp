@@ -62,6 +62,14 @@ TEST(ModelView, HidesAndShowsParts) {
     EXPECT_FALSE(view.IsHidden("Unit/Plate"));
 }
 
+TEST(ModelView, ShowsTheEdgesOfMeshesSharp) {
+    ModelView view;
+    view.SetPart({"box", "Box", instructor::test::AsMesh(Box(10, 10, 10)), std::nullopt, {}});
+    auto* shown = vtkPolyData::SafeDownCast(view.Renderer()->GetActors()->GetLastActor()->GetMapper()->GetInput());
+    ASSERT_TRUE(shown);
+    EXPECT_EQ(shown->GetNumberOfPoints(), 24) << "Each of the six sides has four points of its own";
+}
+
 TEST(ModelView, OnePartCanBeAddedChangedAndRemoved) {
     ModelView view;
     view.SetModel(SmallModel());

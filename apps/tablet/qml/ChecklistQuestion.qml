@@ -13,6 +13,8 @@ Rectangle {
 
     readonly property bool takesOk: question.kind === "ok" || question.kind === "gage"
     readonly property bool isBad: answer.verdict === "bad"
+    readonly property bool isColored: isBad || answer.verdict === "released" || answer.verdict === "good"
+    readonly property color ink: isColored ? Theme.noteInk : Theme.ink
     property string asking: "" // "gage" or "lead", while its fields are open
 
     height: rows.implicitHeight + 2 * Theme.gap
@@ -43,8 +45,9 @@ Rectangle {
                     wrapMode: Text.Wrap
                     textFormat: Text.PlainText
                     text: (line.question.kind === "gage" && line.answer.gage ? line.answer.gage + ": " : "") + (line.question.text || "")
-                    color: Theme.ink
-                    font.pixelSize: 20
+                    color: line.ink
+                    font.family: Theme.family
+                    font.pixelSize: Theme.px(20)
                 }
                 Text {
                     width: parent.width
@@ -53,8 +56,9 @@ Rectangle {
                     textFormat: Text.PlainText
                     text: [line.question.limits, line.question.kind === "measure" && line.answer.gage ? qsTr("Measure with %1").arg(line.answer.gage) : "", line.answer.why]
                           .filter(part => part).join("\n")
-                    color: line.isBad ? Theme.ink : Theme.quiet
-                    font.pixelSize: 16
+                    color: line.isColored ? Theme.noteInk : Theme.quiet
+                    font.family: Theme.family
+                    font.pixelSize: Theme.px(16)
                 }
             }
             Row {
@@ -92,8 +96,9 @@ Rectangle {
                     visible: text.length > 0
                     text: line.question.unit || ""
                     textFormat: Text.PlainText
-                    color: Theme.ink
-                    font.pixelSize: 20
+                    color: line.ink
+                    font.family: Theme.family
+                    font.pixelSize: Theme.px(20)
                 }
             }
         }

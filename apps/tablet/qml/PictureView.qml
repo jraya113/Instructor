@@ -26,6 +26,7 @@ Rectangle {
         textFormat: Text.PlainText
         text: view.picture ? view.picture.caption : ""
         color: "#ffffff"
-        font.pixelSize: 20
+        font.family: Theme.family
+        font.pixelSize: Theme.px(20)
     }
 }

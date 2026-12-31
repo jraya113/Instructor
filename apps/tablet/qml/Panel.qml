@@ -21,7 +21,8 @@ Rectangle {
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.gap }
         text: panel.title
         color: Theme.ink
-        font.pixelSize: 20
+        font.family: Theme.family
+        font.pixelSize: Theme.px(20)
         font.weight: Font.DemiBold
     }
     Flickable {
