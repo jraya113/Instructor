@@ -8,11 +8,14 @@
 #include <QAction>
 #include <QApplication>
 #include <QCheckBox>
+#include <QColorDialog>
 #include <QComboBox>
 #include <QLabel>
 #include <QPalette>
+#include <QPushButton>
 #include <QSettings>
 #include <QSpinBox>
+#include <QTimer>
 
 #include <cmath>
 
@@ -42,6 +45,57 @@ public:
 private:
     QString name_ = QCoreApplication::organizationName();
 };
+
+/// Presses the button for a color, and answers the color window that it opens. False if none opened
+bool ChooseColor(const QWidget& dialog, const QString& button, const QColor& color, bool agree) {
+    bool opened = false;
+    QTimer::singleShot(0, [&] {
+        if (auto* window = qobject_cast<QColorDialog*>(QApplication::activeModalWidget())) {
+            opened = true;
+            window->setCurrentColor(color);
+            agree ? window->accept() : window->reject();
+        }
+    });
+    for (auto* each : dialog.findChildren<QPushButton*>()) {
+        if (each->accessibleName() == button) {
+            each->click();
+        }
+    }
+    return opened;
+}
+
+TEST(LookDialog, TakesTheColorsFromTheColorWindow) {
+    LookDialog dialog({}, nullptr);
+    ASSERT_TRUE(ChooseColor(dialog, "Main color", QColor("#7a1f5c"), true));
+    ASSERT_TRUE(ChooseColor(dialog, "Text", QColor("#101010"), true));
+    ASSERT_TRUE(ChooseColor(dialog, "Panels", QColor("#fafafa"), true));
+    ASSERT_TRUE(ChooseColor(dialog, "Background", QColor("#e0e0ff"), true));
+    const Look chosen{"", 100, "#7a1f5c", "#101010", "#fafafa", "#e0e0ff"};
+    EXPECT_EQ(dialog.Look(), chosen);
+    ASSERT_TRUE(ChooseColor(dialog, "Main color", QColor("#ff0000"), false));
+    EXPECT_EQ(dialog.Look(), chosen) << "Cancel changes nothing";
+}
+
+TEST(LookDialog, TheTickSavesTheLookForNewInstructions) {
+    const OwnSettings settings;
+    MainWindow window;
+    window.ShowProject({}, {});
+    const auto choose = [&window](int percent, bool forNewOnes) {
+        QTimer::singleShot(0, [=] {
+            if (auto* dialog = qobject_cast<LookDialog*>(QApplication::activeModalWidget())) {
+                dialog->findChild<QSpinBox*>("textSize")->setValue(percent);
+                dialog->findChild<QCheckBox*>("forNewOnes")->setChecked(forNewOnes);
+                dialog->accept();
+            }
+        });
+        window.findChild<QAction*>("look")->trigger();
+        return window.Project().look.textPercent;
+    };
+    EXPECT_EQ(choose(140, false), 140);
+    EXPECT_EQ(instructor::desktop::LookForNewInstructions(), Look());
+    EXPECT_EQ(choose(120, true), 120);
+    EXPECT_EQ(instructor::desktop::LookForNewInstructions().textPercent, 120);
+}
 
 TEST(LookDialog, ChoosesAReadyLookAndKeepsTheRest) {
     LookDialog dialog({"", 120, "#123456", "", "", ""}, nullptr);
@@ -122,6 +176,33 @@ TEST(AppLook, AnEmptyCheckBoxIsNotFilledWithTheMainColor) {
         EXPECT_GT(std::abs(palette.color(QPalette::Base).lightnessF() - palette.color(QPalette::Text).lightnessF()), 0.5F) << scheme << ": the tick can be seen";
         EXPECT_NE(palette.color(QPalette::Base), palette.color(QPalette::Accent)) << scheme;
     }
+}
+
+TEST(AppLook, IsTheSameAfterARestart) {
+    const OwnSettings settings;
+    const QString font = QApplication::font().family();
+    {
+        AppLookDialog dialog({}, nullptr);
+        auto& scheme = *dialog.findChild<QComboBox*>("scheme");
+        scheme.setCurrentIndex(scheme.findData(QStringLiteral("dark")));
+        dialog.findChild<QCheckBox*>("ownMain")->setChecked(true);
+        ASSERT_TRUE(ChooseColor(dialog, "Main color", QColor("#7a1f5c"), true));
+        dialog.findChild<QCheckBox*>("ownFont")->setChecked(true);
+        dialog.findChild<QSpinBox*>("points")->setValue(15);
+        dialog.accept();
+    }
+    const QPalette chosen = QApplication::palette();
+    EXPECT_EQ(chosen.color(QPalette::Highlight), QColor("#7a1f5c"));
+    instructor::desktop::Apply({}); // As in a program that has just started
+    ASSERT_NE(QApplication::palette().color(QPalette::Highlight), chosen.color(QPalette::Highlight));
+
+    const auto saved = instructor::desktop::LoadAppLook();
+    EXPECT_EQ(saved, (AppLook{"dark", "#7a1f5c", font, 15}));
+    instructor::desktop::Apply(saved);
+    for (const auto role : {QPalette::Window, QPalette::Base, QPalette::Text, QPalette::Highlight}) {
+        EXPECT_EQ(QApplication::palette().color(role), chosen.color(role));
+    }
+    EXPECT_EQ(QApplication::font().pointSize(), 15);
 }
 
 TEST(AppLook, ShowsAtOnceAndCancelTakesItBack) {
