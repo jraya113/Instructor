@@ -1,6 +1,6 @@
 # Checklists
 
-Status: design. Nothing of it is built yet.
+Status: `src/checklists` is built, with the types in `src/core/checklist.hpp`. The project file, Operator and Author do not use it yet.
 
 Today a step can have checks that the operator ticks before going on. The ticks are gone when the project is closed. This design adds checklists for the shift, measurements and gages for quality, and records that stay.
 
@@ -43,7 +43,7 @@ The shop keeps one list of its gages and torque wrenches: ID, name, date of the 
 - An overdue gage, one that is out of use, and one that is not in the list are not OK. The operator can use another gage and types its ID, or a lead releases it.
 - A measurement in a step or an inspection looks at the same list.
 - Records name the gage of each measurement. When a gage turns out to be wrong, the shop can find all units that were measured with it.
-- The date comes from the clock of the tablet. A clock that is wrong gives wrong answers, so the list also has the time when it was last saved, and the app refuses to judge gages when its clock is before that.
+- The date comes from the clock of the tablet. A clock that is wrong gives wrong answers, so the app refuses to judge gages when its clock is before the day on which the file was last changed.
 
 ## Records
 
@@ -59,7 +59,7 @@ Finishing a checklist writes a record, which the app never changes afterwards: t
 
 ```json
 "checklists": [
-  { "id": "checklist-1", "title": "Final inspection", "when": "unit-end", "standard": "",
+  { "id": "checklist-1", "title": "Final inspection", "when": "unit-end", "standard": "", "stations": [], "nextQuestion": 2,
     "questions": [
       { "id": "q1", "heading": "Measurements", "text": "Shaft stands out on the left",
         "kind": "measure", "min": 19.8, "max": 20.2, "unit": "mm", "gage": "CAL-14", "stop": true }
@@ -68,7 +68,8 @@ Finishing a checklist writes a record, which the app never changes afterwards: t
 ```
 
 - `when` is `unit-start` or `unit-end` here. In the shop folder it is `shift-start` or `shift-end`.
-- A check in a step stays a note of the kind `check`. It can have a `question` with the fields above, except `heading` and `text`. Without it, it is a tick as today.
+- A check in a step stays a note of the kind `check`. It can have an `id`, which is never used again in the project, and a `question` with the fields above, except `id`, `heading` and `text`. Without it, it is a tick as today.
+- `stations` are the IDs of the stations that the checklist is for. Empty means all.
 - `id` is never used again in the same checklist, because records and answers refer to it. Ticks have to go by ID too, since steps and notes can be moved.
 - A project that has `checklists` or a `question` is saved as `version` 2, and all others as 1. An older Operator would skip an inspection without a word, so it has to refuse the file. Its list `needs` then has `"checklists"`. A program refuses a project that needs something it does not know. Flexible parts use the same rule with `"flexible"`, so the two can be released separately.
 
@@ -77,12 +78,14 @@ Finishing a checklist writes a record, which the app never changes afterwards: t
 | Entry | What it is |
 | --- | --- |
 | `checklists/<id>.json` | One checklist, in the format above, with the `stations` that it is for. Empty means all |
-| `gages.csv` | `id,name,due,status`. `due` is a date such as `2027-04-30` |
-| `records/2026-12/<time>_<station>_<random>.json` | One record each. No file is ever written by two devices, so nothing has to be locked |
+| `gages.csv` | `id,name,due,status`. `due` is a date such as `2027-04-30`. `4/30/2027` works too, because Excel in the USA writes it that way, and always means the month first. A row with a mistake makes the app refuse the list and name the row |
+| `records/2026-12/<UTC time>_<station>_<random>.json` | One record each, in the folder of its local month. No file is ever written by two devices, so nothing has to be locked |
 
 Stations, shifts and their times come from the design for dividing work between stations. This design needs only an ID for each station and the start of the current shift. Until that exists, an Operator has one station name in its settings, and a shift begins when someone chooses "Start shift".
 
-**Without a network** a tablet uses its last copy of the checklists and the gage list, and says how old it is. It keeps new records and copies them when the folder is back. It deletes its own copy only after it has read the copied one back.
+**A unit that passes several stations:** without a network between them, a device cannot know what the others have finished. So a `unit-end` checklist opens at its own station after the last step there, and begins with the question whether the other stations, which it names, have finished the unit.
+
+**Without a network** a tablet uses its last copy of the checklists and the gage list, and says how old it is. It keeps new records and copies them when the folder is back. It deletes its own copy only after it has read the copied one back. The records do this already, the copies of the lists are open.
 
 ## On the screens
 
@@ -126,6 +129,6 @@ Stations, shifts and their times come from the design for dividing work between 
 **End of shift**
 - *Put away:* each tool is back in its place. Torque wrenches are set to their lowest value. Gages are clean and in their cases. Damaged tools are marked and reported.
 - *Ready for the next shift:* Unfinished units are labeled with their next step. Supplies are filled up, or what is missing is in the note. Bench and floor are clean, and waste is out. Air and power are off where they should be.
-- Note for the next shift. (text, can stay empty)
+- The note for the next shift is part of the record and can stay empty.
 
 These lists are our own wording. A shop has to check them against its own safety and quality rules.
