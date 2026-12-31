@@ -89,6 +89,7 @@ public:
 
     /// Null without a project. It stays as it is while someone holds it.
     [[nodiscard]] std::shared_ptr<const core::Project> Project() const { return project_; }
+    [[nodiscard]] std::size_t Position() const { return position_; } // From 0
     [[nodiscard]] std::set<std::string> MissingParts() const;
     [[nodiscard]] std::set<std::string> NewParts() const;
 

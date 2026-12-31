@@ -12,6 +12,7 @@
 #include <QMainWindow>
 #include <QVariantAnimation>
 
+#include <map>
 #include <optional>
 #include <set>
 #include <string>
@@ -116,6 +117,7 @@ private:
     VoiceBar* voiceBar_ = nullptr;
     shared::VoiceControl voice_;
     QVariantAnimation arriving_;
+    std::map<std::string, core::Vec3> sides_; // From where the parts of the step arrive
     core::Project project_;
     QString file_;    // Of the project
     std::optional<core::FileState> fileState_; // As this window knows it

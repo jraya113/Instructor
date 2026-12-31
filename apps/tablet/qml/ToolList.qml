@@ -1,12 +1,13 @@
 import QtQuick
 
 // What the operator needs for this step: screws with their torque, and tools.
-Panel {
-    id: panel
+Column {
+    id: list
     property var fasteners: []
     property var tools: []
     signal pictureTapped(var picture)
-    title: qsTr("Tools")
+    spacing: Theme.gap
+    visible: tools.length + fasteners.length > 0
 
     component Line: Text {
         width: parent ? parent.width : 0
@@ -21,12 +22,12 @@ Panel {
     }
 
     Line {
-        visible: panel.tools.length === 0 && panel.fasteners.length === 0
-        text: qsTr("No tools are needed for this step.")
-        color: Theme.quiet
+        visible: list.tools.length > 0
+        text: qsTr("Tools")
+        font.weight: Font.DemiBold
     }
     Repeater {
-        model: panel.tools
+        model: list.tools
         Row {
             id: tool
             required property var modelData
@@ -36,37 +37,37 @@ Panel {
             Image {
                 id: picture
                 visible: tool.hasPicture
-                width: 96
-                height: 72
+                width: 128
+                height: 96
                 source: tool.modelData.picture
-                sourceSize.width: 192
+                sourceSize.width: 256
                 fillMode: Image.PreserveAspectFit
                 asynchronous: true
                 Accessible.role: Accessible.Button
                 Accessible.name: tool.modelData.name
-                TapHandler { onTapped: panel.pictureTapped({ source: tool.modelData.picture, caption: tool.modelData.name }) }
+                TapHandler { onTapped: list.pictureTapped({ source: tool.modelData.picture, caption: tool.modelData.name }) }
             }
             Text {
                 width: parent.width - (tool.hasPicture ? picture.width + parent.spacing : 0)
                 anchors.verticalCenter: parent.verticalCenter
                 wrapMode: Text.Wrap
                 textFormat: Text.PlainText
-                text: panel.counted(tool.modelData.count, [tool.modelData.name, tool.modelData.setting])
+                text: list.counted(tool.modelData.count, [tool.modelData.name, tool.modelData.setting])
                 color: Theme.ink
                 font.pixelSize: 18
             }
         }
     }
     Line {
-        visible: panel.fasteners.length > 0
+        visible: list.fasteners.length > 0
         text: qsTr("Fasteners")
         font.weight: Font.DemiBold
     }
     Repeater {
-        model: panel.fasteners
+        model: list.fasteners
         Line {
             required property var modelData
-            text: panel.counted(modelData.count, [modelData.name, modelData.size, modelData.torque])
+            text: list.counted(modelData.count, [modelData.name, modelData.size, modelData.torque])
         }
     }
 }

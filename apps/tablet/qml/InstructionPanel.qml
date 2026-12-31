@@ -1,10 +1,12 @@
 import QtQuick
 
-// What to do in this step, with its warnings first.
+// All that the operator needs for this step at once: warnings, what to do, tools and screws, pictures.
 Panel {
     id: panel
     property string text: ""
     property var notes: []
+    property var tools: []
+    property var fasteners: []
     property var pictures: []
     property var clips: []
     property string playingClip: ""
@@ -88,6 +90,12 @@ Panel {
         text: panel.text ? panel.text : qsTr("This step has no text.")
         color: panel.text ? Theme.ink : Theme.quiet
         font.pixelSize: 18
+    }
+    ToolList {
+        width: parent.width
+        tools: panel.tools
+        fasteners: panel.fasteners
+        onPictureTapped: (picture) => panel.pictureTapped(picture)
     }
     Repeater {
         model: panel.pictures

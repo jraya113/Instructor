@@ -26,7 +26,7 @@ qt_add_qml_module(instructor_tablet_ui
         qml/StepBar.qml
         qml/StepButton.qml
         qml/Theme.qml
-        qml/ToolsPanel.qml
+        qml/ToolList.qml
         qml/VideoView.qml
 )
 target_include_directories(instructor_tablet_ui PUBLIC src)
@@ -42,6 +42,7 @@ target_link_libraries(instructor_tablet_ui
         VTK::GUISupportQtQuick
     PRIVATE
         instructor::cad
+        instructor::motion
         Qt6::Concurrent
 )
 

@@ -7,11 +7,9 @@
 
 #include <functional>
 
-namespace instructor::viewer {
-class ModelView;
-}
-
 namespace instructor::tablet {
+
+class ViewHolder;
 
 /// The 3D model on the screen. It shows the step that the player is at.
 ///
@@ -44,7 +42,7 @@ signals:
     void arrivalChanged();
 
 private:
-    void Change(std::function<void(viewer::ModelView&)> change);
+    void Change(std::function<void(ViewHolder&)> change);
     void ShowProject();
     void ShowStep();
 

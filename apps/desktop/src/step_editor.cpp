@@ -3,6 +3,7 @@
 #include "instructor/voice/conversation.hpp"
 #include "media_list.hpp"
 
+#include <QComboBox>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -16,6 +17,7 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <array>
 #include <initializer_list>
 
 namespace instructor::desktop {
@@ -23,6 +25,17 @@ namespace instructor::desktop {
 namespace {
 
 constexpr int kIdRole = Qt::UserRole;
+
+/// From where a part can come. The names fit the view that a model opens with.
+struct Side {
+    const char* name;
+    core::Direction direction;
+};
+constexpr std::array kSides{Side{QT_TRANSLATE_NOOP("StepEditor", "from above"), {0, 0, 1}},   Side{QT_TRANSLATE_NOOP("StepEditor", "from below"), {0, 0, -1}},
+                            Side{QT_TRANSLATE_NOOP("StepEditor", "from the front"), {0, -1, 0}}, Side{QT_TRANSLATE_NOOP("StepEditor", "from the back"), {0, 1, 0}},
+                            Side{QT_TRANSLATE_NOOP("StepEditor", "from the right"), {1, 0, 0}},  Side{QT_TRANSLATE_NOOP("StepEditor", "from the left"), {-1, 0, 0}},
+                            Side{QT_TRANSLATE_NOOP("StepEditor", "without moving"), {0, 0, 0}}};
+constexpr int kAutomatic = 0; // In the list of choices. The sides come after it.
 
 QString StepLabel(std::size_t position, const core::Step& step) {
     const QString title = step.title.empty() ? StepEditor::tr("Without a title") : QString::fromStdString(step.title);
@@ -40,7 +53,7 @@ QTableWidget* MakeTable(const QStringList& headers, int wideColumn, const QStrin
 }
 
 /// A table or list with buttons below it
-QWidget* MakePage(QWidget* table, std::initializer_list<QPushButton*> all) {
+QWidget* MakePage(QWidget* table, std::initializer_list<QWidget*> all) {
     auto* box = new QWidget();
     auto* rows = new QVBoxLayout(box);
     rows->addWidget(table);
@@ -102,7 +115,14 @@ StepEditor::StepEditor(QWidget* parent) : QWidget(parent) {
     addParts_->setObjectName(QStringLiteral("addParts"));
     auto* removeParts = new QPushButton(tr("Remove"), details_);
     tabs_ = new QTabWidget(details_);
-    tabs_->addTab(MakePage(parts_, {addParts_, removeParts}), {});
+    arrival_ = new QComboBox(details_);
+    arrival_->setObjectName(QStringLiteral("arrival"));
+    arrival_->setToolTip(tr("From where the selected parts come to their places"));
+    arrival_->addItem(tr("Comes: automatic"));
+    for (const auto& side : kSides) {
+        arrival_->addItem(tr("Comes: %1").arg(tr(side.name)));
+    }
+    tabs_->addTab(MakePage(parts_, {addParts_, removeParts, arrival_}), {});
 
     fasteners_ = MakeTable({tr("Fastener"), tr("Size"), tr("Torque"), tr("Count")}, 0, QStringLiteral("fasteners"));
     auto* fill = new QPushButton(tr("Find in parts"), details_);
@@ -115,11 +135,14 @@ StepEditor::StepEditor(QWidget* parent) : QWidget(parent) {
     tools_ = MakeTable({tr("Tool"), tr("Setting"), tr("Count")}, 0, QStringLiteral("tools"));
     auto* addTool = new QPushButton(tr("Add tool"), details_);
     addTool->setObjectName(QStringLiteral("addTool"));
+    auto* library = new QPushButton(tr("From library..."), details_);
+    library->setObjectName(QStringLiteral("toolLibrary"));
+    library->setToolTip(tr("Adds a common hand tool with its picture"));
     auto* toolPicture = new QPushButton(tr("Picture..."), details_);
     toolPicture->setToolTip(tr("Shows the selected tool with a picture"));
     auto* removeTool = new QPushButton(tr("Remove"), details_);
     tools_->setIconSize(kToolPicture);
-    tabs_->addTab(MakePage(tools_, {addTool, toolPicture, removeTool}), {});
+    tabs_->addTab(MakePage(tools_, {library, addTool, toolPicture, removeTool}), {});
 
     notes_ = MakeTable({tr("Kind"), tr("Text")}, 1, QStringLiteral("notes"));
     auto* addNote = new QPushButton(tr("Add note"), details_);
@@ -149,6 +172,8 @@ StepEditor::StepEditor(QWidget* parent) : QWidget(parent) {
             emit edited();
         }
     });
+    connect(parts_, &QListWidget::itemSelectionChanged, this, &StepEditor::ShowArrival);
+    connect(arrival_, &QComboBox::activated, this, &StepEditor::ChooseArrival);
     connect(addParts_, &QPushButton::clicked, this, &StepEditor::AddParts);
     connect(removeParts, &QPushButton::clicked, this, &StepEditor::RemoveParts);
     connect(fasteners_, &QTableWidget::cellChanged, this, &StepEditor::ReadFasteners);
@@ -169,6 +194,7 @@ StepEditor::StepEditor(QWidget* parent) : QWidget(parent) {
         ReadTools();
         tools_->editItem(tools_->item(tools_->rowCount() - 1, 0));
     });
+    connect(library, &QPushButton::clicked, this, &StepEditor::ChooseTool);
     connect(toolPicture, &QPushButton::clicked, this, &StepEditor::ChooseToolPicture);
     connect(removeTool, &QPushButton::clicked, this, [this] {
         RemoveSelectedRows(tools_);
@@ -262,6 +288,39 @@ void StepEditor::ShowParts(const core::Step& step) {
         item->setData(kIdRole, QString::fromStdString(id));
         parts_->addItem(item);
     }
+    ShowArrival();
+}
+
+void StepEditor::ShowArrival() {
+    const auto* step = Current();
+    const auto* item = parts_->selectedItems().value(0);
+    arrival_->setEnabled(step && item);
+    int choice = kAutomatic;
+    if (step && item) {
+        if (const auto chosen = step->arrivals.find(item->data(kIdRole).toString().toStdString()); chosen != step->arrivals.end()) {
+            const auto side = std::ranges::find(kSides, chosen->second, &Side::direction);
+            choice = side == kSides.end() ? -1 : static_cast<int>(side - kSides.begin()) + 1; // -1 shows nothing
+        }
+    }
+    arrival_->setCurrentIndex(choice);
+}
+
+void StepEditor::ChooseArrival() {
+    auto* step = Current();
+    if (!step) {
+        return;
+    }
+    const int choice = arrival_->currentIndex();
+    for (const auto* item : parts_->selectedItems()) {
+        const auto id = item->data(kIdRole).toString().toStdString();
+        if (choice == kAutomatic) {
+            step->arrivals.erase(id);
+        } else {
+            step->arrivals[id] = kSides.at(static_cast<std::size_t>(choice - 1)).direction;
+        }
+    }
+    emit edited();
+    emit arrivalChosen();
 }
 
 void StepEditor::GoTo(std::size_t step) {
@@ -331,6 +390,7 @@ void StepEditor::AddParts() {
     for (const auto& id : selected_) {
         for (auto& other : project_->steps) { // A part is put on only once.
             std::erase(other.parts, id);
+            other.arrivals.erase(id);
         }
         step->parts.push_back(id);
     }
@@ -341,7 +401,9 @@ void StepEditor::AddParts() {
 void StepEditor::RemoveParts() {
     if (auto* step = Current()) {
         for (const auto* item : parts_->selectedItems()) {
-            std::erase(step->parts, item->data(kIdRole).toString().toStdString());
+            const auto id = item->data(kIdRole).toString().toStdString();
+            std::erase(step->parts, id);
+            step->arrivals.erase(id);
         }
         ShowParts(*step);
         emit edited();

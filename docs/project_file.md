@@ -17,6 +17,7 @@ A project is a ZIP file, so any ZIP program can look inside. It holds everything
   - `fasteners` can be missing in files of the first version of the app. One has a `name`, a `size` such as `M6 x 45`, a `torque` such as `10 Nm`, and a `count`.
   - A tool has a `name`, a `setting` such as `25 Nm`, and a `count`. It can have a `picture`, which is the name of a file in `media/`.
   - A note has a `text` and a `kind`: `info`, `caution`, `warning` or `check`.
+  - `arrivals` is only there when the author chose from where parts come to their places. It has a direction `[x, y, z]` in the model for the ID of each such part. `[0, 0, 0]` is for a part that does not move.
   - An attachment has a `kind` (`picture`, `video`, `audio` or `drawing`), a `caption`, and the name of its file in `media`. A drawing is a PDF file, an SVG file or a picture. It can have a `page`, counted from 1, which the step begins with. Without it, that is the first one. DXF files become SVG when they are added.
 - The name of a file in `media` has only letters, digits, `-`, `_` and `.`. No two differ only in capital letters.
 - `nextStep` is the number for the ID of the next new step.

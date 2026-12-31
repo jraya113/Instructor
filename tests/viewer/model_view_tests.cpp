@@ -57,12 +57,12 @@ TEST(ModelView, PartsArriveFromOutside) {
     ModelView view;
     view.SetModel(SmallModel());
     const double inPlace = view.Renderer()->ComputeVisiblePropBounds()[5];
-    view.SetArrival({"Lid"}, 0.0);
+    view.SetArrival({{"Lid", {0, 0, 1}}}, 0.0);
     const double away = view.Renderer()->ComputeVisiblePropBounds()[5];
     EXPECT_GT(away, inPlace + 1.0) << "The lid comes from above";
-    view.SetArrival({"Lid"}, 0.5);
+    view.SetArrival({{"Lid", {0, 0, 1}}}, 0.5);
     EXPECT_LT(view.Renderer()->ComputeVisiblePropBounds()[5], away);
-    view.SetArrival({"Unit"}, 1.0);
+    view.SetArrival({{"Unit/Post", {0, 0, 1}}}, 1.0);
     EXPECT_NEAR(view.Renderer()->ComputeVisiblePropBounds()[5], inPlace, 1e-6) << "Others are in their places";
 }
 

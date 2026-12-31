@@ -38,9 +38,9 @@ public:
     void SetExplosion(double amount);
     [[nodiscard]] double Explosion() const { return explosion_; }
 
-    /// Shows how these parts come to their places: from 0, where they are far away, to 1, where they belong.
-    /// They come from the side to which the exploded view moves them. All other parts stay.
-    void SetArrival(const std::set<std::string>& ids, double progress);
+    /// Shows how parts come to their places: from 0, where they are far away, to 1, where they belong. `sides`
+    /// says from where, by the ID of the part. See motion::SidesOfArrival. All other parts stay.
+    void SetArrival(const std::map<std::string, core::Vec3>& sides, double progress);
 
     /// The part at this place of the window, counted in pixels from its lower left corner. Empty beside the model.
     [[nodiscard]] std::string PartAt(double x, double y) const;
@@ -59,8 +59,8 @@ private:
         vtkSmartPointer<vtkActor> actor;
         core::Color color;
         core::Vec3 move{};       // When fully apart
-        core::Vec3 start{};      // From where it arrives, seen from its place
-        double missing = 0.0;    // The share of that way that is still ahead
+        core::Vec3 start{};      // From where it arrives, seen from its place. The length is 1 or 0.
+        double missing = 0.0;    // The way that is still ahead
     };
 
     void PlaceParts();
@@ -68,6 +68,7 @@ private:
     vtkSmartPointer<vtkRenderer> renderer_;
     std::map<std::string, Part> parts_;
     double explosion_ = 0.0;
+    double arrivalLength_ = 0.0; // How far away parts start
 };
 
 } // namespace instructor::viewer

@@ -15,7 +15,7 @@ Window {
     property int shownStep: 0
     property var shownVideo: null // With name and caption
     property bool remindOfChecks: false
-    property string openPanel: "" // "tools", "instruction", "drawing" or none
+    property string openPanel: isWide ? "instruction" : "" // "instruction", "drawing" or none. On a narrow screen it would cover the model.
     readonly property bool isWide: width > 900
     readonly property real panelWidth: openPanel === "drawing" && isWide ? (width - 3 * Theme.gap) / 2 : Math.min(380, width - 2 * Theme.gap)
     property bool showHelp: false
@@ -185,12 +185,6 @@ Window {
         spacing: Theme.gap
         visible: player.count > 0
         PanelButton {
-            objectName: "toolsButton"
-            text: player.tools.length + player.fasteners.length > 0 ? qsTr("Tools (%1)").arg(player.tools.length + player.fasteners.length) : qsTr("Tools")
-            open: window.openPanel === "tools"
-            onClicked: window.openPanel = open ? "" : "tools"
-        }
-        PanelButton {
             objectName: "drawingButton"
             visible: player.drawings.length > 0
             text: player.drawings.length > 1 ? qsTr("Drawings (%1)").arg(player.drawings.length) : qsTr("Drawing")
@@ -203,16 +197,6 @@ Window {
             open: window.openPanel === "instruction"
             onClicked: window.openPanel = open ? "" : "instruction"
         }
-    }
-    ToolsPanel {
-        objectName: "toolsPanel"
-        anchors { right: parent.right; top: panelButtons.bottom; margins: Theme.gap }
-        width: Math.min(380, window.width - 2 * Theme.gap)
-        maximumHeight: steps.y - y - Theme.gap
-        visible: panelButtons.visible && window.openPanel === "tools"
-        tools: player.tools
-        fasteners: player.fasteners
-        onPictureTapped: (picture) => pictureView.picture = picture
     }
     DrawingPanel {
         objectName: "drawingPanel"
@@ -232,6 +216,8 @@ Window {
         doneChecks: player.doneChecks
         remind: window.remindOfChecks
         onCheckTapped: (note) => player.toggleCheck(note)
+        tools: player.tools
+        fasteners: player.fasteners
         pictures: player.pictures
         onPictureTapped: (picture) => pictureView.picture = picture
         clips: player.clips

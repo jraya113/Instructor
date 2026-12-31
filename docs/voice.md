@@ -16,7 +16,7 @@ Turn the microphone on with **Listen** (F8) in Author, or with **Voice** in Oper
 
 ## In Operator
 
-"Show tools", "show instruction", "show drawing", "close", and "check done", which ticks the next open check. Open checks hold back "next step" in the same way as the button. While a clip plays, only "stop" counts, because the microphone hears the clip too.
+"Show instruction" or "show tools" (both are in one panel), "show drawing", "close", and "check done", which ticks the next open check. Open checks hold back "next step" in the same way as the button. While a clip plays, only "stop" counts, because the microphone hears the clip too.
 
 ## In Author
 

@@ -43,6 +43,16 @@ instructor_add_tests(instructor_drawings_tests
     LIBRARIES instructor::drawings
 )
 
+instructor_add_tests(instructor_motion_tests
+    SOURCES motion/arrival_tests.cpp
+    LIBRARIES instructor::motion spark3d::kernel
+)
+
+instructor_add_tests(instructor_tools_tests
+    SOURCES tools/tool_library_tests.cpp
+    LIBRARIES instructor::tools spark3d::kernel
+)
+
 instructor_add_tests(instructor_voice_tests
     SOURCES voice/commands_tests.cpp voice/conversation_tests.cpp
     LIBRARIES instructor::voice

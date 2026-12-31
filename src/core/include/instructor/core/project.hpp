@@ -57,6 +57,15 @@ struct Attachment {
     friend bool operator==(const Attachment&, const Attachment&) = default;
 };
 
+/// A direction in the model, of any length
+struct Direction {
+    double x = 0.0;
+    double y = 0.0;
+    double z = 0.0;
+
+    friend bool operator==(const Direction&, const Direction&) = default;
+};
+
 struct Step {
     std::string id; // Never used again in the same project, also after the step is gone
     std::string title;
@@ -66,6 +75,9 @@ struct Step {
     std::vector<Tool> tools;
     std::vector<Note> notes;
     std::vector<Attachment> attachments;
+    /// From which side a part comes to its place, by its ID in `parts`. (0, 0, 0) is for a part that does not
+    /// move. The program chooses for the parts that are not here.
+    std::map<std::string, Direction> arrivals{};
 
     friend bool operator==(const Step&, const Step&) = default;
 };

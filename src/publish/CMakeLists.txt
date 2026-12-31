@@ -13,6 +13,7 @@ target_link_libraries(instructor_publish
         instructor::core
     PRIVATE
         instructor::media
+        instructor::motion
         nlohmann_json::nlohmann_json
         spark3d::io
         spark3d::kernel

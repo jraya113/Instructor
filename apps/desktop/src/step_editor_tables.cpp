@@ -4,6 +4,7 @@
 
 #include "instructor/core/fasteners.hpp"
 #include "media_file.hpp"
+#include "tool_dialog.hpp"
 
 #include <QComboBox>
 #include <QFileDialog>
@@ -194,8 +195,28 @@ void StepEditor::ReadNotes() {
     emit edited();
 }
 
-void StepEditor::AddTool(const core::Tool& tool) {
+void StepEditor::ChooseTool() {
+    const auto* step = Current();
+    ToolDialog dialog(this);
+    if (!step || dialog.exec() != QDialog::Accepted) {
+        return;
+    }
+    const auto choice = dialog.Choice();
+    const auto kind = std::ranges::find(tools::ToolKinds(), choice.kind, &tools::ToolKind::id);
+    core::Tool tool{kind->name, choice.size, 1, {}};
+    if (!kind->isSizeTheSetting && !step->fasteners.empty() && !step->fasteners.front().torque.empty()) {
+        tool.setting = step->fasteners.front().torque;
+    }
+    const QByteArray picture = PictureOfTool(choice);
+    tool.picture = project_->AddMedia(tools::PictureFile(choice), picture.toStdString());
+    AddTool(std::move(tool));
+}
+
+void StepEditor::AddTool(core::Tool tool) {
     if (Current()) {
+        if (const auto known = tools::FindTool(tool.name, tool.setting); known && tool.picture.empty()) {
+            tool.picture = project_->AddMedia(tools::PictureFile(*known), PictureOfTool(*known).toStdString());
+        }
         AddToolRow(tool);
         ReadTools();
         tabs_->setCurrentIndex(kToolsTab);

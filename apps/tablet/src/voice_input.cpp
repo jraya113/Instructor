@@ -42,7 +42,7 @@ void VoiceInput::Obey(const voice::Command& command) {
     case Action::TurnRight: emit turnWanted(kTurn, 0.0); break;
     case Action::TurnUp: emit turnWanted(0.0, -kTurn); break;
     case Action::TurnDown: emit turnWanted(0.0, kTurn); break;
-    case Action::ShowTools: emit panelWanted(QStringLiteral("tools")); break;
+    case Action::ShowTools: // They are in the panel with the instruction.
     case Action::ShowInstruction: emit panelWanted(QStringLiteral("instruction")); break;
     case Action::ShowDrawing: emit panelWanted(QStringLiteral("drawing")); break;
     case Action::ClosePanel: emit panelWanted({}); break;

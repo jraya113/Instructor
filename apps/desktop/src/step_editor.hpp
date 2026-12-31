@@ -10,6 +10,7 @@
 #include <set>
 #include <string>
 
+class QComboBox;
 class QLineEdit;
 class QListWidget;
 class QPlainTextEdit;
@@ -41,7 +42,8 @@ public:
     void AddStep(const QString& title = {});
     // These change the step that is shown.
     void SetTitle(const QString& title);
-    void AddTool(const core::Tool& tool);
+    /// A tool that the built-in library has gets the picture from there.
+    void AddTool(core::Tool tool);
     void AddNote(const core::Note& note);
     void Write(const QString& phrase); // At the end of the instruction
 
@@ -51,6 +53,8 @@ public:
 signals:
     void edited();
     void currentStepChanged();
+    /// The author chose from where a part comes, and wants to see it.
+    void arrivalChosen();
 
 private:
     static constexpr QSize kToolPicture{48, 36};
@@ -65,7 +69,10 @@ private:
     void MoveStep(int by);
     void AddParts();
     void RemoveParts();
+    void ShowArrival();   // Of the selected parts
+    void ChooseArrival(); // For them
     void ReadTools();
+    void ChooseTool(); // From the library
     void ChooseToolPicture();
     void ReadFasteners();
     void FillFasteners(); // From the parts of the step
@@ -83,6 +90,7 @@ private:
     QLineEdit* title_ = nullptr;
     QPlainTextEdit* text_ = nullptr;
     QListWidget* parts_ = nullptr;
+    QComboBox* arrival_ = nullptr;
     QTabWidget* tabs_ = nullptr;
     MediaList* media_ = nullptr;
     QTableWidget* fasteners_ = nullptr;

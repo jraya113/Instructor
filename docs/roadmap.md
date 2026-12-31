@@ -59,6 +59,16 @@ Shows instructions in a web browser on many kinds of devices, see `browser_viewe
 - PDF, DXF, SVG and picture drawings beside the model, linked to steps. **Done.** Of DXF files only the lines are shown, not the texts and dimensions.
 - PDF export of the work instruction. **Done**
 
+## Phase 3b: accurate tools
+
+The owner asked for this after trying Trial 2.
+
+- **Tools beside the instruction** in Operator, without switching. **Done**
+- **Built-in tools:** 3D models of common hand tools, all designed by us, because Instructor is to be sold later. See `tools.md`. **Done** for 10 kinds in metric and inch sizes, with pictures that Author adds to a step. Open: pliers, and the tips that `tools.md` lists to check.
+- **Own tools:** a user can add a model (STEP) or photo of a tool once, for all instructions. It stays with that user and is never part of Instructor.
+- **How parts move:** a part comes from a side where nothing is in its way, and the author can choose another side. **Done.** Open: ways with an angle or more than one move.
+- **In 3D:** a step can show its tool on the screw.
+
 ## Phase 4: video export
 
 - The assembly animation as MP4, with recorded audio.
@@ -83,7 +93,7 @@ Shows instructions in a web browser on many kinds of devices, see `browser_viewe
 
 ## Phase 9: Android
 
-- The tablet app for Android. It has a lower priority than Windows and Linux, and nothing is built for it before.
+- Operator for Android tablets and phones, with a layout of its own for small screens. It has a lower priority than Windows and Linux, and nothing is built for it before.
 - Spark3D already runs on Android with the same main libraries, so its build setup is the starting point.
 - What keeps this possible until then: the tablet app uses Qt Quick only, `src/` has no Qt, files are opened through an interface, and no feature of the tablet app depends on starting another program.
 

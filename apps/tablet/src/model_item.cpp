@@ -1,5 +1,6 @@
 #include "model_item.hpp"
 
+#include "instructor/motion/arrival.hpp"
 #include "instructor/viewer/model_view.hpp"
 
 #include <vtkObject.h>
@@ -10,24 +11,26 @@
 
 namespace instructor::tablet {
 
-namespace {
-
 /// Lets VTK's item own a ModelView, because it only owns objects of VTK.
 class ViewHolder : public vtkObject {
 public:
     static ViewHolder* New();
     vtkTypeMacro(ViewHolder, vtkObject)
     viewer::ModelView view;
+    std::map<std::string, core::Vec3> sides; // From where the parts of the step arrive
 };
 vtkStandardNewMacro(ViewHolder);
 
-void ShowStepIn(viewer::ModelView& view, const core::Project& project, const std::set<std::string>& missing, const std::set<std::string>& added,
-                double arrival) {
+namespace {
+
+void ShowStepIn(ViewHolder& holder, const core::Project& project, std::size_t step, const std::set<std::string>& missing,
+                const std::set<std::string>& added, double arrival) {
     for (const auto* part : PartsOf(project.model)) {
-        view.SetHidden(part->id, missing.contains(part->id));
+        holder.view.SetHidden(part->id, missing.contains(part->id));
     }
-    view.Select(added);
-    view.SetArrival(added, arrival);
+    holder.view.Select(added);
+    holder.sides = motion::SidesOfArrival(project, step); // Here, because this thread also makes the triangles
+    holder.view.SetArrival(holder.sides, arrival);
 }
 
 } // namespace
@@ -62,15 +65,15 @@ QQuickVTKItem::vtkUserData ModelItem::initializeVTK(vtkRenderWindow* window) {
     window->AddRenderer(holder->view.Renderer());
     if (player_ && player_->Project()) {
         holder->view.SetModel(player_->Project()->model);
-        ShowStepIn(holder->view, *player_->Project(), player_->MissingParts(), player_->NewParts(), arrival_);
+        ShowStepIn(*holder, *player_->Project(), player_->Position(), player_->MissingParts(), player_->NewParts(), arrival_);
     }
     return holder;
 }
 
-void ModelItem::Change(std::function<void(viewer::ModelView&)> change) {
+void ModelItem::Change(std::function<void(ViewHolder&)> change) {
     dispatch_async([change = std::move(change)](vtkRenderWindow*, vtkUserData data) {
         if (auto* holder = ViewHolder::SafeDownCast(data)) {
-            change(holder->view);
+            change(*holder);
         }
     });
     scheduleRender();
@@ -78,15 +81,15 @@ void ModelItem::Change(std::function<void(viewer::ModelView&)> change) {
 
 void ModelItem::ShowProject() {
     if (const auto project = player_->Project()) {
-        Change([project](viewer::ModelView& view) { view.SetModel(project->model); });
+        Change([project](ViewHolder& holder) { holder.view.SetModel(project->model); });
         ShowStep();
     }
 }
 
 void ModelItem::ShowStep() {
     if (const auto project = player_->Project()) {
-        Change([project, missing = player_->MissingParts(), added = player_->NewParts(), arrival = arrival_](viewer::ModelView& view) {
-            ShowStepIn(view, *project, missing, added, arrival);
+        Change([project, step = player_->Position(), missing = player_->MissingParts(), added = player_->NewParts(), arrival = arrival_](ViewHolder& holder) {
+            ShowStepIn(holder, *project, step, missing, added, arrival);
         });
     }
 }
@@ -97,29 +100,29 @@ void ModelItem::SetArrival(double arrival) {
     }
     arrival_ = arrival;
     if (player_ && player_->Project()) {
-        Change([added = player_->NewParts(), arrival](viewer::ModelView& view) { view.SetArrival(added, arrival); });
+        Change([arrival](ViewHolder& holder) { holder.view.SetArrival(holder.sides, arrival); });
     }
     emit arrivalChanged();
 }
 
 void ModelItem::turn(double dx, double dy) {
     if (height() > 0.0) {
-        Change([x = dx / height(), y = dy / height()](viewer::ModelView& view) { view.Turn(x, y); });
+        Change([x = dx / height(), y = dy / height()](ViewHolder& holder) { holder.view.Turn(x, y); });
     }
 }
 
 void ModelItem::move(double dx, double dy) {
     if (height() > 0.0) {
-        Change([x = dx / height(), y = dy / height()](viewer::ModelView& view) { view.Move(x, y); });
+        Change([x = dx / height(), y = dy / height()](ViewHolder& holder) { holder.view.Move(x, y); });
     }
 }
 
 void ModelItem::zoom(double factor) {
-    Change([factor](viewer::ModelView& view) { view.Zoom(factor); });
+    Change([factor](ViewHolder& holder) { holder.view.Zoom(factor); });
 }
 
 void ModelItem::fit() {
-    Change([](viewer::ModelView& view) { view.Fit(); });
+    Change([](ViewHolder& holder) { holder.view.Fit(); });
 }
 
 } // namespace instructor::tablet

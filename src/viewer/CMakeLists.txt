@@ -1,5 +1,7 @@
 add_library(instructor_viewer STATIC
+    include/instructor/viewer/model_picture.hpp
     include/instructor/viewer/model_view.hpp
+    src/model_picture.cpp
     src/model_view.cpp
 )
 add_library(instructor::viewer ALIAS instructor_viewer)
@@ -13,6 +15,7 @@ target_link_libraries(instructor_viewer
     PRIVATE
         spark3d::io
         VTK::CommonDataModel
+        VTK::IOImage
         VTK::InteractionStyle
         VTK::RenderingOpenGL2
 )

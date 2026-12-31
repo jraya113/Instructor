@@ -23,6 +23,8 @@ qt_add_library(instructor_desktop_ui STATIC
     src/spoken_commands.cpp
     src/step_sheet.cpp
     src/step_sheet.hpp
+    src/tool_dialog.cpp
+    src/tool_dialog.hpp
     src/view_widget.cpp
     src/view_widget.hpp
     src/voice_bar.cpp
@@ -40,6 +42,7 @@ target_link_libraries(instructor_desktop_ui
         instructor::core
         instructor::publish
         instructor::share
+        instructor::tools
         instructor::viewer
         instructor_sound_and_video
         instructor_voice_control
@@ -50,6 +53,7 @@ target_link_libraries(instructor_desktop_ui
         instructor::cad
         instructor::drawings
         instructor::media
+        instructor::motion
         Qt6::Concurrent
         Qt6::MultimediaWidgets
         Qt6::Network
@@ -63,6 +67,13 @@ qt_add_resources(instructor_desktop_ui "browser_viewer"
     FILES ${INSTRUCTOR_VIEWER_FILES}
 )
 add_dependencies(instructor_desktop_ui instructor_browser_viewer)
+# Made by instructor_tool_pictures from the designs, so that Author needs no time to draw them.
+file(GLOB tool_pictures CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/src/tools/pictures/*.png")
+qt_add_resources(instructor_desktop_ui "tool_pictures"
+    PREFIX "/tools"
+    BASE "${PROJECT_SOURCE_DIR}/src/tools/pictures"
+    FILES ${tool_pictures}
+)
 
 qt_add_executable(instructor_desktop src/main.cpp)
 set_target_properties(instructor_desktop PROPERTIES

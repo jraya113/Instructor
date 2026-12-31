@@ -249,3 +249,34 @@ dialog p:empty {
         min-width: 5.5rem;
     }
 }
+@media (max-height: 480px) and (orientation: landscape) {
+    /* A phone on its side: all buttons share one row, so that the model and the text get the height. */
+    :root {
+        --gap: 8px;
+        font-size: 16px;
+    }
+    body {
+        display: grid;
+        grid-template: "main main" minmax(0, 1fr) "steps page" auto / 1fr auto;
+    }
+    main {
+        grid-area: main;
+    }
+    header {
+        grid-area: page;
+    }
+    footer {
+        grid-area: steps;
+    }
+    h1 {
+        display: none;
+    }
+    button.main {
+        min-width: 5.5rem;
+        min-height: 48px;
+    }
+    #modelTools button {
+        display: block;
+        margin-bottom: var(--gap);
+    }
+}

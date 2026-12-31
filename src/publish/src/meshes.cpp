@@ -1,6 +1,6 @@
 #include "meshes.hpp"
 
-#include "instructor/core/explode.hpp"
+#include "instructor/motion/arrival.hpp"
 #include "spark3d/io/io_pipeline.hpp"
 #include "spark3d/kernel/kernel_adapter.hpp"
 #include "spark3d/kernel/mesh_shape.hpp"
@@ -144,12 +144,13 @@ std::size_t FirstStepWith(const std::string& part, const std::vector<core::Step>
     return 0;
 }
 
-/// From which side the part arrives, as in ModelView
-std::array<double, 3> SideOf(const std::string& part, const std::map<std::string, core::Vec3>& moves) {
-    const auto move = moves.find(part);
-    const auto by = move == moves.end() ? core::Vec3{} : move->second;
-    const double length = std::hypot(by.x, by.y, by.z);
-    return length > 0.0 ? std::array{by.x / length, by.y / length, by.z / length} : std::array{0.0, 0.0, 1.0};
+/// From which side each part arrives. Parts that no step adds are not in here.
+std::map<std::string, core::Vec3> SidesOf(const core::Project& project) {
+    std::map<std::string, core::Vec3> all;
+    for (std::size_t i = 0; i < project.steps.size(); ++i) {
+        all.merge(motion::SidesOfArrival(project, i));
+    }
+    return all;
 }
 
 } // namespace
@@ -190,7 +191,7 @@ WebModel MeshesOf(const core::Project& project, std::size_t mostTriangles) {
     }
     out.isEmpty = parts.empty();
 
-    const auto moves = core::FullyExploded(project.model);
+    const auto sides = SidesOf(project);
     std::string bytes;
     std::map<std::string, std::size_t> known; // Parts that only stand elsewhere, such as screws, share one mesh.
     json meshes = json::array();
@@ -202,13 +203,14 @@ WebModel MeshesOf(const core::Project& project, std::size_t mostTriangles) {
             meshes.push_back({{"start", bytes.size()}, {"points", part.mesh.positions.size()}, {"triangles", part.mesh.triangles.size()}});
             bytes += mesh->first;
         }
+        const auto side = sides.contains(part.node->id) ? sides.at(part.node->id) : core::Vec3{};
         const auto color = part.node->color.value_or(kPlain);
         list.push_back({{"name", part.node->name},
                         {"mesh", mesh->second},
                         {"color", {color.r, color.g, color.b}},
                         {"place", packed.place},
                         {"unit", packed.unit},
-                        {"side", SideOf(part.node->id, moves)},
+                        {"side", {side.x, side.y, side.z}},
                         {"from", FirstStepWith(part.node->id, project.steps)}});
     }
     json arrivals = json::array(); // For each step, the parts that it adds

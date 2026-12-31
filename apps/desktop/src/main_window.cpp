@@ -1,5 +1,6 @@
 #include "main_window.hpp"
 
+#include "instructor/motion/arrival.hpp"
 #include "instructor/cad/open_model.hpp"
 #include "media_list.hpp"
 #include "model_tree.hpp"
@@ -88,12 +89,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), voice_(shared::Ma
     arriving_.setEndValue(1.0);
     arriving_.setDuration(1500);
     connect(&arriving_, &QVariantAnimation::valueChanged, this, [this](const QVariant& progress) {
-        if (const auto step = steps_->CurrentStep()) {
-            const auto& parts = project_.steps[*step].parts;
-            view_->View().SetArrival({parts.begin(), parts.end()}, progress.toDouble());
-            view_->Redraw();
-        }
+        view_->View().SetArrival(sides_, progress.toDouble());
+        view_->Redraw();
     });
+    connect(steps_, &StepEditor::arrivalChosen, this, &MainWindow::PlayStep);
     connect(steps_, &StepEditor::edited, this, [this] {
         SetEdited(true);
         UpdateShownParts();
@@ -290,8 +289,8 @@ void MainWindow::PlayStep() {
     }
     arriving_.stop();
     // The animation reports only changes, so the first time it would not report its start.
-    const auto& parts = project_.steps[*step].parts;
-    view_->View().SetArrival({parts.begin(), parts.end()}, 0.0);
+    sides_ = motion::SidesOfArrival(project_, *step);
+    view_->View().SetArrival(sides_, 0.0);
     view_->Redraw();
     arriving_.start();
 }

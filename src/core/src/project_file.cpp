@@ -128,9 +128,13 @@ json ToJson(const Step& step) {
             attachments.back()["page"] = each.page;
         }
     }
-    return {{"id", step.id},       {"title", step.title}, {"text", step.text},
-            {"parts", step.parts}, {"tools", tools},      {"notes", notes},
-            {"attachments", attachments}, {"fasteners", fasteners}};
+    json out{{"id", step.id},       {"title", step.title}, {"text", step.text},
+             {"parts", step.parts}, {"tools", tools},      {"notes", notes},
+             {"attachments", attachments}, {"fasteners", fasteners}};
+    for (const auto& [part, side] : step.arrivals) {
+        out["arrivals"][part] = {side.x, side.y, side.z};
+    }
+    return out;
 }
 
 Step StepFrom(const json& j) {
@@ -153,6 +157,10 @@ Step StepFrom(const json& j) {
     for (const auto& each : j.at("attachments")) {
         step.attachments.push_back({KindFrom(kMediaKinds, each.at("kind").get<std::string>()), each.at("media").get<std::string>(),
                                     each.at("caption").get<std::string>(), each.value("page", 1)});
+    }
+    const json arrivals = j.value("arrivals", json::object()); // Not in the first files
+    for (const auto& [part, side] : arrivals.items()) {
+        step.arrivals[part] = {side.at(0).get<double>(), side.at(1).get<double>(), side.at(2).get<double>()};
     }
     return step;
 }

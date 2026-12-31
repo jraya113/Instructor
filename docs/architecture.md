@@ -19,6 +19,11 @@ graph TD
     shared --> voice[src/voice: spoken commands]
     desktop --> drawings[src/drawings: DXF to SVG]
     drawings --> core
+    desktop --> motion[src/motion: how parts arrive]
+    tablet --> motion
+    motion --> core
+    desktop --> tools[src/tools: hand tools in 3D]
+    tools --> core
     core --> s3d[third_party/spark3d: unchanged modules of Spark3D]
 ```
 
@@ -34,6 +39,8 @@ graph TD
 | `src/share` | Lets browsers on the private network read a published folder | `server.hpp` |
 | `src/media` | Tells pictures, videos, sounds and drawings by their first bytes, and writes WAV files | `media_type.hpp`, `wav.hpp` |
 | `src/drawings` | Turns the lines of a DXF file into an SVG picture | `dxf_drawing.hpp` |
+| `src/motion` | Finds from which side each part of a step can come without moving through others | `arrival.hpp` |
+| `src/tools` | Makes 3D models of common hand tools, which are our own designs. See `tools.md` | `tool_library.hpp` |
 | `src/voice` | Turns spoken words into commands or dictated text, see `voice.md` | `commands.hpp`, `conversation.hpp` |
 | `apps/shared` | What both apps need from Qt: plays clips from memory, records, converts to WAV, listens for commands, and draws the pages of drawings | `clip_player.hpp`, `audio_recorder.hpp`, `voice_control.hpp`, `drawing_pages.hpp` |
 | `apps/desktop` | Qt Widgets. `MainWindow` owns the project, `StepEditor` changes it | `main_window.hpp` |
@@ -51,6 +58,7 @@ graph TD
 - **FBX files:** `src/cad` reads them with Assimp. All other mesh files go through the copied Spark3D code.
 - **Files of other CAD programs:** `src/cad` starts the program cadmpeg, which turns them into STEP. It is only looked for beside the app.
 - **Drawings** are attachments of a step, with the page that the step begins with. `DrawingPages` draws PDF, SVG and pictures for both apps. DXF becomes SVG when it is added. Its texts and dimensions are lost then, and Author says so.
+- **How parts arrive:** `SidesOfArrival` first takes what the author chose. Otherwise it tries the side of the exploded view, then the six sides of the model, and takes the one where the least of the part is blocked by parts that are there already. It looks along the way with a grid of heights, so it knows holes and pockets. It only knows straight ways, and parts of the same step do not block each other. An assembly that a step adds as a whole moves as one.
 - **PDF export:** `ExportPdf` writes A4 pages with the same look as the picture of a step (`step_sheet.hpp`): what is needed, the steps, and the pages of drawings that the steps begin with.
 - **Shared files:** `SaveProject` never replaces a read-only file. `StateOf` remembers the time and size of a file, so that Author notices when someone else has changed it.
 - **3D on the tablet:** VTK may be touched only on the thread that draws. `ModelItem::Change` sends each change there. Qt Quick must draw with OpenGL, which `main.cpp` sets before the app starts.

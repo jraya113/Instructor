@@ -8,10 +8,12 @@
 #include "step_editor.hpp"
 #include "step_sheet.hpp"
 #include "test_files.hpp"
+#include "tool_dialog.hpp"
 #include "view_widget.hpp"
 
 #include <QAction>
 #include <QApplication>
+#include <QComboBox>
 #include <QDir>
 #include <QLineEdit>
 #include <QListWidget>
@@ -42,7 +44,7 @@ Project TwoParts() {
 }
 
 template <typename Widget>
-Widget& Find(MainWindow& window, const char* name) {
+Widget& Find(QWidget& window, const char* name) {
     auto* found = window.findChild<Widget*>(QString::fromLatin1(name));
     EXPECT_NE(found, nullptr) << name;
     return *found;
@@ -121,7 +123,9 @@ TEST(Desktop, ObeysSpokenCommands) {
     ASSERT_EQ(steps[0].notes.size(), 1U);
     EXPECT_EQ(steps[0].notes[0].kind, instructor::core::NoteKind::Check);
     EXPECT_EQ(steps[1].title, "Post");
-    EXPECT_EQ(steps[1].tools, (std::vector<instructor::core::Tool>{{"Torque wrench", "25 Nm", 1, {}}}));
+    EXPECT_EQ(steps[1].tools, (std::vector<instructor::core::Tool>{{"Torque wrench", "25 Nm", 1, "torque_wrench_5_to_25_Nm.png"}}))
+        << "With its picture from the library";
+    EXPECT_EQ(window.Project().media.count("torque_wrench_5_to_25_Nm.png"), 1U);
     EXPECT_EQ(steps[1].notes, (std::vector<instructor::core::Note>{{instructor::core::NoteKind::Warning, "Wear gloves."}}));
     EXPECT_EQ(Find<QListWidget>(window, "steps").currentRow(), 0) << "There is no step 9";
     EXPECT_FALSE(window.Obey(ParseSpeech("Show tools.")).isEmpty()) << "This is for operators";
@@ -212,6 +216,36 @@ TEST(Desktop, PlayingAStepEndsWithThePartsInPlace) {
     EXPECT_NEAR(scene->ComputeVisiblePropBounds()[5], inPlace, 1e-6);
 }
 
+TEST(Desktop, TheAuthorChoosesFromWhereAPartComes) {
+    MainWindow window;
+    window.ShowProject(TwoParts(), {});
+    window.findChild<QTreeWidget*>()->topLevelItem(1)->setSelected(true);
+    Click(window, "addStep");
+    Click(window, "addParts");
+    auto& arrival = Find<QComboBox>(window, "arrival");
+    EXPECT_FALSE(arrival.isEnabled()) << "No part is selected";
+    auto& parts = Find<QListWidget>(window, "stepParts");
+    parts.item(0)->setSelected(true);
+    ASSERT_TRUE(arrival.isEnabled());
+    EXPECT_EQ(arrival.currentIndex(), 0) << "Automatic";
+
+    auto* scene = window.findChild<ViewWidget*>()->View().Renderer();
+    const double inPlace = scene->ComputeVisiblePropBounds()[1];
+    const int right = arrival.findText(QStringLiteral("right"), Qt::MatchContains);
+    arrival.setCurrentIndex(right);
+    emit arrival.activated(right);
+    const auto& step = window.Project().steps[0];
+    EXPECT_EQ(step.arrivals.at("Post"), (instructor::core::Direction{1, 0, 0}));
+    EXPECT_GT(scene->ComputeVisiblePropBounds()[1], inPlace + 1.0) << "It is shown at once";
+
+    parts.clearSelection();
+    parts.item(0)->setSelected(true);
+    EXPECT_EQ(arrival.currentIndex(), right);
+    arrival.setCurrentIndex(0);
+    emit arrival.activated(0);
+    EXPECT_TRUE(step.arrivals.empty());
+}
+
 TEST(Desktop, FastenersComeFromThePartsOnce) {
     auto project = TwoParts();
     project.model.roots.push_back({"", "M6 x 20 screw:1", Box(1, 1, 1), std::nullopt, {}});
@@ -287,6 +321,19 @@ TEST(Desktop, ToolsHavePictures) {
     EXPECT_EQ(steps.SetToolPicture({}), QString());
     EXPECT_TRUE(project.steps[0].tools[0].picture.empty());
     EXPECT_TRUE(project.media.empty());
+}
+
+TEST(Desktop, EveryToolOfTheLibraryHasAPicture) {
+    for (const auto& kind : instructor::tools::ToolKinds()) {
+        for (const auto& size : kind.sizes) {
+            QImage picture;
+            EXPECT_TRUE(picture.loadFromData(instructor::desktop::PictureOfTool({kind.id, size}))) << kind.id << ' ' << size;
+        }
+    }
+    instructor::desktop::ToolDialog dialog(nullptr);
+    Find<QListWidget>(dialog, "toolKinds").setCurrentRow(1);
+    Find<QComboBox>(dialog, "toolSizes").setCurrentIndex(2);
+    EXPECT_EQ(dialog.Choice(), (instructor::tools::ToolChoice{"hex_bit", "3 mm"}));
 }
 
 TEST(Share, IsOffUntilTheButtonAndStopsWithTheWindow) {

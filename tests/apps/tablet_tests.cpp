@@ -162,7 +162,7 @@ TEST(VoiceInput, GivesASignalForEachCommand) {
     voice.Obey(ParseSpeech("Show tools."));
     ASSERT_EQ(step.count(), 1);
     EXPECT_EQ(step.at(0).at(0).toInt(), 4);
-    EXPECT_EQ(panel.at(0).at(0).toString(), "tools");
+    EXPECT_EQ(panel.at(0).at(0).toString(), "instruction") << "It has the tools";
     voice.setProperty("onlyStop", true);
     voice.Obey(ParseSpeech("Go to step 4."));
     voice.Obey(ParseSpeech("Stop."));

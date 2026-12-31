@@ -28,6 +28,7 @@ Project SmallProject() {
     first.tools = {{"Torque wrench", "25 Nm", 1, {}}, {"Clamp", "", 2, "clamp.png"}};
     first.notes = {{NoteKind::Warning, "Wear gloves."}, {NoteKind::Check, "The post stands straight."}};
     first.attachments = {{MediaKind::Picture, "post.png", "The post"}, {MediaKind::Drawing, "post.pdf", "", 3}};
+    first.arrivals = {{"Post", {0, -1, 0}}, {"Plate", {}}};
     auto& second = project.AddStep(1);
     second.title = "Lid";
     second.parts = {"Lid"};

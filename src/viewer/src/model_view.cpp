@@ -107,16 +107,11 @@ void ModelView::SetModel(const core::Model& model) {
         if (const auto move = moves.find(node->id); move != moves.end()) {
             part.move = move->second;
         }
-        const double length = std::sqrt(part.move.x * part.move.x + part.move.y * part.move.y + part.move.z * part.move.z);
-        part.start = length > 0.0 ? core::Vec3{part.move.x / length, part.move.y / length, part.move.z / length} : core::Vec3{0.0, 0.0, 1.0};
         renderer_->AddActor(part.actor);
         parts_.emplace(node->id, std::move(part));
     }
-    vtkBoundingBox all(renderer_->ComputeVisiblePropBounds());
-    for (auto& [id, part] : parts_) {
-        const double way = kArrivalLength * all.GetMaxLength();
-        part.start = {part.start.x * way, part.start.y * way, part.start.z * way};
-    }
+    const vtkBoundingBox all(renderer_->ComputeVisiblePropBounds());
+    arrivalLength_ = all.IsValid() ? kArrivalLength * all.GetMaxLength() : 0.0;
     auto* camera = renderer_->GetActiveCamera();
     camera->SetFocalPoint(0.0, 0.0, 0.0);
     camera->SetPosition(1.0, -1.0, 0.8);
@@ -160,11 +155,12 @@ void ModelView::SetExplosion(double amount) {
     PlaceParts();
 }
 
-void ModelView::SetArrival(const std::set<std::string>& ids, double progress) {
+void ModelView::SetArrival(const std::map<std::string, core::Vec3>& sides, double progress) {
     const double ahead = 1.0 - std::clamp(progress, 0.0, 1.0);
-    for (auto& [partId, part] : parts_) {
-        const bool arrives = std::any_of(ids.begin(), ids.end(), [&id = partId](const auto& wanted) { return core::IsInNode(id, wanted); });
-        part.missing = arrives ? ahead * ahead * ahead : 0.0; // Fast at first, and slow at the end
+    for (auto& [id, part] : parts_) {
+        const auto side = sides.find(id);
+        part.start = side == sides.end() ? core::Vec3{} : side->second;
+        part.missing = arrivalLength_ * ahead * ahead * ahead; // Fast at first, and slow at the end
     }
     PlaceParts();
 }
