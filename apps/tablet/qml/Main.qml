@@ -15,15 +15,30 @@ Window {
     property int shownStep: 0
     property var shownVideo: null // With name and caption
     property bool remindOfChecks: false
-    property string openPanel: isWide ? "instruction" : "" // "instruction", "drawing" or none. On a narrow screen it would cover the model.
+    // Both are at the right, the drawing above the instruction. On a narrow screen they would cover the model.
+    property bool showInstruction: isWide
+    property bool showDrawing: false
+    readonly property bool isDrawingOpen: showDrawing && player.drawings.length > 0
+    readonly property bool isPanelOpen: showInstruction || isDrawingOpen
+    readonly property bool hasRoomForBoth: isWide && height > 600
+    onHasRoomForBothChanged: if (!hasRoomForBoth && showInstruction) showDrawing = false
     readonly property bool isWide: width > 900
-    readonly property real panelWidth: openPanel === "drawing" && isWide ? (width - 3 * Theme.gap) / 2 : sideWidth
+    readonly property real panelWidth: isDrawingOpen && isWide ? (width - 3 * Theme.gap) / 2 : sideWidth
     readonly property real sideWidth: Math.min(380 * Theme.widthScale, width - 2 * Theme.gap) // Of the panels at the sides
     property bool showHelp: false
     property bool showLook: false // How the screen looks
     property bool showManual: false
     property bool showSteps: isWide // On a narrow screen the list would cover the model.
     readonly property real stepsWidth: 260 * Theme.widthScale
+
+    // Opens "instruction" or "drawing" beside the other one when there is room, and closes both for "".
+    function showPanel(name) {
+        if (name === "drawing" && player.drawings.length === 0) {
+            return
+        }
+        window.showInstruction = name === "instruction" || (name === "drawing" && window.hasRoomForBoth && window.showInstruction)
+        window.showDrawing = name === "drawing" || (name === "instruction" && window.hasRoomForBoth && window.showDrawing)
+    }
 
     // Shows how the parts of the step come to their places and change their shapes, one movement after the other.
     function playMovement() {
@@ -40,7 +55,7 @@ Window {
         const wanted = step === 0 ? player.count : step
         if (wanted > player.step && (player.openChecks > 0 || player.waitsFor.length > 0)) {
             window.remindOfChecks = true
-            window.openPanel = "instruction"
+            window.showPanel("instruction")
         } else {
             player.goTo(wanted)
         }
@@ -57,7 +72,7 @@ Window {
     // The operator marked this place of the screen, from 0 to 1. When the model is there, the note is about that part.
     function findMarked(x, y) {
         const place = model.mapFromItem(null, x * window.width, y * window.height)
-        const isCovered = pictureView.visible || (window.openPanel !== "" && !window.isWide)
+        const isCovered = pictureView.visible || (window.isPanelOpen && !window.isWide)
         if (!isCovered && y * window.height > leftButtons.y + leftButtons.height) {
             model.findPart(place.x, place.y)
         }
@@ -67,7 +82,7 @@ Window {
         window.playing = false
         if (player.openChecks > 0 || player.waitsFor.length > 0) {
             window.remindOfChecks = true
-            window.openPanel = "instruction"
+            window.showPanel("instruction")
         } else {
             checklists.finishUnit()
         }
@@ -90,7 +105,7 @@ Window {
         onZoomWanted: (factor) => model.zoom(factor)
         onTurnWanted: (right, down) => model.turn(right * model.height, down * model.height)
         onPanelWanted: (name) => {
-            window.openPanel = name === "drawing" && player.drawings.length === 0 ? "" : name
+            window.showPanel(name)
             window.showHelp = false
         }
         onCheckDone: {
@@ -98,7 +113,7 @@ Window {
                 checklists.okNext()
                 return
             }
-            window.openPanel = "instruction"
+            window.showPanel("instruction")
             player.tickNextCheck()
         }
         onHelpWanted: {
@@ -152,9 +167,9 @@ Window {
             window.shownStep = step
             window.remindOfChecks = false
             if (hasWarning || waitsFor.length > 0 || (step === 1 && notShown !== "")) { // Nobody may miss a warning.
-                window.openPanel = "instruction"
-            } else if (window.openPanel === "drawing" && drawings.length === 0) {
-                window.openPanel = ""
+                window.showPanel("instruction")
+            } else if (!window.isWide && drawings.length === 0) {
+                window.showDrawing = false // Otherwise it comes back with the next step that has one.
             }
         }
     }
@@ -164,7 +179,7 @@ Window {
         anchors { left: parent.left; right: parent.right; top: parent.top; bottom: steps.top; bottomMargin: Theme.gap }
         // An open panel must not cover the model.
         anchors.leftMargin: stepList.visible && window.isWide ? window.stepsWidth + 2 * Theme.gap : 0
-        anchors.rightMargin: panelButtons.visible && window.openPanel !== "" && window.isWide ? window.panelWidth + 2 * Theme.gap : 0
+        anchors.rightMargin: panelButtons.visible && window.isPanelOpen && window.isWide ? window.panelWidth + 2 * Theme.gap : 0
         visible: player.hasProject
         player: player
         onPartFound: (name) => { if (feedback.open) feedbackView.choose(name) }
@@ -263,6 +278,12 @@ Window {
             onClicked: model.fit()
         }
         PanelButton {
+            objectName: "homeButton"
+            visible: player.hasProject
+            text: qsTr("Home view")
+            onClicked: model.home()
+        }
+        PanelButton {
             objectName: "playButton"
             visible: player.count > 0
             text: window.playing ? qsTr("Stop") : qsTr("Play")
@@ -336,29 +357,34 @@ Window {
             objectName: "drawingButton"
             visible: player.drawings.length > 0
             text: player.drawings.length > 1 ? qsTr("Drawings (%1)").arg(player.drawings.length) : qsTr("Drawing")
-            open: window.openPanel === "drawing"
-            onClicked: window.openPanel = open ? "" : "drawing"
+            open: window.isDrawingOpen
+            onClicked: open ? window.showDrawing = false : window.showPanel("drawing")
         }
         PanelButton {
             objectName: "instructionButton"
             text: qsTr("Instruction")
-            open: window.openPanel === "instruction"
-            onClicked: window.openPanel = open ? "" : "instruction"
+            open: window.showInstruction
+            onClicked: open ? window.showInstruction = false : window.showPanel("instruction")
         }
     }
     DrawingPanel {
         objectName: "drawingPanel"
-        anchors { right: parent.right; top: panelButtons.bottom; bottom: steps.top; margins: Theme.gap }
+        anchors { right: parent.right; top: panelButtons.bottom; bottom: window.showInstruction ? instruction.top : steps.top; margins: Theme.gap }
         width: window.isWide ? window.panelWidth : window.width - 2 * Theme.gap
-        visible: panelButtons.visible && window.openPanel === "drawing"
+        visible: panelButtons.visible && window.isDrawingOpen
         drawings: player.drawings
     }
     InstructionPanel {
+        id: instruction
         objectName: "instructionPanel"
-        anchors { right: parent.right; top: panelButtons.bottom; margins: Theme.gap }
-        width: window.sideWidth
-        maximumHeight: steps.y - y - Theme.gap
-        visible: panelButtons.visible && window.openPanel === "instruction"
+        readonly property real topPlace: panelButtons.y + panelButtons.height + Theme.gap
+        readonly property real room: steps.y - topPlace - Theme.gap
+        readonly property bool isBelowDrawing: window.isDrawingOpen && window.hasRoomForBoth
+        anchors { right: parent.right; rightMargin: Theme.gap }
+        y: isBelowDrawing ? steps.y - Theme.gap - height : topPlace
+        width: isBelowDrawing ? window.panelWidth : window.sideWidth
+        maximumHeight: isBelowDrawing ? room * 0.45 : room
+        visible: panelButtons.visible && window.showInstruction
         text: player.text
         notShown: player.notShown
         notes: player.notes
@@ -446,23 +472,19 @@ Window {
         runner: checklists
         onOtherFileWanted: files.open()
     }
-    Rectangle { // What went wrong with the shop folder, or which steps are still open
+    MessageBox { // What went wrong with the shop folder, or which steps are still open
+        id: trouble
         anchors { horizontalCenter: parent.horizontalCenter; bottom: steps.top; bottomMargin: Theme.gap }
-        visible: checklists.problem !== "" && !checklists.open && player.hasProject
-        width: Math.min(560, parent.width - 2 * Theme.gap)
-        height: trouble.implicitHeight + 2 * Theme.gap
-        radius: Theme.radius
-        color: Theme.caution
-        Text {
-            id: trouble
-            anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.gap }
-            wrapMode: Text.Wrap
-            textFormat: Text.PlainText
-            text: checklists.problem
-            color: Theme.noteInk
-            font.family: Theme.family
-            font.pixelSize: Theme.px(18)
-        }
+        visible: text !== "" && !checklists.open && player.hasProject
+        text: checklists.problem
+    }
+    MessageBox { // The unit is finished. Where its record is stays on the screen until the work goes on
+        objectName: "unitResult"
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: trouble.visible ? trouble.top : steps.top; bottomMargin: Theme.gap }
+        visible: text !== "" && !checklists.open && feedback.result === ""
+        text: checklists.result
+        color: Theme.good
+        TapHandler { onTapped: checklists.forgetResult() }
     }
 
     PictureView {
@@ -503,24 +525,11 @@ Window {
         onMarked: (x, y) => window.findMarked(x, y)
         onShopFolderWanted: shopFolder.open()
     }
-    Rectangle { // What became of the note
+    MessageBox { // What became of the note
         anchors { horizontalCenter: parent.horizontalCenter; bottom: steps.top; bottomMargin: Theme.gap }
-        visible: feedback.result !== "" && !feedback.open
-        width: Math.min(560, parent.width - 2 * Theme.gap)
-        height: told.implicitHeight + 2 * Theme.gap
-        radius: Theme.radius
+        visible: text !== "" && !feedback.open
+        text: feedback.result
         color: Theme.good
-        Text {
-            id: told
-            anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.gap }
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.Wrap
-            textFormat: Text.PlainText
-            text: feedback.result
-            color: Theme.noteInk
-            font.family: Theme.family
-            font.pixelSize: Theme.px(18)
-        }
     }
 
     Loader { // Only while it is open, because it takes time to lay out the text

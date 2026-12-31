@@ -8,7 +8,7 @@ Author starts the real Operator, so the preview can never look different from wh
 
 1. `desktop::Preview` saves the project as it is now into a temporary folder. The file and the state "not saved" of the author stay as they are.
 2. It starts `InstructorOperator --preview=<folder>` from the folder of Author, and listens on a local socket with the name of that folder. Only the same user can reach it.
-3. `tablet::PreviewLink` connects, and gets one line of JSON for each request: the file in the folder, and the step.
+3. `tablet::PreviewLink` connects, and gets one line of JSON for each request: the file in the folder, the step, and the name of the instruction, because the temporary file has none.
 4. When the author asks again, Author writes a new file and sends the next line. The window that is open shows it. If several requests come while a file is being read, only the newest counts.
 5. The socket closes with Author, and then the preview closes too. Author removes the folder.
 

@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <utility>
 #include <vector>
 
 namespace instructor::core {
@@ -13,5 +14,10 @@ namespace instructor::core {
 /// to the next, as on a round part, the triangles still share their points. Each point needs a normal.
 void SplitAtSharpEdges(std::vector<std::array<float, 3>>& points, std::vector<std::array<float, 3>>& normals,
                        std::vector<std::array<std::uint32_t, 3>>& triangles);
+
+/// The sides of triangles where the surface turns sharply or ends, each once, as the two points of it. Points in the same
+/// place count as one, because the faces of CAD models have points of their own.
+[[nodiscard]] std::vector<std::pair<std::uint32_t, std::uint32_t>> SharpEdgesOf(const std::vector<std::array<float, 3>>& points,
+                                                                              const std::vector<std::array<std::uint32_t, 3>>& triangles);
 
 } // namespace instructor::core

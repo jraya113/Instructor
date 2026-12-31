@@ -74,7 +74,8 @@ graph TD
 - **Files of other CAD programs:** `src/cad` starts the program cadmpeg, which turns them into STEP. It is only looked for beside the app.
 - **Drawings** are attachments of a step, with the page that the step begins with. `DrawingPages` draws PDF, SVG and pictures for both apps. DXF becomes SVG when it is added. What cannot be shown, such as hatches, is counted, and Author says so.
 - **How parts arrive:** `SidesOfArrival` first takes what the author chose. Otherwise it tries the side of the exploded view, then the six sides of the model, and takes the one where the least of the part is blocked by parts that are there already. It looks along the way with a grid of heights, so it knows holes and pockets. It only knows straight ways, and parts of the same step do not block each other. An assembly that a step adds as a whole moves as one.
-- **PDF export:** `ExportPdf` writes A4 pages with the same look as the picture of a step (`step_sheet.hpp`): what is needed, the steps, and the pages of drawings that the steps begin with.
+- **PDF export:** `ExportPdf` writes A4 or Letter pages with the same look as the picture of a step (`step_sheet.hpp`): what is needed, the steps, and the pages of drawings that the steps begin with. `MainWindow::ModelIn` makes the pictures of the model. For the PDF and for browsers they show it as Operator opens it, unless the author chooses the view of Author in `PdfDialog`. New parts are blue there, as in Operator.
+- **The name of an instruction:** a new one has the name of its model as `Project::title`. `core::NameOf` gives the name of the file until someone sets a title, in the field above the steps in Author or with an AI program. Everything that shows a name asks `NameOf`. Notes of operators are found by the title or the name of the model, see `core::IsNamed`.
 - **Shared files:** `SaveProject` never replaces a read-only file. `StateOf` remembers the time and size of a file, so that Author notices when someone else has changed it.
 - **3D on the tablet:** VTK may be touched only on the thread that draws. `ModelItem::Change` sends each change there. Qt Quick must draw with OpenGL, which `main.cpp` sets before the app starts.
 
@@ -94,6 +95,6 @@ graph TD
 
 ## Known limits
 
-- Mirrored parts and cuts that were made in a Spark3D assembly are not shown when the file was saved before v0.8.0-review.14. Patterns are, unless they leave copies out. Copies get the name of their part, not of the pattern.
+- Mirrored parts and cuts that were made in a Spark3D assembly are not shown when the file was saved before v0.8.0-review.14. Patterns are, unless they leave copies out. Copies get the name of their part, not of the pattern. In STEP files they are found by their shape, see `src/cad/src/copy_names.hpp`. The IDs still come from the names in the file.
 - Of a Spark3D presentation, the steps and the model are read. Its animation, arrows and texts are not.
 - An assembly with presentations in its own file opens with the steps of the first one that has steps. The others are named in a warning.

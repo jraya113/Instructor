@@ -2,6 +2,7 @@
 
 #include "instructor/core/fixtures.hpp"
 #include "instructor/voice/conversation.hpp"
+#include "instruction_text.hpp"
 #include "media_list.hpp"
 
 #include <QComboBox>
@@ -104,7 +105,7 @@ StepEditor::StepEditor(QWidget* parent) : QWidget(parent) {
     auto* form = new QFormLayout();
     title_ = new QLineEdit(details_);
     title_->setObjectName(QStringLiteral("stepTitle"));
-    text_ = new QPlainTextEdit(details_);
+    text_ = new InstructionText(details_);
     text_->setObjectName(QStringLiteral("stepText"));
     text_->setTabChangesFocus(true);
     form->addRow(tr("Title"), title_);

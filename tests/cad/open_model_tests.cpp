@@ -3,6 +3,7 @@
 #include "instructor/core/project_file.hpp"
 #include "spark3d/io/file_formats.hpp"
 #include "spark3d/io/io_pipeline.hpp"
+#include "spark3d/kernel/shape_placement.hpp"
 #include "test_files.hpp"
 
 #include <algorithm>
@@ -176,6 +177,31 @@ TEST(OpenModel, ListsTheEndingsThatWereAskedFor) {
     for (const char* wanted : {".step", ".stp", ".iges", ".igs", ".brep", ".spark", ".stl", ".3mf", ".obj", ".gltf"}) {
         EXPECT_NE(std::find(endings.begin(), endings.end(), wanted), endings.end()) << wanted;
     }
+}
+
+TEST(OpenModel, CopiesAreCalledAsTheirPart) {
+    const auto wedge = Box(40, 30, 5);
+    const auto moved = [&wedge](double x) { return spark3d::kernel::TranslateShape(wedge, {x, 0, 0}).value; };
+    io::AssemblyDocument document;
+    document.roots = {Part("Bracket", wedge), Part("Screw:1", Box(4, 4, 20, {0, 90, 0})), Part("Mirror1", moved(100)), Part("Mirror2", moved(200)),
+                      Part("Pattern1", Box(4, 4, 20, {50, 90, 0})), Part("Mirror3", Box(7, 7, 7, {0, 200, 0}))};
+    const TestFolder folder;
+    ASSERT_TRUE(io::IoPipeline::ExportStep(document, folder / "stand.step"));
+    const auto opened = OpenModel(folder / "stand.step");
+    ASSERT_TRUE(opened) << opened.error;
+    const auto nameOf = [&opened](const char* end) {
+        for (const auto* part : PartsOf(opened.value)) {
+            if (part->id.ends_with(end)) {
+                return part->name;
+            }
+        }
+        return std::string("no part with this ID");
+    };
+    EXPECT_EQ(nameOf("Mirror1"), "Bracket (mirrored)") << "The ID is still made from the name in the file";
+    EXPECT_EQ(nameOf("Mirror2"), "Bracket (mirrored):2");
+    EXPECT_EQ(nameOf("Pattern1"), "Screw:2");
+    EXPECT_EQ(nameOf("Mirror3"), "Mirror3") << "Nothing else has this shape";
+    EXPECT_EQ(nameOf("Bracket"), "Bracket");
 }
 
 } // namespace

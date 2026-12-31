@@ -34,6 +34,29 @@ Model SmallModel() {
     return model;
 }
 
+/// The actors of the surfaces, without those of the edges, which take no light
+std::vector<vtkActor*> Surfaces(const ModelView& view) {
+    std::vector<vtkActor*> found;
+    auto* actors = view.Renderer()->GetActors();
+    for (int i = 0; i < actors->GetNumberOfItems(); ++i) {
+        if (auto* actor = vtkActor::SafeDownCast(actors->GetItemAsObject(i)); actor->GetProperty()->GetLighting()) {
+            found.push_back(actor);
+        }
+    }
+    return found;
+}
+
+/// How many parts show their edges now
+int EdgesShown(const ModelView& view) {
+    int count = 0;
+    auto* actors = view.Renderer()->GetActors();
+    for (int i = 0; i < actors->GetNumberOfItems(); ++i) {
+        auto* actor = vtkActor::SafeDownCast(actors->GetItemAsObject(i));
+        count += !actor->GetProperty()->GetLighting() && actor->GetVisibility() ? 1 : 0;
+    }
+    return count;
+}
+
 TEST(Explode, MovesPartsAwayFromTheLargest) {
     const auto moves = FullyExploded(SmallModel());
     ASSERT_EQ(moves.size(), 3U);
@@ -53,7 +76,7 @@ TEST(Explode, LeavesASinglePartAlone) {
 TEST(ModelView, HidesAndShowsParts) {
     ModelView view;
     view.SetModel(SmallModel());
-    EXPECT_EQ(view.Renderer()->GetActors()->GetNumberOfItems(), 3);
+    EXPECT_EQ(Surfaces(view).size(), 3U);
     view.SetHidden("Unit", true);
     EXPECT_TRUE(view.IsHidden("Unit/Plate"));
     EXPECT_TRUE(view.IsHidden("Unit/Post"));
@@ -62,10 +85,40 @@ TEST(ModelView, HidesAndShowsParts) {
     EXPECT_FALSE(view.IsHidden("Unit/Plate"));
 }
 
+TEST(ModelView, PartsHaveTheirEdges) {
+    ModelView view;
+    auto model = SmallModel();
+    view.SetModel(model);
+    EXPECT_EQ(EdgesShown(view), 3);
+    view.SetHidden("Lid", true);
+    EXPECT_EQ(EdgesShown(view), 2) << "They go with their part";
+    view.ShowAll();
+    EXPECT_EQ(EdgesShown(view), 3);
+    view.SetPart({"box", "Box", instructor::test::AsMesh(Box(10, 10, 10)), std::nullopt, {}});
+    EXPECT_EQ(EdgesShown(view), 4) << "A mesh has edges where its faces meet";
+    view.RemovePart("box");
+    EXPECT_EQ(EdgesShown(view), 3);
+}
+
+TEST(ModelView, LooksFromTheFrontAgain) {
+    ModelView view;
+    view.SetModel(SmallModel());
+    const auto first = view.CameraNow();
+    view.Turn(0.7, 0.4);
+    const auto turned = view.CameraNow();
+    EXPECT_NE(turned.position, first.position);
+    view.LookFromFront();
+    EXPECT_EQ(view.CameraNow().position, first.position);
+    EXPECT_EQ(view.CameraNow().up, first.up);
+    view.SetCamera(turned);
+    EXPECT_EQ(view.CameraNow().position, turned.position);
+    EXPECT_EQ(view.CameraNow().focus, turned.focus);
+}
+
 TEST(ModelView, ShowsTheEdgesOfMeshesSharp) {
     ModelView view;
     view.SetPart({"box", "Box", instructor::test::AsMesh(Box(10, 10, 10)), std::nullopt, {}});
-    auto* shown = vtkPolyData::SafeDownCast(view.Renderer()->GetActors()->GetLastActor()->GetMapper()->GetInput());
+    auto* shown = vtkPolyData::SafeDownCast(Surfaces(view).back()->GetMapper()->GetInput());
     ASSERT_TRUE(shown);
     EXPECT_EQ(shown->GetNumberOfPoints(), 24) << "Each of the six sides has four points of its own";
 }
@@ -74,21 +127,21 @@ TEST(ModelView, OnePartCanBeAddedChangedAndRemoved) {
     ModelView view;
     view.SetModel(SmallModel());
     auto* scene = view.Renderer();
-    const auto colorOfLast = [scene] { return scene->GetActors()->GetLastActor()->GetProperty()->GetColor()[0]; };
+    const auto colorOfLast = [&view] { return Surfaces(view).back()->GetProperty()->GetColor()[0]; };
     view.SetPart({"cable", "Cable", Box(10, 10, 100), instructor::core::Color{0.25, 0, 0}, {}});
-    EXPECT_EQ(scene->GetActors()->GetNumberOfItems(), 4);
+    EXPECT_EQ(Surfaces(view).size(), 4U);
     EXPECT_NEAR(scene->ComputeVisiblePropBounds()[5], 100.0, 1e-6);
     EXPECT_DOUBLE_EQ(colorOfLast(), 0.25);
     view.Select({"cable"});
     const double selected = colorOfLast();
     view.SetPart({"cable", "Cable", Box(10, 10, 120), instructor::core::Color{0.5, 0, 0}, {}});
-    EXPECT_EQ(scene->GetActors()->GetNumberOfItems(), 4) << "In place of the one before";
+    EXPECT_EQ(Surfaces(view).size(), 4U) << "In place of the one before";
     EXPECT_NEAR(scene->ComputeVisiblePropBounds()[5], 120.0, 1e-6);
     EXPECT_DOUBLE_EQ(colorOfLast(), selected) << "It is still selected";
     view.Select({});
     EXPECT_DOUBLE_EQ(colorOfLast(), 0.5);
     view.RemovePart("cable");
-    EXPECT_EQ(scene->GetActors()->GetNumberOfItems(), 3);
+    EXPECT_EQ(Surfaces(view).size(), 3U);
 }
 
 TEST(ModelView, FindsTheSpotUnderTheMouse) {
@@ -136,15 +189,15 @@ TEST(ModelView, AToolComesBehindItsPartAndGoesWithTheModel) {
     Model tool;
     tool.roots = {{"", "Tool", Box(5, 5, 20, {40, 40, 55}), std::nullopt, {}}};
     view.SetTools({{tool, "Lid", {0, 0, 1}}});
-    EXPECT_EQ(view.Renderer()->GetActors()->GetNumberOfItems(), 4);
+    EXPECT_EQ(Surfaces(view).size(), 4U);
     EXPECT_NEAR(view.Renderer()->ComputeVisiblePropBounds()[5], 75.0, 0.1) << "It is at work";
     view.SetArrival({{"Lid", {0, 0, 1}}}, 0.5);
     EXPECT_GT(view.Renderer()->ComputeVisiblePropBounds()[5], 80.0);
     view.SetTools({});
-    EXPECT_EQ(view.Renderer()->GetActors()->GetNumberOfItems(), 3);
+    EXPECT_EQ(Surfaces(view).size(), 3U);
     view.SetTools({{tool, "Lid", {0, 0, 1}}});
     view.SetModel(SmallModel());
-    EXPECT_EQ(view.Renderer()->GetActors()->GetNumberOfItems(), 3);
+    EXPECT_EQ(Surfaces(view).size(), 3U);
 }
 
 TEST(ModelView, ExplosionStaysInItsRangeAndStartsAgainWithEachModel) {
@@ -190,14 +243,14 @@ TEST(ModelView, BendsAFlexiblePart) {
     EXPECT_NEAR(top(), 3.0, 0.01);
     view.SetShapes({{"Bar", {upright}}});
     view.SetPale({{"Bar", {straight}}, {"Plate", {straight}}});
-    EXPECT_EQ(view.Renderer()->GetActors()->GetNumberOfItems(), 3) << "The plate cannot bend";
+    EXPECT_EQ(Surfaces(view).size(), 3U) << "The plate cannot bend";
     EXPECT_NEAR(top(), 100.0, 0.01);
     EXPECT_NEAR(right(), 100.0, 0.01) << "Both shapes are there";
     view.SetPale({});
     EXPECT_LT(right(), 10.1);
     view.SetHidden("Bar", true);
     view.SetPale({{"Bar", {straight}}});
-    EXPECT_EQ(view.Renderer()->GetActors()->GetNumberOfItems(), 2);
+    EXPECT_EQ(Surfaces(view).size(), 2U);
     view.SetHidden("Bar", false);
     view.SetFlexible({});
     EXPECT_NEAR(top(), 3.0, 0.01) << "The shape of the model is back";
@@ -216,7 +269,7 @@ TEST(ModelView, APlugIsNarrowInItsHoleWhileItArrives) {
     plug.line = instructor::flexible::WithFrames(line);
     plug.neck = {0.5, 0.6, 4.0}; // The hole is from 20 to 24, and 4 wide.
     view.SetFlexible({{"plug", plug}});
-    auto* actor = view.Renderer()->GetActors()->GetLastActor();
+    auto* actor = Surfaces(view).back();
     const auto widestIn = [actor](double from, double to) {
         auto* data = vtkPolyData::SafeDownCast(actor->GetMapper()->GetInput());
         double most = 0.0;
@@ -253,7 +306,7 @@ TEST(ModelView, ACableTakesItsConnectorAlong) {
     cable.line = instructor::flexible::WithFrames(along);
     cable.carries = {{"connector", 1.0}};
     view.SetFlexible({{"xcable", cable}});
-    auto* connector = vtkActor::SafeDownCast(view.Renderer()->GetActors()->GetItemAsObject(0));
+    auto* connector = Surfaces(view).front();
     EXPECT_NEAR(connector->GetBounds()[1], 110.0, 1e-6);
     view.SetShapes({{"xcable", {instructor::flexible::WithFrames(up)}}});
     EXPECT_NEAR(connector->GetBounds()[5], 110.0, 1e-3) << "It is on top of the cable now";
@@ -274,7 +327,7 @@ TEST(ModelView, APlugWithAShapeStaysStiff) {
     plug.line = instructor::flexible::WithFrames({{0, 0, 0}, {0, 0, 10}, {0, 0, 20}, {0, 0, 30}, {0, 0, 40}});
     plug.neck = {0.4, 0.8, 4.0};
     view.SetFlexible({{"plug", plug}});
-    auto* mapper = view.Renderer()->GetActors()->GetLastActor()->GetMapper();
+    auto* mapper = Surfaces(view).back()->GetMapper();
     const auto lowestWidth = [mapper] {
         auto* data = vtkPolyData::SafeDownCast(mapper->GetInput());
         double least = 1e9;

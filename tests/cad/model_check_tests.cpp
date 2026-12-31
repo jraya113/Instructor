@@ -2,6 +2,7 @@
 
 #include "instructor/cad/open_model.hpp"
 #include "instructor/core/model_link.hpp"
+#include "instructor/core/project_file.hpp"
 #include "spark3d/io/io_pipeline.hpp"
 #include "spark_files.hpp"
 
@@ -140,6 +141,47 @@ TEST(ModelCheck, APresentationStandsForItsAssembly) {
     EXPECT_EQ(project.model.source->file, folder / "Shaft.SPARK");
     EXPECT_EQ(project.model.source->sha256, core::Sha256Of(folder / "Shaft.SPARK"));
     EXPECT_EQ(cad::CheckModel(project.model).state, ModelState::Same);
+}
+
+/// A layout with a block as the main model, and the product as an assembly behind it
+void SaveLayoutAndProduct(const std::filesystem::path& file, double height) {
+    Save(file, package::Kind::Part, {DocumentEntry(DocumentWith({Imported("Layout", "body_1", Box(9, 9, 9))}))});
+    Save(package::AddressOf({file, "parts/Shaft"}), package::Kind::Part, {DocumentEntry(DocumentWith({Imported("Shaft", "body_1", Box(9, 9, height))}))});
+    const auto whole = DocumentWith({Component("Shaft:1", "body_1", "#parts/Shaft", {}), Component("Shaft:2", "body_2", "#parts/Shaft", {50, 0, 0})});
+    Save(package::AddressOf({file, "parts/Whole"}), package::Kind::Assembly, {DocumentEntry(whole)});
+}
+
+TEST(ModelCheck, KnowsWhichModelOfTheFileItWas) {
+    const TestFolder folder;
+    SaveLayoutAndProduct(folder / "Stand.SPARK", 40);
+    const auto project = Open(folder / "Stand.SPARK");
+    EXPECT_EQ(core::PartsOf(project.model).size(), 2U) << "The assembly, and not the layout";
+    ASSERT_FALSE(project.model.warnings.empty());
+    EXPECT_NE(project.model.warnings.back().find("Stand"), std::string::npos) << project.model.warnings.back();
+    ASSERT_TRUE(project.model.source);
+    EXPECT_EQ(project.model.source->document, "parts/Whole");
+
+    ASSERT_TRUE(core::SaveProject(project, folder / "stand.winst"));
+    const auto loaded = core::LoadProject(folder / "stand.winst");
+    ASSERT_TRUE(loaded) << loaded.error;
+    ASSERT_TRUE(loaded.value.model.source);
+    EXPECT_EQ(loaded.value.model.source->document, "parts/Whole");
+    EXPECT_EQ(cad::CheckModel(loaded.value.model).state, ModelState::Same);
+    SaveLayoutAndProduct(folder / "Stand.SPARK", 50);
+    const auto check = cad::CheckModel(loaded.value.model);
+    ASSERT_EQ(check.state, ModelState::Changed) << check.problem;
+    EXPECT_EQ(check.changes.reshaped.size(), 2U);
+    ASSERT_TRUE(check.now.source);
+    EXPECT_EQ(check.now.source->document, "parts/Whole");
+}
+
+TEST(ModelCheck, TheLayoutOpensWhenItIsChosen) {
+    const TestFolder folder;
+    SaveLayoutAndProduct(folder / "Stand.SPARK", 40);
+    const auto layout = cad::OpenProject(folder / "Stand.SPARK", std::string());
+    ASSERT_TRUE(layout) << layout.error;
+    EXPECT_EQ(core::PartsOf(layout.value.model).size(), 1U);
+    EXPECT_TRUE(layout.value.model.warnings.empty());
 }
 
 } // namespace

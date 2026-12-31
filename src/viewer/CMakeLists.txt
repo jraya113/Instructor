@@ -9,6 +9,8 @@ add_library(instructor_viewer STATIC
     src/model_painter.cpp
     src/model_picture.cpp
     src/model_view.cpp
+    src/part_shape.cpp
+    src/part_shape.hpp
     src/window_jpeg.cpp
     src/window_jpeg.hpp
 )

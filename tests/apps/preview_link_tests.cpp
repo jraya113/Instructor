@@ -86,7 +86,7 @@ protected:
 };
 
 TEST(PreviewRequest, SurvivesTheWayToOperator) {
-    const PreviewRequest request{QStringLiteral("preview-1.winst"), 7};
+    const PreviewRequest request{QStringLiteral("preview-1.winst"), 7, QStringLiteral("Motor \"guide\"")};
     EXPECT_EQ(shared::PreviewRequestFrom(shared::LineOf(request)), request);
     EXPECT_FALSE(shared::PreviewRequestFrom("nonsense\n"));
     EXPECT_FALSE(shared::PreviewRequestFrom(R"({"file":"a.winst","step":0})"));
@@ -157,6 +157,13 @@ TEST_F(PreviewLinkTest, NoticesThatAuthorHasClosed) {
     QSignalSpy left(link_.get(), &tablet::PreviewLink::authorLeft);
     toOperator_->abort();
     EXPECT_TRUE(QTest::qWaitFor([&] { return left.count() == 1; }));
+}
+
+TEST_F(PreviewLinkTest, HasTheNameOfTheInstructionAndNotOfTheTemporaryFile) {
+    ASSERT_TRUE(core::SaveProject(ThreeSteps(), shared::PathOf(folder_.filePath(QStringLiteral("1.winst")))));
+    toOperator_->write(shared::LineOf({QStringLiteral("1.winst"), 1, QStringLiteral("Motor guide")}));
+    ASSERT_TRUE(Shows(QStringLiteral("Plate")));
+    EXPECT_EQ(player_.Title(), "Motor guide");
 }
 
 } // namespace

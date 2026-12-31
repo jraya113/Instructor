@@ -1,5 +1,7 @@
 #include "step_sheet.hpp"
 
+#include "instructor/checklists/run.hpp"
+#include "instructor/core/fixtures.hpp"
 #include "media_file.hpp"
 
 #include <QAbstractTextDocumentLayout>
@@ -55,8 +57,12 @@ QString NoteHtml(const core::Note& note) {
         color = QStringLiteral("#fbd5d2");
         break;
     }
+    QString text = Escaped(note.text);
+    if (const auto limits = note.question ? checklists::LimitsOf(*note.question) : std::string(); !limits.empty()) {
+        text += (text.isEmpty() ? QString() : QStringLiteral("<br>")) + Escaped(limits);
+    }
     return QStringLiteral("<table width=\"100%\" cellpadding=\"12\" bgcolor=\"%1\"><tr><td style=\"color:%4\"><b>%2</b>%3</td></tr></table>")
-        .arg(color, before, Escaped(note.text), QString::fromUtf8(core::kNoteInk.data(), static_cast<qsizetype>(core::kNoteInk.size())));
+        .arg(color, before, text, QString::fromUtf8(core::kNoteInk.data(), static_cast<qsizetype>(core::kNoteInk.size())));
 }
 
 /// Writes the text of a step as HTML. Its pictures are resources of the document.
@@ -70,6 +76,12 @@ public:
             html += NoteHtml(note);
         }
         html += QStringLiteral("<p>%1</p>").arg(Escaped(step.text));
+        if (const auto added = core::NamesAddedBy(project_.model, step); !added.empty()) {
+            html += Heading(Tr("New parts (blue in the picture)"));
+            for (const auto& each : added) {
+                html += QStringLiteral("<p>%1</p>").arg(Counted(each.count, {each.name}));
+            }
+        }
         if (!step.tools.empty()) {
             html += Heading(Tr("Tools"));
             for (const auto& tool : step.tools) {
@@ -169,7 +181,7 @@ int DrawSheetTitle(QPainter& painter, const SheetLook& look, const QString& titl
     return static_cast<int>(std::ceil(used.height())) + metrics.height();
 }
 
-QImage MakeStepSheet(const core::Project& project, std::size_t position, const QImage& view) {
+QImage MakeStepSheet(const core::Project& project, std::size_t position, const QImage& view, const QString& name) {
     if (position >= project.steps.size()) {
         return {};
     }
@@ -181,7 +193,7 @@ QImage MakeStepSheet(const core::Project& project, std::size_t position, const Q
     WriteStepText(project, step, text);
 
     const QString title = QStringLiteral("%1. %2").arg(position + 1).arg(QString::fromStdString(step.title));
-    const QString under = Tr("%1, step %2 of %3").arg(QString::fromStdString(project.title)).arg(position + 1).arg(project.steps.size());
+    const QString under = Tr("%1, step %2 of %3").arg(name).arg(position + 1).arg(project.steps.size());
     // Drawn once to nowhere, to know how high it is
     QImage nowhere(1, 1, QImage::Format_RGB888);
     QPainter measuring(&nowhere);

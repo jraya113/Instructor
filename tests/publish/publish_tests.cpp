@@ -308,4 +308,14 @@ TEST(Publish, GivesDrawingsAsPictures) {
     EXPECT_FALSE(std::filesystem::exists(folder / "Pump" / "media" / "plan.pdf"));
 }
 
+
+
+TEST(Publish, HasTheNameOfTheInstruction) {
+    const TestFolder folder;
+    instructor::publish::Pictures pictures;
+    pictures.name = "Pump guide";
+    ASSERT_TRUE(PublishFolder(TwoSteps(), pictures, Viewer(), folder / "Pump"));
+    EXPECT_EQ(InstructionIn(Read(folder / "Pump" / "instruction.js"))["title"], "Pump guide");
+}
+
 } // namespace

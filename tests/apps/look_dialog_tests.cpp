@@ -145,9 +145,9 @@ TEST(LookDialog, ASheetHasTheColorsAndTheSize) {
     auto& step = project.AddStep(0);
     step.title = "Press the bearing in";
     step.text = std::string(400, 'x') + " " + std::string(400, 'x');
-    const auto usual = instructor::desktop::MakeStepSheet(project, 0, {});
+    const auto usual = instructor::desktop::MakeStepSheet(project, 0, {}, {});
     project.look = {"", 160, "#ff0000", "", "", ""};
-    const auto large = instructor::desktop::MakeStepSheet(project, 0, {});
+    const auto large = instructor::desktop::MakeStepSheet(project, 0, {}, {});
     EXPECT_GT(large.height(), usual.height());
     const auto hasRed = [](const QImage& sheet) {
         for (int y = 0; y < sheet.height(); ++y) {

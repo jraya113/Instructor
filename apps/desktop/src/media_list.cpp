@@ -249,7 +249,7 @@ void MediaList::TakeWithPhone() {
         return;
     }
     share::PhonePage page;
-    page.title = project_->title;
+    page.title = name_.toStdString();
     page.chosen = step_->id;
     for (std::size_t i = 0; i < project_->steps.size(); ++i) {
         page.steps.push_back({project_->steps[i].id, std::to_string(i + 1) + ". " + project_->steps[i].title});

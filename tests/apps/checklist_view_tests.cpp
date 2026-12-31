@@ -17,6 +17,7 @@
 #include <QUrl>
 
 #include <memory>
+#include <tuple>
 
 namespace {
 
@@ -110,7 +111,7 @@ TEST(LookPanel, ChangesTheScreenAtOnceAndRemembersIt) {
 
         const auto* theme = engine.singletonInstance<QObject*>("Instructor.Tablet", "Theme");
         ASSERT_NE(theme, nullptr);
-        for (const auto* name : {"page", "line", "ink", "quiet", "accent", "accentPressed", "accentInk", "emphasis", "warning", "caution", "good", "noteInk"}) {
+        for (const auto* name : {"page", "line", "ink", "quiet", "accent", "accentPressed", "accentInk", "emphasis", "warning", "warningStrong", "caution", "cautionStrong", "good", "noteInk"}) {
             EXPECT_EQ(theme->property(name).value<QColor>().name(), look.Colors().value(QLatin1String(name)).toString()) << name;
         }
 
@@ -155,6 +156,29 @@ TEST(DrawingPanel, BeginsWithThePageThatTheAuthorChose) {
     EXPECT_EQ(panel->property("page").toInt(), 3) << "The next step begins with its own page";
     QMetaObject::invokeMethod(panel.get(), "show", Q_ARG(QVariant, 1));
     EXPECT_EQ(panel->property("page").toInt(), 2);
+}
+
+TEST(NoteBox, AWarningIsRedAndSaysSo) {
+    QQmlEngine engine;
+    QQmlComponent component(&engine);
+    component.loadFromModule("Instructor.Tablet", "NoteBox");
+    const auto make = [&component](const char* kind) {
+        return std::unique_ptr<QObject>(component.createWithInitialProperties(
+            {{QStringLiteral("width"), 300}, {QStringLiteral("kind"), QString::fromLatin1(kind)}, {QStringLiteral("text"), QStringLiteral("Wear gloves.")}}));
+    };
+    const auto colorsOf = AppearanceOf(engine).Colors();
+    for (const auto& [kind, heading, color] : {std::tuple{"warning", "Warning", "warningStrong"}, std::tuple{"caution", "Caution", "cautionStrong"}}) {
+        const auto note = make(kind);
+        auto* item = qobject_cast<QQuickItem*>(note.get());
+        ASSERT_NE(item, nullptr) << component.errorString().toStdString();
+        const auto* title = FindItem(item, QStringLiteral("noteHeading"));
+        ASSERT_NE(title, nullptr);
+        EXPECT_EQ(title->property("text").toString(), QString::fromLatin1(heading));
+        EXPECT_EQ(title->property("color").value<QColor>().name(), colorsOf.value(QLatin1String(color)).toString());
+        EXPECT_GT(title->height(), 0.0);
+    }
+    const auto hint = make("info");
+    EXPECT_FALSE(FindItem(qobject_cast<QQuickItem*>(hint.get()), QStringLiteral("noteHeading"))->isVisible());
 }
 
 } // namespace

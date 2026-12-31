@@ -128,4 +128,32 @@ TEST(ModelChanges, TakingOverKeepsTheWorkOfTheAuthor) {
     EXPECT_TRUE(project.model.fixtures.empty()) << "The jig is gone";
 }
 
+TEST(ModelChanges, ANameThatTheAuthorChoseStays) {
+    const TestFolder folder;
+    Project project;
+    project.model = With({Part("Plate", Box(50, 50, 5)), Part("Jig", Box(5, 5, 30))});
+    project.AddStep(0).parts = {"Plate"};
+    ASSERT_TRUE(Rename(project.model, "Plate", "Base plate"));
+    EXPECT_FALSE(Rename(project.model, "Plate", "")) << "A part needs a name";
+    EXPECT_FALSE(Rename(project.model, "Gone", "Name"));
+    EXPECT_EQ(project.steps[0].parts, Names{"Plate"}) << "The steps know the part by its ID";
+    ASSERT_TRUE(SaveProject(project, folder / "a.winst"));
+    auto loaded = LoadProject(folder / "a.winst");
+    ASSERT_TRUE(loaded) << loaded.error;
+    ASSERT_NE(FindNode(loaded.value.model, "Plate"), nullptr);
+    EXPECT_EQ(FindNode(loaded.value.model, "Plate")->name, "Base plate");
+
+    TakeOverModel(loaded.value, With({Part("Plate", Box(50, 50, 6)), Part("Jig", Box(5, 5, 30))}));
+    EXPECT_EQ(FindNode(loaded.value.model, "Plate")->name, "Base plate") << "Also with a new version of the model";
+    EXPECT_EQ(FindNode(loaded.value.model, "Jig")->name, "Jig");
+}
+
+TEST(ModelChanges, AMirroredPartHasTheSameShape) {
+    const auto plate = Plate(10);
+    const auto mirrored = spark3d::kernel::KernelAdapter::MirrorShape(plate, {{0, 0, 0}, {1, 0, 0}, {0, 1, 0}});
+    ASSERT_TRUE(mirrored) << mirrored.error;
+    EXPECT_TRUE(HaveSameShape(plate, mirrored.value));
+    EXPECT_FALSE(HaveSameShape(plate, Plate(12)));
+}
+
 } // namespace

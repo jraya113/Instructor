@@ -77,6 +77,19 @@ Direction SumBeside(const Direction& side, std::span<const std::size_t> corners,
     return Unit(sum);
 }
 
+/// For each point, the first of those in the same place
+std::vector<std::uint32_t> Joined(const std::vector<Point>& points) {
+    std::vector<std::uint32_t> order(points.size());
+    std::iota(order.begin(), order.end(), 0U);
+    std::ranges::sort(order, [&points](auto a, auto b) { return std::pair(points[a], a) < std::pair(points[b], b); });
+    std::vector<std::uint32_t> first(points.size());
+    for (std::size_t i = 0; i < order.size(); ++i) {
+        const bool isSame = i > 0 && points[order[i]] == points[order[i - 1]];
+        first[order[i]] = isSame ? first[order[i - 1]] : order[i];
+    }
+    return first;
+}
+
 } // namespace
 
 void SplitAtSharpEdges(std::vector<Point>& points, std::vector<Point>& normals, std::vector<Triangle>& triangles) {
@@ -117,6 +130,39 @@ void SplitAtSharpEdges(std::vector<Point>& points, std::vector<Point>& normals, 
             triangles[corner / 3][corner % 3] = same->second;
         }
     }
+}
+
+std::vector<std::pair<std::uint32_t, std::uint32_t>> SharpEdgesOf(const std::vector<Point>& points, const std::vector<Triangle>& triangles) {
+    struct Side {
+        std::pair<std::uint32_t, std::uint32_t> ends;
+        std::size_t triangle;
+    };
+    const auto joined = Joined(points);
+    std::vector<Direction> units;
+    std::vector<Side> sides;
+    sides.reserve(3 * triangles.size());
+    for (const auto& t : triangles) {
+        const auto normal = Unit(NormalOf(points, t));
+        if (Dot(normal, normal) == 0.0) {
+            continue; // Without an area, it bounds nothing.
+        }
+        for (std::size_t k = 0; k < 3; ++k) {
+            const auto ends = std::minmax({joined[t[k]], joined[t[(k + 1) % 3]]});
+            sides.push_back({ends, units.size()});
+        }
+        units.push_back(normal);
+    }
+    std::ranges::sort(sides, {}, &Side::ends);
+    std::vector<std::pair<std::uint32_t, std::uint32_t>> edges;
+    for (auto from = sides.begin(); from != sides.end();) {
+        const auto to = std::find_if(from, sides.end(), [&from](const Side& side) { return side.ends != from->ends; });
+        const auto turns = [&](const Side& side) { return Dot(units[side.triangle], units[from->triangle]) < kCosineOfSharp; };
+        if (to - from == 1 || std::any_of(from + 1, to, turns)) {
+            edges.push_back(from->ends);
+        }
+        from = to;
+    }
+    return edges;
 }
 
 } // namespace instructor::core

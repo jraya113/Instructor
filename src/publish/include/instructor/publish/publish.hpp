@@ -27,6 +27,7 @@ using DrawingPictures = std::map<std::string, std::map<int, std::string>>;
 struct Pictures {
     std::vector<std::string> views; // The model in each step as PNG, or empty
     DrawingPictures drawings;
+    std::string name{}; // Of the instruction, as core::NameOf gives it. Its title when this is empty
 };
 
 /// The contents of the files that cmake/BrowserViewer.cmake makes. They are the same for every instruction.

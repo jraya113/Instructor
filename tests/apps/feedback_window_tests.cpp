@@ -7,6 +7,7 @@
 #include <gtest/gtest.h>
 
 #include <QCoreApplication>
+#include <QFile>
 #include <QGuiApplication>
 #include <QImage>
 #include <QJSValue>
@@ -129,6 +130,87 @@ TEST(FeedbackInTheWindow, KnowsThePartThatTheOperatorCircles) {
     if (const auto folder = qEnvironmentVariable("INSTRUCTOR_TEST_PICTURES"); !folder.isEmpty()) {
         std::filesystem::copy(shared::ShopFolder(), shared::PathOf(folder + QStringLiteral("/shop")), std::filesystem::copy_options::recursive);
     }
+}
+
+/// Two steps, both with a drawing and the second with a warning
+core::Project WithDrawings(const QTemporaryDir& folder) {
+    QImage sheet(800, 500, QImage::Format_RGB32);
+    sheet.fill(Qt::white);
+    const auto file = folder.filePath(QStringLiteral("sheet.png"));
+    EXPECT_TRUE(sheet.save(file));
+    QFile in(file);
+    EXPECT_TRUE(in.open(QIODevice::ReadOnly));
+    core::Project project;
+    project.media = {{"sheet.png", in.readAll().toStdString()}};
+    for (const auto* title : {"Plate", "Post"}) {
+        auto& step = project.AddStep(project.steps.size());
+        step.title = title;
+        step.text = "Put it on the table.";
+        step.attachments = {{core::MediaKind::Drawing, "sheet.png", "Sheet"}};
+    }
+    project.steps[1].notes = {{core::NoteKind::Warning, "Wear gloves."}, {core::NoteKind::Caution, "It is hot."}};
+    return project;
+}
+
+TEST(OperatorWindow, ShowsTheInstructionBesideTheDrawing) {
+    shared::SetShopFolder({}); // Another test had one, and no checklist of a shift should come here.
+    const QTemporaryDir folder;
+    QQmlApplicationEngine engine;
+    engine.loadFromModule("Instructor.Tablet", "Main");
+    ASSERT_FALSE(engine.rootObjects().isEmpty());
+    auto& window = *qobject_cast<QQuickWindow*>(engine.rootObjects().constFirst());
+    window.resize(1280, 800);
+    auto& player = *window.findChild<tablet::Player*>();
+    player.ShowProject(WithDrawings(folder));
+    QTest::qWait(200);
+    auto* text = FindItem(window.contentItem(), QStringLiteral("instructionPanel"));
+    auto* drawing = FindItem(window.contentItem(), QStringLiteral("drawingPanel"));
+    auto* button = FindItem(window.contentItem(), QStringLiteral("drawingButton"));
+    ASSERT_TRUE(text && drawing && button);
+    EXPECT_TRUE(text->isVisible());
+    EXPECT_FALSE(drawing->isVisible());
+    QMetaObject::invokeMethod(button, "clicked");
+    QTest::qWait(300);
+    EXPECT_TRUE(text->isVisible()) << "The drawing takes no words away";
+    EXPECT_TRUE(drawing->isVisible());
+    const auto placeOf = [](const QQuickItem* item) { return item->mapRectToScene(item->boundingRect()); };
+    EXPECT_FALSE(placeOf(text).intersects(placeOf(drawing)));
+    player.next();
+    QTest::qWait(300);
+    EXPECT_TRUE(text->isVisible() && drawing->isVisible()) << "Also with a warning";
+    Keep(window, "drawing and text.png");
+
+    window.resize(700, 1000); // No room for both
+    QTest::qWait(300);
+    EXPECT_NE(text->isVisible(), drawing->isVisible());
+    QMetaObject::invokeMethod(button, "clicked");
+    QTest::qWait(300);
+    EXPECT_NE(text->isVisible(), drawing->isVisible());
+    Keep(window, "narrow.png");
+}
+
+TEST(OperatorWindow, TellsWhatBecameOfTheUnit) {
+    shared::SetShopFolder({}); // Another test had one, and no checklist of a shift should come here.
+    const QTemporaryDir folder;
+    QQmlApplicationEngine engine;
+    engine.loadFromModule("Instructor.Tablet", "Main");
+    ASSERT_FALSE(engine.rootObjects().isEmpty());
+    auto& window = *qobject_cast<QQuickWindow*>(engine.rootObjects().constFirst());
+    auto& player = *window.findChild<tablet::Player*>();
+    player.ShowProject(WithDrawings(folder));
+    auto* told = FindItem(window.contentItem(), QStringLiteral("unitResult"));
+    ASSERT_NE(told, nullptr);
+    EXPECT_FALSE(told->isVisible());
+    player.next();
+    QMetaObject::invokeMethod(&window, "finishUnit");
+    QTest::qWait(200);
+    EXPECT_EQ(player.Step(), 1);
+    EXPECT_TRUE(told->isVisible());
+    EXPECT_TRUE(told->property("text").toString().contains(QStringLiteral("finished")));
+    Keep(window, "finished.png");
+    player.next();
+    QTest::qWait(50);
+    EXPECT_FALSE(told->isVisible());
 }
 
 /// A damaged video, because the reason why it does not play only comes when Operator has tried.

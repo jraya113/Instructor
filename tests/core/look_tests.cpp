@@ -57,4 +57,9 @@ TEST(Look, LeavesOutWhatNobodyCanShow) {
     EXPECT_EQ(clean, (Look{"Arial", kMostTextPercent, "", "", "", "#ABCDEF"}));
 }
 
+TEST(Look, WarningsStandOut) {
+    EXPECT_GE(Contrast(kWarningStrong, kWarningColor), 4.5);
+    EXPECT_GE(Contrast(kCautionStrong, kCautionColor), 4.5);
+}
+
 } // namespace

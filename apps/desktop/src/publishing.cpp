@@ -70,9 +70,13 @@ QString FileName(QString text) {
 }
 
 void MainWindow::ExportAsPdf() {
+    PdfDialog dialog(this);
+    if (dialog.exec() != QDialog::Accepted) {
+        return;
+    }
     QSettings settings;
     const QString last = settings.value(kPublishSetting, settings.value(kFolderSetting)).toString();
-    const QString name = FileName(project_.title.empty() ? tr("Instruction") : QString::fromStdString(project_.title));
+    const QString name = FileName(NameOfInstruction());
     const QString path =
         QFileDialog::getSaveFileName(this, tr("Export as PDF"), last + QLatin1Char('/') + name + QStringLiteral(".pdf"), tr("PDF file (*.pdf)"));
     if (path.isEmpty()) {
@@ -80,7 +84,7 @@ void MainWindow::ExportAsPdf() {
     }
     settings.setValue(kPublishSetting, QFileInfo(path).absolutePath());
     QGuiApplication::setOverrideCursor(Qt::WaitCursor);
-    const QString problem = ExportPdfTo(path);
+    const QString problem = ExportPdfTo(path, dialog.Choice());
     QGuiApplication::restoreOverrideCursor();
     if (problem.isEmpty()) {
         statusBar()->showMessage(tr("Exported %1").arg(QFileInfo(path).fileName()));
@@ -89,16 +93,16 @@ void MainWindow::ExportAsPdf() {
     }
 }
 
-QString MainWindow::ExportPdfTo(const QString& path) {
+QString MainWindow::ExportPdfTo(const QString& path, const PdfChoice& choice) {
     std::vector<std::size_t> steps(project_.steps.size());
     std::iota(steps.begin(), steps.end(), std::size_t{0});
-    return ExportPdf(project_, ModelIn(steps, true), path);
+    return ExportPdf(project_, ModelIn(steps, choice.view, true), path, {NameOfInstruction(), choice.paper});
 }
 
 void MainWindow::Publish(bool asOneFile) {
     QSettings settings;
     const QString last = settings.value(kPublishSetting, settings.value(kFolderSetting)).toString();
-    const QString name = FileName(project_.title.empty() ? tr("Instruction") : QString::fromStdString(project_.title));
+    const QString name = FileName(NameOfInstruction());
     QString path;
     if (asOneFile) {
         path = QFileDialog::getSaveFileName(this, tr("Publish as one file"), last + QLatin1Char('/') + name + QStringLiteral(".html"), tr("Web page (*.html)"));
@@ -172,10 +176,11 @@ core::Result<publish::Published> MainWindow::PublishTo(const QString& path, bool
     std::vector<std::size_t> steps(project_.steps.size());
     std::iota(steps.begin(), steps.end(), std::size_t{0});
     publish::Pictures pictures;
-    for (const auto& picture : ModelIn(steps)) {
+    for (const auto& picture : ModelIn(steps, PictureView::AsOpened)) {
         pictures.views.push_back(PngOf(picture));
     }
     pictures.drawings = DrawingsOf(project_);
+    pictures.name = NameOfInstruction().toStdString();
     const auto read = [](const char* name) {
         QFile file(QStringLiteral(":/browser/") + QLatin1String(name));
         return file.open(QIODevice::ReadOnly) ? file.readAll().toStdString() : std::string();

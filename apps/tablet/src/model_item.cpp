@@ -160,6 +160,10 @@ void ModelItem::fit() {
     Change([](ViewHolder& holder) { holder.view.Fit(); });
 }
 
+void ModelItem::home() {
+    Change([](ViewHolder& holder) { holder.view.LookFromFront(); });
+}
+
 void ModelItem::findPart(double x, double y) {
     const auto project = player_ ? player_->Project() : nullptr;
     if (!project || !contains(QPointF(x, y))) {

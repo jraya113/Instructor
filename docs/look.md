@@ -20,7 +20,7 @@ The author chooses a main color, the colors of the text, the panels and the back
 
 What stays the same:
 
-- **Warnings, cautions and good answers** keep their colors and dark text in every look, because they have a meaning.
+- **Warnings, cautions and good answers** (`kWarningColor`, `kWarningStrong` and the others in `look.hpp`) keep their colors and dark text in every look, because they have a meaning.
 - **The view of the model** keeps its light background.
 
 The dialog says when a color is hard to read. It uses the contrast that WCAG 2 defines: at least 4.5 for text, and 3 for buttons.

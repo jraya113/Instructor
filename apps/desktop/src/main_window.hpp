@@ -6,6 +6,7 @@
 #include "instructor/motion/shape_changes.hpp"
 #include "instructor/publish/publish.hpp"
 #include "instructor/voice/commands.hpp"
+#include "pdf_dialog.hpp"
 #include "voice_control.hpp"
 
 #include <QFutureWatcher>
@@ -24,6 +25,7 @@
 class QAction;
 class QDockWidget;
 class QLabel;
+class QLineEdit;
 class QMenu;
 class QSlider;
 
@@ -57,7 +59,9 @@ public:
     /// A model starts a new project.
     /// `tell` gets what went wrong, or nothing, in place of the user when something goes wrong.
     /// `isCopy` is for a model in a temporary file, which the instruction should not be linked to.
-    void OpenFile(const QString& path, std::function<void(const QString& problem)> tell = {}, bool isCopy = false);
+    /// `document` names one of the models of a file with several. Without it the user is asked, unless there is a `tell`.
+    void OpenFile(const QString& path, std::function<void(const QString& problem)> tell = {}, bool isCopy = false,
+                  const std::optional<std::string>& document = {});
     /// `file` is where the project is saved. Empty for a new one.
     void ShowProject(core::Project project, const QString& file);
     /// Gives what went wrong, or nothing.
@@ -76,9 +80,9 @@ public:
     void LinkModelTo(const QString& path);
     /// The current step with its text, and the model as it is in that step. Empty without a step.
     [[nodiscard]] QImage StepPicture();
-    /// The model as it is in each of these steps, from where the user looks at it. `andFinished` adds one more of the
-    /// last of them, without the pale shapes that show a movement.
-    [[nodiscard]] std::vector<QImage> ModelIn(const std::vector<std::size_t>& steps, bool andFinished = false);
+    /// The model as it is in each of these steps, with the new parts of the step in blue, as Operator shows it.
+    /// `andFinished` adds one more of the last of them, without colors and pale shapes.
+    [[nodiscard]] std::vector<QImage> ModelIn(const std::vector<std::size_t>& steps, PictureView from, bool andFinished = false);
     /// Asks where, and writes the instruction as a PDF file.
     void ExportAsPdf();
     /// Asks where, and writes the instruction for browsers.
@@ -87,12 +91,18 @@ public:
     void Share();
     /// Those before and after each unit, and which ones of the shop the instruction uses
     void SetChecklists(std::vector<core::Checklist> checklists, core::ShiftChecklists shifts);
+    /// Gives the instruction a title for everyone who sees it. An empty one goes back to the name of the file. See NameOf.
+    void SetTitle(const QString& title);
+    /// Gives a part or an assembly another name. The steps keep it, because they know it by its ID.
+    void RenamePart(const std::string& id, const QString& name);
     /// Marks these parts and assemblies as assembly fixtures, or makes them normal parts again. See docs/fixtures.md.
     void SetFixtures(const std::set<std::string>& ids, bool areFixtures);
     /// Colors and font of the instruction, wherever it is shown
     void SetLook(core::Look look);
     /// Gives what went wrong, or nothing.
-    [[nodiscard]] QString ExportPdfTo(const QString& path);
+    [[nodiscard]] QString ExportPdfTo(const QString& path, const PdfChoice& choice);
+    /// Its title, or the name of its file when nobody chose a title. "Instruction" when it has neither
+    [[nodiscard]] QString NameOfInstruction() const;
     [[nodiscard]] core::Result<publish::Published> PublishTo(const QString& path, bool asOneFile);
     /// Shows the user manual in a window of its own, at this topic or where it was.
     void OpenManual(const QString& topic = {});
@@ -125,6 +135,8 @@ private:
     void MakeActions();
     void ChooseFile();
     void Finish(core::Result<core::Project> result); // Of the reading. In opening.cpp, like OpenFile and ShowWarnings
+    /// Asks which model of the file is meant, and then calls `use` with its name in the file. In opening.cpp
+    void AskWhichModel(const QString& path, const std::vector<core::ModelInFile>& models, std::function<void(const std::string& document)> use);
     // These are false when the project was not saved.
     bool Save();
     bool SaveAs();
@@ -152,6 +164,13 @@ private:
     void EditChecklists(); // Of the instruction
     void EditShop();       // Checklists of a shift, gages and records
     void AddHelpMenu(); // In help_menu.cpp
+    // These are in edit_menu.cpp, and also RenamePart.
+    void AddEditMenu();
+    void AskForPartName(); // Of the selected one
+    [[nodiscard]] bool IsDrawnCable(const std::string& id) const;
+    // These are in instruction_title.cpp, and also SetTitle.
+    QWidget* MakeTitleField(QWidget* steps); // Above the steps
+    void ShowTitle();
     // These are in fixtures_menu.cpp, and also SetFixtures.
     void AddFixtureAction(QMenu& menu);
     void ShowFixtureChoice(); // Whether the selected parts are fixtures
@@ -226,6 +245,8 @@ private:
     QAction* look_ = nullptr;
     QAction* hide_ = nullptr;
     QAction* fixture_ = nullptr;
+    QAction* rename_ = nullptr;
+    QLineEdit* titleField_ = nullptr; // Empty while nobody has chosen a title
     QAction* play_ = nullptr;
     QAction* previewAction_ = nullptr;
     QAction* followSteps_ = nullptr; // Shows the model as it is in the current step
@@ -250,6 +271,7 @@ private:
     std::optional<core::FileState> modelFileState_; // Of the model file, when it was last looked at
     bool openingCopy_ = false; // As in OpenFile
     QString opening_; // The file that is being read
+    std::shared_ptr<std::vector<core::ModelInFile>> choices_; // The models in it, when the user has to choose one
     std::optional<core::FileState> openingState_;
     std::set<std::string> hidden_; // Parts that the user hid
     QFutureWatcher<core::Result<core::Project>> reading_;

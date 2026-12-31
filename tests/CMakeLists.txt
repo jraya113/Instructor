@@ -10,7 +10,7 @@ function(instructor_add_tests name)
 endfunction()
 
 instructor_add_tests(instructor_core_tests
-    SOURCES core/fasteners_tests.cpp core/fixtures_tests.cpp core/look_tests.cpp core/model_changes_tests.cpp core/model_link_tests.cpp core/model_tests.cpp core/needed_tests.cpp core/project_tests.cpp core/sharp_edges_tests.cpp core/version_tests.cpp
+    SOURCES core/fasteners_tests.cpp core/fixtures_tests.cpp core/instruction_name_tests.cpp core/look_tests.cpp core/model_changes_tests.cpp core/model_link_tests.cpp core/model_tests.cpp core/needed_tests.cpp core/project_tests.cpp core/sharp_edges_tests.cpp core/version_tests.cpp
     LIBRARIES instructor::core spark3d::kernel spark3d::package nlohmann_json::nlohmann_json
 )
 instructor_add_tests(instructor_checklists_tests
@@ -22,7 +22,7 @@ instructor_add_tests(instructor_feedback_tests
     LIBRARIES instructor::feedback
 )
 instructor_add_tests(instructor_spark_tests
-    SOURCES spark/presentation_steps_tests.cpp spark/saved_by_spark3d_tests.cpp spark/spark_model_tests.cpp spark/stored_shapes_tests.cpp
+    SOURCES spark/models_in_file_tests.cpp spark/presentation_steps_tests.cpp spark/saved_by_spark3d_tests.cpp spark/spark_model_tests.cpp spark/stored_shapes_tests.cpp
     LIBRARIES instructor::spark spark3d::kernel spark3d::package nlohmann_json::nlohmann_json
 )
 target_compile_definitions(instructor_spark_tests PRIVATE INSTRUCTOR_SPARK_FILES="${CMAKE_CURRENT_SOURCE_DIR}/files/spark")
@@ -166,8 +166,8 @@ if(WIN32)
     set_tests_properties(recognizer_hears_commands PROPERTIES TIMEOUT 120)
 endif()
 # This one has a main of its own, for the QApplication.
-add_executable(instructor_desktop_tests apps/about_dialog_tests.cpp apps/assistant_tests.cpp apps/browser_notes_tests.cpp apps/cable_page_tests.cpp apps/camera_dialog_tests.cpp apps/checklist_dialog_tests.cpp apps/desktop_tests.cpp apps/feedback_page_tests.cpp apps/flexible_page_tests.cpp apps/look_dialog_tests.cpp apps/manual_window_tests.cpp apps/model_file_tests.cpp)
-target_include_directories(instructor_desktop_tests PRIVATE support)
+add_executable(instructor_desktop_tests apps/about_dialog_tests.cpp apps/assistant_tests.cpp apps/browser_notes_tests.cpp apps/cable_page_tests.cpp apps/camera_dialog_tests.cpp apps/checklist_dialog_tests.cpp apps/desktop_tests.cpp apps/feedback_page_tests.cpp apps/flexible_page_tests.cpp apps/look_dialog_tests.cpp apps/manual_window_tests.cpp apps/model_file_tests.cpp apps/names_tests.cpp apps/pdf_tests.cpp)
+target_include_directories(instructor_desktop_tests PRIVATE support "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(instructor_desktop_tests PRIVATE instructor_desktop_ui instructor::cad instructor::media spark3d::io spark3d::package httplib::httplib nlohmann_json::nlohmann_json Qt6::Concurrent Qt6::MultimediaWidgets Qt6::Network Qt6::Test GTest::gtest)
 gtest_discover_tests(instructor_desktop_tests
     DISCOVERY_MODE PRE_TEST

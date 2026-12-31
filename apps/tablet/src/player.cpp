@@ -3,6 +3,7 @@
 #include "instructor/cad/open_model.hpp"
 #include "instructor/checklists/run.hpp"
 #include "instructor/core/fixtures.hpp"
+#include "instructor/core/instruction_name.hpp"
 #include "drawing_pages.hpp"
 #include "media_images.hpp"
 
@@ -44,7 +45,8 @@ Player::Player(QObject* parent) : QObject(parent) {
     connect(&reading_, &QFutureWatcherBase::finished, this, [this] {
         auto result = reading_.result();
         if (result) {
-            ShowProject(std::move(result.value));
+            const auto name = opening_.isEmpty() ? QString::fromStdString(core::NameOf(result.value, file_)) : opening_;
+            ShowProject(std::move(result.value), name);
         } else {
             SetProblem(QString::fromStdString(result.error));
         }
@@ -64,12 +66,14 @@ Player::~Player() {
     reading_.waitForFinished();
 }
 
-void Player::open(const QUrl& file) {
+void Player::open(const QUrl& file, const QString& name) {
     if (IsBusy()) {
         return;
     }
     SetProblem({});
     const QString path = file.toLocalFile();
+    opening_ = name;
+    file_ = path.toStdU16String();
     reading_.setFuture(QtConcurrent::run([from = std::filesystem::path(path.toStdU16String())] { return Read(from); }));
     emit busyChanged();
 }
@@ -132,8 +136,9 @@ void Player::GoTo(std::size_t position) {
     }
 }
 
-void Player::ShowProject(core::Project project) {
+void Player::ShowProject(core::Project project, const QString& name) {
     stopClip();
+    name_ = name.isEmpty() ? QString::fromStdString(project.title) : name;
     project_ = std::make_shared<const core::Project>(std::move(project));
     position_ = 0;
     own_ = project_->StepsAt({}, {});
@@ -183,7 +188,7 @@ const core::Step* Player::Current() const {
 }
 
 QString Player::Title() const {
-    return project_ ? QString::fromStdString(project_->title) : QString();
+    return project_ ? name_ : QString();
 }
 
 QStringList Player::Fixtures() const {
@@ -514,15 +519,8 @@ std::set<std::string> Player::MissingParts() const {
 }
 
 std::set<std::string> Player::NewParts() const {
-    std::set<std::string> added;
-    if (const auto* step = Current()) {
-        for (const auto* part : PartsOf(project_->model)) {
-            if (core::AddsPart(project_->model, *step, part->id)) {
-                added.insert(part->id);
-            }
-        }
-    }
-    return added;
+    const auto* step = Current();
+    return step ? core::PartsAddedBy(project_->model, *step) : std::set<std::string>();
 }
 
 } // namespace instructor::tablet

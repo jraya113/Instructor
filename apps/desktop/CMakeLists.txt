@@ -34,6 +34,7 @@ qt_add_library(instructor_desktop_ui STATIC
     src/drag_route.hpp
     src/drawing_dialog.cpp
     src/drawing_dialog.hpp
+    src/edit_menu.cpp
     src/feedback_page.cpp
     src/feedback_page.hpp
     src/feedback_panel.cpp
@@ -65,10 +66,13 @@ qt_add_library(instructor_desktop_ui STATIC
     src/networks.cpp
     src/networks.hpp
     src/opening.cpp
+    src/pdf_dialog.cpp
+    src/pdf_dialog.hpp
     src/pdf_export.cpp
     src/pdf_export.hpp
     src/phone_dialog.cpp
     src/phone_dialog.hpp
+    src/pictures.cpp
     src/preview.cpp
     src/preview.hpp
     src/preview_menu.cpp
@@ -79,6 +83,8 @@ qt_add_library(instructor_desktop_ui STATIC
     src/records_page.hpp
     src/share_dialog.cpp
     src/share_dialog.hpp
+    src/instruction_text.hpp
+    src/instruction_title.cpp
     src/station_dialog.cpp
     src/station_dialog.hpp
     src/step_editor.cpp

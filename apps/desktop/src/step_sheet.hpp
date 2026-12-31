@@ -39,7 +39,7 @@ struct SheetLook {
 
 /// Makes a document look like a sheet. Its text is as wide as the column beside the model, or as wide as given.
 void StyleSheetText(QTextDocument& document, const SheetLook& look, int width = kSheetTextWidth);
-/// Writes what to do in a step, and what is needed, into the document.
+/// Writes what to do in a step, the new parts, and what is needed, into the document.
 void WriteStepText(const core::Project& project, const core::Step& step, QTextDocument& document);
 /// Draws the part of the document that is in `part`, with its corner where the painter is.
 void DrawSheetText(QPainter& painter, const QTextDocument& document, const SheetLook& look, const QRectF& part);
@@ -47,7 +47,7 @@ void DrawSheetText(QPainter& painter, const QTextDocument& document, const Sheet
 int DrawSheetTitle(QPainter& painter, const SheetLook& look, const QString& title, const QString& under);
 
 /// A picture of a whole step, for a print or an e-mail: `view` with the model on the left, and on the right what to do,
-/// what is needed, and the pictures of the step. It is as high as the text needs.
-[[nodiscard]] QImage MakeStepSheet(const core::Project& project, std::size_t position, const QImage& view);
+/// what is needed, and the pictures of the step. It is as high as the text needs. `name` is that of the instruction.
+[[nodiscard]] QImage MakeStepSheet(const core::Project& project, std::size_t position, const QImage& view, const QString& name);
 
 } // namespace instructor::desktop

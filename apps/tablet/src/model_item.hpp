@@ -37,6 +37,7 @@ public:
     Q_INVOKABLE void move(double dx, double dy);
     Q_INVOKABLE void zoom(double factor);
     Q_INVOKABLE void fit();
+    Q_INVOKABLE void home(); // The direction from which the model was shown first
     /// Looks which part is there, and then emits partFound when there is one.
     Q_INVOKABLE void findPart(double x, double y);
 

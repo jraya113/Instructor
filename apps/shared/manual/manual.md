@@ -67,6 +67,14 @@ To look at a finished instruction first, open **Instructor sample** from the Sta
 
 ### What is new {#whats-new}
 
+New since Trial 8:
+
+- **Title:** give the instruction a [title of its own](#save). Operator, browsers and the PDF show it.
+- **Files with several models:** Author asks [which one you mean](#open-models), with the assembly first.
+- **Names of parts:** mirrored parts and copies of a pattern are named after their part, and you can [rename every part](#rename).
+- **Author:** parts have dark edges, so that pale ones stand out. **Home view** goes back to the first view, and a triple click selects the whole instruction of a step.
+- **Operator:** warnings and cautions have a color and a heading, a drawing no longer takes the instruction away, and **Finish unit** says [where the record is](#records).
+
 New in Trial 8:
 
 - **Preview:** press **F6** in Author to see the step [as the operator will](#preview), without saving first.
@@ -86,7 +94,7 @@ New in Trial 6:
 
 New in Trial 5: [cables that you draw](#cables), [plugs, stretching and connectors](#flexible), [colors and fonts](#look), [notes from operators](#feedback), and [pictures from a camera or a phone](#camera).
 
-**Older versions:** Trial 8 opens the files of all earlier trials. An earlier trial refuses files with features that it does not know, and says so. Trial 7 and older lose the [link to the model file](#model-file) when they save, and Trial 3 also loses the colors and fonts of an instruction.
+**Older versions:** Instructor opens the files of all earlier trials. An earlier trial refuses files with features that it does not know, and says so. Trial 7 and older lose the [link to the model file](#model-file) when they save, and Trial 3 also loses the colors and fonts of an instruction. Trial 8 and older lose the names that you gave to parts, and which model of a file you chose.
 
 ## Write instructions in Author {#author}
 
@@ -101,7 +109,7 @@ This chapter goes through Author in the order in which you need it: open a model
 | **Parts** (left) | All parts of the model as a tree. The tick shows or hides a part |
 | **Feedback** (left, second tab) | [Notes from operators](#feedback). The number is how many are open |
 | 3D view (center) | The model. **Explode** below it pulls the parts apart |
-| **Steps** (right) | The list of steps, and everything that belongs to the current one |
+| **Steps** (right) | The [title of the instruction](#save), the list of steps, and everything that belongs to the current one |
 | **Flexible parts** and **Cables** (right, more tabs) | [Parts that bend](#flexible), and [cables that the model leaves out](#cables) |
 | Status bar (bottom) | What happened last, and how many parts are not shown |
 
@@ -116,6 +124,7 @@ You can make the panels at the sides wider, drag them to another place, or pull 
 | Zoom | Turn the wheel, or drag with the right button |
 | Roll | Hold **Ctrl** and drag with the left button |
 | See everything | **Ctrl+0**, or **Fit view** in the bar |
+| Go back to the first view | **Ctrl+Shift+0**, or **Home view** in the bar |
 | Select a part | Click it |
 | Hide the selected parts | **Ctrl+H** |
 | Show all parts again | **Ctrl+Shift+H** |
@@ -134,6 +143,8 @@ Choose **File > Open...** or press **Ctrl+O**. A model starts a new instruction.
 | Meshes | `.stl`, `.3mf`, `.obj`, `.ply`, `.gltf`, `.glb`, `.fbx` | A file that does not say its unit, such as STL, is read in millimeters |
 
 Large models take a while. The status bar says when the file is read.
+
+**"Which model?":** a file from Spark3D can hold several models, for example a layout and the assembly that was made from it. Author lists them, with the assemblies first. Choose the one that the instruction is for. Operator and AI programs do not ask. They open the first one and name the others.
 
 **"Not everything is shown":** Author names the parts that it could not read, for example because their file is missing. Everyone who builds from the instruction gets this hint too. Correct the model, or save it as STEP in the CAD program, and open it again.
 
@@ -180,6 +191,8 @@ Nobody has tried the connection with Claude itself yet, only with test programs.
 - **The file is read-only,** as copies from a vault often are: the title of the window says so, and Author offers **Save as...**. It suggests your documents folder.
 - **"The file has changed":** someone else saved it while you had it open. **Save as...** keeps both versions. **Save over it** removes what the other person changed.
 
+**The title:** write the name of the instruction in **Title of the instruction**, above the steps. Everyone sees it: the operators, the browsers, the PDF and the title of the window. While the field is empty, the instruction has the name of its file.
+
 Author has no undo yet. Save under a new name before you try something larger.
 
 ### When the model changes {#model-file}
@@ -223,6 +236,14 @@ The tabs below hold everything else. The number on a tab says how much is in it.
 A part is added in one step only. If you add it to another step, it moves there.
 
 **From where a part comes:** Author looks for a side where nothing is in the way. If you want another one, select the part in the tab and choose under **Comes**: from above, below, the front, the back, the left or the right, or without moving. The step plays at once, so that you see the result.
+
+### Names of parts {#rename}
+
+Operators read the names of the parts, so names such as "Part 17" do not help them. Select the part or the assembly and press **F2**, or choose **Edit > Rename part...**. In the list **Parts**, the right mouse button has the same command.
+
+The new name is only in this instruction. The model file stays as it is, and the steps keep the part. The name also stays when you [take over a new version of the model](#model-file). A cable that you drew gets its name in the panel **Cables**.
+
+In STEP files, Spark3D calls a mirrored part "Mirror1", and the copies of a pattern after the pattern. Instructor looks for the part with the same shape and calls them after that, such as "Bracket (mirrored)" or "Screw:2". When no part has this shape, or several different ones do, the name of the file stays.
 
 ### Assembly fixtures {#fixtures}
 
@@ -285,7 +306,7 @@ The tab **Checks** has short lines that stand out on the screen. Choose the **Ki
 
 A check can ask for more than a tick. Select it and click **Asks for...** to ask for a number with limits, a text, or a gage. The [questions of a checklist](#question) work the same way. The answer is kept in the [records](#records).
 
-Operator opens the instruction by itself when a step has a warning, so that nobody misses it.
+In Operator, in browsers and in the PDF, a warning is red and a caution is amber, each with its word above it. Operator opens the instruction by itself when a step has a warning, so that nobody misses it.
 
 ### Pictures, videos and sounds {#media}
 
@@ -464,9 +485,17 @@ Both work without internet. The model in them has shapes to look at and the name
 
 ### PDF and pictures {#pdf}
 
-- **File > Export as PDF...** begins with an overview of the tools, fasteners and steps. Then each step has a page with the model and the text. The drawings are at the end. Turn the model as you want to see it first, because all steps are shown from there.
-- **File > Save step as picture...** saves the page of the current step.
-- **File > Save picture of the view...** saves only the 3D view.
+**File > Export as PDF...** begins with an overview of the tools, fasteners and steps. Then each step has a page with the model, the text, the limits of its checks, and a list of its new parts. These parts are blue in the picture. The drawings are at the end. Author asks for two things first:
+
+- **Paper:** A4 or Letter. Author remembers it.
+- **Model:** **As Operator opens it** shows all steps from the front, right and top. **As the 3D view shows it now** takes over how you turned and zoomed the model, how far it is moved apart, and which parts you hid.
+
+Two more commands in the menu **File** save pictures. Both show the model as the 3D view has it now:
+
+- **Save step as picture...** saves the page of the current step.
+- **Save picture of the view...** saves only the 3D view.
+
+The PDF and the pictures have the [title of the instruction](#save), or the name of its file when it has none.
 
 [Checklists](#checklists) are not in the PDF yet.
 
@@ -559,6 +588,8 @@ Every finished checklist leaves a record with all answers, measurements, gages a
 
 In the tab **Records**, type a date, unit, gage, station or name to find records. When a gage turns out to be wrong, search for its ID to find every unit that was measured with it. **Export for a spreadsheet...** saves what was found as a CSV file.
 
+After **Finish unit**, Operator says whether a record was made and where it is: in the shop folder, or on the device until the shop folder can be reached. Without a checklist or a measurement there is nothing to record, and it says that too.
+
 Names are typed without a password. So a record shows who said that they did a check, but it does not prove it.
 
 ### Notes from operators {#feedback}
@@ -573,7 +604,7 @@ Operators can report a problem on the step where they find it, with a picture of
 
 The operator sees your answer on the step for 7 days. **All instructions** also shows the notes about other instructions.
 
-A note belongs to its instruction by the title, which comes from the name of the model. Two instructions with the same title share their notes.
+A note belongs to its instruction by the title, or by the name of the model while there is no title. Two instructions with the same one share their notes. If you change a title, the notes with the title before are under **All instructions**.
 
 ## Follow an instruction in Operator {#operator}
 
@@ -587,14 +618,14 @@ Operator is made for tablets, with large buttons that also work with gloves. It 
 2. A 3D model opens too. If it has no steps, Operator shows its parts one after the other.
 3. If it asks **Where do you work?**, tap your place. **All steps** shows everything. To change it, tap the name of your place at the top.
 4. Do the step, and tap **Next**. The parts of the next step fly to their places. **Previous** goes back.
-5. After the last step, tap **Finish unit** and begin with the next one.
+5. After the last step, tap **Finish unit**. A green box says whether [a record was saved, and where](#records). Then begin with the next one.
 
 | To do this | Do this |
 | --- | --- |
 | Go to any step | Tap it in the list at the left. **Steps** shows and hides the list |
 | Go to the next step without the button | Swipe to the left on the bar at the bottom |
 | See the instruction | Tap **Instruction** at the top right |
-| See a drawing | Tap **Drawing** at the top right |
+| See a drawing | Tap **Drawing** at the top right. The instruction stays below it. On a small screen, there is room for only one of them |
 | Let it go through the steps by itself | Tap **Play**, and **Stop** to end |
 | See a picture or tool larger | Tap it. Tap again to close it |
 | Play a video or a sound | Tap **Watch** or **Listen** in the instruction |
@@ -611,6 +642,7 @@ The ticks are only for this unit. They are gone when you close Operator.
 | Move | Drag with two fingers | Not possible |
 | Zoom | Pull two fingers apart or together | Turn the wheel |
 | See everything | Tap twice, or tap **Fit view** | Double-click, or click **Fit view** |
+| Go back to the first view | Tap **Home view** | Click **Home view** |
 
 ### Answer a checklist {#operator-checklist}
 
@@ -725,6 +757,9 @@ In Author:
 | **Ctrl+H** | Hide the selected parts |
 | **Ctrl+Shift+H** | Show all parts |
 | **Ctrl+0** | Fit the view |
+| **Ctrl+Shift+0** | Go back to the first view |
+| **Ctrl+A** | Select the whole text of a field |
+| **F2** | [Rename](#rename) the selected part |
 | **F5** | Play the step |
 | **F6** | [Preview](#preview) the step as the operator will see it |
 | **F8** | Turn the voice on or off |
@@ -788,7 +823,6 @@ The window also lists all open source software in Instructor with its version, i
 
 - Take a fixture away after a certain step
 - Undo in Author, except for the last change of an AI program
-- Change the title of an instruction by hand
 - Open Inventor assemblies and DWG drawings directly
 - Say which steps a changed part is in, when it takes over a new version of the model
 - Tell other tablets which steps are finished

@@ -70,6 +70,14 @@ Rectangle {
             header: Column {
                 width: ListView.view.width
                 onHeightChanged: Qt.callLater(list.positionViewAtBeginning) // A list would grow upwards, out of view.
+                spacing: Theme.gap
+                MessageBox { // The unit before this one is finished, and its record is there.
+                    objectName: "unitResultHere"
+                    width: parent.width
+                    visible: text !== ""
+                    text: view.runner ? view.runner.result : ""
+                    color: Theme.good
+                }
                 Rectangle {
                     readonly property bool hasNote: !!view.runner && view.runner.handover !== ""
                     width: parent.width

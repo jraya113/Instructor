@@ -65,7 +65,7 @@ void PreviewLink::Read() {
 void PreviewLink::OpenNewest() {
     if (waiting_ && player_ && !player_->IsBusy()) {
         const auto request = *std::exchange(waiting_, std::nullopt);
-        player_->open(QUrl::fromLocalFile(QDir(shared::PreviewFolder()).filePath(request.file)));
+        player_->open(QUrl::fromLocalFile(QDir(shared::PreviewFolder()).filePath(request.file)), request.name);
         step_ = request.step; // After open, which says that it is busy, and for a small file that can be over already.
     }
 }

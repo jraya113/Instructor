@@ -22,7 +22,7 @@ void MainWindow::AddFixtureAction(QMenu& menu) {
     fixture_->setToolTip(tr("The selected parts hold or guide the product. They stay in one piece, and no step adds them."));
     connect(fixture_, &QAction::triggered, this, [this](bool isOn) { SetFixtures(tree_->SelectedIds(), isOn); });
     tree_->setContextMenuPolicy(Qt::ActionsContextMenu);
-    tree_->addActions({fixture_, hide_});
+    tree_->addActions({rename_, fixture_, hide_});
     ShowFixtureChoice();
 }
 

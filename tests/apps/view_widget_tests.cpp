@@ -1,3 +1,4 @@
+#include "main_window.hpp"
 #include "view_widget.hpp"
 #include "test_files.hpp"
 
@@ -113,6 +114,51 @@ TEST_F(View, AClickCanGiveAPlaceOnTheModel) {
     view_.SetPicksPlaces(false);
     QTest::mouseClick(&view_, Qt::LeftButton, {}, {60, 60});
     EXPECT_EQ(parts.count(), 1);
+}
+
+/// Whether a picture shows a part in the color of new parts
+bool HasBlue(const QImage& picture) {
+    for (int y = 0; y < picture.height(); ++y) {
+        for (int x = 0; x < picture.width(); ++x) {
+            const QColor color = picture.pixelColor(x, y);
+            if (color.blue() > 100 && color.blue() > 2 * color.red()) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+TEST(Pictures, ShowTheStepsAsOperatorDoesHoweverTheViewIsTurned) {
+    using instructor::desktop::PictureView;
+    instructor::core::Project project;
+    project.model.roots = {{"", "Plate", instructor::test::Box(50, 50, 5), std::nullopt, {}},
+                           {"", "Post", instructor::test::Box(5, 5, 30, {20, 20, 5}), std::nullopt, {}}};
+    AssignIdsFromNames(project.model);
+    project.AddStep(0).parts = {"Post"};
+    project.AddStep(1);
+    instructor::desktop::MainWindow window;
+    window.resize(1000, 700);
+    window.show();
+    ASSERT_TRUE(QTest::qWaitForWindowExposed(&window));
+    window.ShowProject(project, {});
+    const auto usual = window.ModelIn({0, 1}, PictureView::AsOpened, true);
+    ASSERT_EQ(usual.size(), 3U);
+    EXPECT_TRUE(HasBlue(usual[0])) << "The post is new";
+    EXPECT_FALSE(HasBlue(usual[1])) << "It is there already";
+    EXPECT_FALSE(HasBlue(usual[2])) << "The finished product";
+
+    auto& view = window.findChild<ViewWidget*>()->View();
+    auto turned = view.CameraNow();
+    turned.up = {0, 0, -1}; // Upside down
+    turned.position[2] = -turned.position[2];
+    view.SetCamera(turned);
+    view.SetExplosion(0.5);
+    EXPECT_EQ(window.ModelIn({0, 1}, PictureView::AsOpened, true), usual);
+    EXPECT_NE(window.ModelIn({0, 1}, PictureView::AsShown, true), usual);
+    EXPECT_EQ(view.CameraNow().position, turned.position) << "The author still sees the same";
+    EXPECT_EQ(view.CameraNow().up, turned.up);
+    EXPECT_DOUBLE_EQ(view.Explosion(), 0.5);
 }
 
 } // namespace

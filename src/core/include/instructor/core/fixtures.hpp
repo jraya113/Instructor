@@ -3,6 +3,7 @@
 #include "instructor/core/project.hpp"
 
 #include <cstddef>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -17,6 +18,18 @@ namespace instructor::core {
 /// not with an assembly around it.
 [[nodiscard]] const std::string* AdderOf(const Model& model, const Step& step, std::string_view part);
 [[nodiscard]] bool AddsPart(const Model& model, const Step& step, std::string_view part);
+/// The IDs of all parts that the step adds, without assemblies
+[[nodiscard]] std::set<std::string> PartsAddedBy(const Model& model, const Step& step);
+
+/// Parts or assemblies with the same name
+struct Added {
+    std::string name;
+    int count = 1;
+
+    friend bool operator==(const Added&, const Added&) = default;
+};
+/// What a list of the new parts of a step says, in the order of the step. An assembly stands for all in it.
+[[nodiscard]] std::vector<Added> NamesAddedBy(const Model& model, const Step& step);
 
 /// Marks a part or assembly as a fixture, and takes it out of the steps. Fixtures in it become a piece of this one.
 /// Gives how many steps had it. Nothing happens when the model has no such node, or when it is a fixture already.

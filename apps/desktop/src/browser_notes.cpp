@@ -41,7 +41,7 @@ std::string DrawnAnew(const std::string& jpeg) {
 } // namespace
 
 BrowserNotes::BrowserNotes(const core::Project& project, std::filesystem::path feedback)
-    : title_(project.title), stations_(project.stations), feedback_(std::move(feedback)) {
+    : title_(project.title), model_(project.model.name), stations_(project.stations), feedback_(std::move(feedback)) {
     for (const auto& step : project.steps) {
         steps_.push_back({step.id, step.title});
     }
@@ -96,7 +96,10 @@ void BrowserNotes::ReadAgain() {
         isReading_ = true;
     }
     auto found = feedback::ReadFeedback(feedback_);
-    std::erase_if(found.messages, [this](const auto& each) { return each.note.instruction != title_ || !each.IsForOperators(shared::Now()); });
+    std::erase_if(found.messages, [this](const auto& each) {
+        const bool isOfThis = each.note.instruction == title_ || each.note.instruction == model_;
+        return !isOfThis || !each.IsForOperators(shared::Now());
+    });
     const std::scoped_lock lock(mutex_);
     known_ = std::move(found.messages);
     next_ = std::chrono::steady_clock::now() + kEvery;
