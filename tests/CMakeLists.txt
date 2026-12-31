@@ -51,6 +51,7 @@ instructor_add_tests(instructor_drawings_tests
     SOURCES drawings/dxf_drawing_tests.cpp
     LIBRARIES instructor::drawings
 )
+target_compile_definitions(instructor_drawings_tests PRIVATE INSTRUCTOR_SPARK_FILES="${CMAKE_CURRENT_SOURCE_DIR}/files/spark")
 
 instructor_add_tests(instructor_motion_tests
     SOURCES motion/arrival_tests.cpp motion/shape_changes_tests.cpp motion/tool_places_tests.cpp

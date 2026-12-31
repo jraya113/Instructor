@@ -1,6 +1,6 @@
 # Files that Spark3D saved itself, for the tests
 
-They are unchanged, and everything in them was made up for these tests. Spark3D wrote them before v0.8.0-review.14.
+They are unchanged, and everything in them was made up for these tests. Spark3D wrote the ones in this folder before v0.8.0-review.14.
 
 | File | What is in it |
 | --- | --- |
@@ -18,3 +18,18 @@ They come from the branch `claude/instructor-examples` of Spark3D, commit `007a5
 | `cover_assembly.SPARK` | A housing, a gasket, a cover and four standard screws |
 | `assembly_features.SPARK` | An assembly that makes shapes itself: cuts, patterns, a mirrored part, two joined parts, and a bracket that is folded and unfolded |
 | The others | The parts of both assemblies |
+
+## The folder `review14`
+
+The finished program v0.8.0-review.14 opened copies of the files above, changed them and saved them. `expected.json` has what it then said about each body: the volume in cubic mm and the box around it in mm.
+
+| File | What was changed |
+| --- | --- |
+| `post.SPARK` | 45 mm high instead of 30 mm |
+| `assembly_features.SPARK` | A larger hole, 3 instead of 4 columns in a pattern, 8 instead of 6 screws in a circle. Its posts are the changed ones |
+| `bracket_unfolded.SPARK` | 55 mm wide instead of 40 mm |
+| `Cover.SPARK` | "Without hole" is its active version |
+| `Two versions.SPARK` | Saved again after the cover |
+| `new_base.SPARK` | The base with 210 mm instead of 200 mm, as a new file |
+| `new_base.dxf` | A drawing that it made of the new base |
+| `base.SPARK`, `bracket_folded.SPARK` | Nothing. The assembly needs them |

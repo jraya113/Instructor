@@ -101,6 +101,6 @@ Phases 1 and 3 are done. Phase 2 is done except for Inventor assemblies, which n
 
 Trial 5 for Windows is on GitHub, made from commit `7399abb`. Trial 4 was never published. Trial 5 corrects these faults of Trial 3: videos did not start in Operator, drawings always opened on their first page, dragging a point of a cable also turned the view, the note for the next shift was hidden above its list, the first page of a PDF showed a pale shape, flat faces of mesh files such as STL and 3MF looked round, and check boxes in Author looked ticked on a dark Windows. New in it are cables that are drawn in Author, plugs, parts that stretch, connectors that follow the end of their cable, and the choice of colors and fonts.
 
-Instructor reads the files that Spark3D saves since its commit `c3d6edfa`: parts in several versions, shapes that an assembly makes itself, unfolded sheet metal, instructions with media, and texts of DXF drawings. This came after Trial 5, so that download does not have it. No release of Spark3D saves such files yet.
+Instructor reads the files that Spark3D saves since v0.8.0-review.14: parts in several versions, shapes that an assembly makes itself, unfolded sheet metal, instructions with media, and texts of DXF drawings. This came after Trial 5, so that download does not have it. Spark3D v0.8.0-review.14 is the first version that saves them.
 
 All of this was tested on Windows and Linux. A person still has to try the microphone.

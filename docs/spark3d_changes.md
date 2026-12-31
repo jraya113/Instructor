@@ -1,22 +1,22 @@
 # Changes wanted in Spark3D
 
-What Spark3D should change, so that it works better with Instructor. The owner decides when they are made. Nothing here has been changed in Spark3D.
+What Spark3D should change, so that it works better with Instructor. The owner decides when they are made. Instructor's side changes nothing in Spark3D itself.
 
-Checked against Spark3D v0.8.0-review.13. Add an entry as soon as a gap is found, and say how it was found. When a change is in a release of Spark3D, write that release under "State".
+Found with Spark3D v0.8.0-review.13. Add an entry as soon as a gap is found, and say how it was found. When a change is in a release of Spark3D, write that release under "State".
 
 "Needed" means that something is missing or wrong without the change. "Helpful" means that there is a way around it.
 
 | # | Change | Importance | For phase | State |
 | --- | --- | --- | --- | --- |
-| 1 | Save finished shapes for what an assembly makes itself | Needed | 2 | Written, for v0.8.0-review.14 |
-| 2 | Save finished shapes of unfolded sheet metal and of molded parts | Helpful | 2 | Written, for v0.8.0-review.14 |
-| 3 | Room for instructions in the steps of a presentation | Needed | 6 | Written, for v0.8.0-review.14 |
-| 4 | Keep values that Spark3D does not know in a presentation | Needed | 6 | Written, for v0.8.0-review.14 |
-| 5 | Put the library of standard parts in a module of its own | Helpful | Any | Written, for v0.8.0-review.14 |
-| 6 | Read texts and dimensions from DXF files | Helpful | 3 | Written, for v0.8.0-review.14 |
-| 7 | Save the shapes of parts that are placed in another version | Needed | 2 | Written, for v0.8.0-review.14 |
+| 1 | Save finished shapes for what an assembly makes itself | Needed | 2 | In v0.8.0-review.14 |
+| 2 | Save finished shapes of unfolded sheet metal and of molded parts | Helpful | 2 | In v0.8.0-review.14 |
+| 3 | Room for instructions in the steps of a presentation | Needed | 6 | In v0.8.0-review.14 |
+| 4 | Keep values that Spark3D does not know in a presentation | Needed | 6 | In v0.8.0-review.14 |
+| 5 | Put the library of standard parts in a module of its own | Helpful | Any | In v0.8.0-review.14 |
+| 6 | Read texts and dimensions from DXF files | Helpful | 3 | In v0.8.0-review.14 |
+| 7 | Save the shapes of parts that are placed in another version | Needed | 2 | In v0.8.0-review.14 |
 
-"Written" means that the change is on the main branch of Spark3D since commit `c3d6edfa`, and not in a release yet. Instructor reads these files. Files that Spark3D made itself are among the tests: parts in several versions, an assembly with cuts, patterns, a mirrored part and unfolded sheet metal, and a presentation with instructions and media. Volumes, boxes and steps are compared with what Spark3D says they should be.
+Spark3D v0.8.0-review.14, made from commit `c3d6edfa`, has all of them. Instructor reads its files. Files that Spark3D made itself are among the tests, and some of them were changed and saved with the finished program: parts in several versions, an assembly with cuts, patterns, a mirrored part and unfolded sheet metal, and a presentation with instructions and media. Volumes, boxes and steps are compared with what Spark3D says they should be.
 
 ## What Spark3D made of it
 

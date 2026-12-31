@@ -155,6 +155,21 @@ TEST(SavedBySpark3d, ShapesOfAnAssemblyNeedNoFilesOfTheParts) {
     ExpectBodies(model.value, Expected("assembly_features").at(1).at("bodies"));
 }
 
+/// The finished program changed and saved them. The parts of the assembly are the changed ones.
+TEST(SavedBySpark3d, FilesOfReview14AreRight) {
+    const auto folder = kFiles / "review14";
+    std::ifstream file(folder / "expected.json", std::ios::binary);
+    const auto expected = json::parse(file);
+    EXPECT_EQ(expected.size(), 6U);
+    for (const auto& each : expected) {
+        const auto name = each.at("file").get<std::string>();
+        SCOPED_TRACE(name);
+        const auto model = ReadSparkModel(folder / name);
+        ASSERT_TRUE(model) << model.error;
+        ExpectBodies(model.value, each.at("bodies"));
+    }
+}
+
 /// The text in the file for each kind of note or media
 std::string NameOf(instructor::core::NoteKind kind) {
     using instructor::core::NoteKind;

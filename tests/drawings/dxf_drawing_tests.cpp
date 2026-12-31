@@ -42,6 +42,16 @@ TEST(DxfDrawing, HasRoomForTexts) {
     EXPECT_NE(svg.find(R"(height="4160.00")"), std::string::npos) << "It is higher than wide";
 }
 
+/// The drawing of a base of 210 x 150 x 10 mm, exported by Spark3D v0.8.0-review.14
+TEST(DxfDrawing, HasTheSizesAndNotesOfSpark3d) {
+    const auto drawing = ReadDxf(std::filesystem::path(INSTRUCTOR_SPARK_FILES) / "review14" / "new_base.dxf");
+    ASSERT_TRUE(drawing) << drawing.error;
+    EXPECT_EQ(drawing.value.leftOut, 0);
+    for (const auto* text : {">210</text>", ">150</text>", ">10</text>", "Remove sharp edges", ">Base</text>"}) {
+        EXPECT_NE(drawing.value.svg.find(text), std::string::npos) << text;
+    }
+}
+
 TEST(DxfDrawing, SaysWhatIsWrong) {
     const TestFolder folder;
     EXPECT_FALSE(ReadDxf(folder / "none.dxf"));
