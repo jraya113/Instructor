@@ -23,6 +23,13 @@ trials. Trial 3 cannot open files that use drawn cables, plugs, connectors or
 stretched parts. If it saves a file, your colors and fonts are lost. Trial 2
 also cannot open files with stations, checklists or parts that bend.
 
+NEW SINCE TRIAL 6
+- A user manual with pictures is in both programs: press F1 in Author, or tap
+  "Help" in Operator.
+- Mark parts that only hold or guide the product as assembly fixtures: select
+  them in Author and choose View > Assembly fixture. No step adds them. Trial 6
+  cannot open files with fixtures.
+
 NEW SINCE TRIAL 5
 - An AI program such as Claude can take the model that is open in Spark3D and
   write the first draft of the steps, which you check and correct. In Author,
@@ -36,8 +43,6 @@ NEW SINCE TRIAL 5
   parts in several versions and shapes that an assembly makes itself.
 - "About" shows the version, all open source software and its licenses. It is
   in the menu "Help" of Author and on the start screen of Operator.
-- A user manual with pictures is in both programs: press F1 in Author, or tap
-  "Help" in Operator.
 - The programs, the installer and .winst files have their own icons.
 
 NEW SINCE TRIAL 3

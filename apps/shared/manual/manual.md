@@ -10,7 +10,7 @@ It has three parts:
 | [Instructor Operator](#operator) | The person who builds, on a tablet or a computer at the bench | Follow the steps, answer checklists, report problems |
 | [The browser page](#browser) | Anyone with a phone, tablet, computer or TV | Follow the steps without installing anything |
 
-This manual is for Trial 6. See [what is new](#whats-new) in it. Trials are early test versions, so keep a copy of your files.
+This manual is for Trial 7. See [what is new](#whats-new) in it. Trials are early test versions, so keep a copy of your files.
 
 New here? Go through [your first instruction](#first-instruction). If you build with an instruction that someone else wrote, go to [Follow an instruction in Operator](#operator).
 
@@ -67,16 +67,20 @@ To look at a finished instruction first, open **Instructor sample** from the Sta
 
 ### What is new {#whats-new}
 
+New in Trial 7:
+
+- **This manual,** in Author under **Help** and in Operator behind the button **Help**.
+- **Assembly fixtures:** mark the parts that only [hold or guide the product](#fixtures), so that no step adds them.
+
 New in Trial 6:
 
 - **AI writes the first draft:** an AI program such as Claude can take the model that is open in your CAD program and [draft the steps](#ai).
-- **This manual,** in Author under **Help** and in Operator behind the button **Help**.
 - **About Instructor:** the [version and the open source software](#about) in both programs.
 - **Newer files from Spark3D:** Instructor reads what Spark3D saves since v0.8.0-review.14. That is parts in several versions, shapes that an assembly makes itself, unfolded sheet metal, instructions with media, and the texts of drawings in the DXF format.
 
 New in Trial 5: [cables that you draw](#cables), [plugs, stretching and connectors](#flexible), [colors and fonts](#look), [notes from operators](#feedback), and [pictures from a camera or a phone](#camera).
 
-**Older versions:** Trial 6 opens the files of all earlier trials. An earlier trial refuses files with features that it does not know, and says so. Trial 3 opens a file with colors and fonts of its own, but loses them when it saves.
+**Older versions:** Trial 7 opens the files of all earlier trials. An earlier trial refuses files with features that it does not know, and says so. Trial 3 opens a file with colors and fonts of its own, but loses them when it saves.
 
 ## Write instructions in Author {#author}
 
@@ -148,15 +152,16 @@ An AI program such as Claude can take the model that is open in your CAD program
 
 | CAD program | What to do | State |
 | --- | --- | --- |
-| Spark3D | Turn on its own AI connection under **Manage > AI Assistant**, and save the model | Tested with a stand-in for Spark3D, not yet with Spark3D itself |
+| Spark3D | Turn on its own AI connection under **Manage > AI Assistant**, and save the model | Worked on Linux with Spark3D v0.8.0-review.14 and an assembly of 7 parts. On Windows it was only tried with a stand-in for Spark3D |
 | Alibre Design | Leave the model open. Windows only | Not tried with the real program yet |
 | Autodesk Inventor | Leave the part or assembly open. Windows only | Not tried with the real program yet |
 | Any other | Save the model as STEP, and tell the AI program where the file is | Works like **File > Open...** |
 
-If the direct way does not work, use a STEP file. It works with every CAD program. Nothing is changed in the CAD program.
+Nobody has tried the connection with Claude itself yet, only with test programs. If the direct way does not work, use a STEP file. It works with every CAD program. Nothing is changed in the CAD program.
 
 **Check everything it wrote.** An AI program can be wrong. It is told not to make up a torque, an adhesive or another value that the model does not show, and to name what is missing. But only you know how the product is really built. Look above all at the order of the steps, the torques, the tools and the warnings.
 
+- An AI program does not know yet which parts are [assembly fixtures](#fixtures). Tell it their names, and mark them yourself.
 - **Take back its last change** undoes one change. It no longer works after you have changed the steps by hand.
 - **Only look, change nothing** lets it read the instruction and see the model, but not write.
 - It never closes an instruction with changes that are not saved, and it replaces a file only when you said so.
@@ -193,6 +198,24 @@ The tabs below hold everything else. The number on a tab says how much is in it.
 A part is added in one step only. If you add it to another step, it moves there.
 
 **From where a part comes:** Author looks for a side where nothing is in the way. If you want another one, select the part in the tab and choose under **Comes**: from above, below, the front, the back, the left or the right, or without moving. The step plays at once, so that you see the result.
+
+### Assembly fixtures {#fixtures}
+
+A fixture holds or guides the parts while you build, but it is no part of the product. If the model has one, mark it. Then Instructor does not take it for a part that a step adds.
+
+1. Select the part or the assembly in the list **Parts**.
+2. Right-click it and choose **Assembly fixture**, or choose it in the menu **View**.
+
+The list then shows it in italics, with "(fixture)" behind its name. Choose **Assembly fixture** again to make it a normal part. It is in no step then, so add it to the step that puts it on.
+
+- **It stays in one piece.** Everything inside a fixture belongs to it.
+- **It is always there,** from the first step to the last. A fixture cannot be taken away after a certain step yet.
+- **No step adds it.** Marking it takes it out of the steps that added it, and **Add selected parts** leaves it out.
+- **It stays in place** when you pull the model apart with **Explode**, and new parts arrive from a side where it is not in the way.
+- **Its screws do not count.** **Find in parts** leaves them out.
+- **Everyone sees its name:** in the first step in Operator and in browsers, and at the beginning of the PDF.
+
+Trial 6 and older cannot open a file with fixtures. They say that it needs a newer version.
 
 ### Fasteners {#fasteners}
 
@@ -719,6 +742,7 @@ The window also lists all open source software in Instructor with its version, i
 
 ## What Instructor cannot do yet {#not-yet}
 
+- Take a fixture away after a certain step
 - Undo in Author, except for the last change of an AI program
 - Change the title of an instruction by hand
 - Open Inventor assemblies and DWG drawings directly

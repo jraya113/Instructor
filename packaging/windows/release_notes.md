@@ -8,12 +8,16 @@ A double-click on a `.winst` file opens it in Author. To remove the programs, op
 
 **Without installing:** download `Instructor-trial-6-windows-x64.zip` instead, right-click it and choose **Extract All**. Start `InstructorAuthor.exe` or `InstructorOperator.exe` in the new folder. Both downloads have the same programs.
 
+**New since Trial 6**
+
+- **User manual:** built into both programs, with pictures. Press F1 in Author, or tap **Help** in Operator.
+- **Assembly fixtures:** mark parts and assemblies that only hold or guide the product. They stay in one piece, are there in every step, and no step adds them. Select them in Author and choose **View > Assembly fixture**. Trial 6 cannot open files with fixtures.
+
 **New since Trial 5**
 
 - **AI writes the first draft:** an AI program such as Claude takes the model that is open in Spark3D, looks at its parts, and writes the first steps in Author. You check and correct them. To connect it, choose **AI > Connect an AI program** in Author, **Turn on**, and once **Add to the Claude desktop app**. In Spark3D, save the model and turn on **Manage > AI Assistant**. Then ask Claude: "Get the model from Spark3D into Instructor and write the first steps." The AI program sends names of parts and pictures of the model to its maker.
 - **AI with other CAD programs:** taking the open model from **Alibre Design** and **Autodesk Inventor** is built in, but nobody has tried it yet. If it does not work, save the model as STEP and tell the AI program where the file is. That also works for all other CAD programs.
 - **Spark3D:** Instructor reads the files that Spark3D saves since v0.8.0-review.14, with parts in several versions, shapes that an assembly makes itself, unfolded sheet metal, and texts of drawings.
-- **User manual:** built into both programs, with pictures. Press F1 in Author, or tap **Help** in Operator.
 - **About:** the version, all open source software and its licenses, in the menu **Help** of Author and on the start screen of Operator.
 - **Icons** for both programs, the installer and `.winst` files.
 
