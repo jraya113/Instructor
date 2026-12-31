@@ -109,7 +109,8 @@ TEST(ModelCheck, SaysWhenNothingCanBeCompared) {
     auto check = cad::CheckModel(project.model);
     EXPECT_NE(check.state, ModelState::Same);
     EXPECT_NE(check.state, ModelState::Changed) << "The part is not gone from the assembly";
-    EXPECT_FALSE(check.problem.empty());
+    EXPECT_NE(check.problem.find("Shaft"), std::string::npos) << check.problem;
+    EXPECT_EQ(check.problem.find("drawing"), std::string::npos) << "That is for those who build: " << check.problem;
     std::filesystem::remove(folder / "Pump.SPARK");
     check = cad::CheckModel(project.model);
     EXPECT_EQ(check.state, ModelState::Missing);
