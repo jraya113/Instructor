@@ -1,9 +1,9 @@
 # Makes the Windows installer from the ZIP file of pack_windows.ps1, so that both hold the same programs. It publishes nothing.
 #
-#   powershell -ExecutionPolicy Bypass -File scripts\make_installer.ps1 -Name trial-5 -Test
+#   powershell -ExecutionPolicy Bypass -File scripts\make_installer.ps1 -Name trial-6 -Test
 #
-# -Test installs it into build\pack, starts both apps and uninstalls it again. It stops when Instructor is installed on
-# this computer, because Windows knows only one installed copy.
+# -Test makes a second installer with the same files, which calls itself "Instructor Test" and is not compressed. It installs
+# that one into build\pack, starts both apps and uninstalls it again. An Instructor on this computer is not touched.
 param(
     [Parameter(Mandatory)][ValidatePattern('^trial-\d+$')][string]$Name,
     [switch]$Test
@@ -13,11 +13,13 @@ $root = Split-Path -Parent $PSScriptRoot
 $pack = "$root\build\pack"
 $folder = "Instructor-$Name-windows-x64"
 $setup = "$pack\$folder-setup.exe"
+$testSetup = "$pack\setup for the test.exe"
 $source = "$pack\for the installer\$folder"
 $nsisVersion = '3.13'
 $nsisSha256 = 'ba63dffc4410ee89193e1cb5a41989991bd77c61068da17e3156d136b7b0b3d8'
 $nsis = "$root\build\tools\nsis-$nsisVersion\nsis-$nsisVersion"
-$uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Instructor'
+$uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Instructor Test'
+$classes = 'HKCU:\Software\Instructor Test\Classes'
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
@@ -53,13 +55,13 @@ function Write-UninstallList($file) {
     [IO.File]::WriteAllLines($file, $lines)
 }
 
-function New-Installer {
+function New-Installer($output, $more = @()) {
     $list = "$pack\uninstall-list.nsh"
     Write-UninstallList $list
     $number = $Name.Split('-')[1]
     $size = [int]((Get-ChildItem $source -Recurse -File | Measure-Object Length -Sum).Sum / 1KB)
     & "$nsis\makensis.exe" -V2 -WX -INPUTCHARSET UTF8 "-DVERSION=Trial $number" "-DFILE_VERSION=0.0.$number.0" "-DSIZE_KB=$size" `
-        "-DSOURCE=$source" "-DUNINSTALL_LIST=$list" "-DOUTPUT=$setup" "-DICONS=$root\packaging\icons" `
+        "-DSOURCE=$source" "-DUNINSTALL_LIST=$list" "-DOUTPUT=$output" "-DICONS=$root\packaging\icons" @more `
         "$root\packaging\windows\setup.nsi"
     if ($LASTEXITCODE) { throw 'NSIS could not make the installer' }
 }
@@ -73,22 +75,22 @@ function Invoke-Program($file, $arguments) {
 
 function Get-Traces {
     $places = [Environment]::GetFolderPath('Programs'), [Environment]::GetFolderPath('Desktop')
-    Get-ChildItem $places -Filter 'Instructor*.lnk' | ForEach-Object FullName
-    $uninstallKey, 'HKCU:\Software\Classes\Instructor.Instruction', 'HKCU:\Software\Classes\.winst' | Where-Object { Test-Path $_ }
-    # A key without a program is no trace. Such keys were found where nothing had been installed.
+    Get-ChildItem $places -Filter 'Instructor Test*.lnk' | ForEach-Object FullName
+    $uninstallKey, "$classes\Instructor.Instruction", "$classes\.winst" | Where-Object { Test-Path $_ }
     foreach ($app in 'InstructorAuthor', 'InstructorOperator') {
-        $key = "HKCU:\Software\Classes\Applications\$app.exe\shell\open\command"
-        if ((Test-Path $key) -and (Get-Item $key).GetValue('')) { $key }
+        $key = "$classes\Applications\$app.exe\shell\open\command"
+        if (Test-Path $key) { $key }
     }
 }
 
 function Test-Installer {
-    if (Get-Traces) { throw "Instructor is installed already, so the test would replace it: $((Get-Traces) -join ', ')" }
+    if (Get-Traces) { throw "Look at these first. An earlier test left them: $((Get-Traces) -join ', ')" }
+    New-Installer $testSetup '-DTEST'
     $to = "$pack\installed copy" # With a space, as people have
     if (Test-Path $to) { throw "Look at $to first. An earlier test left it." }
 
     foreach ($round in 'install', 'install again') { # The second time replaces the first one.
-        $problem = Invoke-Program $setup "/S /D=$to"
+        $problem = Invoke-Program $testSetup "/S /D=$to"
         if ($problem) { "${round}: the setup $problem" }
         foreach ($file in Get-ChildItem $source -Recurse -File) {
             $copy = $to + $file.FullName.Substring($source.Length)
@@ -114,13 +116,17 @@ function Test-Installer {
     if (($left -join '|') -ne 'samples\own file.txt|Uninstall.exe') { "Left after uninstalling: $($left -join ', ')" }
     if (Get-Traces) { "Left after uninstalling: $((Get-Traces) -join ', ')" }
     Remove-Item -Recurse -Force $to
+    Remove-Item $testSetup
+    if (Test-Path $classes) { Remove-Item -Recurse (Split-Path $classes) } # Empty by now
 }
 
 Get-Nsis
 Expand-Package
-New-Installer
-$problems = if ($Test) { @(Test-Installer) }
+if ($Test) {
+    $problems = @(Test-Installer)
+    if ($problems) { $problems | ForEach-Object { "PROBLEM: $_" }; exit 1 }
+    'No problem found'
+}
+New-Installer $setup
 "Installer: $setup, $([math]::Round((Get-Item $setup).Length / 1MB)) MB"
 "SHA-256: $((Get-FileHash $setup).Hash)"
-if ($problems) { $problems | ForEach-Object { "PROBLEM: $_" }; exit 1 }
-if ($Test) { 'No problem found' }

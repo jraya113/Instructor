@@ -88,7 +88,7 @@ While other work runs on the computer, use `-Jobs 4` on Windows. `-Tests Without
 
 Look at the exit code of the script, not at the last line of its output. The first build takes longer, because vcpkg builds the libraries. The programs are in `build/<preset>/bin`. Start one with `--self-test --picture=file.png samples/shaft_support.winst` to get a picture of its window.
 
-**A package for other computers:** `scripts\pack_windows.ps1 -Name trial-5` makes a ZIP file and checks an unpacked copy. Then `scripts\make_installer.ps1 -Name trial-5 -Test` makes the installer from that ZIP file, installs it into `build\pack`, starts both apps and uninstalls it again. Every trial gets both files. Before the build, set `INSTRUCTOR_RELEASE` in `CMakeLists.txt` to the name of the trial, because the apps show it, and update the texts in `packaging/windows`. Publishing it needs the owner's approval each time.
+**A package for other computers:** `scripts\pack_windows.ps1 -Name trial-6` makes a ZIP file and checks an unpacked copy. Then `scripts\make_installer.ps1 -Name trial-6 -Test` makes the installer from that ZIP file, and a second one named Instructor Test, which it installs into `build\pack` and uninstalls again. An installed Instructor is not touched. Every trial gets both files. Before the build, set `INSTRUCTOR_RELEASE` in `CMakeLists.txt` to the name of the trial, because the apps show it, and update the texts in `packaging/windows`. Publishing it needs the owner's approval each time.
 
 `docs/camera.md` describes taking pictures and videos in Author, with a camera or a phone.
 

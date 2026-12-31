@@ -55,8 +55,8 @@ A double-click on a `.winst` file opens it in Author. To remove the programs, op
 
 **Not checked yet**
 
-- The AI connection was tested with a stand-in for Spark3D, not with Spark3D and Claude themselves. The connections to Alibre and Inventor were not tested at all.
-- Trial 6 came out early for the connection to CAD programs. Only the tests for that, for Spark3D files, for starting both programs and for installing were run. The full tests follow after the release. Trial 5 passed them.
+- The AI connection fetched an open assembly from Spark3D v0.8.0-review.14, showed pictures of it and wrote steps. That was with the Linux version of both programs. On Windows it was only tested with a stand-in for Spark3D. Nobody has tried it with Claude itself yet. The connections to Alibre and Inventor were not tested at all.
+- Trial 6 came out early for the connection to CAD programs. Only the tests for that, for Spark3D files, for starting both programs and for installing were run, and nobody has looked at its new windows on a real screen yet. The full tests follow after the release. Trial 5 passed them.
 - Nobody has built a real product with these instructions yet. This download is for Windows only.
 - Alibre, Inventor and FBX files: only public samples were tried.
 - Voice commands: nobody has tried them with a real microphone yet.

@@ -8,16 +8,26 @@
 Unicode true
 ManifestDPIAware true
 RequestExecutionLevel user
-SetCompressor /SOLID lzma
-SetCompressorDictSize 32
+!ifdef TEST
+    SetCompress off ; The test is about installing. Compressing takes many minutes.
+!else
+    SetCompressor /SOLID lzma
+    SetCompressorDictSize 32
+!endif
 
 !include "MUI2.nsh"
 !include "WinVer.nsh"
 !include "x64.nsh"
 
-!define APP "Instructor"
+; The test installs a copy under other names, so that it cannot touch an Instructor that someone uses on this computer.
+!ifdef TEST
+    !define APP "Instructor Test"
+    !define CLASSES "Software\${APP}\Classes"
+!else
+    !define APP "Instructor"
+    !define CLASSES "Software\Classes"
+!endif
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP}"
-!define CLASSES "Software\Classes"
 !define FILE_CLASS "Instructor.Instruction"
 
 Name "${APP}"
@@ -131,9 +141,9 @@ Section "Instructor" SectionPrograms
     ; An update replaces the samples, so changes to them have to be saved in another place.
     SetFileAttributes "$INSTDIR\samples\shaft_support.winst" READONLY
 
-    CreateShortCut "$SMPROGRAMS\Instructor Author.lnk" "$INSTDIR\InstructorAuthor.exe"
-    CreateShortCut "$SMPROGRAMS\Instructor Operator.lnk" "$INSTDIR\InstructorOperator.exe"
-    CreateShortCut "$SMPROGRAMS\Instructor sample.lnk" "$INSTDIR\InstructorAuthor.exe" '"$INSTDIR\samples\shaft_support.winst"' "$INSTDIR\InstructorAuthor.exe" 1
+    CreateShortCut "$SMPROGRAMS\${APP} Author.lnk" "$INSTDIR\InstructorAuthor.exe"
+    CreateShortCut "$SMPROGRAMS\${APP} Operator.lnk" "$INSTDIR\InstructorOperator.exe"
+    CreateShortCut "$SMPROGRAMS\${APP} sample.lnk" "$INSTDIR\InstructorAuthor.exe" '"$INSTDIR\samples\shaft_support.winst"' "$INSTDIR\InstructorAuthor.exe" 1
 
     ; Icon 0 of both programs is their own, icon 1 is the one of Instructor as a whole.
     ; A double-click on an instruction opens it in Author. A right-click offers Operator.
@@ -171,8 +181,8 @@ SectionEnd
 Section /o "Shortcuts on the desktop" SectionDesktop
     SetShellVarContext current
     SetOutPath "$INSTDIR"
-    CreateShortCut "$DESKTOP\Instructor Author.lnk" "$INSTDIR\InstructorAuthor.exe"
-    CreateShortCut "$DESKTOP\Instructor Operator.lnk" "$INSTDIR\InstructorOperator.exe"
+    CreateShortCut "$DESKTOP\${APP} Author.lnk" "$INSTDIR\InstructorAuthor.exe"
+    CreateShortCut "$DESKTOP\${APP} Operator.lnk" "$INSTDIR\InstructorOperator.exe"
 SectionEnd
 
 Section "Uninstall"
@@ -185,11 +195,11 @@ Section "Uninstall"
     Delete "$INSTDIR\Uninstall.exe"
     RMDir "$INSTDIR"
 
-    Delete "$SMPROGRAMS\Instructor Author.lnk"
-    Delete "$SMPROGRAMS\Instructor Operator.lnk"
-    Delete "$SMPROGRAMS\Instructor sample.lnk"
-    Delete "$DESKTOP\Instructor Author.lnk"
-    Delete "$DESKTOP\Instructor Operator.lnk"
+    Delete "$SMPROGRAMS\${APP} Author.lnk"
+    Delete "$SMPROGRAMS\${APP} Operator.lnk"
+    Delete "$SMPROGRAMS\${APP} sample.lnk"
+    Delete "$DESKTOP\${APP} Author.lnk"
+    Delete "$DESKTOP\${APP} Operator.lnk"
 
     DeleteRegKey HKCU "${CLASSES}\Applications\InstructorAuthor.exe"
     DeleteRegKey HKCU "${CLASSES}\Applications\InstructorOperator.exe"

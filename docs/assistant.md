@@ -16,7 +16,7 @@ Instructor sends nothing to the internet. The AI program sends what it reads to 
 
 | CAD program | How | State |
 | --- | --- | --- |
-| Spark3D | Directly. Its own AI connection must be on (**Manage > AI Assistant**), and the model must be saved | Tested with a stand-in that answers like Spark3D, not yet with Spark3D itself |
+| Spark3D | Directly. Its own AI connection must be on (**Manage > AI Assistant**), and the model must be saved | Tested on Linux with Spark3D v0.8.0-review.14 itself, and on Windows with a stand-in that answers like it |
 | Alibre Design | Directly, only on Windows. Alibre writes a STEP file. If it does not, Instructor reads the saved file, without colors | **Not tested.** Nobody has tried it with Alibre yet |
 | Autodesk Inventor | Directly, only on Windows. Inventor writes a STEP file, also of an assembly | **Not tested.** Nobody has tried it with Inventor yet |
 | All others | Save the model as STEP and tell the AI program where the file is | Works like **File > Open** |
