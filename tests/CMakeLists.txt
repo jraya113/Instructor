@@ -13,6 +13,10 @@ instructor_add_tests(instructor_core_tests
     SOURCES core/fasteners_tests.cpp core/model_tests.cpp core/needed_tests.cpp core/project_tests.cpp core/version_tests.cpp
     LIBRARIES instructor::core spark3d::package
 )
+instructor_add_tests(instructor_checklists_tests
+    SOURCES checklists/checklists_tests.cpp checklists/records_tests.cpp
+    LIBRARIES instructor::checklists
+)
 instructor_add_tests(instructor_spark_tests
     SOURCES spark/spark_model_tests.cpp
     LIBRARIES instructor::spark spark3d::kernel spark3d::package nlohmann_json::nlohmann_json

@@ -44,6 +44,7 @@ enable_testing()
 
 add_subdirectory(third_party/spark3d)
 add_subdirectory(src/core)
+add_subdirectory(src/checklists)
 add_subdirectory(src/spark)
 add_subdirectory(src/cad)
 add_subdirectory(src/viewer)

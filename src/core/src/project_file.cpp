@@ -1,5 +1,6 @@
 #include "instructor/core/project_file.hpp"
 
+#include "checklist_json.hpp"
 #include "spark3d/kernel/kernel_adapter.hpp"
 #include "spark3d/package/package.hpp"
 #include "spark3d/package/safe_file.hpp"
@@ -26,7 +27,8 @@ constexpr std::string_view kProjectEntry = "project.json";
 constexpr std::string_view kMediaFolder = "media/";
 // What a project can need from version 2 on. A program that does not know a word would lose that when it saves.
 constexpr const char* kStations = "stations";
-constexpr std::array kKnownNeeds{kStations};
+constexpr const char* kChecklists = "checklists";
+constexpr std::array kKnownNeeds{kStations, kChecklists};
 
 // These names are in saved files. Add new ones, but never change one.
 constexpr std::array kNoteKinds{std::pair{NoteKind::Info, "info"}, std::pair{NoteKind::Caution, "caution"},
@@ -109,6 +111,9 @@ std::vector<Node> NodesFrom(const json& all, const package::Reader& file) {
     return nodes;
 }
 
+/// A question stays with a note while the author tries other kinds, but only a check asks it.
+bool AsksForMore(const Note& note) { return note.kind == NoteKind::Check && note.question.has_value(); }
+
 json ToJson(const Step& step) {
     json fasteners = json::array();
     for (const auto& each : step.fasteners) {
@@ -124,6 +129,9 @@ json ToJson(const Step& step) {
     json notes = json::array();
     for (const auto& note : step.notes) {
         notes.push_back({{"kind", NameOf(kNoteKinds, note.kind)}, {"text", note.text}});
+        if (AsksForMore(note)) {
+            notes.back()["question"] = QuestionToJson(*note.question);
+        }
     }
     json attachments = json::array();
     for (const auto& each : step.attachments) {
@@ -181,6 +189,10 @@ std::vector<std::string> NeedsOf(const Project& project) {
     if (!project.stations.empty() || std::ranges::any_of(project.steps, isDivided)) {
         needs.emplace_back(kStations);
     }
+    const auto asksForMore = [](const Step& step) { return std::ranges::any_of(step.notes, AsksForMore); };
+    if (!project.checklists.empty() || std::ranges::any_of(project.steps, asksForMore)) {
+        needs.emplace_back(kChecklists);
+    }
     return needs;
 }
 
@@ -206,6 +218,9 @@ Step StepFrom(const json& j) {
     }
     for (const auto& note : j.at("notes")) {
         step.notes.push_back({KindFrom(kNoteKinds, note.at("kind").get<std::string>()), note.at("text").get<std::string>()});
+        if (const auto question = note.find("question"); question != note.end()) {
+            step.notes.back().question = QuestionFrom(*question);
+        }
     }
     for (const auto& each : j.at("attachments")) {
         step.attachments.push_back({KindFrom(kMediaKinds, each.at("kind").get<std::string>()), each.at("media").get<std::string>(),
@@ -276,6 +291,9 @@ Result<bool> SaveProject(const Project& project, const std::filesystem::path& pa
         if (!project.stations.empty()) {
             j["stations"] = ToJson(project.stations);
         }
+        for (const auto& checklist : project.checklists) {
+            j["checklists"].push_back(ChecklistToJson(checklist));
+        }
         entries.insert(entries.begin(), {std::string(kProjectEntry), j.dump(1), 0});
         for (const auto& [name, bytes] : project.media) {
             entries.push_back({std::string(kMediaFolder) + name, bytes, 0});
@@ -320,6 +338,9 @@ Result<Project> LoadProject(const std::filesystem::path& path) {
             project.steps.push_back(StepFrom(step));
         }
         project.stations = StationsFrom(j.value("stations", json::array()));
+        for (const auto& checklist : j.value("checklists", json::array())) {
+            project.checklists.push_back(ChecklistFrom(checklist));
+        }
         project.nextStep = j.at("nextStep").get<int>();
         for (const auto& entry : file->Names()) {
             if (entry.starts_with(kMediaFolder) && entry.size() > kMediaFolder.size()) {

@@ -1,9 +1,11 @@
 #pragma once
 
+#include "instructor/core/checklist.hpp"
 #include "instructor/core/model.hpp"
 
 #include <cstddef>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <string_view>
@@ -41,6 +43,9 @@ enum class NoteKind {
 struct Note {
     NoteKind kind = NoteKind::Info;
     std::string text;
+    /// Only for a check that asks for more than a tick, such as a measurement. `text` is the question, so the text
+    /// and heading in here stay empty. The ID comes from RandomId.
+    std::optional<Question> question{};
 
     friend bool operator==(const Note&, const Note&) = default;
 };
@@ -108,6 +113,7 @@ struct Project {
     Model model;
     std::vector<Step> steps;
     std::vector<Station> stations; // Empty when the work is not divided
+    std::vector<Checklist> checklists; // Before and after each unit. Those for shifts belong to the shop
     std::map<std::string, std::string> media; // The bytes of each file, by its name
     int nextStep = 1;                         // The number in the ID of the next new step
 
@@ -117,7 +123,7 @@ struct Project {
     void MoveStep(std::size_t from, std::size_t to);
     void RemoveStep(std::size_t position);
 
-    /// Takes over the stations, and gives the steps of those that are gone back to everyone.
+    /// Takes over the stations, and gives the steps and checklists of those that are gone back to everyone.
     void SetStations(std::vector<Station> wanted);
     /// The positions of the steps that someone at this place does, in order. Steps for everyone are among them.
     /// An empty station gives all steps, and an empty place those of the whole station.

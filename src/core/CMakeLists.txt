@@ -1,4 +1,5 @@
 add_library(instructor_core STATIC
+    include/instructor/core/checklist.hpp
     include/instructor/core/model.hpp
     include/instructor/core/explode.hpp
     include/instructor/core/fasteners.hpp
@@ -7,6 +8,8 @@ add_library(instructor_core STATIC
     include/instructor/core/project_file.hpp
     include/instructor/core/result.hpp
     include/instructor/core/version.hpp
+    src/checklist.cpp
+    src/checklist_json.hpp
     src/model.cpp
     src/explode.cpp
     src/fasteners.cpp

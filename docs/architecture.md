@@ -24,6 +24,7 @@ graph TD
     motion --> core
     desktop --> tools[src/tools: hand tools in 3D]
     tools --> core
+    checklists[src/checklists: answers, gages, records] --> core
     core --> s3d[third_party/spark3d: unchanged modules of Spark3D]
 ```
 
@@ -40,6 +41,7 @@ graph TD
 | `src/media` | Tells pictures, videos, sounds and drawings by their first bytes, and writes WAV files | `media_type.hpp`, `wav.hpp` |
 | `src/drawings` | Turns the lines of a DXF file into an SVG picture | `dxf_drawing.hpp` |
 | `src/motion` | Finds from which side each part of a step can come without moving through others | `arrival.hpp` |
+| `src/checklists` | Judges the answers of a checklist, knows which gages are due for calibration, and keeps records. The apps do not use it yet | `run.hpp`, `records.hpp` |
 | `src/tools` | Makes 3D models of common hand tools, which are our own designs. See `tools.md` | `tool_library.hpp` |
 | `src/voice` | Turns spoken words into commands or dictated text, see `voice.md` | `commands.hpp`, `conversation.hpp` |
 | `apps/shared` | What both apps need from Qt: plays clips from memory, records, converts to WAV, listens for commands, and draws the pages of drawings | `clip_player.hpp`, `audio_recorder.hpp`, `voice_control.hpp`, `drawing_pages.hpp` |

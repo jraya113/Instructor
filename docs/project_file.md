@@ -11,19 +11,20 @@ A project is a ZIP file, so any ZIP program can look inside. It holds everything
 ## `project.json`
 
 - `format` is `"Instructor project"` and `version` is 1 or 2. A program must refuse a newer version. The version goes up when an older program could misread a new file, or lose something when it saves it.
-- `needs` is a list of words, and only there in version 2. Each stands for something that the project uses, and that a program must know to open it: `stations`. A program refuses a project that needs something it does not know. When it saves, it writes the words for what the project uses then. Without any, the file has version 1.
+- `needs` is a list of words, and only there in version 2. Each stands for something that the project uses, and that a program must know to open it: `stations` or `checklists`. A program refuses a project that needs something it does not know. When it saves, it writes the words for what the project uses then. Without any, the file has version 1.
 - `stations` are the work stations, when the work is divided. One has an `id`, a `name` and `places`, which is a list with an `id` and a `name` for each place where one person works. These IDs are random, so that the same ID always means the same station.
 - `model` has the `name`, the `file` name that it came from (without the folder), and `nodes`. A node has an `id`, a `name`, and can have a `color` (red, green and blue from 0 to 1), a `shape` (the name of its entry) and `children`.
 - `steps` are in order. A step has an `id`, `title`, `text`, `parts`, `fasteners`, `tools`, `notes` and `attachments`.
   - `parts` are the IDs of the nodes that are added in the step. An assembly stands for all parts in it. IDs that the model does not have are kept, because they can come back with another version of the model.
   - `fasteners` can be missing in files of the first version of the app. One has a `name`, a `size` such as `M6 x 45`, a `torque` such as `10 Nm`, and a `count`.
   - A tool has a `name`, a `setting` such as `25 Nm`, and a `count`. It can have a `picture`, which is the name of a file in `media/`.
-  - A note has a `text` and a `kind`: `info`, `caution`, `warning` or `check`.
+  - A note has a `text` and a `kind`: `info`, `caution`, `warning` or `check`. A check that asks for more than a tick has a `question`, see `checklists.md`.
   - `arrivals` is only there when the author chose from where parts come to their places. It has a direction `[x, y, z]` in the model for the ID of each such part. `[0, 0, 0]` is for a part that does not move.
   - `station` and `place` are the IDs of who does the step. Without `station`, it is for everyone, and without `place`, for everyone at the station. The steps of one person are done in the order of the list. Different people work at the same time.
   - `after` is a list of the IDs of steps that other people have to finish first.
   - An attachment has a `kind` (`picture`, `video`, `audio` or `drawing`), a `caption`, and the name of its file in `media`. A drawing is a PDF file, an SVG file or a picture. It can have a `page`, counted from 1, which the step begins with. Without it, that is the first one. DXF files become SVG when they are added.
 - The name of a file in `media` has only letters, digits, `-`, `_` and `.`. No two differ only in capital letters.
+- `checklists` are what an operator checks before or after each unit. `checklists.md` has their format.
 - `nextStep` is the number for the ID of the next new step.
 
 The ID of a node is the name of its body for models from Spark3D, such as `body_3`, and the path of names for others, such as `Pump/Shaft`.
