@@ -52,6 +52,11 @@ instructor_add_tests(instructor_motion_tests
     LIBRARIES instructor::motion spark3d::kernel
 )
 
+instructor_add_tests(instructor_flexible_tests
+    SOURCES flexible/flexible_tests.cpp
+    LIBRARIES instructor::flexible
+)
+
 instructor_add_tests(instructor_tools_tests
     SOURCES tools/tool_library_tests.cpp
     LIBRARIES instructor::tools spark3d::kernel

@@ -1,6 +1,6 @@
 # Flexible parts
 
-Cables, hoses, insulation, gaskets and seals change their shape while they are installed. This is the design for showing that. Nothing of it is in the apps yet. The way of bending works in a demo, see [What was tried](#what-was-tried).
+Cables, hoses, insulation, gaskets and seals change their shape while they are installed. This is the design for showing that. `src/flexible` has the maths. The project file and the apps do not have it yet. See [What was tried](#what-was-tried).
 
 ## What it has to do
 
@@ -31,7 +31,7 @@ This shows a movement that the author planned. It does not calculate forces: no 
 
 Both values are optional. A project that has one of them is saved as `version` 2, and all others stay at 1. Otherwise an older Author would drop the shapes without a word when it saves.
 
-Checklists plan to use version 2 too. A program that knows checklists but not flexible parts would then open such a file and drop the shapes. So version 2 should have a list `needs`, with the names of the features that the file uses, such as `["flexible"]`. A program refuses the file when it does not know one of them, and says that the project needs a newer version of Instructor. Later features then only add a name. **This is a proposal, not agreed yet.**
+Checklists use version 2 too, and stations will. So a file of version 2 has a list `needs` with the names of the features that it uses, such as `["flexible"]`. A program refuses the file when it does not know one of them, and says that the project needs a newer version of Instructor. Author writes the list from what the project uses each time it saves. Without any of these features, the file goes back to version 1 and has no `needs`.
 
 `flexible` in `project.json` says which parts can bend, by the ID of the part:
 
@@ -72,7 +72,7 @@ Checklists plan to use version 2 too. A program that knows checklists but not fl
 - **The shape at the start of a step** is the last one that an earlier step gave the part. When there is none, it is the first one listed in the step, or the one in the model. It is worked out by going through the steps in order, like `Project::PartsStillMissing`, and never saved in later steps. So steps can be moved.
 - **When a step adds the part**, it first arrives in the first shape of the list, by `arrivals` or a later `paths`, and then goes through the others. When the part was already there, it only changes its shape.
 - **One value from 0 to 1** runs the whole step, for arrivals, paths and shapes. Each arrival and each change of shape gets the same share of it.
-- **Work in parallel:** when the work is divided between stations or people, only one of the parallel lines of steps may change the shape of a part. Author warns otherwise.
+- **Work in parallel:** when the work is divided between stations or people, two steps that may run at the same time must not change the shape of the same part. Author warns about it.
 - **After a new version of the model**, the line is found again. The shapes stay, and Author marks those that no longer fit in length.
 
 ## In Author
@@ -112,7 +112,7 @@ Spark3D needs no new feature for this. An export to a Spark3D presentation can c
 
 ## Order of work
 
-1. `src/flexible` and the project file, with tests.
+1. `src/flexible`, with tests. **Written**, see below. Then the project file.
 2. Operator and Author show and play the shapes.
 3. Author: the page for flexible parts, first with shapes from the list, then with dragging.
 4. The browser viewer and the PDF export.
@@ -120,12 +120,14 @@ Spark3D needs no new feature for this. An export to a Spark3D presentation can c
 
 ## What was tried
 
-`tools/flexible_demo` bends a cable, a sheet around a pipe and a seal in a groove, in a browser. Its cable and sheet only start from triangles, like those of a STEP file. They were made by the demo, and no part from a real CAD file has been tried yet. Run `node --test flexible.test.mjs` there. Results on 31 December 2026:
+**In C++:** `src/flexible` with its tests bends a round and a flat cable, a sheet around a pipe, and a ring with round corners. All lines are found from the triangles alone. On 31 December 2026 the tests of this library passed on Linux, with GCC and Clang. A build of all of Instructor, and one on Windows, have not been run with it yet.
 
-| | Line found | Error of the length |
+**In a browser:** `tools/flexible_demo` shows a cable, insulation and a seal in motion. Its script was the first trial of the maths. Run `node --test flexible.test.mjs` there to test it.
+
+| | Line found | Length found |
 | --- | --- | --- |
-| Round cable, 344 mm | Within 0.01 mm of the true one | 0.04% |
-| Flat cable, 16 x 3 mm | Within 0.01 mm | 0.04% |
-| Sheet, 8 mm thick, around a pipe | Within 0.2 mm, at its ends | 0.03% |
+| Round and flat cable, 344 mm | Within 0.1 mm of the true one | Within 0.5% |
+| Sheet, 8 mm thick, around a pipe | Within 0.3 mm | Within 1% |
+| Ring with a section of 5 x 4 mm | Within 0.2 mm | Within 1% |
 
-Between a straight and a coiled shape, the length of the cable changed by less than 0.1% and its volume by less than 0.3%. Finding the line took one to four seconds for each part, which is once for each part. The line of the seal was given and not found: a closed ring has to be cut open at one place first.
+These are the limits that the tests check. Between a straight and a coiled shape, the length of the cable changes by less than 0.1% and its volume by less than 1%. All shapes were made for the tests. No part from a real CAD file has been tried yet.

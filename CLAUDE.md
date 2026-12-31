@@ -40,6 +40,7 @@ The same libraries and versions as Spark3D, pinned by the same vcpkg baseline `2
 | `src/drawings` | DXF import for drawings |
 | `src/motion` | From which side each part of a step comes, so that it does not move through others |
 | `src/checklists` | Checklists for shifts and quality: judging answers, the gage list, records. See `docs/checklists.md` |
+| `src/flexible` | Parts that change their shape: cables, insulation, gaskets. See `docs/flexible_parts.md` |
 | `src/tools` | Our own 3D models of hand tools, and their pictures. Never add models, names or logos of tool makers: Instructor is to be sold. See `docs/tools.md` |
 | `src/viewer` | 3D scene, explode, animation, cameras |
 | `src/sequencing` | Step order: rules first, then optional AI |
