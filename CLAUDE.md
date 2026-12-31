@@ -86,8 +86,12 @@ While other work runs on the computer, use `-Jobs 4` on Windows. `-Tests Without
 
 Look at the exit code of the script, not at the last line of its output. The first build takes longer, because vcpkg builds the libraries. The programs are in `build/<preset>/bin`. Start one with `--self-test --picture=file.png samples/shaft_support.winst` to get a picture of its window.
 
-`docs/architecture.md` explains how the parts fit together. `src/spark`, `src/cad`, `src/viewer`, `src/media`, `src/drawings`, `src/tools`, `src/motion`, `src/voice`, `src/publish`, `src/share` and `src/core` exist, and `apps/browser` has the viewer for web browsers. The other folders of the layout come with later phases.
+**A package for other computers:** `scripts\pack_windows.ps1 -Name trial-4` makes a ZIP file and checks an unpacked copy. Update the texts in `packaging/windows` first. Publishing it needs the owner's approval each time.
+
+`docs/architecture.md` explains how the parts fit together. `src/spark`, `src/cad`, `src/viewer`, `src/media`, `src/drawings`, `src/tools`, `src/motion`, `src/checklists`, `src/flexible`, `src/voice`, `src/publish`, `src/share` and `src/core` exist, and `apps/browser` has the viewer for web browsers. The other folders of the layout come with later phases.
 
 ## Status
 
-Phase 1 is done on Windows and Linux. Phase 2 is in progress: its features so far pass all tests on Windows and Linux. Open in Phase 2: Inventor assemblies, which need a real assembly with its parts to test with. Phase 2b has begun: Author publishes steps, media and the 3D model for browsers, and shares them on the network. Open there: the layout for TVs, the light version and tests on real devices. Phase 3 has its features: spoken commands and dictation, drawings, and PDF export. A person still has to try the microphone. Phase 3b has begun: tools are beside the instruction, and Author has a library of hand tools. Open there: showing the tool on the screw in 3D. See `docs/roadmap.md`.
+Phases 1 and 3 are done. Phase 2 is done except for Inventor assemblies, which need a real assembly with its parts to test with. Phase 2b publishes steps, media and the 3D model for browsers and shares them on the network. Open there: the layout for TVs, the light version and tests on real devices. Phase 3b is done: tools beside the instruction, a library of hand tools, and tools on the screw in 3D. Work for several people, parts that bend and checklists are in both apps. See `docs/roadmap.md`.
+
+Trial 3 for Windows is on GitHub. Not checked for it yet: the tests that open windows, dragging the points of a cable, the look of the end of a shift, the mouse wheel over a checklist, and everything on Linux. A person still has to try the microphone.
