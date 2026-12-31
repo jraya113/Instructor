@@ -59,6 +59,20 @@ async function untilLoaded(evaluate) {
     throw new Error("The page did not load.");
 }
 
+/// Helpers of Chrome write into the profile for a moment after Chrome itself has ended, so a folder can fill again while
+/// it is being removed. That says nothing about the page. What is still there in the end is left to the system.
+async function removeProfile(folder) {
+    for (let i = 0; i < 25; ++i) {
+        try {
+            rmSync(folder, { recursive: true, force: true });
+            return;
+        } catch {
+            await new Promise((resolve) => setTimeout(resolve, 200));
+        }
+    }
+    console.warn("Not removed: " + folder);
+}
+
 /// Opens `url`, waits until it is loaded, evaluates `expression` in it, which can be a promise, and gives its value.
 export async function evaluateIn(url, expression, flags = []) {
     const browser = kPlaces.find((place) => place && existsSync(place));
@@ -92,6 +106,6 @@ export async function evaluateIn(url, expression, flags = []) {
     } finally {
         chrome.kill();
         await ended;
-        rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+        await removeProfile(profile);
     }
 }

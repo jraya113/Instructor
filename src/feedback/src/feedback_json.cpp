@@ -87,6 +87,17 @@ core::Result<Entry> Read(std::string_view text, const char* format, const std::s
 
 } // namespace
 
+std::string_view NameOfKind(Kind kind) { return NameOf(kKinds, kind); }
+
+std::optional<Kind> KindNamed(std::string_view name) {
+    for (const auto& [kind, each] : kKinds) {
+        if (name == each) {
+            return kind;
+        }
+    }
+    return std::nullopt;
+}
+
 std::string ToJson(const Note& note) {
     return json{{"format", kNoteFormat},
                 {"version", kVersion},

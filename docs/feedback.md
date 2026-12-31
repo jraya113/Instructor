@@ -17,6 +17,12 @@ Notes of all devices are shown at the end of the instruction of their step, so t
 
 Operators never change the instruction, and a note does not stop the work. Checklists do that.
 
+## In the browser viewer
+
+The same button is there when the author shares an instruction on the network and ticks **Operators can report problems from their browsers**. The tick is off each time the window opens, and a page that was opened from a disk has no button.
+
+The notes look like those of Operator, and go to the shop folder that Author uses. A browser cannot take a picture of a page, so `screen_picture.js` draws what the page shows once more. Whatever goes wrong while sending, the note stays on the screen for another try.
+
 ## In Author
 
 **Feedback** is a panel beside **Parts**, so the steps stay in view. Its title has the number of open notes. Author looks for new ones every minute.
@@ -54,6 +60,15 @@ The ID has the UTC time, the station and a random number, as that of a record. N
 
 **Without a network** the note waits on the device, and Operator says so. It is sent when the folder is back, and deleted from the device only after the copy was read back. A device without a shop folder keeps its notes until someone chooses one.
 
+## What the server takes from a browser
+
+`POST <address of the instruction>notes` takes one note as `application/octet-stream`: a line of JSON, a line break, and the bytes of the JPEG picture, or nothing. The line has `kind`, `text`, `about`, `name`, and the IDs `step`, `station` and `place`. `GET` of the same address answers when notes are taken.
+
+- Only from private addresses, and only with the access code, as for reading.
+- A note has 2 MB at most, and its texts have limits too. One device can send 10 in a minute, and all together 300 while an instruction is shared.
+- Author adds the title, the step and the place by itself, from the instruction as it was shared. It draws the picture anew, so that nothing but a picture gets into the shop folder. The browser never chooses the name of a file.
+- As with all of sharing, plain `http` does not hide a note from someone who records the traffic of the network.
+
 ## Parts of the program
 
 | Part | What it does |
@@ -61,9 +76,12 @@ The ID has the UTC time, the station and a random number, as that of a record. N
 | `src/feedback` (no Qt) | The files: notes, answers, and sending them from the device to the shop |
 | `apps/shared/src/shop_place.hpp` | Which shop folder this device uses |
 | `apps/tablet` | `FeedbackBox` writes and sends, `MarkedPicture` takes the marks, `FeedbackView.qml` is the screen, and `OperatorNotes.qml` the list on the step |
-| `apps/desktop` | `FeedbackPage`, which `feedback_panel.cpp` puts into the window |
+| `apps/desktop` | `FeedbackPage`, which `feedback_panel.cpp` puts into the window. `BrowserNotes` keeps what browsers send |
+| `src/share` | `NoteSlot`, the only place where sharing takes something |
+| `apps/browser/viewer` | `feedback.js`, the screen in the browser, and `screen_picture.js` |
 
 ## Not built yet
 
-- **The browser viewer** cannot send notes. Sharing is read only: the server takes nothing from a browser, by design (see `browser_viewer.md`). It would need one address that takes a note of limited size, only with the access code, and writes it into the shop folder of the computer that shares. A page that was opened without a network cannot send anything.
+- **In the browser viewer:** the notes of others and the answers of the author. The page shows only what it has sent itself, until it is loaded again. The names in the notes would otherwise be readable for everyone with the address.
+- **Without a network,** a page in a browser cannot send anything, and nothing waits there.
 - Speaking a note instead of typing it.

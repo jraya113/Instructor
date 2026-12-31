@@ -4,6 +4,7 @@
 #include "instructor/core/result.hpp"
 
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -22,6 +23,10 @@ enum class Kind {
     Unclear,  // Hard to understand
     Idea,     // Works, but could be better
 };
+
+/// The name of a kind in files, in the browser viewer and in QML, such as "fastener"
+[[nodiscard]] std::string_view NameOfKind(Kind kind);
+[[nodiscard]] std::optional<Kind> KindNamed(std::string_view name);
 
 /// Written by an operator, and never changed afterwards. It says by itself what it is about, because the step can be
 /// moved, changed or removed later.

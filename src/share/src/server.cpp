@@ -1,31 +1,40 @@
 #include "instructor/share/server.hpp"
 
+#include "note_slot.hpp"
 #include "private_server.hpp"
+
+#include <utility>
 
 namespace instructor::share {
 
-struct Server::Running : PrivateServer {
-    Running() : PrivateServer(false) {}
+struct Server::Running {
+    NoteSlot notes;
+    PrivateServer web; // Last, so that it ends before the rest goes away
+
+    explicit Running(TakeNote takeNote) : notes(std::move(takeNote)), web(notes.IsOpen()) {}
 };
 
 Server::Server() = default;
 Server::~Server() = default;
 
-core::Result<std::string> Server::Start(const std::string& host, const std::filesystem::path& folder) {
+core::Result<std::string> Server::Start(const std::string& host, const std::filesystem::path& folder, TakeNote takeNote) {
     using Out = core::Result<std::string>;
     Stop();
     if (!IsPrivateAddress(host)) {
         return Out::Failure(NotPrivate(host));
     }
-    auto running = std::make_unique<Running>();
+    auto running = std::make_unique<Running>(std::move(takeNote));
 
     // The code is part of the address, so the page needs no login, and its own files are found with the same code.
     const std::string code = NewCode();
     const auto path = folder.u8string();
-    if (!running->server.set_mount_point("/" + code, std::string(path.begin(), path.end()))) {
+    if (!running->web.server.set_mount_point("/" + code, std::string(path.begin(), path.end()))) {
         return Out::Failure("The published folder is not there any more.");
     }
-    const int port = running->Listen(host);
+    if (running->notes.IsOpen()) {
+        running->notes.Answer(running->web.server, "/" + code + "/notes");
+    }
+    const int port = running->web.Listen(host);
     if (port == 0) {
         return Out::Failure(NotReachable(host));
     }

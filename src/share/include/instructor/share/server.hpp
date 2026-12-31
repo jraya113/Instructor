@@ -1,6 +1,7 @@
 #pragma once
 
 #include "instructor/core/result.hpp"
+#include "instructor/share/browser_note.hpp"
 
 #include <filesystem>
 #include <memory>
@@ -9,8 +10,8 @@
 
 namespace instructor::share {
 
-/// Lets browsers on the shop network read one published folder. Nobody can change anything through it, and it only answers
-/// computers with private addresses that know the access code.
+/// Lets browsers on the shop network read one published folder. Nobody can change anything in it, and it only answers
+/// computers with private addresses that know the access code. When the author wants that, operators can send notes.
 class Server {
 public:
     Server();
@@ -19,8 +20,10 @@ public:
     Server& operator=(const Server&) = delete;
 
     /// Starts in the background, and gives the address to open, such as "http://192.168.1.20:50123/k7m2.../".
-    /// `host` is one of this computer's own IPv4 addresses. Each start makes a new access code.
-    [[nodiscard]] core::Result<std::string> Start(const std::string& host, const std::filesystem::path& folder);
+    /// `host` is one of this computer's own IPv4 addresses. Each start makes a new access code. Without `takeNote`, the
+    /// server takes nothing from a browser.
+    [[nodiscard]] core::Result<std::string> Start(const std::string& host, const std::filesystem::path& folder, TakeNote takeNote = {});
+    /// Afterwards, `takeNote` is not called any more.
     void Stop();
     [[nodiscard]] bool IsRunning() const { return running_ != nullptr; }
 

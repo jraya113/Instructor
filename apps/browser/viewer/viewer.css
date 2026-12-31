@@ -285,7 +285,126 @@ dialog.near img {
 dialog p:empty {
     display: none;
 }
+.sent {
+    padding: var(--gap);
+    color: var(--quiet);
+    background: var(--page);
+    border-radius: 12px;
+}
+.sent p + p {
+    margin-top: var(--gap);
+}
+/* "Report a problem" covers the page: the picture at the left, what to choose at the right, and the buttons below. */
+#report {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    text-align: left;
+    background: var(--page);
+    border: none;
+    border-radius: 0;
+}
+#report[open] {
+    display: grid;
+    grid-template: "picture form" minmax(0, 1fr) "foot foot" auto / minmax(0, 1fr) minmax(16rem, 38%);
+    gap: var(--gap);
+}
+#reportPicture {
+    grid-area: picture;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / 1fr auto;
+    align-items: center;
+    gap: var(--gap);
+    min-height: 0;
+    font-weight: 600;
+}
+#reportPicture div {
+    grid-column: 1 / 3;
+    height: 100%;
+    min-width: 0;
+    text-align: center;
+}
+#marks {
+    max-width: 100%;
+    max-height: 100%;
+    cursor: crosshair;
+    touch-action: none; /* The finger draws. */
+}
+#reportForm {
+    grid-area: form;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    overflow-y: auto;
+    padding: 4px; /* For the border of the chosen control */
+}
+#reportForm > * {
+    flex-shrink: 0;
+}
+#reportForm textarea,
+#reportForm input {
+    width: 100%;
+    min-height: 48px;
+    padding: var(--gap);
+    font: inherit;
+    color: var(--ink);
+    background: var(--panel);
+    border: 1px solid var(--quiet);
+    border-radius: 12px;
+}
+.choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap);
+}
+.choices button {
+    min-height: 56px; /* Large enough for gloves */
+    overflow-wrap: anywhere;
+}
+#aboutWhat .choices {
+    margin-top: var(--gap);
+}
+#reportFoot {
+    grid-area: foot;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap);
+}
+#reportProblem {
+    flex: 1;
+    text-align: right;
+    font-weight: 600;
+    color: var(--emphasis);
+}
 @media (max-width: 800px) and (orientation: portrait) {
+    header {
+        flex-wrap: wrap;
+    }
+    h1 {
+        flex: 1 0 100%; /* The buttons get a row of their own. */
+    }
+    header button {
+        flex: 1 1 auto;
+        padding: 0.4rem 0.6rem;
+    }
+    /* The picture has to be large enough for a finger, so all of it scrolls, and the buttons stay in view. */
+    #report[open] {
+        grid-template: "picture" 62vh "form" auto "foot" auto / minmax(0, 1fr);
+        padding-bottom: 0;
+        overflow-y: auto;
+    }
+    #reportForm {
+        overflow-y: visible;
+    }
+    #reportFoot {
+        position: sticky;
+        bottom: 0;
+        padding: var(--gap) 0;
+        background: var(--page);
+    }
     main {
         flex-direction: column;
     }

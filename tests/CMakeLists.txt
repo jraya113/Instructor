@@ -72,7 +72,7 @@ instructor_add_tests(instructor_voice_tests
 )
 
 instructor_add_tests(instructor_share_tests
-    SOURCES share/phone_inbox_tests.cpp share/server_tests.cpp
+    SOURCES share/note_slot_tests.cpp share/phone_inbox_tests.cpp share/server_tests.cpp
     LIBRARIES instructor::share httplib::httplib nlohmann_json::nlohmann_json
 )
 
@@ -137,13 +137,23 @@ if(WIN32)
     set_tests_properties(recognizer_hears_commands PROPERTIES TIMEOUT 120)
 endif()
 # This one has a main of its own, for the QApplication.
-add_executable(instructor_desktop_tests apps/cable_page_tests.cpp apps/camera_dialog_tests.cpp apps/checklist_dialog_tests.cpp apps/desktop_tests.cpp apps/feedback_page_tests.cpp apps/flexible_page_tests.cpp apps/look_dialog_tests.cpp)
+add_executable(instructor_desktop_tests apps/browser_notes_tests.cpp apps/cable_page_tests.cpp apps/camera_dialog_tests.cpp apps/checklist_dialog_tests.cpp apps/desktop_tests.cpp apps/feedback_page_tests.cpp apps/flexible_page_tests.cpp apps/look_dialog_tests.cpp)
 target_include_directories(instructor_desktop_tests PRIVATE support)
 target_link_libraries(instructor_desktop_tests PRIVATE instructor_desktop_ui instructor::media Qt6::MultimediaWidgets Qt6::Network Qt6::Test GTest::gtest)
 gtest_discover_tests(instructor_desktop_tests
     DISCOVERY_MODE PRE_TEST
     PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 60
 )
+
+# An operator reports a problem from a browser, to a server that takes notes as Author does.
+if(INSTRUCTOR_NODE AND INSTRUCTOR_CHROME)
+    add_executable(instructor_share_notes apps/share_notes.cpp)
+    target_link_libraries(instructor_share_notes PRIVATE instructor_desktop_ui)
+    add_test(NAME browser_reports_a_problem
+        COMMAND "${INSTRUCTOR_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/browser/feedback_check.mjs" $<TARGET_FILE:instructor_share_notes>
+            "${PROJECT_SOURCE_DIR}/samples/shaft_support.winst" "${CMAKE_CURRENT_BINARY_DIR}/Sample/index.html")
+    set_tests_properties(browser_reports_a_problem PROPERTIES FIXTURES_REQUIRED Sample ENVIRONMENT "CHROME=${INSTRUCTOR_CHROME}" TIMEOUT 60)
+endif()
 
 add_executable(instructor_tablet_tests apps/checklist_runner_tests.cpp apps/tablet_tests.cpp)
 target_include_directories(instructor_tablet_tests PRIVATE support)

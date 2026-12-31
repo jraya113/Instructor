@@ -25,10 +25,12 @@ import {
     Mesh,
     MeshPhongMaterial,
     PerspectiveCamera,
+    Raycaster,
     Scene,
     Sphere,
     Spherical,
     SRGBColorSpace,
+    Vector2,
     Vector3,
     WebGLRenderer,
 } from "three";
@@ -118,7 +120,7 @@ export class ModelView {
             this.scene.add(mesh);
             const color = new Color().setRGB(...part.color, SRGBColorSpace);
             // `home` is where the part belongs at this moment. It is not `place` when a cable has taken the part along.
-            return { mesh, color, from: part.from, place, home: place.clone(), side: new Vector3(...part.side), shapes: bent?.shapes };
+            return { name: part.name, mesh, color, from: part.from, place, home: place.clone(), side: new Vector3(...part.side), shapes: bent?.shapes };
         });
         this.selected = new Color().setRGB(...kSelected, SRGBColorSpace);
         this.scene.updateMatrixWorld(true);
@@ -241,11 +243,41 @@ export class ModelView {
                 }
             }
             this.requestDraw();
-            if (progress < 1) {
+            this.isMoving = progress < 1;
+            if (this.isMoving) {
                 this.moving = requestAnimationFrame(move);
             }
         };
         move(start);
+    }
+
+    /// Stops the parts where they are, and draws them at once, so that the canvas can be copied in the same moment.
+    /// Gives whether something was moving. Then play() shows it again.
+    hold() {
+        cancelAnimationFrame(this.moving);
+        this.renderer.render(this.scene, this.camera);
+        const wasMoving = this.isMoving;
+        this.isMoving = false;
+        return wasMoving;
+    }
+
+    /// The name of the part that is seen at this place of the page, or nothing
+    partAt(clientX, clientY) {
+        const { left, top, width, height } = this.canvas.getBoundingClientRect();
+        const x = (clientX - left) / width;
+        const y = (clientY - top) / height;
+        if (x < 0 || x > 1 || y < 0 || y > 1) {
+            return undefined;
+        }
+        const seen = this.parts.filter((part) => part.mesh.visible);
+        for (const { mesh } of seen.filter((part) => part.shapes)) {
+            mesh.geometry.computeBoundingBox(); // It may have bent since the last time.
+            mesh.geometry.computeBoundingSphere();
+        }
+        const ray = new Raycaster();
+        ray.setFromCamera(new Vector2(2 * x - 1, 1 - 2 * y), this.camera);
+        const first = ray.intersectObjects(seen.map((part) => part.mesh), false)[0];
+        return seen.find((part) => part.mesh === first?.object)?.name;
     }
 
     // For the keyboard. Lengths are in shares of the height of the view.

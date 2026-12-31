@@ -4,6 +4,8 @@ qt_add_library(instructor_desktop_ui STATIC
     src/app_look.hpp
     src/app_look_dialog.cpp
     src/app_look_dialog.hpp
+    src/browser_notes.cpp
+    src/browser_notes.hpp
     src/cable_page.cpp
     src/cable_page.hpp
     src/cable_panel.cpp
