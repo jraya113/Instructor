@@ -1,0 +1,26 @@
+{
+  "manifest_version": "0.3",
+  "name": "instructor",
+  "display_name": "Instructor",
+  "version": "@PROJECT_VERSION@",
+  "description": "Turn CAD models into assembly work instructions in Instructor with the help of Claude.",
+  "long_description": "Connects Claude to the Instructor Author that is open on this computer. Claude can fetch the model that is open in Spark3D, Alibre Design or Inventor, look at the parts and at pictures of them, and write the first steps of the work instruction for you to correct. Open Instructor Author and turn the connection on in the menu AI.",
+  "author": {
+    "name": "Instructor",
+    "url": "https://github.com/jraya113/Instructor"
+  },
+  "homepage": "https://github.com/jraya113/Instructor",
+  "server": {
+    "type": "binary",
+    "entry_point": "server/@INSTRUCTOR_CONNECT_NAME@",
+    "mcp_config": {
+      "command": "${__dirname}/server/@INSTRUCTOR_CONNECT_NAME@",
+      "args": []
+    }
+  },
+  "tools_generated": true,
+  "prompts_generated": true,
+  "compatibility": {
+    "platforms": ["@INSTRUCTOR_CONNECT_PLATFORM@"]
+  }
+}

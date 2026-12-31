@@ -78,6 +78,7 @@ int main(int argc, char* argv[]) {
                 box.exec();
             }
         });
+        window.StartAssistantIfWanted();
     }
     if (!arguments.isEmpty()) {
         window.OpenFile(arguments.first());

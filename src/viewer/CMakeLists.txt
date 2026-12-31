@@ -1,12 +1,16 @@
 add_library(instructor_viewer STATIC
     include/instructor/viewer/drag_points.hpp
+    include/instructor/viewer/model_painter.hpp
     include/instructor/viewer/model_picture.hpp
     include/instructor/viewer/model_view.hpp
     src/bent_part.cpp
     src/bent_part.hpp
     src/drag_points.cpp
+    src/model_painter.cpp
     src/model_picture.cpp
     src/model_view.cpp
+    src/window_jpeg.cpp
+    src/window_jpeg.hpp
 )
 add_library(instructor::viewer ALIAS instructor_viewer)
 

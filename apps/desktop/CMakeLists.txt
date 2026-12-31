@@ -4,6 +4,15 @@ qt_add_library(instructor_desktop_ui STATIC
     src/app_look.hpp
     src/app_look_dialog.cpp
     src/app_look_dialog.hpp
+    src/assistant_connection.cpp
+    src/assistant_connection.hpp
+    src/assistant_dialog.cpp
+    src/assistant_dialog.hpp
+    src/assistant_files.cpp
+    src/assistant_files.hpp
+    src/assistant_panel.cpp
+    src/assistant_tools.cpp
+    src/assistant_tools.hpp
     src/browser_notes.cpp
     src/browser_notes.hpp
     src/cable_page.cpp
@@ -85,6 +94,7 @@ target_include_directories(instructor_desktop_ui SYSTEM PRIVATE "${INSTRUCTOR_QR
 target_link_libraries(instructor_desktop_ui
     PUBLIC
         instructor_compile_options
+        instructor::assistant
         instructor::checklists
         instructor::core
         instructor::feedback
@@ -137,3 +147,4 @@ set_target_properties(instructor_desktop PROPERTIES
     WIN32_EXECUTABLE ON
 )
 target_link_libraries(instructor_desktop PRIVATE instructor_desktop_ui instructor_graphics_check)
+add_dependencies(instructor_desktop instructor_claude_extension) # Author opens it from the folder that it is in.

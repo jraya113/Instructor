@@ -13,10 +13,12 @@
 #include <QMainWindow>
 #include <QVariantAnimation>
 
+#include <functional>
 #include <map>
 #include <optional>
 #include <set>
 #include <string>
+#include <vector>
 
 class QAction;
 class QDockWidget;
@@ -26,6 +28,8 @@ class QSlider;
 
 namespace instructor::desktop {
 
+class AssistantConnection;
+class AssistantDialog;
 class CablePage;
 class FeedbackPage;
 class FlexiblePage;
@@ -44,13 +48,16 @@ public:
 
     /// Reads a project or a model in the background, and then shows it or says why that is not possible.
     /// A model starts a new project.
-    void OpenFile(const QString& path);
+    /// `tell` gets what went wrong, or nothing, in place of the user when something goes wrong.
+    void OpenFile(const QString& path, std::function<void(const QString& problem)> tell = {});
     /// `file` is where the project is saved. Empty for a new one.
     void ShowProject(core::Project project, const QString& file);
     /// Gives what went wrong, or nothing.
     QString SaveTo(const QString& path);
 
     [[nodiscard]] const core::Project& Project() const { return project_; }
+    /// Where the project is saved. Empty for a new one
+    [[nodiscard]] QString File() const { return file_; }
     /// True when someone else has written the file since it was opened or saved here.
     [[nodiscard]] bool HasChangedOnDisk() const;
     /// The current step with its text, and the model as it is in that step. Empty without a step.
@@ -74,6 +81,18 @@ public:
 
     /// Does what someone said. Gives what to tell them, which is often nothing.
     QString Obey(const voice::Command& command);
+
+    // For AI programs. These are in assistant_panel.cpp.
+    /// Lets AI programs on this computer use Author. Gives what went wrong, or nothing.
+    QString StartAssistant();
+    void StartAssistantIfWanted(); // When the user chose that for every start
+    /// Changes the title or the steps so that TakeBackAssistant can undo it, and shows the step at the position that
+    /// `change` gives. A change that fails must leave the project as it was.
+    core::Result<std::size_t> ChangeSteps(const std::function<core::Result<std::size_t>(core::Project&)>& change);
+    /// Undoes the last of these changes. Gives why that is not possible, or nothing.
+    QString TakeBackAssistant();
+    /// Goes to a step and plays it.
+    void ShowStep(std::size_t position);
 
 signals:
     /// The reading has ended. `problem` is empty when the file is shown.
@@ -129,6 +148,21 @@ private:
     void ShowCableList();   // In the tree and the steps, after cables were added, removed or renamed
     void ShowChosenCable(); // The one that the author draws, with its points
     void MakeFeedbackPanel(QDockWidget* beside); // In feedback_panel.cpp
+    // These are in assistant_panel.cpp.
+    void MakeAssistant();
+    [[nodiscard]] std::string WhyBusy() const; // For an AI program that wants to change something. Empty when it may
+    void ShowChangedSteps(std::size_t position);
+
+    static constexpr QLatin1StringView kWarningsName{"notEverythingShown"};
+
+    /// What an AI program changed, to take it back
+    struct AssistantChange {
+        std::string title;
+        std::vector<core::Step> steps;
+        std::map<std::string, std::string> media; // The files that nothing uses since
+        std::string titleAfter;
+        std::vector<core::Step> stepsAfter;
+    };
 
     ModelTree* tree_ = nullptr;
     ViewWidget* view_ = nullptr;
@@ -170,6 +204,10 @@ private:
     std::optional<core::FileState> openingState_;
     std::set<std::string> hidden_; // Parts that the user hid
     QFutureWatcher<core::Result<core::Project>> reading_;
+    std::function<void(const QString&)> tellOpened_; // Who waits for the end of the reading
+    AssistantConnection* assistant_ = nullptr;
+    AssistantDialog* assistantDialog_ = nullptr;
+    std::vector<AssistantChange> assistantChanges_;
 };
 
 } // namespace instructor::desktop

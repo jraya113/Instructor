@@ -1,6 +1,7 @@
 #include "main_window.hpp"
 
 #include "instructor/cad/open_model.hpp"
+#include "assistant_connection.hpp"
 #include "cable_page.hpp"
 #include "feedback_page.hpp"
 #include "flexible_page.hpp"
@@ -64,6 +65,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), voice_(shared::Ma
     resize(1500, 900);
     MakePanels();
     MakeActions();
+    MakeAssistant();
 
     connect(explosion_, &QSlider::valueChanged, this, [this](int value) {
         view_->View().SetExplosion(static_cast<double>(value) / kSliderSteps);
@@ -114,6 +116,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), voice_(shared::Ma
 }
 
 MainWindow::~MainWindow() {
+    delete assistant_; // First, because its threads use the rest.
     cables_->parentWidget()->disconnect(this);
     flexible_->parentWidget()->disconnect(this); // The panels hide when they go, and that would still be a signal.
     reading_.disconnect(this);
@@ -246,10 +249,14 @@ void MainWindow::ChooseFile() {
     }
 }
 
-void MainWindow::OpenFile(const QString& path) {
+void MainWindow::OpenFile(const QString& path, std::function<void(const QString& problem)> tell) {
     if (reading_.isRunning()) {
+        if (tell) {
+            tell(tr("Another file is still being opened."));
+        }
         return;
     }
+    tellOpened_ = std::move(tell);
     opening_ = path;
     openingState_ = core::StateOf(PathFrom(path)); // Before the reading, so that a change during it counts.
     open_->setEnabled(false);
@@ -261,10 +268,15 @@ void MainWindow::OpenFile(const QString& path) {
 void MainWindow::Finish(core::Result<core::Project> result) {
     open_->setEnabled(true);
     unsetCursor();
+    const auto tell = std::exchange(tellOpened_, {});
     if (!result) {
         const QString problem = QString::fromStdString(result.error);
         statusBar()->showMessage(problem);
-        emit opened(problem);
+        if (tell) {
+            tell(problem);
+        } else {
+            emit opened(problem);
+        }
         return;
     }
     const bool isNew = !cad::IsProjectFile(opening_.toStdU16String());
@@ -274,6 +286,9 @@ void MainWindow::Finish(core::Result<core::Project> result) {
     ShowProject(std::move(result.value), isNew ? QString() : opening_);
     if (!file_.isEmpty()) {
         fileState_ = openingState_;
+    }
+    if (tell) {
+        tell({});
     }
     emit opened({});
 }
@@ -286,6 +301,7 @@ void MainWindow::ShowProject(core::Project project, const QString& file) {
     project_ = std::move(project);
     file_ = file;
     hidden_.clear();
+    assistantChanges_.clear();
     toolsOf_.reset();
     view_->View().SetModel(project_.model);
     view_->View().SetFlexible(motion::BendableParts(project_));
@@ -325,6 +341,7 @@ void MainWindow::ShowWarnings() {
         shown << QString::fromStdString(warning);
     }
     auto* box = new QMessageBox(QMessageBox::Information, tr("Not everything is shown"), shown.join(QStringLiteral("\n\n")), QMessageBox::Ok, this);
+    box->setObjectName(kWarningsName);
     box->setTextFormat(Qt::PlainText); // The names in it come from the file.
     box->setAttribute(Qt::WA_DeleteOnClose);
     box->open();
