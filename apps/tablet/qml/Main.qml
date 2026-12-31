@@ -421,10 +421,12 @@ Window {
     }
 
     Loader { // Only while a video is shown, because it loads the whole media library
+        id: videoLoader
+        readonly property Player stepPlayer: player // Inside of the view, `player` is its own property.
         anchors.fill: parent
         active: window.shownVideo !== null
         sourceComponent: VideoView {
-            player: player
+            player: videoLoader.stepPlayer
             clip: window.shownVideo
             roomAbove: reportAbove.height + 2 * Theme.gap
             onClosed: window.shownVideo = null

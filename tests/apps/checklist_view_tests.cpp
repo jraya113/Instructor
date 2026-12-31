@@ -142,6 +142,21 @@ TEST(LookPanel, ChangesTheScreenAtOnceAndRemembersIt) {
     QSettings().clear();
 }
 
+TEST(DrawingPanel, BeginsWithThePageThatTheAuthorChose) {
+    QQmlEngine engine;
+    QQmlComponent component(&engine);
+    component.loadFromModule("Instructor.Tablet", "DrawingPanel");
+    const std::unique_ptr<QObject> panel(component.create());
+    ASSERT_NE(panel, nullptr) << component.errorString().toStdString();
+    const auto drawing = [](int page) { return QVariantMap{{"source", ""}, {"caption", ""}, {"page", page}, {"pages", 3}}; };
+    panel->setProperty("drawings", QVariantList{drawing(2)});
+    EXPECT_EQ(panel->property("page").toInt(), 2);
+    panel->setProperty("drawings", QVariantList{drawing(3), drawing(2)});
+    EXPECT_EQ(panel->property("page").toInt(), 3) << "The next step begins with its own page";
+    QMetaObject::invokeMethod(panel.get(), "show", Q_ARG(QVariant, 1));
+    EXPECT_EQ(panel->property("page").toInt(), 2);
+}
+
 } // namespace
 
 int main(int argc, char* argv[]) {

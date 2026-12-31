@@ -14,7 +14,7 @@ Rectangle {
 
     function show(place) {
         shown = place
-        page = drawing ? drawing.page : 1
+        page = place < drawings.length ? drawings[place].page : 1 // `drawing` may still be the one of the last step.
         paper.zoom = 1
     }
     onDrawingsChanged: show(0)

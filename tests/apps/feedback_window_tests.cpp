@@ -131,6 +131,25 @@ TEST(FeedbackInTheWindow, KnowsThePartThatTheOperatorCircles) {
     }
 }
 
+/// A damaged video, because the reason why it does not play only comes when Operator has tried.
+TEST(VideoInTheWindow, IsPlayed) {
+    core::Project project;
+    project.AddStep(0).title = "Plate";
+    project.media = {{"a.mp4", "damaged"}};
+    project.steps[0].attachments = {{core::MediaKind::Video, "a.mp4", "A"}};
+    QQmlApplicationEngine engine;
+    engine.loadFromModule("Instructor.Tablet", "Main");
+    ASSERT_FALSE(engine.rootObjects().isEmpty());
+    auto& window = *qobject_cast<QQuickWindow*>(engine.rootObjects().constFirst());
+    auto& player = *window.findChild<tablet::Player*>();
+    player.ShowProject(project);
+    window.setProperty("shownVideo", player.Clips().at(0));
+    EXPECT_TRUE(QTest::qWaitFor([&] { return !player.ClipProblem().isEmpty(); }, 10000));
+    const auto* text = FindItem(window.contentItem(), QStringLiteral("videoText"));
+    ASSERT_NE(text, nullptr);
+    EXPECT_EQ(text->property("text").toString(), player.ClipProblem());
+}
+
 } // namespace
 
 int main(int argc, char* argv[]) {
