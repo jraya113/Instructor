@@ -429,6 +429,33 @@ TEST(Desktop, APartBelongsToOneStep) {
     EXPECT_EQ(window.Project().steps[0].parts.size(), 1U);
 }
 
+TEST(Desktop, DraggingAStepChangesTheOrder) {
+    MainWindow window;
+    auto project = TwoParts();
+    project.steps.clear();
+    for (const char* title : {"A", "B", "C"}) {
+        project.AddStep(project.steps.size()).title = title;
+    }
+    window.ShowProject(std::move(project), {});
+    auto& list = Find<QListWidget>(window, "steps");
+    const auto titles = [&window] {
+        std::string all;
+        for (const auto& step : window.Project().steps) {
+            all += step.title;
+        }
+        return all;
+    };
+    ASSERT_EQ(titles(), "ABC");
+    // What the list does when a dragged step is dropped
+    list.model()->moveRow({}, 0, {}, 3);
+    EXPECT_EQ(titles(), "BCA");
+    EXPECT_TRUE(list.item(0)->text().startsWith("1") && list.item(0)->text().endsWith("B")) << list.item(0)->text().toStdString();
+    list.model()->moveRow({}, 2, {}, 1);
+    EXPECT_EQ(titles(), "BAC");
+    list.setCurrentRow(1);
+    EXPECT_EQ(Find<QLineEdit>(window, "stepTitle").text(), "A");
+}
+
 } // namespace
 
 int main(int argc, char* argv[]) {

@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <functional>
 #include <iterator>
+#include <regex>
 #include <stdexcept>
 #include <tuple>
 #include <utility>
@@ -307,6 +308,23 @@ const std::vector<ToolKind>& ToolKinds() {
         return kinds;
     }();
     return all;
+}
+
+std::optional<HexGrip> HexGripOf(const ToolChoice& tool) {
+    const bool isInside = tool.kind == "hex_key" || tool.kind == "hex_bit";
+    const bool isWrench = tool.kind == "combination_wrench";
+    if (!isInside && !isWrench && tool.kind.find("socket") == std::string::npos) {
+        return std::nullopt;
+    }
+    // "5.5 mm", "3/8 inch", "1-1/2 inch" or "2 inch"
+    static const std::regex kSize(R"((?:(\d+)-)?(\d+(?:\.\d+)?)(?:/(\d+))? (mm|inch))");
+    std::smatch size;
+    if (!std::regex_match(tool.size, size, kSize)) {
+        return std::nullopt;
+    }
+    const double whole = size[1].matched ? std::stod(size[1]) : 0.0;
+    const double part = std::stod(size[2]) / (size[3].matched ? std::stod(size[3]) : 1.0);
+    return HexGrip{(whole + part) * (size[4] == "inch" ? kInch : 1.0), isInside, isWrench};
 }
 
 core::Result<core::Model> MakeTool(std::string_view kind, std::string_view size) {

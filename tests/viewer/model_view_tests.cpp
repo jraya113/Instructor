@@ -66,6 +66,23 @@ TEST(ModelView, PartsArriveFromOutside) {
     EXPECT_NEAR(view.Renderer()->ComputeVisiblePropBounds()[5], inPlace, 1e-6) << "Others are in their places";
 }
 
+TEST(ModelView, AToolComesBehindItsPartAndGoesWithTheModel) {
+    ModelView view;
+    view.SetModel(SmallModel());
+    Model tool;
+    tool.roots = {{"", "Tool", Box(5, 5, 20, {40, 40, 55}), std::nullopt, {}}};
+    view.SetTools({{tool, "Lid", {0, 0, 1}}});
+    EXPECT_EQ(view.Renderer()->GetActors()->GetNumberOfItems(), 4);
+    EXPECT_NEAR(view.Renderer()->ComputeVisiblePropBounds()[5], 75.0, 0.1) << "It is at work";
+    view.SetArrival({{"Lid", {0, 0, 1}}}, 0.5);
+    EXPECT_GT(view.Renderer()->ComputeVisiblePropBounds()[5], 80.0);
+    view.SetTools({});
+    EXPECT_EQ(view.Renderer()->GetActors()->GetNumberOfItems(), 3);
+    view.SetTools({{tool, "Lid", {0, 0, 1}}});
+    view.SetModel(SmallModel());
+    EXPECT_EQ(view.Renderer()->GetActors()->GetNumberOfItems(), 3);
+}
+
 TEST(ModelView, ExplosionStaysInItsRangeAndStartsAgainWithEachModel) {
     ModelView view;
     view.SetModel(SmallModel());

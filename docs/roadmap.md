@@ -67,7 +67,9 @@ The owner asked for this after trying Trial 2.
 - **Built-in tools:** 3D models of common hand tools, all designed by us, because Instructor is to be sold later. See `tools.md`. **Done** for 10 kinds in metric and inch sizes, with pictures that Author adds to a step. Open: pliers, and the tips that `tools.md` lists to check.
 - **Own tools:** a user can add a model (STEP) or photo of a tool once, for all instructions. It stays with that user and is never part of Instructor.
 - **How parts move:** a part comes from a side where nothing is in its way, and the author can choose another side. **Done.** Open: ways with an angle or more than one move.
-- **In 3D:** a step can show its tool on the screw.
+- **In 3D:** a step shows its keys, bits, wrenches and sockets on the screw or nut. **Done** in Author and Operator, for parts whose hexagon has the size of the tool. Open: other kinds of recesses, a ratchet on its socket, and the browser viewer.
+- **List of steps:** Operator shows all steps at the left. Author moves a step by dragging. **Done.**
+- **Dividing the work:** steps belong to work stations and to places there, and several people work at the same time. Works without a network first. Later, tablets tell each other which steps of a unit are finished.
 
 ## Phase 4: video export
 

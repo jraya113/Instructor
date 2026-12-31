@@ -67,6 +67,22 @@ vtkSmartPointer<vtkPolyData> PolygonsOf(const core::Shape& shape) {
     return data;
 }
 
+/// Null for a shape that cannot be drawn
+vtkSmartPointer<vtkActor> ActorOf(const core::Shape& shape, const core::Color& color) {
+    const auto triangles = PolygonsOf(shape);
+    if (!triangles) {
+        return nullptr;
+    }
+    const vtkNew<vtkPolyDataMapper> mapper;
+    mapper->SetInputData(triangles);
+    auto actor = vtkSmartPointer<vtkActor>::New();
+    actor->SetMapper(mapper);
+    actor->GetProperty()->SetColor(color.r, color.g, color.b);
+    actor->GetProperty()->SetSpecular(0.2);
+    actor->GetProperty()->SetSpecularPower(20.0);
+    return actor;
+}
+
 } // namespace
 
 ModelView::ModelView() : renderer_(vtkSmartPointer<vtkRenderer>::New()) {
@@ -88,22 +104,17 @@ ModelView::~ModelView() = default;
 void ModelView::SetModel(const core::Model& model) {
     renderer_->RemoveAllViewProps();
     parts_.clear();
+    tools_.clear();
+    ahead_ = 0.0;
     explosion_ = 0.0;
     const auto moves = core::FullyExploded(model);
     for (const auto* node : PartsOf(model)) {
-        const auto triangles = PolygonsOf(node->shape);
-        if (!triangles) {
+        Part part;
+        part.color = node->color.value_or(kPlain);
+        part.actor = ActorOf(node->shape, part.color);
+        if (!part.actor) {
             continue;
         }
-        const vtkNew<vtkPolyDataMapper> mapper;
-        mapper->SetInputData(triangles);
-        Part part;
-        part.actor = vtkSmartPointer<vtkActor>::New();
-        part.actor->SetMapper(mapper);
-        part.color = node->color.value_or(kPlain);
-        part.actor->GetProperty()->SetColor(part.color.r, part.color.g, part.color.b);
-        part.actor->GetProperty()->SetSpecular(0.2);
-        part.actor->GetProperty()->SetSpecularPower(20.0);
         if (const auto move = moves.find(node->id); move != moves.end()) {
             part.move = move->second;
         }
@@ -156,11 +167,32 @@ void ModelView::SetExplosion(double amount) {
 }
 
 void ModelView::SetArrival(const std::map<std::string, core::Vec3>& sides, double progress) {
-    const double ahead = 1.0 - std::clamp(progress, 0.0, 1.0);
+    ahead_ = 1.0 - std::clamp(progress, 0.0, 1.0);
     for (auto& [id, part] : parts_) {
         const auto side = sides.find(id);
         part.start = side == sides.end() ? core::Vec3{} : side->second;
-        part.missing = arrivalLength_ * ahead * ahead * ahead; // Fast at first, and slow at the end
+        part.missing = arrivalLength_ * ahead_ * ahead_ * ahead_; // Fast at first, and slow at the end
+    }
+    PlaceParts();
+}
+
+void ModelView::SetTools(const std::vector<Tool>& tools) {
+    for (const auto& tool : tools_) {
+        for (const auto& actor : tool.actors) {
+            renderer_->RemoveActor(actor);
+        }
+    }
+    tools_.clear();
+    for (const auto& tool : tools) {
+        ShownTool shown{{}, tool.part, tool.side};
+        for (const auto* piece : PartsOf(tool.model)) {
+            if (const auto actor = ActorOf(piece->shape, piece->color.value_or(kPlain))) {
+                actor->PickableOff(); // A tap goes to the part behind it.
+                renderer_->AddActor(actor);
+                shown.actors.push_back(actor);
+            }
+        }
+        tools_.push_back(std::move(shown));
     }
     PlaceParts();
 }
@@ -169,6 +201,15 @@ void ModelView::PlaceParts() {
     for (auto& [id, part] : parts_) {
         part.actor->SetPosition(part.move.x * explosion_ + part.start.x * part.missing, part.move.y * explosion_ + part.start.y * part.missing,
                                 part.move.z * explosion_ + part.start.z * part.missing);
+    }
+    const double missing = arrivalLength_ * ahead_ * ahead_; // Always more than that of the part, so the part is there first
+    for (const auto& tool : tools_) {
+        const auto held = parts_.find(tool.part);
+        const core::Vec3 move = held == parts_.end() ? core::Vec3{} : held->second.move;
+        for (const auto& actor : tool.actors) {
+            actor->SetPosition(move.x * explosion_ + tool.side.x * missing, move.y * explosion_ + tool.side.y * missing,
+                               move.z * explosion_ + tool.side.z * missing);
+        }
     }
 }
 

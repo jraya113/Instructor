@@ -152,6 +152,25 @@ TEST(Player, GoesToAStepAndTicksInOrder) {
     EXPECT_EQ(player.Step(), 1);
 }
 
+TEST(Player, KnowsWhichStepsAreDone) {
+    auto project = TwoSteps();
+    project.steps[0].notes = {{NoteKind::Check, "Flat?"}};
+    project.AddStep(2).title = "Look";
+    Player player;
+    EXPECT_TRUE(player.StepTitles().isEmpty());
+    player.ShowProject(project);
+    EXPECT_EQ(player.StepTitles(), (QStringList{"Plate", "Post", "Look"}));
+    player.goTo(2);
+    EXPECT_TRUE(player.DoneSteps().isEmpty()) << "A check is open";
+    player.goTo(1);
+    EXPECT_TRUE(player.DoneSteps().isEmpty()) << "Going back finishes nothing";
+    player.toggleCheck(0);
+    player.goTo(3);
+    EXPECT_EQ(player.DoneSteps(), QList<int>{1}) << "The step in between was left out";
+    player.ShowProject(project);
+    EXPECT_TRUE(player.DoneSteps().isEmpty());
+}
+
 TEST(VoiceInput, GivesASignalForEachCommand) {
     using instructor::voice::ParseSpeech;
     instructor::tablet::VoiceInput voice;

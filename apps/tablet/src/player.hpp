@@ -8,6 +8,7 @@
 #include <QList>
 #include <QObject>
 #include <QString>
+#include <QStringList>
 #include <QUrl>
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
@@ -31,6 +32,8 @@ class Player : public QObject {
     Q_PROPERTY(QString problem READ Problem NOTIFY problemChanged)
     Q_PROPERTY(int count READ Count NOTIFY projectChanged)
     Q_PROPERTY(int step READ Step NOTIFY stepChanged)
+    Q_PROPERTY(QStringList stepTitles READ StepTitles NOTIFY projectChanged)
+    Q_PROPERTY(QList<int> doneSteps READ DoneSteps NOTIFY stepChanged)
     Q_PROPERTY(QString stepTitle READ StepTitle NOTIFY stepChanged)
     Q_PROPERTY(QString text READ Text NOTIFY stepChanged)
     Q_PROPERTY(QVariantList fasteners READ Fasteners NOTIFY stepChanged)
@@ -73,6 +76,8 @@ public:
     [[nodiscard]] QString Problem() const { return problem_; }
     [[nodiscard]] int Count() const;
     [[nodiscard]] int Step() const { return Count() > 0 ? static_cast<int>(position_) + 1 : 0; } // From 1, or 0 without steps
+    [[nodiscard]] QStringList StepTitles() const; // Of all steps
+    [[nodiscard]] QList<int> DoneSteps() const;   // Counted from 1. See doneSteps_
     [[nodiscard]] QString StepTitle() const;
     [[nodiscard]] QString Text() const;
     [[nodiscard]] QVariantList Fasteners() const; // Each with name, size, torque and count
@@ -111,6 +116,7 @@ private:
     std::size_t position_ = 0;
     mutable std::map<std::string, int> pages_; // How many each drawing has, because counting them takes time
     std::map<std::string, std::set<int>> doneChecks_; // By the ID of the step. Only until the project is closed
+    std::set<std::size_t> doneSteps_; // Those that the operator left to go on, with all checks ticked
     int projectNumber_ = 0;         // Counts the projects that were opened
     MediaImages* images_ = nullptr; // Belongs to the QML engine. Null without one, as in tests
     QString problem_;

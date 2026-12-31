@@ -1,6 +1,7 @@
 #include "model_item.hpp"
 
 #include "instructor/motion/arrival.hpp"
+#include "instructor/motion/tool_places.hpp"
 #include "instructor/viewer/model_view.hpp"
 
 #include <vtkObject.h>
@@ -8,6 +9,7 @@
 #include <vtkRenderWindow.h>
 
 #include <utility>
+#include <vector>
 
 namespace instructor::tablet {
 
@@ -30,6 +32,11 @@ void ShowStepIn(ViewHolder& holder, const core::Project& project, std::size_t st
     }
     holder.view.Select(added);
     holder.sides = motion::SidesOfArrival(project, step); // Here, because this thread also makes the triangles
+    std::vector<viewer::ModelView::Tool> tools;
+    for (auto& tool : motion::ToolsAtWork(project, step)) {
+        tools.push_back({std::move(tool.model), std::move(tool.part), tool.side});
+    }
+    holder.view.SetTools(tools);
     holder.view.SetArrival(holder.sides, arrival);
 }
 

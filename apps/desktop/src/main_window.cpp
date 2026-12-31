@@ -1,6 +1,7 @@
 #include "main_window.hpp"
 
 #include "instructor/motion/arrival.hpp"
+#include "instructor/motion/tool_places.hpp"
 #include "instructor/cad/open_model.hpp"
 #include "media_list.hpp"
 #include "model_tree.hpp"
@@ -261,6 +262,7 @@ void MainWindow::ShowProject(core::Project project, const QString& file) {
     project_ = std::move(project);
     file_ = file;
     hidden_.clear();
+    toolsOf_.reset();
     view_->View().SetModel(project_.model);
     tree_->SetModel(project_.model);
     steps_->SetProject(&project_);
@@ -479,6 +481,30 @@ void MainWindow::ShowPartsOf(std::optional<std::size_t> step) {
     for (const auto* part : PartsOf(project_.model)) {
         view_->View().SetHidden(part->id, hidden_.contains(part->id) || missing.contains(part->id));
     }
+    ShowToolsOf(step);
+}
+
+void MainWindow::ShowToolsOf(std::optional<std::size_t> step) {
+    core::Step shown;
+    if (step && *step < project_.steps.size()) {
+        const auto& now = project_.steps[*step];
+        // Only what decides about the tools, so that typing a text does not make them again
+        shown.id = now.id;
+        shown.parts = now.parts;
+        shown.tools = now.tools;
+        shown.arrivals = now.arrivals;
+    }
+    if (toolsOf_ == shown) {
+        return;
+    }
+    std::vector<viewer::ModelView::Tool> tools;
+    if (!shown.tools.empty()) {
+        for (auto& tool : motion::ToolsAtWork(project_, *step)) {
+            tools.push_back({std::move(tool.model), std::move(tool.part), tool.side});
+        }
+    }
+    view_->View().SetTools(tools);
+    toolsOf_ = std::move(shown);
 }
 
 } // namespace instructor::desktop

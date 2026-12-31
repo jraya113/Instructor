@@ -81,6 +81,8 @@ StepEditor::StepEditor(QWidget* parent) : QWidget(parent) {
 
     steps_ = new QListWidget(this);
     steps_->setObjectName(QStringLiteral("steps"));
+    steps_->setDragDropMode(QAbstractItemView::InternalMove);
+    steps_->setToolTip(tr("Drag a step to move it."));
     rows->addWidget(steps_, 1);
 
     auto* add = new QPushButton(tr("Add step"), this);
@@ -161,6 +163,9 @@ StepEditor::StepEditor(QWidget* parent) : QWidget(parent) {
     connect(removeStep_, &QPushButton::clicked, this, &StepEditor::RemoveStep);
     connect(moveUp_, &QPushButton::clicked, this, [this] { MoveStep(-1); });
     connect(moveDown_, &QPushButton::clicked, this, [this] { MoveStep(1); });
+    connect(steps_->model(), &QAbstractItemModel::rowsMoved, this, [this](const QModelIndex&, int from, int, const QModelIndex&, int before) {
+        StepDragged(from, before > from ? before - 1 : before);
+    });
     connect(steps_, &QListWidget::currentRowChanged, this, [this] {
         ShowCurrent();
         emit currentStepChanged();
@@ -380,6 +385,19 @@ void StepEditor::MoveStep(int by) {
         FillSteps(to);
         emit edited();
     }
+}
+
+void StepEditor::StepDragged(int from, int to) {
+    if (!project_ || from == to) {
+        return;
+    }
+    project_->MoveStep(static_cast<std::size_t>(from), static_cast<std::size_t>(to));
+    for (int i = 0; i < steps_->count(); ++i) { // Their numbers have changed.
+        steps_->item(i)->setText(StepLabel(static_cast<std::size_t>(i), project_->steps[static_cast<std::size_t>(i)]));
+    }
+    ShowCurrent();
+    emit currentStepChanged();
+    emit edited();
 }
 
 void StepEditor::AddParts() {

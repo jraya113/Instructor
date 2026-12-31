@@ -92,6 +92,7 @@ private:
     void SelectionChanged();
     void UpdateShownParts();
     void ShowPartsOf(std::optional<std::size_t> step); // Without those that come later. All without a step
+    void ShowToolsOf(std::optional<std::size_t> step); // On the screws that they fit
     void ShowWarnings();
     // These are false when the command is not for them.
     bool ObeyInSteps(const voice::Command& command);
@@ -118,6 +119,7 @@ private:
     shared::VoiceControl voice_;
     QVariantAnimation arriving_;
     std::map<std::string, core::Vec3> sides_; // From where the parts of the step arrive
+    std::optional<core::Step> toolsOf_; // The step whose tools the view shows, as it was then
     core::Project project_;
     QString file_;    // Of the project
     std::optional<core::FileState> fileState_; // As this window knows it

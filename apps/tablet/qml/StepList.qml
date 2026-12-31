@@ -1,0 +1,84 @@
+import QtQuick
+
+// All steps with the current one highlighted, so that the operator sees how far the work is.
+Rectangle {
+    id: panel
+    property var titles: []
+    property int step: 0 // Counted from 1
+    property var doneSteps: [] // Counted from 1
+    signal stepTapped(int step)
+
+    radius: Theme.radius
+    color: Theme.panel
+    border.color: Theme.line
+
+    MouseArea { anchors.fill: parent } // Keeps touches away from the model below.
+    Text {
+        id: heading
+        anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.gap }
+        text: qsTr("Step %1 of %2").arg(panel.step).arg(panel.titles.length)
+        color: Theme.ink
+        font.pixelSize: 20
+        font.weight: Font.DemiBold
+    }
+    Rectangle { // How far the work is
+        id: track
+        anchors { left: parent.left; right: parent.right; top: heading.bottom; margins: Theme.gap }
+        height: 6
+        radius: 3
+        color: Theme.line
+        Rectangle {
+            width: panel.titles.length > 0 ? parent.width * panel.doneSteps.length / panel.titles.length : 0
+            height: parent.height
+            radius: 3
+            color: Theme.accent
+        }
+    }
+    ListView {
+        id: list
+        objectName: "stepList"
+        anchors { left: parent.left; right: parent.right; top: track.bottom; bottom: parent.bottom; margins: Theme.gap }
+        clip: true
+        spacing: 4
+        boundsBehavior: Flickable.StopAtBounds
+        model: panel.titles
+        currentIndex: panel.step - 1
+        highlightMoveDuration: 200
+        highlightRangeMode: ListView.ApplyRange // Keeps the current step in view, with some around it
+        preferredHighlightBegin: height * 0.25
+        preferredHighlightEnd: height * 0.75
+        delegate: Rectangle {
+            id: row
+            required property int index
+            required property string modelData
+            readonly property bool isCurrent: index === panel.step - 1
+            readonly property bool isDone: panel.doneSteps.includes(index + 1)
+            width: list.width
+            height: Math.max(Theme.touch, label.implicitHeight + Theme.gap)
+            radius: 8
+            color: isCurrent ? Theme.accent : "transparent"
+            Text {
+                id: mark
+                anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
+                width: 30
+                horizontalAlignment: Text.AlignHCenter
+                text: row.isDone && !row.isCurrent ? "\u2713" : row.index + 1
+                color: row.isCurrent ? "white" : row.isDone ? Theme.accent : Theme.quiet
+                font.pixelSize: 18
+                font.weight: Font.DemiBold
+            }
+            Text {
+                id: label
+                anchors { left: mark.right; right: parent.right; margins: 8; verticalCenter: parent.verticalCenter }
+                text: row.modelData
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+                maximumLineCount: 2
+                elide: Text.ElideRight
+                color: row.isCurrent ? "white" : row.isDone ? Theme.quiet : Theme.ink
+                font.pixelSize: 17
+            }
+            TapHandler { onTapped: panel.stepTapped(row.index + 1) }
+        }
+    }
+}

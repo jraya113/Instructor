@@ -67,6 +67,7 @@ private:
     void ShowParts(const core::Step& step);
     void RemoveStep();
     void MoveStep(int by);
+    void StepDragged(int from, int to); // The list has moved it already.
     void AddParts();
     void RemoveParts();
     void ShowArrival();   // Of the selected parts

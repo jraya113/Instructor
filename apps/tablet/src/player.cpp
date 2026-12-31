@@ -88,6 +88,9 @@ void Player::goTo(int step) {
 void Player::GoTo(std::size_t position) {
     if (project_ && position < project_->steps.size() && position != position_) {
         stopClip();
+        if (position > position_ && OpenChecks() == 0) {
+            doneSteps_.insert(position_);
+        }
         position_ = position;
         emit stepChanged();
     }
@@ -98,6 +101,7 @@ void Player::ShowProject(core::Project project) {
     project_ = std::make_shared<const core::Project>(std::move(project));
     position_ = 0;
     doneChecks_.clear();
+    doneSteps_.clear();
     pages_.clear();
     ++projectNumber_;
     if (auto* engine = qmlEngine(this); engine && !images_) {
@@ -282,6 +286,22 @@ void Player::tickNextCheck() {
             return;
         }
     }
+}
+
+QStringList Player::StepTitles() const {
+    QStringList titles;
+    for (int i = 0; i < Count(); ++i) {
+        titles << QString::fromStdString(project_->steps[static_cast<std::size_t>(i)].title);
+    }
+    return titles;
+}
+
+QList<int> Player::DoneSteps() const {
+    QList<int> done;
+    for (const auto position : doneSteps_) {
+        done << static_cast<int>(position) + 1;
+    }
+    return done;
 }
 
 QList<int> Player::DoneChecks() const {

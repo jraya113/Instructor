@@ -25,6 +25,7 @@ qt_add_qml_module(instructor_tablet_ui
         qml/PictureView.qml
         qml/StepBar.qml
         qml/StepButton.qml
+        qml/StepList.qml
         qml/Theme.qml
         qml/ToolList.qml
         qml/VideoView.qml

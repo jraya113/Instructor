@@ -7,6 +7,7 @@ Instructor has a library of common hand tools, so that an operator sees which to
 - `src/tools` makes each tool as a 3D model with Open CASCADE. `ToolKinds()` lists the tools and sizes, and `MakeTool()` makes one. The end that works is at the origin, and the axis of the screw is Z.
 - `src/tools/pictures` has a picture of each. Author shows these, so it needs no time and no 3D to draw them. After changing a design, make them again: `instructor_tool_pictures src/tools/pictures`.
 - In Author, **From library** on the page of tools adds one with its picture. A tool that is typed by voice, such as "add tool hex key, 5 mm", gets the picture too when the library has it.
+- `src/motion` puts a key, bit, wrench or socket on a part that the step adds (`ToolsAtWork`). It looks for six flat faces around an axis, whose size is that of the tool. Without them, such as on a screw that was drawn without its recess, only the picture is shown.
 - A picture goes into the project like any other, so Operator, the browser viewer and the PDF show it without knowing the library.
 
 ## What is exact

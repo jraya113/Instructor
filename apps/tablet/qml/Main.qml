@@ -19,6 +19,8 @@ Window {
     readonly property bool isWide: width > 900
     readonly property real panelWidth: openPanel === "drawing" && isWide ? (width - 3 * Theme.gap) / 2 : Math.min(380, width - 2 * Theme.gap)
     property bool showHelp: false
+    property bool showSteps: isWide // On a narrow screen the list would cover the model.
+    readonly property real stepsWidth: 260
 
     // Going on needs all checks of the step, also when a voice asks for it.
     function goTo(step) {
@@ -87,6 +89,7 @@ Window {
         id: model
         anchors { left: parent.left; right: parent.right; top: parent.top; bottom: steps.top; bottomMargin: Theme.gap }
         // An open panel must not cover the model.
+        anchors.leftMargin: stepList.visible && window.isWide ? window.stepsWidth + 2 * Theme.gap : 0
         anchors.rightMargin: panelButtons.visible && window.openPanel !== "" && window.isWide ? window.panelWidth + 2 * Theme.gap : 0
         visible: player.hasProject
         player: player
@@ -133,6 +136,13 @@ Window {
         PanelButton {
             text: player.title ? player.title : qsTr("Open")
             onClicked: files.open()
+        }
+        PanelButton {
+            objectName: "stepsButton"
+            visible: player.count > 0
+            text: qsTr("Steps")
+            open: window.showSteps
+            onClicked: window.showSteps = !window.showSteps
         }
         PanelButton {
             visible: player.hasProject
@@ -242,6 +252,22 @@ Window {
         count: player.count
         onPrevious: window.goTo(player.step - 1)
         onNext: window.goTo(player.step + 1)
+    }
+    StepList {
+        id: stepList
+        objectName: "stepPanel"
+        anchors { left: parent.left; top: panelButtons.bottom; bottom: steps.top; margins: Theme.gap }
+        width: window.stepsWidth
+        visible: window.showSteps && player.count > 0
+        titles: player.stepTitles
+        step: player.step
+        doneSteps: player.doneSteps
+        onStepTapped: (step) => {
+            window.goTo(step)
+            if (!window.isWide) {
+                window.showSteps = false
+            }
+        }
     }
     HelpPanel {
         anchors { left: parent.left; top: panelButtons.bottom; margins: Theme.gap }

@@ -6,12 +6,15 @@
 #include "spark3d/io/io_pipeline.hpp"
 #include "spark3d/kernel/kernel_adapter.hpp"
 
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <iterator>
+#include <numbers>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -75,7 +78,13 @@ Shape Screw(double x) {
     const auto head = Cylinder(10.0, 6.0, {x, 0, kBlockTop}, kUp);
     const auto shank = Cylinder(5.0, 45.0, {x, 0, kBlockTop - 45.0}, kUp);
     const auto screw = Need(KernelAdapter::Boolean(head, shank, BooleanOp::Fuse));
-    return Cut(screw, Cylinder(5.0, 3.0, {x, 0, kBlockTop + 3.0}, kUp));
+    std::vector<spark3d::kernel::Vec2> hexagon; // The recess for a 5 mm key
+    for (int i = 0; i < 6; ++i) {
+        const double angle = i * std::numbers::pi / 3.0;
+        hexagon.push_back({5.0 / std::numbers::sqrt3 * std::cos(angle), 5.0 / std::numbers::sqrt3 * std::sin(angle)});
+    }
+    const auto face = Need(KernelAdapter::MakePolygonFace(hexagon, {{x, 0, kBlockTop + 3.0}, kUp, {1.0, 0.0, 0.0}}));
+    return Cut(screw, Need(KernelAdapter::Extrude(face, kUp, 3.0)));
 }
 
 Project Sample() {

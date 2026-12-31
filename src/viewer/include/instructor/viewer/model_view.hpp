@@ -9,6 +9,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <vector>
 
 namespace instructor::viewer {
 
@@ -42,6 +43,15 @@ public:
     /// says from where, by the ID of the part. See motion::SidesOfArrival. All other parts stay.
     void SetArrival(const std::map<std::string, core::Vec3>& sides, double progress);
 
+    /// A tool that is shown at a part. It comes with the part and a little behind it.
+    struct Tool {
+        core::Model model; // In the place where it works
+        std::string part;  // The ID of the part that it holds
+        core::Vec3 side{}; // From where it comes. The length is 1.
+    };
+    /// Shows these tools in place of the ones before. SetModel removes them.
+    void SetTools(const std::vector<Tool>& tools);
+
     /// The part at this place of the window, counted in pixels from its lower left corner. Empty beside the model.
     [[nodiscard]] std::string PartAt(double x, double y) const;
 
@@ -63,12 +73,20 @@ private:
         double missing = 0.0;    // The way that is still ahead
     };
 
+    struct ShownTool {
+        std::vector<vtkSmartPointer<vtkActor>> actors;
+        std::string part;
+        core::Vec3 side{};
+    };
+
     void PlaceParts();
 
     vtkSmartPointer<vtkRenderer> renderer_;
     std::map<std::string, Part> parts_;
+    std::vector<ShownTool> tools_;
     double explosion_ = 0.0;
     double arrivalLength_ = 0.0; // How far away parts start
+    double ahead_ = 0.0;         // The share of the arrival that is still to come
 };
 
 } // namespace instructor::viewer

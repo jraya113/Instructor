@@ -159,6 +159,8 @@ An **attachment**:
 
 `FILE_FORMAT.md` lets the version stay when an older program can leave out a new value. Here it cannot: it would lose warnings and media without a word when it saves. So it is `version` 3 for a presentation in which a step has one of the new values, and 2 for all others. Older versions of Spark3D then refuse only the presentations that they would damage. The Spark3D project has accepted this. Instructor has to accept version 3 first, which is a small change.
 
+A step can also have a value that this Spark3D does not know, such as `shapes` for flexible parts. Then the presentation is saved with `version` 3 too, and the value is kept (see 4). If the version depended only on the values that Spark3D knows, it would go back to 2, and an older Spark3D could open the file and drop the value. This helps only from the version of Spark3D that has 3 and 4 on. Earlier ones, such as v0.8.0-review.13, are kept out by the version number alone. Accepted by the Spark3D project on 30 December 2026, before a check against its code.
+
 ## 4. Unknown values in presentations
 
 - **Now:** Spark3D reads the values it knows, and writes only those when it saves.

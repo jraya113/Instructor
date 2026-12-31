@@ -33,6 +33,15 @@ struct ToolChoice {
 /// it is the smallest one that reaches the torque. Nothing when the library does not have it.
 [[nodiscard]] std::optional<ToolChoice> FindTool(std::string_view name, std::string_view setting);
 
+/// How a tool holds a hexagon
+struct HexGrip {
+    double flats = 0.0;      // Across flats, in millimeters
+    bool goesInside = false; // True for a key or a bit, and false for a socket or a wrench
+    bool isAtMiddle = false; // The origin of the tool is in the middle of the height of the nut, and not at its lower end.
+};
+/// Nothing for a tool that holds no hexagon, such as a hammer.
+[[nodiscard]] std::optional<HexGrip> HexGripOf(const ToolChoice& tool);
+
 /// The file name of its picture in src/tools/pictures, which instructor_tool_pictures makes
 [[nodiscard]] std::string PictureFile(const ToolChoice& tool);
 
