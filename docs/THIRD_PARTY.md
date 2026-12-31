@@ -30,7 +30,7 @@ The modules `package`, `kernel`, `io`, `process`, `assembly` and `voice` of Spar
 | --- | --- | --- | --- | --- |
 | Signalsmith Stretch | 1.1.0 | MIT | Part of Qt Multimedia's FFmpeg support | Comes with Qt Multimedia |
 | FFmpeg, without its GPL parts | 9.1 | LGPL-2.1 or later | MP4 export, reading imported video and audio, audio export | Only for MP4 there |
-| OpenH264 | 2.7.0 | BSD-2-Clause | H.264 pictures in MP4 files, also in videos taken with the camera | Only for MP4 there |
+| OpenH264 | 2.7.0 | BSD-2-Clause | H.264 pictures in videos taken with the camera, on Linux. Windows has an encoder of its own | Only for MP4 there |
 | LAME (`mp3lame`) | 3.100 | LGPL-2.0 | MP3 export | No |
 | Assimp | 6.0.6 | BSD-3-Clause and similar | FBX import | Only for FBX there |
 | cpp-httplib | 0.69.0 | MIT | Sharing on the shop network | No |

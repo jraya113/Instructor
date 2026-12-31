@@ -38,6 +38,15 @@
         "widgets"
       ]
     },
+    {
+      "$comment": "Videos of the camera. Windows has an encoder of its own.",
+      "name": "ffmpeg",
+      "default-features": false,
+      "features": [
+        "openh264"
+      ],
+      "platform": "linux"
+    },
     "assimp",
     {
       "name": "cpp-httplib",
