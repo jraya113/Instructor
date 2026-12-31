@@ -1,5 +1,7 @@
 #include "media_file.hpp"
 
+#include "drawing_pages.hpp"
+#include "instructor/drawings/dxf_drawing.hpp"
 #include "instructor/media/media_type.hpp"
 
 #include <QBuffer>
@@ -8,16 +10,46 @@
 #include <QFileInfo>
 #include <QImageReader>
 
+#include <filesystem>
+
 namespace instructor::desktop {
 
 namespace {
 
 constexpr qint64 kMegabyte = 1024 * 1024;
 constexpr qint64 kLargestPicture = 50 * kMegabyte;
+constexpr qint64 kLargestDrawing = 100 * kMegabyte;
 constexpr qint64 kLargestClip = 500 * kMegabyte; // The whole project is in memory.
 
 QString Tr(const char* text) {
     return QCoreApplication::translate("MediaFile", text);
+}
+
+qint64 LargestOf(core::MediaKind kind) {
+    switch (kind) {
+    case core::MediaKind::Picture: return kLargestPicture;
+    case core::MediaKind::Drawing: return kLargestDrawing;
+    default: return kLargestClip;
+    }
+}
+
+QString EndingOf(const media::MediaType& type) {
+    return QString::fromUtf8(type.ending.data(), static_cast<qsizetype>(type.ending.size()));
+}
+
+/// Puts the SVG picture of a DXF file in its place.
+QString Convert(const QString& path, MediaFile& file) {
+    auto drawing = drawings::ReadDxf(std::filesystem::path(path.toStdU16String()));
+    if (!drawing) {
+        return QString::fromStdString(drawing.error);
+    }
+    file.bytes = std::move(drawing.value.svg);
+    if (drawing.value.leftOut > 0) {
+        file.remark = Tr("%1 has %2 texts, dimensions or other things that are not shown, only its lines. A PDF file of the drawing shows everything.")
+                          .arg(QFileInfo(path).fileName())
+                          .arg(drawing.value.leftOut);
+    }
+    return {};
 }
 
 } // namespace
@@ -37,18 +69,20 @@ QImage PictureFrom(const std::string& bytes, const QSize& within) {
     return reader.read();
 }
 
-QString ReadMediaFile(const QString& path, MediaFile& file) {
+QString ReadMediaFile(const QString& path, MediaFile& file, bool asDrawing) {
     const QFileInfo info(path);
     QFile from(path);
     if (!from.open(QIODevice::ReadOnly)) {
         return Tr("%1 cannot be opened.").arg(info.fileName());
     }
-    constexpr qint64 kStart = 64; // Enough to tell what it is
-    const auto type = media::TypeOf(from.peek(kStart).toStdString());
+    const auto type = media::TypeOf(from.peek(static_cast<qint64>(media::kStartOfFile)).toStdString());
     if (!type) {
-        return Tr("%1 is not a picture, video or sound of a known kind.").arg(info.fileName());
+        return Tr("%1 is not a picture, video, sound or drawing of a known kind.").arg(info.fileName());
     }
-    const qint64 largest = type->kind == core::MediaKind::Picture ? kLargestPicture : kLargestClip;
+    if (asDrawing && type->kind != core::MediaKind::Drawing && type->kind != core::MediaKind::Picture) {
+        return Tr("%1 is not a drawing.").arg(info.fileName());
+    }
+    const qint64 largest = LargestOf(type->kind);
     if (from.size() > largest) {
         return Tr("%1 is larger than %2 MB.").arg(info.fileName()).arg(largest / kMegabyte);
     }
@@ -57,7 +91,20 @@ QString ReadMediaFile(const QString& path, MediaFile& file) {
     if (file.kind == core::MediaKind::Picture && PictureFrom(file.bytes).isNull()) {
         return Tr("The picture %1 is damaged.").arg(info.fileName());
     }
-    file.name = info.completeBaseName() + QString::fromUtf8(type->ending.data(), static_cast<qsizetype>(type->ending.size()));
+    QString ending = EndingOf(*type);
+    if (ending == QLatin1String(".dxf")) {
+        if (const QString problem = Convert(path, file); !problem.isEmpty()) {
+            return problem;
+        }
+        ending = QStringLiteral(".svg");
+    }
+    if (file.kind == core::MediaKind::Drawing && shared::DrawingPages(file.bytes).Count() == 0) {
+        return Tr("The drawing %1 cannot be shown. It may be damaged, or need a password.").arg(info.fileName());
+    }
+    if (asDrawing) {
+        file.kind = core::MediaKind::Drawing;
+    }
+    file.name = info.completeBaseName() + ending;
     return {};
 }
 

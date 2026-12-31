@@ -16,7 +16,7 @@ class QPushButton;
 
 namespace instructor::desktop {
 
-/// The pictures, video clips and sounds of a step. A double click changes a caption.
+/// The pictures, video clips, sounds and drawings of a step. A double click changes a caption.
 class MediaList final : public QWidget {
     Q_OBJECT
 
@@ -28,19 +28,22 @@ public:
     void Show(core::Project* project, core::Step* step);
     /// Where "Picture of view" gets its picture.
     void SetPictureSource(std::function<QImage()> source) { source_ = std::move(source); }
-    /// Gives what went wrong, or nothing.
-    QString AddFile(const QString& path);
+    /// Gives what went wrong, or nothing. `remark` gets what the user has to know about the file. A picture can be added
+    /// as a drawing, which operators see beside the model.
+    QString AddFile(const QString& path, bool asDrawing = false, QString* remark = nullptr);
 
 signals:
     void edited();
 
 private:
     void Add(core::Step& step, core::MediaKind kind, const QString& name, std::string bytes, const QString& caption);
-    void ChooseFiles();
+    [[nodiscard]] QIcon IconOf(const core::Attachment& attachment) const;
+    void ChooseFiles(bool drawings);
     void TakeFromView();
     void Record(); // Starts or ends a recording
     void FinishRecording();
-    void PlayCurrent();
+    void PlayCurrent(); // Or shows a drawing
+    void ShowDrawing(core::Attachment& attachment, const std::string& file);
     void ExportCurrent();
     void ExportAsWav(const QByteArray& bytes, const QString& path);
     void Save(const QByteArray& bytes, const QString& path);

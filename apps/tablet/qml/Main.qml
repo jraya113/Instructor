@@ -15,7 +15,49 @@ Window {
     property int shownStep: 0
     property var shownVideo: null // With name and caption
     property bool remindOfChecks: false
-    property string openPanel: "" // "tools", "instruction" or none
+    property string openPanel: "" // "tools", "instruction", "drawing" or none
+    readonly property bool isWide: width > 900
+    readonly property real panelWidth: openPanel === "drawing" && isWide ? (width - 3 * Theme.gap) / 2 : Math.min(380, width - 2 * Theme.gap)
+    property bool showHelp: false
+
+    // Going on needs all checks of the step, also when a voice asks for it.
+    function goTo(step) {
+        window.playing = false
+        const wanted = step === 0 ? player.count : step
+        if (wanted > player.step && player.openChecks > 0) {
+            window.remindOfChecks = true
+            window.openPanel = "instruction"
+        } else {
+            player.goTo(wanted)
+        }
+    }
+
+    VoiceInput {
+        id: voice
+        onlyStop: player.playingClip !== "" || window.shownVideo !== null
+        onNextWanted: if (player.step < player.count) window.goTo(player.step + 1)
+        onPreviousWanted: if (player.step > 1) window.goTo(player.step - 1)
+        onStepWanted: (step) => window.goTo(step)
+        onPlayWanted: arriving.restart()
+        onStopWanted: {
+            window.playing = false
+            window.shownVideo = null
+            player.stopClip()
+            arriving.complete()
+        }
+        onFitWanted: model.fit()
+        onZoomWanted: (factor) => model.zoom(factor)
+        onTurnWanted: (right, down) => model.turn(right * model.height, down * model.height)
+        onPanelWanted: (name) => {
+            window.openPanel = name === "drawing" && player.drawings.length === 0 ? "" : name
+            window.showHelp = false
+        }
+        onCheckDone: {
+            window.openPanel = "instruction"
+            player.tickNextCheck()
+        }
+        onHelpWanted: window.showHelp = true
+    }
 
     Player {
         id: player
@@ -35,6 +77,8 @@ Window {
             window.remindOfChecks = false
             if (hasWarning) { // Nobody may miss a warning.
                 window.openPanel = "instruction"
+            } else if (window.openPanel === "drawing" && drawings.length === 0) {
+                window.openPanel = ""
             }
         }
     }
@@ -43,7 +87,7 @@ Window {
         id: model
         anchors { left: parent.left; right: parent.right; top: parent.top; bottom: steps.top; bottomMargin: Theme.gap }
         // An open panel must not cover the model.
-        anchors.rightMargin: panelButtons.visible && window.openPanel !== "" && window.width > 900 ? 380 + 2 * Theme.gap : 0
+        anchors.rightMargin: panelButtons.visible && window.openPanel !== "" && window.isWide ? window.panelWidth + 2 * Theme.gap : 0
         visible: player.hasProject
         player: player
     }
@@ -107,6 +151,33 @@ Window {
                 }
             }
         }
+        PanelButton {
+            objectName: "voiceButton"
+            isLarge: true
+            visible: player.count > 0
+            text: voice.listening ? qsTr("Listening") : qsTr("Voice")
+            open: voice.listening
+            onClicked: voice.toggle()
+        }
+    }
+    Rectangle { // What was heard, or why the microphone does not work
+        anchors { horizontalCenter: model.horizontalCenter; bottom: steps.top; bottomMargin: Theme.gap }
+        visible: voice.status !== "" && player.count > 0
+        width: Math.min(heard.implicitWidth + 2 * Theme.gap, model.width - 2 * Theme.gap)
+        height: Theme.touch
+        radius: Theme.radius
+        color: Theme.panel
+        border.color: Theme.line
+        Text {
+            id: heard
+            anchors { fill: parent; leftMargin: Theme.gap; rightMargin: Theme.gap }
+            verticalAlignment: Text.AlignVCenter
+            text: voice.status
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
+            color: Theme.ink
+            font.pixelSize: 18
+        }
     }
     Row {
         id: panelButtons
@@ -118,6 +189,13 @@ Window {
             text: player.tools.length + player.fasteners.length > 0 ? qsTr("Tools (%1)").arg(player.tools.length + player.fasteners.length) : qsTr("Tools")
             open: window.openPanel === "tools"
             onClicked: window.openPanel = open ? "" : "tools"
+        }
+        PanelButton {
+            objectName: "drawingButton"
+            visible: player.drawings.length > 0
+            text: player.drawings.length > 1 ? qsTr("Drawings (%1)").arg(player.drawings.length) : qsTr("Drawing")
+            open: window.openPanel === "drawing"
+            onClicked: window.openPanel = open ? "" : "drawing"
         }
         PanelButton {
             objectName: "instructionButton"
@@ -135,6 +213,13 @@ Window {
         tools: player.tools
         fasteners: player.fasteners
         onPictureTapped: (picture) => pictureView.picture = picture
+    }
+    DrawingPanel {
+        objectName: "drawingPanel"
+        anchors { right: parent.right; top: panelButtons.bottom; bottom: steps.top; margins: Theme.gap }
+        width: window.isWide ? window.panelWidth : window.width - 2 * Theme.gap
+        visible: panelButtons.visible && window.openPanel === "drawing"
+        drawings: player.drawings
     }
     InstructionPanel {
         objectName: "instructionPanel"
@@ -169,19 +254,16 @@ Window {
         title: player.stepTitle
         step: player.step
         count: player.count
-        onPrevious: {
-            window.playing = false
-            player.previous()
-        }
-        onNext: {
-            window.playing = false
-            if (player.openChecks > 0) { // The operator has to make them before going on.
-                window.remindOfChecks = true
-                window.openPanel = "instruction"
-            } else {
-                player.next()
-            }
-        }
+        onPrevious: window.goTo(player.step - 1)
+        onNext: window.goTo(player.step + 1)
+    }
+    HelpPanel {
+        anchors { left: parent.left; top: panelButtons.bottom; margins: Theme.gap }
+        width: Math.min(380, window.width - 2 * Theme.gap)
+        maximumHeight: steps.y - y - Theme.gap
+        visible: window.showHelp && player.count > 0
+        examples: voice.examples
+        onClosed: window.showHelp = false
     }
 
     PictureView {

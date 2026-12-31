@@ -5,6 +5,7 @@ Rectangle {
     id: button
     property string text: ""
     property bool open: false
+    property bool isLarge: false // Hits beside it count too, for gloves.
     signal clicked()
 
     implicitWidth: label.implicitWidth + 2 * 18
@@ -28,6 +29,7 @@ Rectangle {
     }
     MouseArea {
         anchors.fill: parent
+        anchors.margins: button.isLarge ? (Theme.touch - Theme.largeTouch) / 2 : 0
         onClicked: button.clicked()
     }
 }

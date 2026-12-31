@@ -10,7 +10,7 @@ function(instructor_add_tests name)
 endfunction()
 
 instructor_add_tests(instructor_core_tests
-    SOURCES core/fasteners_tests.cpp core/model_tests.cpp core/project_tests.cpp core/version_tests.cpp
+    SOURCES core/fasteners_tests.cpp core/model_tests.cpp core/needed_tests.cpp core/project_tests.cpp core/version_tests.cpp
     LIBRARIES instructor::core
 )
 instructor_add_tests(instructor_spark_tests
@@ -37,6 +37,16 @@ instructor_add_tests(instructor_publish_tests
 )
 target_compile_definitions(instructor_publish_tests PRIVATE INSTRUCTOR_VIEWER_FOLDER="${INSTRUCTOR_VIEWER_FOLDER}")
 add_dependencies(instructor_publish_tests instructor_browser_viewer)
+
+instructor_add_tests(instructor_drawings_tests
+    SOURCES drawings/dxf_drawing_tests.cpp
+    LIBRARIES instructor::drawings
+)
+
+instructor_add_tests(instructor_voice_tests
+    SOURCES voice/commands_tests.cpp voice/conversation_tests.cpp
+    LIBRARIES instructor::voice
+)
 
 instructor_add_tests(instructor_share_tests
     SOURCES share/server_tests.cpp
@@ -76,6 +86,25 @@ gtest_discover_tests(instructor_sound_tests
     PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 60
 )
 
+add_executable(instructor_voice_control_tests apps/voice_control_tests.cpp)
+target_link_libraries(instructor_voice_control_tests PRIVATE instructor_voice_control Qt6::Test GTest::gtest)
+gtest_discover_tests(instructor_voice_control_tests DISCOVERY_MODE PRE_TEST PROPERTIES TIMEOUT 60)
+
+add_executable(instructor_drawing_pages_tests apps/drawing_pages_tests.cpp)
+target_link_libraries(instructor_drawing_pages_tests PRIVATE instructor_drawing_pages GTest::gtest)
+gtest_discover_tests(instructor_drawing_pages_tests
+    DISCOVERY_MODE PRE_TEST
+    PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 60
+)
+
+# Windows can speak, so there the real recognizer hears real words. Linux has no voice of its own.
+add_executable(instructor_hear apps/hear.cpp)
+target_link_libraries(instructor_hear PRIVATE instructor_voice_control instructor_sound_and_video)
+if(WIN32)
+    add_test(NAME recognizer_hears_commands
+        COMMAND powershell -NoProfile -ExecutionPolicy Bypass -File "${CMAKE_CURRENT_SOURCE_DIR}/apps/speak_and_hear.ps1" -Hear $<TARGET_FILE:instructor_hear>)
+    set_tests_properties(recognizer_hears_commands PROPERTIES TIMEOUT 120)
+endif()
 # This one has a main of its own, for the QApplication.
 add_executable(instructor_desktop_tests apps/desktop_tests.cpp)
 target_include_directories(instructor_desktop_tests PRIVATE support)
@@ -112,7 +141,7 @@ endforeach()
 # Author publishes the sample with pictures of its real 3D view, and a browser shows them.
 set(_page "${CMAKE_CURRENT_BINARY_DIR}/author.html")
 add_test(NAME app_desktop_publishes
-    COMMAND ${_on_screen} $<TARGET_FILE:instructor_desktop> --self-test "--publish=${_page}" "${PROJECT_SOURCE_DIR}/samples/shaft_support.winst"
+    COMMAND ${_on_screen} $<TARGET_FILE:instructor_desktop> --self-test "--publish=${_page}" "--pdf=${CMAKE_CURRENT_BINARY_DIR}/author.pdf" "${PROJECT_SOURCE_DIR}/samples/shaft_support.winst"
 )
 set_tests_properties(app_desktop_publishes PROPERTIES TIMEOUT 60 LABELS window FIXTURES_SETUP author)
 if(INSTRUCTOR_NODE AND INSTRUCTOR_CHROME)

@@ -18,15 +18,20 @@ int main(int argc, char* argv[]) {
     QGuiApplication::setApplicationVersion(QString::fromUtf8(version.data(), static_cast<qsizetype>(version.size())));
     QQuickStyle::setStyle(QStringLiteral("Basic")); // Looks the same on every system
 
-    // InstructorOperator [--self-test] [--picture=file.png] [project or model]
+    // InstructorOperator [--self-test] [--picture=file.png] [--step=2] [--panel=drawing] [project or model]
     QStringList arguments = QGuiApplication::arguments().mid(1);
     const bool selfTest = arguments.removeAll(QStringLiteral("--self-test")) > 0;
-    QString picture; // Of the screen, once the file is open
-    const auto wanted = arguments.filter(QStringLiteral("--picture="));
-    if (!wanted.isEmpty()) {
-        picture = wanted.first().section(QLatin1Char('='), 1);
+    const auto take = [&arguments](const QString& name) {
+        const auto wanted = arguments.filter(name);
+        if (wanted.isEmpty()) {
+            return QString();
+        }
         arguments.removeAll(wanted.first());
-    }
+        return wanted.first().section(QLatin1Char('='), 1);
+    };
+    const QString picture = take(QStringLiteral("--picture=")); // Of the screen, once the file is open
+    const int step = take(QStringLiteral("--step=")).toInt();   // What the picture shows. All three only with --self-test
+    const QString panel = take(QStringLiteral("--panel="));
 
     QQmlApplicationEngine engine;
     engine.loadFromModule("Instructor.Tablet", "Main");
@@ -42,8 +47,14 @@ int main(int argc, char* argv[]) {
         if (arguments.isEmpty()) {
             QTimer::singleShot(0, &app, &QCoreApplication::quit);
         }
-        QObject::connect(player, &instructor::tablet::Player::busyChanged, &app, [player, window, picture] {
+        QObject::connect(player, &instructor::tablet::Player::busyChanged, &app, [player, window, picture, step, panel] {
             if (!player->IsBusy()) {
+                if (step > 0) {
+                    player->goTo(step);
+                }
+                if (!panel.isEmpty()) {
+                    window->setProperty("openPanel", panel);
+                }
                 QTimer::singleShot(1000, window, [player, window, picture] {
                     const bool saved = picture.isEmpty() || window->grabWindow().save(picture);
                     QCoreApplication::exit(player->HasProject() && saved ? 0 : 1);

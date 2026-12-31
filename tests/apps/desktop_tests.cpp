@@ -1,7 +1,9 @@
 #include "main_window.hpp"
+#include "drawing_pages.hpp"
 #include "instructor/core/project_file.hpp"
 #include "instructor/media/wav.hpp"
 #include "media_list.hpp"
+#include "pdf_export.hpp"
 #include "share_dialog.hpp"
 #include "step_editor.hpp"
 #include "step_sheet.hpp"
@@ -99,6 +101,70 @@ TEST(Desktop, StepsAreEditedSavedAndOpenedAgain) {
     again.ShowProject(loaded.value, QStringLiteral("stand.winst"));
     EXPECT_EQ(Find<QListWidget>(again, "steps").count(), 2);
     EXPECT_FALSE(again.isWindowModified()) << "Showing a project is no change";
+}
+
+TEST(Desktop, ObeysSpokenCommands) {
+    using instructor::voice::ParseSpeech;
+    MainWindow window;
+    EXPECT_FALSE(window.Obey(ParseSpeech("Next step.")).isEmpty()) << "Nothing is open";
+    window.ShowProject(TwoParts(), {});
+    EXPECT_FALSE(window.Obey(ParseSpeech("Write hello.")).isEmpty()) << "There is no step";
+    for (const char* said : {"Add a step called mount the plate.", "Write turn in both screws.", "Write Then tighten them.", "Add a step.",
+                             "Set the title to Post.", "Add tool torque wrench, 25 newton meters.", "Add a warning: Wear gloves.", "Go back.",
+                             "Add a check: The plate is flat.", "Whole model.", "Turn left.", "Step 9."}) {
+        EXPECT_EQ(window.Obey(ParseSpeech(said)), QString()) << said;
+    }
+    const auto& steps = window.Project().steps;
+    ASSERT_EQ(steps.size(), 2U);
+    EXPECT_EQ(steps[0].title, "Mount the plate");
+    EXPECT_EQ(steps[0].text, "Turn in both screws. Then tighten them.");
+    ASSERT_EQ(steps[0].notes.size(), 1U);
+    EXPECT_EQ(steps[0].notes[0].kind, instructor::core::NoteKind::Check);
+    EXPECT_EQ(steps[1].title, "Post");
+    EXPECT_EQ(steps[1].tools, (std::vector<instructor::core::Tool>{{"Torque wrench", "25 Nm", 1, {}}}));
+    EXPECT_EQ(steps[1].notes, (std::vector<instructor::core::Note>{{instructor::core::NoteKind::Warning, "Wear gloves."}}));
+    EXPECT_EQ(Find<QListWidget>(window, "steps").currentRow(), 0) << "There is no step 9";
+    EXPECT_FALSE(window.Obey(ParseSpeech("Show tools.")).isEmpty()) << "This is for operators";
+}
+
+TEST(Desktop, DrawingsGoToStepsAndIntoAPdf) {
+    using instructor::core::MediaKind;
+    const TestFolder folder;
+    const auto write = [&folder](const char* name, const std::string& content) {
+        std::ofstream(folder / name, std::ios::binary) << content;
+        return QString::fromStdU16String((folder / name).u16string());
+    };
+    MainWindow window;
+    window.ShowProject(TwoParts(), {});
+    Click(window, "addStep");
+    auto& media = window.findChild<instructor::desktop::StepEditor*>()->Media();
+    QString remark;
+    const auto dxf = write("plan.dxf", "0\nSECTION\n2\nENTITIES\n0\nLINE\n8\n0\n10\n0\n20\n0\n11\n90\n21\n50\n0\nTEXT\n8\n0\n10\n5\n20\n5\n40\n3\n1\nM6\n0\nENDSEC\n0\nEOF\n");
+    EXPECT_EQ(media.AddFile(dxf, true, &remark), QString());
+    EXPECT_FALSE(remark.isEmpty()) << "The text is left out";
+    EXPECT_FALSE(media.AddFile(write("bad.pdf", "%PDF-1.7")).isEmpty());
+    EXPECT_FALSE(media.AddFile(write("sound.mp3", "ID3 and more bytes"), true).isEmpty()) << "A sound is no drawing";
+    const auto& project = window.Project();
+    ASSERT_EQ(project.steps[0].attachments.size(), 1U);
+    EXPECT_EQ(project.steps[0].attachments[0].kind, MediaKind::Drawing);
+    EXPECT_EQ(project.steps[0].attachments[0].media, "plan.svg");
+
+    auto printed = project;
+    printed.steps[0].text = QString(QStringLiteral("One more line of text.\n")).repeated(100).toStdString();
+    printed.AddStep(1).title = "Second";
+    const QString pdf = QString::fromStdU16String((folder / "out.pdf").u16string());
+    ASSERT_EQ(instructor::desktop::ExportPdf(printed, {}, pdf), QString());
+    std::ifstream file(folder / "out.pdf", std::ios::binary);
+    const std::string bytes(std::istreambuf_iterator<char>(file), {});
+    const instructor::shared::DrawingPages pages(bytes);
+    EXPECT_GE(pages.Count(), 6) << "The start, a long step on some pages, a step and a drawing";
+    const QImage last = pages.Render(pages.Count(), 800);
+    bool hasInk = false;
+    for (int x = 0; x < last.width(); ++x) {
+        hasInk = hasInk || last.pixelColor(x, last.height() / 2).lightness() < 128;
+    }
+    EXPECT_TRUE(hasInk) << "The line of the drawing";
+    EXPECT_FALSE(instructor::desktop::ExportPdf(printed, {}, QStringLiteral("/no/such/folder/out.pdf")).isEmpty());
 }
 
 TEST(Desktop, ReadOnlyAndChangedFilesAreNoticed) {

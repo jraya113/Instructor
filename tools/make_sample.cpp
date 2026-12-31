@@ -7,7 +7,9 @@
 #include "spark3d/kernel/kernel_adapter.hpp"
 
 #include <filesystem>
+#include <fstream>
 #include <iostream>
+#include <iterator>
 #include <stdexcept>
 #include <string>
 
@@ -23,6 +25,7 @@ using spark3d::kernel::BooleanOp;
 using spark3d::kernel::KernelAdapter;
 namespace io = spark3d::io;
 
+constexpr int kPointsOfEdges = 96; // So that circles look round
 constexpr double kPlateTop = 8.0;
 constexpr double kBlockTop = 48.0;
 constexpr Vec3 kUp{0.0, 0.0, 1.0};
@@ -122,6 +125,18 @@ Project Sample() {
     return project;
 }
 
+/// Links a drawing of the finished block and plate, seen from the front, to the step that puts them together.
+void AddDrawing(Project& project, const std::filesystem::path& folder) {
+    const auto both = Need(KernelAdapter::Boolean(BasePlate(), BearingBlock(), BooleanOp::Fuse));
+    const auto file = folder / "shaft_support_drawing.svg";
+    Need(io::IoPipeline::ExportDrawingSvg(Need(io::IoPipeline::ProjectOrthographic(both, io::OrthoView::Front, kPointsOfEdges)), file, "Shaft support"));
+    std::ifstream in(file, std::ios::binary);
+    const std::string bytes(std::istreambuf_iterator<char>(in), {});
+    in.close();
+    std::filesystem::remove(file); // The project has it now.
+    project.steps[1].attachments = {{instructor::core::MediaKind::Drawing, project.AddMedia("front.svg", bytes), "Block on the plate, front"}};
+}
+
 io::AssemblyNode ForStep(const Node& node) {
     io::AssemblyNode out;
     out.name = node.name;
@@ -145,7 +160,8 @@ int main(int argc, char* argv[]) {
     }
     try {
         const std::filesystem::path folder(argv[1]);
-        const auto project = Sample();
+        auto project = Sample();
+        AddDrawing(project, folder);
         io::AssemblyDocument document;
         document.roots = {ForStep(project.model.roots.front())};
         Need(io::IoPipeline::ExportStep(document, folder / "shaft_support.step"));

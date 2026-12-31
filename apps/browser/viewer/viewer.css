@@ -219,6 +219,22 @@ dialog img {
     max-height: 76vh;
     margin: auto;
 }
+dialog.near {
+    max-width: 96vw;
+    max-height: 96vh;
+    overflow: auto; /* A finger or the wheel moves the drawing. */
+}
+dialog.near img {
+    max-width: none;
+    max-height: none;
+    touch-action: pan-x pan-y pinch-zoom;
+}
+#pages span {
+    margin: 0 var(--gap);
+}
+.drawing {
+    border: 1px solid var(--line);
+}
 dialog p:empty {
     display: none;
 }

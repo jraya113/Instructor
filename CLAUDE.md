@@ -37,15 +37,15 @@ The same libraries and versions as Spark3D, pinned by the same vcpkg baseline `2
 | `src/spark` | Reads `.SPARK` files and exports presentations for Spark3D |
 | `src/cad` | STEP, IGES and BREP import, assembly tree, fastener detection |
 | `src/mesh` | STL, OBJ, glTF, 3MF and FBX import |
-| `src/drawings` | PDF, DXF, SVG and pictures |
+| `src/drawings` | DXF import for drawings |
 | `src/viewer` | 3D scene, explode, animation, cameras |
 | `src/sequencing` | Step order: rules first, then optional AI |
 | `src/media` | Import and export of pictures, video clips and audio, audio recording |
 | `src/video` | Video export of the assembly animation |
 | `src/voice` | Speech recognition and spoken commands |
-| `src/export` | PDF and package export |
+| `src/publish`, `src/share` | Instructions for web browsers, and sharing them on the network |
 | `apps/desktop`, `apps/tablet` | The two applications |
-| `apps/shared` | What both need from Qt Multimedia: playing, recording, converting to WAV |
+| `apps/shared` | What both need from Qt: playing, recording, spoken commands, pages of drawings |
 | `tests`, `samples`, `scripts`, `third_party`, `docs` | As named |
 
 Libraries in `src/` must not include Qt headers, so both apps can share them. Parts that need Qt, such as the microphone and media playback, sit behind an interface in `src/` and are implemented in `apps/`.
@@ -72,6 +72,7 @@ When something in Spark3D gets in the way of compatibility, add it to `docs/spar
 - Commit code to `main` only after a run in which it passed. Changes to documents alone need no run.
 - Other projects use the same computer. Ask before a long build or test run starts, and say when it has stopped.
 - Never report something as tested before the run that covers it.
+
 One script configures, builds and runs all tests:
 
 - Windows: `powershell -ExecutionPolicy Bypass -File scripts\build_and_test.ps1`
@@ -81,8 +82,8 @@ While other work runs on the computer, use `-Jobs 4` on Windows. `-Tests Without
 
 Look at the exit code of the script, not at the last line of its output. The first build takes longer, because vcpkg builds the libraries. The programs are in `build/<preset>/bin`. Start one with `--self-test --picture=file.png samples/shaft_support.winst` to get a picture of its window.
 
-`docs/architecture.md` explains how the parts fit together. `src/spark`, `src/cad`, `src/viewer`, `src/media`, `src/publish`, `src/share` and `src/core` exist, and `apps/browser` has the viewer for web browsers. The other folders of the layout come with later phases.
+`docs/architecture.md` explains how the parts fit together. `src/spark`, `src/cad`, `src/viewer`, `src/media`, `src/drawings`, `src/voice`, `src/publish`, `src/share` and `src/core` exist, and `apps/browser` has the viewer for web browsers. The other folders of the layout come with later phases.
 
 ## Status
 
-Phase 1 is done on Windows and Linux. Phase 2 is in progress: its features so far pass all tests on Windows and Linux. Open in Phase 2: Inventor assemblies, which need a real assembly with its parts to test with. Phase 2b has begun: Author publishes steps, media and the 3D model for browsers, and shares them on the network. Next are the layout for TVs, the light version and tests on real devices. See `docs/roadmap.md`.
+Phase 1 is done on Windows and Linux. Phase 2 is in progress: its features so far pass all tests on Windows and Linux. Open in Phase 2: Inventor assemblies, which need a real assembly with its parts to test with. Phase 2b has begun: Author publishes steps, media and the 3D model for browsers, and shares them on the network. Open there: the layout for TVs, the light version and tests on real devices. Phase 3 has its features: spoken commands and dictation, drawings, and PDF export. A person still has to try the microphone. See `docs/roadmap.md`.

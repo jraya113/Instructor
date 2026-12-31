@@ -54,7 +54,9 @@ std::set<std::string> UsedMedia(const core::Project& project) {
     std::set<std::string> used;
     for (const auto& step : project.steps) {
         for (const auto& each : step.attachments) {
-            used.insert(each.media);
+            if (each.kind != core::MediaKind::Drawing) {
+                used.insert(each.media);
+            }
         }
         for (const auto& tool : step.tools) {
             used.insert(tool.picture);
@@ -78,8 +80,9 @@ std::string ModelScript(const WebModel& model) {
 
 /// The script with the steps. `source` gives where the page finds a file, from its name in the folder and its bytes.
 template <typename Source>
-std::string InstructionScript(const core::Project& project, const std::vector<std::string>& views, const Source& source) {
+std::string InstructionScript(const core::Project& project, const Pictures& pictures, const Source& source) {
     json out{{"version", kVersion}, {"title", project.title}, {"steps", json::parse(core::StepsToJson(project.steps))}};
+    const auto& views = pictures.views;
     for (std::size_t i = 0; i < project.steps.size() && i < views.size(); ++i) {
         if (!views[i].empty()) {
             out["steps"][i]["view"] = source("views/" + std::to_string(i + 1) + ".png", views[i]);
@@ -88,6 +91,13 @@ std::string InstructionScript(const core::Project& project, const std::vector<st
     out["media"] = json::object();
     for (const auto& name : UsedMedia(project)) {
         out["media"][name] = source("media/" + name, project.media.at(name));
+    }
+    out["drawings"] = json::object();
+    for (const auto& [name, pages] : pictures.drawings) {
+        for (const auto& [page, bytes] : pages) {
+            const std::string number = std::to_string(page);
+            out["drawings"][name][number] = source("drawings/" + name + "." + number + ".png", bytes);
+        }
     }
     return "var instruction = " + ForScript(out.dump(1)) + ";\n";
 }
@@ -125,7 +135,7 @@ Out Failed(const std::exception& why) {
 
 } // namespace
 
-core::Result<Published> PublishFolder(const core::Project& project, const std::vector<std::string>& views, const ViewerFiles& viewer,
+core::Result<Published> PublishFolder(const core::Project& project, const Pictures& pictures, const ViewerFiles& viewer,
                                       const fs::path& folder, std::size_t mostTriangles) {
     const fs::path fresh = Beside(folder, ".new");
     const fs::path old = Beside(folder, ".old");
@@ -140,7 +150,8 @@ core::Result<Published> PublishFolder(const core::Project& project, const std::v
         // Everything is written beside it first, so that a failure leaves the published folder as it was.
         fs::create_directories(fresh / "media");
         fs::create_directories(fresh / "views");
-        const auto script = InstructionScript(project, views, [&](const std::string& name, const std::string& bytes) {
+        fs::create_directories(fresh / "drawings");
+        const auto script = InstructionScript(project, pictures, [&](const std::string& name, const std::string& bytes) {
             Write(fresh / name, bytes);
             return name;
         });
@@ -171,11 +182,11 @@ core::Result<Published> PublishFolder(const core::Project& project, const std::v
     }
 }
 
-core::Result<Published> PublishFile(const core::Project& project, const std::vector<std::string>& views, const ViewerFiles& viewer,
+core::Result<Published> PublishFile(const core::Project& project, const Pictures& pictures, const ViewerFiles& viewer,
                                     const fs::path& file, std::size_t mostTriangles) {
     const fs::path fresh = Beside(file, ".new");
     try {
-        const auto script = InstructionScript(project, views, [](const std::string&, const std::string& bytes) {
+        const auto script = InstructionScript(project, pictures, [](const std::string&, const std::string& bytes) {
             const auto* type = WebTypeOf(bytes);
             return "data:" + std::string(type ? type->name : "application/octet-stream") + ";base64," + Base64(bytes);
         });

@@ -45,6 +45,17 @@ async function useIt() {
     swipe(200, 400);
     key("PageUp");
     expect(number() === "Step 2 of 4", "Going back works");
+    // Only Author makes the pictures of the drawings. The small program for tests leaves them out.
+    const hasDrawing = instruction.steps[1].attachments.some((each) => instruction.drawings[each.media]);
+    const drawing = document.querySelector(".drawing");
+    expect(Boolean(drawing) === hasDrawing, "The drawing is in its step");
+    if (drawing) {
+        drawing.click();
+        expect(get("enlarged").open && get("enlargedPicture").src !== "", "A tap shows the drawing");
+        get("closer").click();
+        expect(get("enlarged").classList.contains("near"), "Zoom works");
+        get("close").click();
+    }
     key("ArrowRight");
     expect(document.querySelector('[aria-checked="true"]') !== null, "The tick is still there");
 

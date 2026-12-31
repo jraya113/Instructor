@@ -24,10 +24,14 @@ TEST(MediaTypes, AreKnownByTheFirstBytes) {
     EXPECT_EQ(TypeOf("\0\0\0\x18" "ftypM4A "sv), (MediaType{MediaKind::Audio, ".m4a"}));
     EXPECT_EQ(TypeOf("RIFF....AVI "sv), (MediaType{MediaKind::Video, ".avi"}));
     EXPECT_EQ(TypeOf("RIFF....WAVE"sv), (MediaType{MediaKind::Audio, ".wav"}));
+    EXPECT_EQ(TypeOf("%PDF-1.7\n"sv), (MediaType{MediaKind::Drawing, ".pdf"}));
+    EXPECT_EQ(TypeOf("<?xml version=\"1.0\"?>\n<!-- Made by hand -->\n<svg>"sv), (MediaType{MediaKind::Drawing, ".svg"}));
+    EXPECT_EQ(TypeOf("  0\r\nSECTION\r\n  2\r\nHEADER"sv), (MediaType{MediaKind::Drawing, ".dxf"}));
+    EXPECT_EQ(TypeOf("<html><svg></svg></html>"sv), std::nullopt);
     EXPECT_EQ(TypeOf("\x1a\x45\xdf\xa3........webm"sv), (MediaType{MediaKind::Video, ".webm"}));
     EXPECT_EQ(TypeOf("\xff\xfb\x90\x64........"sv), (MediaType{MediaKind::Audio, ".mp3"}));
     EXPECT_EQ(TypeOf("\xff\xf1\x50\x80........"sv), (MediaType{MediaKind::Audio, ".aac"}));
-    for (const auto other : {""sv, "RIFF"sv, "RIFF....WEBP"sv, "\0\0\0\x18" "ftypheic"sv, "Just some text"sv, "%PDF-1.7 ....."sv}) {
+    for (const auto other : {""sv, "RIFF"sv, "RIFF....WEBP"sv, "\0\0\0\x18" "ftypheic"sv, "Just some text"sv}) {
         EXPECT_EQ(TypeOf(other), std::nullopt) << other;
     }
 }

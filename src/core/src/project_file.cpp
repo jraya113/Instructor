@@ -124,6 +124,9 @@ json ToJson(const Step& step) {
     json attachments = json::array();
     for (const auto& each : step.attachments) {
         attachments.push_back({{"kind", NameOf(kMediaKinds, each.kind)}, {"media", each.media}, {"caption", each.caption}});
+        if (each.page != 1) {
+            attachments.back()["page"] = each.page;
+        }
     }
     return {{"id", step.id},       {"title", step.title}, {"text", step.text},
             {"parts", step.parts}, {"tools", tools},      {"notes", notes},
@@ -149,7 +152,7 @@ Step StepFrom(const json& j) {
     }
     for (const auto& each : j.at("attachments")) {
         step.attachments.push_back({KindFrom(kMediaKinds, each.at("kind").get<std::string>()), each.at("media").get<std::string>(),
-                                    each.at("caption").get<std::string>()});
+                                    each.at("caption").get<std::string>(), each.value("page", 1)});
     }
     return step;
 }

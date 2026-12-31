@@ -37,6 +37,7 @@ class Player : public QObject {
     Q_PROPERTY(QVariantList tools READ Tools NOTIFY stepChanged)
     Q_PROPERTY(QVariantList notes READ Notes NOTIFY stepChanged)
     Q_PROPERTY(QVariantList pictures READ Pictures NOTIFY stepChanged)
+    Q_PROPERTY(QVariantList drawings READ Drawings NOTIFY stepChanged)
     Q_PROPERTY(QVariantList clips READ Clips NOTIFY stepChanged)
     Q_PROPERTY(QString playingClip READ PlayingClip NOTIFY clipChanged)
     Q_PROPERTY(QString clipProblem READ ClipProblem NOTIFY clipChanged)
@@ -52,6 +53,8 @@ public:
     Q_INVOKABLE void open(const QUrl& file);
     Q_INVOKABLE void next();
     Q_INVOKABLE void previous();
+    /// Goes to this step, counted from 1. 0 stands for the last one.
+    Q_INVOKABLE void goTo(int step);
 
     /// Plays a video clip or sound of the project, by its name. screen is the VideoOutput for a video.
     Q_INVOKABLE void playClip(const QString& name, QObject* screen = nullptr);
@@ -59,6 +62,8 @@ public:
 
     /// Ticks a check of this step, or takes the tick away. `note` is its place in the notes.
     Q_INVOKABLE void toggleCheck(int note);
+    /// Ticks the first check that has no tick yet.
+    Q_INVOKABLE void tickNextCheck();
 
     void ShowProject(core::Project project);
 
@@ -74,6 +79,7 @@ public:
     [[nodiscard]] QVariantList Tools() const; // Each with name, setting, count, and the source of its picture
     [[nodiscard]] QVariantList Notes() const; // Each with kind and text
     [[nodiscard]] QVariantList Pictures() const; // Each with source and caption
+    [[nodiscard]] QVariantList Drawings() const; // Each with source, to which a page is added, caption, page and pages
     [[nodiscard]] QVariantList Clips() const;    // Videos and sounds, each with isVideo, name and caption
     [[nodiscard]] QString PlayingClip() const { return clip_.IsPlaying() ? clipName_ : QString(); }
     [[nodiscard]] QString ClipProblem() const { return clipProblem_; }
@@ -102,6 +108,7 @@ private:
 
     std::shared_ptr<const core::Project> project_;
     std::size_t position_ = 0;
+    mutable std::map<std::string, int> pages_; // How many each drawing has, because counting them takes time
     std::map<std::string, std::set<int>> doneChecks_; // By the ID of the step. Only until the project is closed
     int projectNumber_ = 0;         // Counts the projects that were opened
     MediaImages* images_ = nullptr; // Belongs to the QML engine. Null without one, as in tests

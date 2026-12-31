@@ -2,7 +2,7 @@
 
 Every library, tool and model that Instructor uses or plans to use. Update this file in the same commit that adds one.
 
-Versions come from the vcpkg baseline `2b79905aad2ce7189465c685f90636347f3ba767`, the one that Spark3D pins. Phase 1 links those that say 1 in the last column.
+Versions come from the vcpkg baseline `2b79905aad2ce7189465c685f90636347f3ba767`, the one that Spark3D pins. Those that say 1, 2 or 3 in the last column are linked.
 
 ## The same as in Spark3D
 
@@ -17,12 +17,12 @@ Versions come from the vcpkg baseline `2b79905aad2ce7189465c685f90636347f3ba767`
 | libharu | 2.4.6 | Zlib | PDF export | 1 (needed by the copied `io` module) |
 | GoogleTest | 1.18.0 | BSD-3-Clause | Tests only | 1 |
 | Qt Multimedia | 6.12.0 | LGPL-3.0 | Microphone, playing audio and video | 2 |
-| whisper.cpp | 1.8.6 | MIT | Speech recognition | 3 |
+| whisper.cpp, with ggml 1.0.0 | 1.8.6 | MIT | Speech recognition | 3 |
 | Whisper model `small.en` | small.en-q5_1 | MIT | Speech recognition, English | 3 |
 | cadmpeg, run as a separate program | 0.7.15 | Apache-2.0 | Reads files of Alibre and Inventor | 2 |
 | QtKeychain | 0.18.0 | BSD-3-Clause | Stores AI keys | 7 |
 
-The modules `package`, `kernel`, `io`, `process` and `assembly` of Spark3D itself, and the library of standard parts from `generators`, are copied into `third_party/spark3d`. The owner of this project also owns them. `COMMIT` there says which version.
+The modules `package`, `kernel`, `io`, `process`, `assembly` and `voice` of Spark3D itself, and the library of standard parts from `generators`, are copied into `third_party/spark3d`. The owner of this project also owns them. `COMMIT` there says which version.
 
 ## Not in Spark3D
 
@@ -37,7 +37,7 @@ The modules `package`, `kernel`, `io`, `process` and `assembly` of Spark3D itsel
 | QR Code generator by Nayuki | 1.8.0 | MIT | QR code of the shared address | No |
 | three.js | 0.188.0 | MIT | 3D in the browser viewer. Its license text is inside the packed viewer | No |
 | esbuild | 0.28.2 | MIT | Packs the browser viewer. Build only | No |
-| Qt PDF | With Qt 6.12.0 | LGPL-3.0 | Showing PDF drawings page by page | No |
+| Qt PDF, with PDFium inside | With Qt 6.12.0 | LGPL-3.0, PDFium BSD-3-Clause and Apache-2.0 | Showing PDF drawings page by page | No |
 
 Planned for tests of the browser viewer, not used yet: Playwright 1.66.1 (Apache-2.0). Spark3D does not need it.
 
@@ -47,6 +47,8 @@ Planned for tests of the browser viewer, not used yet: Playwright 1.66.1 (Apache
 - FFmpeg is built with vcpkg features that keep it under the LGPL. Never turn on `gpl`, `nonfree`, `x264`, `x265` or a feature that needs them. The test `FFmpeg.IsUnderTheLgpl` checks the license that the built library reports.
 - On Linux, Qt Multimedia plays sound through the client library of PulseAudio 17.0 (LGPL-2.1), which uses libsndfile (LGPL-2.1) and its formats. vcpkg also builds FFTW, JACK and the tools of gettext for it, which are under the GPL. The app must not load or ship them. The test `ClipPlayer.LoadsNoGplLibraries` checks what is loaded.
 - Assimp brings small libraries of its own, such as poly2tri, kubazip, minizip, Clipper, pugixml, RapidJSON, stb and utfcpp. Their license texts come with the app too.
+- Qt PDF comes from the package `qtwebengine`. Only its feature `pdf` is on, so no web browser is built or shipped. PDFium brings libraries of its own, whose license texts come with the app.
+- `cmake/ports/ggml` is a copy of Spark3D's small wrapper around the vcpkg port. It turns on the AVX2 instructions of the processor and changes no source code.
 - cadmpeg contains many Rust libraries. The list of their licenses has to come with the app, as in Spark3D (`packaging/cadmpeg/THIRD_PARTY_LICENSES.txt` there).
 - H.264 is covered by patents in some countries. Check the terms before the app is sold.
 

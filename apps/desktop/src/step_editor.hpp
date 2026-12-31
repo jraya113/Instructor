@@ -2,6 +2,8 @@
 
 #include "instructor/core/project.hpp"
 
+#include <QSize>
+#include <QString>
 #include <QWidget>
 
 #include <optional>
@@ -34,6 +36,15 @@ public:
     /// The parts that "Add selected parts" takes.
     void SetSelectedParts(const std::set<std::string>& ids);
     [[nodiscard]] MediaList& Media() { return *media_; }
+    void GoTo(std::size_t step);
+    /// Adds a step behind the one that is shown.
+    void AddStep(const QString& title = {});
+    // These change the step that is shown.
+    void SetTitle(const QString& title);
+    void AddTool(const core::Tool& tool);
+    void AddNote(const core::Note& note);
+    void Write(const QString& phrase); // At the end of the instruction
+
     /// The place of the step that is shown. Empty when there are no steps.
     [[nodiscard]] std::optional<std::size_t> CurrentStep() const;
 
@@ -42,11 +53,14 @@ signals:
     void currentStepChanged();
 
 private:
+    static constexpr QSize kToolPicture{48, 36};
+    static constexpr int kToolsTab = 2;
+    static constexpr int kNotesTab = 3;
+
     [[nodiscard]] core::Step* Current();
     void FillSteps(int current);
     void ShowCurrent();
     void ShowParts(const core::Step& step);
-    void AddStep();
     void RemoveStep();
     void MoveStep(int by);
     void AddParts();

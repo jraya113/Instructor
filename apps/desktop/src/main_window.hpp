@@ -1,9 +1,11 @@
 #pragma once
 
 #include "instructor/core/project.hpp"
-#include "instructor/publish/publish.hpp"
 #include "instructor/core/project_file.hpp"
 #include "instructor/core/result.hpp"
+#include "instructor/publish/publish.hpp"
+#include "instructor/voice/commands.hpp"
+#include "voice_control.hpp"
 
 #include <QFutureWatcher>
 #include <QImage>
@@ -22,6 +24,7 @@ namespace instructor::desktop {
 class ModelTree;
 class StepEditor;
 class ViewWidget;
+class VoiceBar;
 
 /// The window of the desktop app.
 class MainWindow final : public QMainWindow {
@@ -46,11 +49,18 @@ public:
     [[nodiscard]] QImage StepPicture();
     /// The model as it is in each of these steps, from where the user looks at it.
     [[nodiscard]] std::vector<QImage> ModelIn(const std::vector<std::size_t>& steps);
+    /// Asks where, and writes the instruction as a PDF file.
+    void ExportAsPdf();
     /// Asks where, and writes the instruction for browsers.
     void Publish(bool asOneFile);
     /// Opens the window that shares the instruction on the network.
     void Share();
+    /// Gives what went wrong, or nothing.
+    [[nodiscard]] QString ExportPdfTo(const QString& path);
     [[nodiscard]] core::Result<publish::Published> PublishTo(const QString& path, bool asOneFile);
+
+    /// Does what someone said. Gives what to tell them, which is often nothing.
+    QString Obey(const voice::Command& command);
 
 signals:
     /// The reading has ended. `problem` is empty when the file is shown.
@@ -82,6 +92,9 @@ private:
     void UpdateShownParts();
     void ShowPartsOf(std::optional<std::size_t> step); // Without those that come later. All without a step
     void ShowWarnings();
+    // These are false when the command is not for them.
+    bool ObeyInSteps(const voice::Command& command);
+    bool ObeyInView(voice::Action action);
     void PlayStep(); // Shows how the parts of the step come to their places
 
     ModelTree* tree_ = nullptr;
@@ -93,12 +106,15 @@ private:
     QAction* saveAs_ = nullptr;
     QAction* picture_ = nullptr;
     QAction* stepPicture_ = nullptr;
+    QAction* pdf_ = nullptr;
     QAction* publishFolder_ = nullptr;
     QAction* publishFile_ = nullptr;
     QAction* share_ = nullptr;
     QAction* hide_ = nullptr;
     QAction* play_ = nullptr;
     QAction* followSteps_ = nullptr; // Shows the model as it is in the current step
+    VoiceBar* voiceBar_ = nullptr;
+    shared::VoiceControl voice_;
     QVariantAnimation arriving_;
     core::Project project_;
     QString file_;    // Of the project

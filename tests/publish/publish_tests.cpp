@@ -65,7 +65,7 @@ nlohmann::json ModelIn(const std::string& page) {
 TEST(Publish, WritesAFolder) {
     const TestFolder folder;
     const auto out = folder / "Pump";
-    const auto done = PublishFolder(TwoSteps(), {kPng, ""}, Viewer(), out);
+    const auto done = PublishFolder(TwoSteps(), {{kPng, ""}, {}}, Viewer(), out);
     ASSERT_TRUE(done) << done.error;
     EXPECT_EQ(Read(out / "index.html"), Viewer().page);
     EXPECT_EQ(Read(out / "viewer.js"), Viewer().script);
@@ -83,7 +83,7 @@ TEST(Publish, WritesAFolder) {
 TEST(Publish, WritesOneFile) {
     const TestFolder folder;
     const auto file = folder / "pump.html";
-    const auto done = PublishFile(TwoSteps(), {kPng, ""}, Viewer(), file);
+    const auto done = PublishFile(TwoSteps(), {{kPng, ""}, {}}, Viewer(), file);
     ASSERT_TRUE(done) << done.error;
     const auto page = Read(file);
     EXPECT_EQ(page.find("src=\"viewer.js\""), std::string::npos);
@@ -157,6 +157,16 @@ TEST(Publish, SimplifiesLargeModels) {
 
 TEST(Publish, NamesClipsThatFewBrowsersPlay) {
     EXPECT_EQ(ClipsForFewBrowsers(TwoSteps()), std::vector<std::string>{"close.avi"});
+}
+
+TEST(Publish, GivesDrawingsAsPictures) {
+    const TestFolder folder;
+    auto project = TwoSteps();
+    project.media["plan.pdf"] = "%PDF-1.7";
+    project.steps[0].attachments.push_back({instructor::core::MediaKind::Drawing, "plan.pdf", "Plan", 2});
+    ASSERT_TRUE(PublishFolder(project, {{}, {{"plan.pdf", {{2, kPng}}}}}, Viewer(), folder / "Pump"));
+    EXPECT_TRUE(std::filesystem::exists(folder / "Pump" / "drawings" / "plan.pdf.2.png"));
+    EXPECT_FALSE(std::filesystem::exists(folder / "Pump" / "media" / "plan.pdf"));
 }
 
 } // namespace

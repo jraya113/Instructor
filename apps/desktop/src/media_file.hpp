@@ -15,10 +15,12 @@ struct MediaFile {
     core::MediaKind kind = core::MediaKind::Picture;
     QString name; // With the ending that fits its content
     std::string bytes;
+    QString remark; // What the user has to know about it. Mostly empty
 };
 
-/// Reads a picture, video clip or sound. Gives what went wrong, or nothing.
-[[nodiscard]] QString ReadMediaFile(const QString& path, MediaFile& file);
+/// Reads a picture, video clip, sound or drawing. Gives what went wrong, or nothing. A picture can be a drawing too,
+/// when that is wanted.
+[[nodiscard]] QString ReadMediaFile(const QString& path, MediaFile& file, bool asDrawing = false);
 
 /// Empty when the bytes are no picture. With a size, it is made to fit into that.
 [[nodiscard]] QImage PictureFrom(const std::string& bytes, const QSize& within = {});

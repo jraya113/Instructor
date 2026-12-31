@@ -12,10 +12,13 @@ graph TD
     cad --> core
     spark --> core[src/core: model, project, saving]
     viewer[src/viewer: 3D view with VTK] --> core
-    desktop --> shared[apps/shared: playing and recording]
+    desktop --> shared[apps/shared: sound, spoken commands, drawings]
     tablet --> shared
     shared --> media[src/media: file kinds, WAV]
     media --> core
+    shared --> voice[src/voice: spoken commands]
+    desktop --> drawings[src/drawings: DXF to SVG]
+    drawings --> core
     core --> s3d[third_party/spark3d: unchanged modules of Spark3D]
 ```
 
@@ -29,8 +32,10 @@ graph TD
 | `src/viewer` | Shows a model, hides and selects parts, explodes, turns the camera | `model_view.hpp` |
 | `src/publish` | Writes a project for browsers, as a folder or one file | `publish.hpp` |
 | `src/share` | Lets browsers on the private network read a published folder | `server.hpp` |
-| `src/media` | Tells pictures, videos and sounds by their first bytes, and writes WAV files | `media_type.hpp`, `wav.hpp` |
-| `apps/shared` | Qt Multimedia for both apps: plays clips from memory, records, converts to WAV | `clip_player.hpp`, `audio_recorder.hpp` |
+| `src/media` | Tells pictures, videos, sounds and drawings by their first bytes, and writes WAV files | `media_type.hpp`, `wav.hpp` |
+| `src/drawings` | Turns the lines of a DXF file into an SVG picture | `dxf_drawing.hpp` |
+| `src/voice` | Turns spoken words into commands or dictated text, see `voice.md` | `commands.hpp`, `conversation.hpp` |
+| `apps/shared` | What both apps need from Qt: plays clips from memory, records, converts to WAV, listens for commands, and draws the pages of drawings | `clip_player.hpp`, `audio_recorder.hpp`, `voice_control.hpp`, `drawing_pages.hpp` |
 | `apps/desktop` | Qt Widgets. `MainWindow` owns the project, `StepEditor` changes it | `main_window.hpp` |
 | `apps/tablet` | Qt Quick. `Player` knows the step, `ModelItem` draws it, the `.qml` files are the screens | `player.hpp`, `Main.qml` |
 | `tools` | Programs for developers: `instructor_model_info` checks model files, `instructor_make_sample` makes the sample | |
@@ -45,6 +50,8 @@ graph TD
 - **Projects contain the model**, so the tablet needs only one file. See `project_file.md`.
 - **FBX files:** `src/cad` reads them with Assimp. All other mesh files go through the copied Spark3D code.
 - **Files of other CAD programs:** `src/cad` starts the program cadmpeg, which turns them into STEP. It is only looked for beside the app.
+- **Drawings** are attachments of a step, with the page that the step begins with. `DrawingPages` draws PDF, SVG and pictures for both apps. DXF becomes SVG when it is added. Its texts and dimensions are lost then, and Author says so.
+- **PDF export:** `ExportPdf` writes A4 pages with the same look as the picture of a step (`step_sheet.hpp`): what is needed, the steps, and the pages of drawings that the steps begin with.
 - **Shared files:** `SaveProject` never replaces a read-only file. `StateOf` remembers the time and size of a file, so that Author notices when someone else has changed it.
 - **3D on the tablet:** VTK may be touched only on the thread that draws. `ModelItem::Change` sends each change there. Qt Quick must draw with OpenGL, which `main.cpp` sets before the app starts.
 

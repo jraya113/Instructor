@@ -13,7 +13,7 @@ Checked against Spark3D v0.8.0-review.13. Add an entry as soon as a gap is found
 | 3 | Room for instructions in the steps of a presentation | Needed | 6 | Open |
 | 4 | Keep values that Spark3D does not know in a presentation | Needed | 6 | Open |
 | 5 | Put the library of standard parts in a module of its own | Helpful | Any | Open |
-| 6 | Read texts and dimensions from DXF files | Helpful | 3 | Open |
+| 6 | Read texts and dimensions from DXF files | Helpful | 3 | Approved, planned with 1 to 5 |
 
 ## What the Spark3D project says about them
 
@@ -24,6 +24,7 @@ From its notes on 30 December 2026, not from a check of its code. Nothing speaks
 - **1 to 3:** They may raise the version of the file, and an older Spark3D then refuses it. So make them in one release.
 - **Accepted on 30 December 2026:** `shapes/shapes.json` gets version 3 for assemblies, unfolded sheet metal and molded parts. A presentation gets version 3 when a step has one of the new values, and stays at 2 otherwise. Molded parts belong to 2. That project says so before it merges if its code speaks against any of this.
 - **5:** It fits the refactoring that is planned there.
+- **6:** Approved on 30 December 2026. It is built together with 1 to 5. That project says which version has them.
 
 ## 1. Finished shapes in assemblies
 

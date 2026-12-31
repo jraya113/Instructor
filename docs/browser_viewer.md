@@ -23,6 +23,7 @@ Author stays the program that writes instructions, and Operator the app for tabl
 | `instruction.js` | The steps, with a format version |
 | `model.js` | The parts with their meshes, names and colors, see [The model file](#the-model-file) |
 | `media/` | Pictures, videos and sounds |
+| `drawings/` | A picture of each page of the drawings. Of drawings with more than 30 pages, only those that a step begins with |
 | `views/` | One picture of the 3D view for each step |
 
 The data are in `.js` files and not in `.json` and `.glb` files for one reason: a page that was opened from a disk may not read other files, but it may load scripts, pictures and videos. For the same reason the viewer is one ordinary script and not a JavaScript module.
@@ -103,6 +104,10 @@ A mesh has its points, then its normals, then the corners of its triangles. A po
 Browsers do not play everything that Author imports. MP4 with H.264 and AAC works nearly everywhere, but MKV, AVI and WMV mostly do not. Until Author can convert videos in Phase 4, publishing says which clips a browser may not play. Pictures (PNG, JPEG) and sounds (WAV, MP3) work as they are.
 
 Large videos are separate files, so the browser reads only the part that it plays. The server has to support that ("range requests").
+
+## Drawings
+
+Many browsers cannot show a PDF file inside a page, above all on Android. So Author draws the pages, and the browser gets pictures. A tap shows one large, and "Zoom" shows it in full size.
 
 ## Sharing only on the shop network
 

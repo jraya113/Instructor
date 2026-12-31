@@ -16,3 +16,33 @@ target_link_libraries(instructor_sound_and_video
         instructor::media
         Qt6::Multimedia
 )
+
+# Spoken commands
+qt_add_library(instructor_voice_control STATIC
+    src/voice_control.cpp
+    src/voice_control.hpp
+)
+target_include_directories(instructor_voice_control PUBLIC src)
+target_link_libraries(instructor_voice_control
+    PUBLIC
+        instructor_compile_options
+        instructor::voice
+        spark3d::voice
+        Qt6::Multimedia
+)
+
+# Drawings, page by page
+qt_add_library(instructor_drawing_pages STATIC
+    src/drawing_pages.cpp
+    src/drawing_pages.hpp
+)
+target_include_directories(instructor_drawing_pages PUBLIC src)
+target_link_libraries(instructor_drawing_pages
+    PUBLIC
+        instructor_compile_options
+        Qt6::Gui
+    PRIVATE
+        instructor::media
+        Qt6::Pdf
+        Qt6::Svg
+)

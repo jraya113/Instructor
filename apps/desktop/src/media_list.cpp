@@ -2,6 +2,8 @@
 
 #include "audio_converter.hpp"
 #include "clip_dialog.hpp"
+#include "drawing_dialog.hpp"
+#include "drawing_pages.hpp"
 #include "media_file.hpp"
 
 #include <QBuffer>
@@ -43,7 +45,9 @@ MediaList::MediaList(QWidget* parent) : QWidget(parent) {
     grid->addWidget(list_, 0, 0, 1, 3);
 
     auto* add = new QPushButton(tr("Add file..."), this);
-    add->setToolTip(tr("Adds pictures, video clips and sounds"));
+    add->setToolTip(tr("Adds pictures, video clips, sounds and drawings"));
+    auto* addDrawing = new QPushButton(tr("Add drawing..."), this);
+    addDrawing->setToolTip(tr("Adds a PDF, DXF, SVG or picture that operators see beside the model"));
     auto* take = new QPushButton(tr("Picture of view"), this);
     take->setObjectName(QStringLiteral("takePicture"));
     record_ = new QPushButton(this);
@@ -58,8 +62,10 @@ MediaList::MediaList(QWidget* parent) : QWidget(parent) {
     grid->addWidget(play_, 2, 0);
     grid->addWidget(export_, 2, 1);
     grid->addWidget(remove_, 2, 2);
+    grid->addWidget(addDrawing, 3, 0);
 
-    connect(add, &QPushButton::clicked, this, &MediaList::ChooseFiles);
+    connect(add, &QPushButton::clicked, this, [this] { ChooseFiles(false); });
+    connect(addDrawing, &QPushButton::clicked, this, [this] { ChooseFiles(true); });
     connect(take, &QPushButton::clicked, this, &MediaList::TakeFromView);
     connect(record_, &QPushButton::clicked, this, &MediaList::Record);
     connect(play_, &QPushButton::clicked, this, &MediaList::PlayCurrent);
@@ -98,21 +104,28 @@ void MediaList::Fill() {
     list_->clear();
     if (step_) {
         for (const auto& attachment : step_->attachments) {
-            const auto file = project_->media.find(attachment.media);
-            QIcon icon;
-            if (attachment.kind == MediaKind::Video) {
-                icon = style()->standardIcon(QStyle::SP_MediaPlay);
-            } else if (attachment.kind == MediaKind::Audio) {
-                icon = style()->standardIcon(QStyle::SP_MediaVolume);
-            } else if (file != project_->media.end()) {
-                icon = QIcon(QPixmap::fromImage(PictureFrom(file->second, kThumbnail)));
-            }
-            auto* item = new QListWidgetItem(icon, QString::fromStdString(attachment.caption), list_);
+            auto* item = new QListWidgetItem(IconOf(attachment), QString::fromStdString(attachment.caption), list_);
             item->setToolTip(QString::fromStdString(attachment.media));
             item->setFlags(item->flags() | Qt::ItemIsEditable);
         }
     }
     UpdateButtons();
+}
+
+QIcon MediaList::IconOf(const core::Attachment& attachment) const {
+    const auto file = project_->media.find(attachment.media);
+    if (attachment.kind == MediaKind::Video) {
+        return style()->standardIcon(QStyle::SP_MediaPlay);
+    }
+    if (attachment.kind == MediaKind::Audio) {
+        return style()->standardIcon(QStyle::SP_MediaVolume);
+    }
+    if (file == project_->media.end()) {
+        return {};
+    }
+    const QImage picture = attachment.kind == MediaKind::Drawing ? shared::DrawingPages(file->second).Render(attachment.page, kThumbnail.width())
+                                                                 : PictureFrom(file->second, kThumbnail);
+    return QIcon(QPixmap::fromImage(picture));
 }
 
 void MediaList::Add(core::Step& step, MediaKind kind, const QString& name, std::string bytes, const QString& caption) {
@@ -125,29 +138,41 @@ void MediaList::Add(core::Step& step, MediaKind kind, const QString& name, std::
     emit edited();
 }
 
-QString MediaList::AddFile(const QString& path) {
+QString MediaList::AddFile(const QString& path, bool asDrawing, QString* remark) {
     if (!step_) {
         return tr("Choose a step first.");
     }
     MediaFile file;
-    if (const QString problem = ReadMediaFile(path, file); !problem.isEmpty()) {
+    if (const QString problem = ReadMediaFile(path, file, asDrawing); !problem.isEmpty()) {
         return problem;
+    }
+    if (remark) {
+        *remark = file.remark;
     }
     Add(*step_, file.kind, file.name, std::move(file.bytes), QFileInfo(path).completeBaseName());
     return {};
 }
 
-void MediaList::ChooseFiles() {
+void MediaList::ChooseFiles(bool drawings) {
     QSettings settings;
-    const auto paths = QFileDialog::getOpenFileNames(
-        this, tr("Add files"), settings.value(kFolderSetting).toString(),
-        tr("Pictures, videos and sounds (*.png *.jpg *.jpeg *.mp4 *.mov *.mkv *.webm *.avi *.wmv *.wav *.mp3 *.m4a *.aac *.flac *.ogg);;All files (*)"));
+    const QString kinds = drawings ? tr("Drawings (*.pdf *.dxf *.svg *.png *.jpg *.jpeg)")
+                                   : tr("Pictures, videos, sounds and drawings (*.png *.jpg *.jpeg *.mp4 *.mov *.mkv *.webm *.avi *.wmv *.wav *.mp3 *.m4a "
+                                        "*.aac *.flac *.ogg *.pdf *.dxf *.svg)");
+    const auto paths = QFileDialog::getOpenFileNames(this, drawings ? tr("Add drawings") : tr("Add files"), settings.value(kFolderSetting).toString(),
+                                                     kinds + QStringLiteral(";;") + tr("All files (*)"));
     QStringList problems;
+    QStringList remarks;
     for (const auto& path : paths) {
         settings.setValue(kFolderSetting, QFileInfo(path).absolutePath());
-        if (const QString problem = AddFile(path); !problem.isEmpty()) {
+        QString remark;
+        if (const QString problem = AddFile(path, drawings, &remark); !problem.isEmpty()) {
             problems << problem;
+        } else if (!remark.isEmpty()) {
+            remarks << remark;
         }
+    }
+    if (!remarks.isEmpty()) {
+        QMessageBox::information(this, tr("Added with less"), remarks.join(QLatin1Char('\n')).toHtmlEscaped());
     }
     if (!problems.isEmpty()) {
         QMessageBox::warning(this, tr("Not added"), problems.join(QLatin1Char('\n')).toHtmlEscaped());
@@ -198,13 +223,28 @@ void MediaList::FinishRecording() {
 }
 
 void MediaList::PlayCurrent() {
-    const auto* attachment = Current();
+    auto* attachment = Current();
     const auto* file = CurrentFile();
     if (!attachment || !file || attachment->kind == MediaKind::Picture) {
         return;
     }
+    if (attachment->kind == MediaKind::Drawing) {
+        ShowDrawing(*attachment, *file);
+        return;
+    }
     ClipDialog dialog(BytesOf(*file), QString::fromStdString(attachment->media), attachment->kind == MediaKind::Video, this);
     dialog.exec();
+}
+
+void MediaList::ShowDrawing(core::Attachment& attachment, const std::string& file) {
+    DrawingDialog dialog(file, attachment.page, this);
+    if (dialog.exec() == QDialog::Accepted && dialog.Page() != attachment.page) {
+        attachment.page = dialog.Page();
+        const int row = list_->currentRow();
+        Fill(); // Its little picture shows the page.
+        list_->setCurrentRow(row);
+        emit edited();
+    }
 }
 
 void MediaList::ExportCurrent() {
@@ -286,7 +326,8 @@ void MediaList::UpdateButtons() {
     const auto* attachment = Current();
     const int seconds = recorder_.Seconds();
     record_->setText(recorder_.IsRecording() ? tr("Stop (%1:%2)").arg(seconds / 60).arg(seconds % 60, 2, 10, QLatin1Char('0')) : tr("Record"));
-    play_->setEnabled(attachment && (attachment->kind == MediaKind::Video || attachment->kind == MediaKind::Audio));
+    play_->setText(attachment && attachment->kind == MediaKind::Drawing ? tr("Show...") : tr("Play"));
+    play_->setEnabled(attachment && attachment->kind != MediaKind::Picture);
     export_->setEnabled(attachment != nullptr);
     remove_->setEnabled(attachment != nullptr);
 }

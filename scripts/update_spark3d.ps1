@@ -13,7 +13,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$modules = 'package', 'process', 'kernel', 'io', 'assembly'
+$modules = 'core\package', 'core\process', 'core\kernel', 'core\io', 'core\assembly', 'services\voice'
 # The library of standard parts. The rest of this module depends on 'rocketry', which may not be copied.
 $libraryFiles = @(
     'bearings', 'bolts', 'frames', 'library', 'profiles', 'threads' | ForEach-Object { "include\spark3d\generators\$_.hpp" }
@@ -27,9 +27,9 @@ $libraryFiles = @(
 $target = Join-Path (Split-Path -Parent $PSScriptRoot) 'third_party\spark3d'
 
 foreach ($module in $modules) {
-    $from = Join-Path $Source "core\$module"
+    $from = Join-Path $Source $module
     if (-not (Test-Path (Join-Path $from 'CMakeLists.txt'))) { throw "There is no module '$module' in $Source." }
-    $to = Join-Path $target $module
+    $to = Join-Path $target (Split-Path -Leaf $module)
     if (Test-Path $to) { Remove-Item -Recurse -Force $to }
     Copy-Item -Recurse $from $to
 }

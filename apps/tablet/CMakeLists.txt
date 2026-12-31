@@ -12,8 +12,12 @@ qt_add_qml_module(instructor_tablet_ui
         src/model_item.hpp
         src/player.cpp
         src/player.hpp
+        src/voice_input.cpp
+        src/voice_input.hpp
     QML_FILES
+        qml/DrawingPanel.qml
         qml/GestureSurface.qml
+        qml/HelpPanel.qml
         qml/InstructionPanel.qml
         qml/Main.qml
         qml/Panel.qml
@@ -32,6 +36,8 @@ target_link_libraries(instructor_tablet_ui
         instructor::core
         instructor::viewer
         instructor_sound_and_video
+        instructor_voice_control
+        instructor_drawing_pages
         Qt6::Quick
         VTK::GUISupportQtQuick
     PRIVATE

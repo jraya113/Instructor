@@ -18,7 +18,26 @@ constexpr std::array kStarts{
     Start{"\x89PNG\r\n\x1a\n"sv, {MediaKind::Picture, ".png"}}, Start{"\xff\xd8\xff"sv, {MediaKind::Picture, ".jpg"}},
     Start{"\x30\x26\xb2\x75"sv, {MediaKind::Video, ".wmv"}},    Start{"ID3"sv, {MediaKind::Audio, ".mp3"}},
     Start{"fLaC"sv, {MediaKind::Audio, ".flac"}},               Start{"OggS"sv, {MediaKind::Audio, ".ogg"}},
+    Start{"%PDF-"sv, {MediaKind::Drawing, ".pdf"}},
 };
+
+/// SVG is XML, and DXF is text too. Both can begin with comments and spaces.
+std::optional<MediaType> TypeOfText(std::string_view text) {
+    if (text.starts_with("\xef\xbb\xbf")) {
+        text.remove_prefix(3);
+    }
+    const auto start = text.find_first_not_of(" \t\r\n");
+    if (start == std::string_view::npos) {
+        return std::nullopt;
+    }
+    text.remove_prefix(start);
+    if (text.starts_with('<')) {
+        const bool isSvg = text.find("<svg") != std::string_view::npos && text.find("<html") == std::string_view::npos;
+        return isSvg ? std::optional(MediaType{MediaKind::Drawing, ".svg"}) : std::nullopt;
+    }
+    const bool hasGroup = text.starts_with("0\n") || text.starts_with("0\r") || text.starts_with("999\n") || text.starts_with("999\r");
+    return hasGroup && text.find("SECTION") != std::string_view::npos ? std::optional(MediaType{MediaKind::Drawing, ".dxf"}) : std::nullopt;
+}
 
 /// MP4 and its relatives name their kind in the "ftyp" box.
 std::optional<MediaType> TypeOfMp4(std::string_view brand) {
@@ -38,6 +57,9 @@ std::optional<MediaType> TypeOf(std::string_view bytes) {
         if (bytes.starts_with(start.bytes)) {
             return start.type;
         }
+    }
+    if (const auto text = TypeOfText(bytes)) {
+        return text;
     }
     if (bytes.size() < 12) {
         return std::nullopt;

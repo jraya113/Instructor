@@ -1,6 +1,7 @@
 #include "player.hpp"
 
 #include "instructor/cad/open_model.hpp"
+#include "drawing_pages.hpp"
 #include "media_images.hpp"
 
 #include <QQmlEngine>
@@ -78,6 +79,12 @@ void Player::previous() {
     }
 }
 
+void Player::goTo(int step) {
+    if (step >= 0 && step <= Count() && Count() > 0) {
+        GoTo(static_cast<std::size_t>((step == 0 ? Count() : step) - 1));
+    }
+}
+
 void Player::GoTo(std::size_t position) {
     if (project_ && position < project_->steps.size() && position != position_) {
         stopClip();
@@ -91,6 +98,7 @@ void Player::ShowProject(core::Project project) {
     project_ = std::make_shared<const core::Project>(std::move(project));
     position_ = 0;
     doneChecks_.clear();
+    pages_.clear();
     ++projectNumber_;
     if (auto* engine = qmlEngine(this); engine && !images_) {
         images_ = new MediaImages();
@@ -189,6 +197,29 @@ QVariantList Player::Pictures() const {
     return all;
 }
 
+QVariantList Player::Drawings() const {
+    QVariantList all;
+    if (const auto* step = Current()) {
+        for (const auto& each : step->attachments) {
+            const auto file = project_->media.find(each.media);
+            if (each.kind != core::MediaKind::Drawing || file == project_->media.end()) {
+                continue;
+            }
+            auto known = pages_.find(each.media);
+            if (known == pages_.end()) {
+                known = pages_.emplace(each.media, shared::DrawingPages(file->second).Count()).first;
+            }
+            if (known->second > 0) {
+                all << QVariantMap{{QStringLiteral("source"), SourceOf(each.media) + QLatin1Char('/')},
+                                   {QStringLiteral("caption"), QString::fromStdString(each.caption)},
+                                   {QStringLiteral("page"), std::clamp(each.page, 1, known->second)},
+                                   {QStringLiteral("pages"), known->second}};
+            }
+        }
+    }
+    return all;
+}
+
 QVariantList Player::Clips() const {
     QVariantList all;
     if (const auto* step = Current()) {
@@ -240,6 +271,17 @@ void Player::toggleCheck(int note) {
         done.insert(note);
     }
     emit checksChanged();
+}
+
+void Player::tickNextCheck() {
+    const auto* step = Current();
+    const auto done = DoneChecks();
+    for (int i = 0; step && i < static_cast<int>(step->notes.size()); ++i) {
+        if (step->notes[static_cast<std::size_t>(i)].kind == core::NoteKind::Check && !done.contains(i)) {
+            toggleCheck(i);
+            return;
+        }
+    }
 }
 
 QList<int> Player::DoneChecks() const {

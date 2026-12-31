@@ -52,6 +52,7 @@ struct Attachment {
     MediaKind kind = MediaKind::Picture;
     std::string media; // The key in Project::media, such as "seal.png"
     std::string caption;
+    int page = 1; // Of a drawing: the one that this step is about
 
     friend bool operator==(const Attachment&, const Attachment&) = default;
 };

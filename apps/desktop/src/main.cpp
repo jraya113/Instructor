@@ -21,7 +21,7 @@ int main(int argc, char* argv[]) {
     QApplication::setApplicationVersion(QString::fromUtf8(version.data(), static_cast<qsizetype>(version.size())));
     QApplication::setStyle(QStyleFactory::create(QStringLiteral("Fusion"))); // Looks the same on every system
 
-    // InstructorAuthor [--self-test] [--picture=file.png] [--publish=file.html] [model]
+    // InstructorAuthor [--self-test] [--picture=file.png] [--publish=file.html] [--pdf=file.pdf] [model]
     QStringList arguments = QApplication::arguments().mid(1);
     const bool selfTest = arguments.removeAll(QStringLiteral("--self-test")) > 0;
     const auto take = [&arguments](const QString& name) {
@@ -33,7 +33,8 @@ int main(int argc, char* argv[]) {
         return wanted.first().section(QLatin1Char('='), 1);
     };
     const QString picture = take(QStringLiteral("--picture=")); // Of the window, once the model is open
-    const QString page = take(QStringLiteral("--publish="));    // The instruction for browsers. Both only with --self-test
+    const QString page = take(QStringLiteral("--publish="));    // The instruction for browsers
+    const QString pdf = take(QStringLiteral("--pdf="));         // The instruction for paper. All three only with --self-test
 
     instructor::desktop::MainWindow window;
     window.show();
@@ -44,10 +45,11 @@ int main(int argc, char* argv[]) {
             QTimer::singleShot(0, &app, [&window] { QApplication::exit(window.isVisible() ? 0 : 1); });
         }
         QObject::connect(&window, &instructor::desktop::MainWindow::opened, &app,
-                         [&window, picture, page](const QString& problem) {
-                             QTimer::singleShot(500, &window, [&window, picture, page, problem] {
+                         [&window, picture, page, pdf](const QString& problem) {
+                             QTimer::singleShot(500, &window, [&window, picture, page, pdf, problem] {
                                  const bool saved = (picture.isEmpty() || window.grab().save(picture)) &&
-                                                    (page.isEmpty() || window.PublishTo(page, true));
+                                                    (page.isEmpty() || window.PublishTo(page, true)) &&
+                                                    (pdf.isEmpty() || window.ExportPdfTo(pdf).isEmpty());
                                  QApplication::exit(problem.isEmpty() && saved ? 0 : 1);
                              });
                          });

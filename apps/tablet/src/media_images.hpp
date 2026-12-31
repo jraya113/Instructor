@@ -9,7 +9,8 @@
 
 namespace instructor::tablet {
 
-/// Gives the screens the pictures of a project, as "image://media/<number of the project>/<name>".
+/// Gives the screens the pictures of a project, as "image://media/<number of the project>/<name>", and the pages of its
+/// drawings with "/<page>" behind that.
 /// The number keeps Qt from showing a picture of another project that has the same name.
 class MediaImages final : public QQuickImageProvider {
 public:

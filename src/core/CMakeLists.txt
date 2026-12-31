@@ -2,6 +2,7 @@ add_library(instructor_core STATIC
     include/instructor/core/model.hpp
     include/instructor/core/explode.hpp
     include/instructor/core/fasteners.hpp
+    include/instructor/core/needed.hpp
     include/instructor/core/project.hpp
     include/instructor/core/project_file.hpp
     include/instructor/core/result.hpp
@@ -9,6 +10,7 @@ add_library(instructor_core STATIC
     src/model.cpp
     src/explode.cpp
     src/fasteners.cpp
+    src/needed.cpp
     src/project.cpp
     src/project_file.cpp
     src/version.cpp

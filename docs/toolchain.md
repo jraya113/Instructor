@@ -18,6 +18,8 @@ Checked on 30 December 2026 on the project's Windows computer. Nothing was insta
 
 The build script finds CMake and Ninja inside Visual Studio, so PATH stays as it is. vcpkg keeps finished packages in a cache on this computer. Libraries that match what Spark3D was built with come from there.
 
+vcpkg builds new libraries in the folder `b` of the project. Its name is that short because the PDF library of Qt has files with very long paths, and Windows limits them. So keep the project in a folder with a short path, such as `C:\Instructor`. The folder `b` can be deleted when the libraries are built.
+
 **Nothing is missing for Phase 1 on Windows.**
 
 ## Linux, in WSL on the same computer

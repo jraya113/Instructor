@@ -44,6 +44,8 @@ Done means that all tests pass on Windows and Linux.
 
 ## Phase 2b: browser viewer
 
+Publishing, 3D in the browser and sharing on the network are done. The layout for TVs, the light version and tests on real devices are open.
+
 Shows instructions in a web browser on many kinds of devices, see `browser_viewer.md`. It comes right after Phase 2.
 
 - **Publish:** Author writes a folder with the steps, pictures, videos, sounds and a light 3D model.
@@ -53,9 +55,9 @@ Shows instructions in a web browser on many kinds of devices, see `browser_viewe
 
 ## Phase 3: voice, drawings and PDF
 
-- **Spoken commands** in both apps, without internet: move between steps, control the view, add a step, add a tool or warning, and dictate instruction text. English first.
-- PDF, DXF, SVG and picture drawings beside the model, linked to steps.
-- PDF export of the work instruction.
+- **Spoken commands** in both apps, without internet: move between steps, control the view, add a step, add a tool or warning, and dictate instruction text. English first. See `voice.md`. **Done**, still to be tried with a real microphone.
+- PDF, DXF, SVG and picture drawings beside the model, linked to steps. **Done.** Of DXF files only the lines are shown, not the texts and dimensions.
+- PDF export of the work instruction. **Done**
 
 ## Phase 4: video export
 

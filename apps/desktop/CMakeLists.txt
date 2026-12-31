@@ -2,6 +2,8 @@
 qt_add_library(instructor_desktop_ui STATIC
     src/clip_dialog.cpp
     src/clip_dialog.hpp
+    src/drawing_dialog.cpp
+    src/drawing_dialog.hpp
     src/main_window.cpp
     src/main_window.hpp
     src/media_file.cpp
@@ -10,14 +12,22 @@ qt_add_library(instructor_desktop_ui STATIC
     src/media_list.hpp
     src/model_tree.cpp
     src/model_tree.hpp
+    src/pdf_export.cpp
+    src/pdf_export.hpp
+    src/publishing.cpp
     src/share_dialog.cpp
     src/share_dialog.hpp
     src/step_editor.cpp
     src/step_editor.hpp
+    src/step_editor_tables.cpp
+    src/spoken_commands.cpp
     src/step_sheet.cpp
     src/step_sheet.hpp
     src/view_widget.cpp
     src/view_widget.hpp
+    src/voice_bar.cpp
+    src/voice_bar.hpp
+    src/window_files.hpp
 )
 target_include_directories(instructor_desktop_ui PUBLIC src)
 # The package of this library has no CMake file. vcpkg adds its folders to the search.
@@ -32,10 +42,13 @@ target_link_libraries(instructor_desktop_ui
         instructor::share
         instructor::viewer
         instructor_sound_and_video
+        instructor_voice_control
+        instructor_drawing_pages
         Qt6::Widgets
         VTK::GUISupportQt
     PRIVATE
         instructor::cad
+        instructor::drawings
         instructor::media
         Qt6::Concurrent
         Qt6::MultimediaWidgets

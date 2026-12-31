@@ -37,19 +37,48 @@ import { ModelView } from "./model_view.js";
         return (count > 1 ? count + " x " : "") + texts.filter((text) => text).join(", ");
     }
 
-    function enlarge(source, caption) {
-        get("enlargedPicture").src = source;
+    /// `pages` are the pictures of a drawing, by their numbers. A picture has none.
+    function enlarge(source, caption, pages = {}, page = 1) {
+        const numbers = Object.keys(pages).map(Number).sort((a, b) => a - b);
+        let at = numbers.indexOf(page);
+        const show = () => {
+            get("enlargedPicture").src = at < 0 ? source : pages[numbers[at]];
+            get("page").textContent = "Page " + numbers[at];
+            get("previousPage").disabled = at <= 0;
+            get("nextPage").disabled = at + 1 >= numbers.length;
+        };
+        const turn = (by) => () => {
+            at += by;
+            show();
+        };
+        get("previousPage").onclick = turn(-1);
+        get("nextPage").onclick = turn(1);
+        get("pages").hidden = numbers.length < 2;
         get("enlargedPicture").alt = caption;
         get("enlargedCaption").textContent = caption;
+        enlarged.classList.remove("near");
+        show();
         enlarged.showModal();
     }
 
-    function pictureButton(source, caption) {
+    /// The page that the step begins with, or the last one when the drawing has fewer
+    function drawingButton(each) {
+        const pages = instruction.drawings?.[each.media];
+        if (!pages || Object.keys(pages).length === 0) {
+            return null;
+        }
+        const page = pages[each.page ?? 1] ? (each.page ?? 1) : Number(Object.keys(pages).at(-1));
+        const button = pictureButton(pages[page], each.caption || "Drawing", () => enlarge(pages[page], each.caption, pages, page));
+        button.classList.add("drawing");
+        return button;
+    }
+
+    function pictureButton(source, caption, open = () => enlarge(source, caption)) {
         const picture = make("img", "");
         picture.src = source;
         picture.alt = caption || "Picture";
         const button = make("button", "picture", picture);
-        button.addEventListener("click", () => enlarge(source, caption));
+        button.addEventListener("click", open);
         return button;
     }
 
@@ -97,11 +126,14 @@ import { ModelView } from "./model_view.js";
 
     function attachmentElement(each) {
         const source = instruction.media[each.media];
-        if (!source || !["picture", "video", "audio"].includes(each.kind)) {
+        const drawing = each.kind === "drawing" ? drawingButton(each) : null;
+        if (!drawing && (!source || !["picture", "video", "audio"].includes(each.kind))) {
             return null; // Later versions can have other kinds.
         }
         const figure = make("figure", "");
-        if (each.kind === "picture") {
+        if (drawing) {
+            figure.append(drawing);
+        } else if (each.kind === "picture") {
             figure.append(pictureButton(source, each.caption));
         } else {
             const clip = make(each.kind, "");
@@ -321,6 +353,7 @@ import { ModelView } from "./model_view.js";
         get("previous").addEventListener("click", previous);
         get("next").addEventListener("click", next);
         get("close").addEventListener("click", () => enlarged.close());
+        get("closer").addEventListener("click", () => enlarged.classList.toggle("near"));
         enlarged.addEventListener("click", (event) => event.target === enlarged && enlarged.close());
         document.addEventListener("keydown", onKey);
         get("fit").addEventListener("click", () => modelView?.fit());

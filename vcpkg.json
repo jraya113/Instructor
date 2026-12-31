@@ -23,6 +23,13 @@
     "qtdeclarative",
     "qtsvg",
     {
+      "name": "qtwebengine",
+      "default-features": false,
+      "features": [
+        "pdf"
+      ]
+    },
+    {
       "name": "qtmultimedia",
       "default-features": false,
       "features": [
@@ -40,6 +47,7 @@
     "libharu",
     "nayuki-qr-code-generator",
     "nlohmann-json",
+    "whisper-cpp",
     "zlib",
     "gtest"
   ]

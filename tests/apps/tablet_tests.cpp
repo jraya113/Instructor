@@ -1,6 +1,7 @@
 #include "media_images.hpp"
 #include "player.hpp"
 #include "test_files.hpp"
+#include "voice_input.hpp"
 
 #include "instructor/core/project_file.hpp"
 
@@ -109,6 +110,67 @@ TEST(Player, ChecksAreTickedInTheirStep) {
     EXPECT_EQ(player.OpenChecks(), 1) << "The tick is still there";
     player.ShowProject(project);
     EXPECT_EQ(player.OpenChecks(), 2) << "The next product starts anew";
+}
+
+TEST(Player, GivesTheDrawingsOfTheStep) {
+    auto project = TwoSteps();
+    const auto svg = project.AddMedia("plan.svg", R"(<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100" fill="red"/></svg>)");
+    project.media["bad.pdf"] = "%PDF-1.7";
+    using instructor::core::MediaKind;
+    project.steps[0].attachments = {{MediaKind::Drawing, svg, "Plan", 7}, {MediaKind::Drawing, "bad.pdf", ""}, {MediaKind::Drawing, "gone.pdf", ""}};
+    Player player;
+    player.ShowProject(project);
+    ASSERT_EQ(player.Drawings().size(), 1) << "Only what can be shown";
+    const auto drawing = player.Drawings().at(0).toMap();
+    EXPECT_EQ(drawing.value("pages").toInt(), 1);
+    EXPECT_EQ(drawing.value("page").toInt(), 1) << "There is no page 7";
+    instructor::tablet::MediaImages images;
+    images.SetProject(player.Project());
+    const auto id = (drawing.value("source").toString() + "1").mid(QStringLiteral("image://media/").size());
+    const QImage page = images.requestImage(id, nullptr, {300, 0});
+    EXPECT_EQ(page.size(), QSize(300, 150));
+    EXPECT_EQ(page.pixelColor(150, 75), QColor(Qt::red));
+    EXPECT_TRUE(player.Pictures().isEmpty());
+}
+
+TEST(Player, GoesToAStepAndTicksInOrder) {
+    auto project = TwoSteps();
+    project.steps[1].notes = {{NoteKind::Info, "Look"}, {NoteKind::Check, "Flat?"}, {NoteKind::Check, "Clean?"}};
+    Player player;
+    player.goTo(0);
+    player.ShowProject(project);
+    player.goTo(3);
+    EXPECT_EQ(player.Step(), 1);
+    player.goTo(0);
+    EXPECT_EQ(player.Step(), 2) << "The last one";
+    player.tickNextCheck();
+    EXPECT_EQ(player.DoneChecks(), QList<int>{1});
+    player.tickNextCheck();
+    player.tickNextCheck();
+    EXPECT_EQ(player.OpenChecks(), 0);
+    player.goTo(1);
+    EXPECT_EQ(player.Step(), 1);
+}
+
+TEST(VoiceInput, GivesASignalForEachCommand) {
+    using instructor::voice::ParseSpeech;
+    instructor::tablet::VoiceInput voice;
+    QSignalSpy step(&voice, &instructor::tablet::VoiceInput::stepWanted);
+    QSignalSpy panel(&voice, &instructor::tablet::VoiceInput::panelWanted);
+    QSignalSpy stop(&voice, &instructor::tablet::VoiceInput::stopWanted);
+    voice.Obey(ParseSpeech("Go to step 4."));
+    voice.Obey(ParseSpeech("Show tools."));
+    ASSERT_EQ(step.count(), 1);
+    EXPECT_EQ(step.at(0).at(0).toInt(), 4);
+    EXPECT_EQ(panel.at(0).at(0).toString(), "tools");
+    voice.setProperty("onlyStop", true);
+    voice.Obey(ParseSpeech("Go to step 4."));
+    voice.Obey(ParseSpeech("Stop."));
+    EXPECT_EQ(step.count(), 1) << "A clip said this";
+    EXPECT_EQ(stop.count(), 1);
+    voice.setProperty("onlyStop", false);
+    voice.Obey(ParseSpeech("Save."));
+    EXPECT_FALSE(voice.Status().isEmpty()) << "This is for authors";
 }
 
 TEST(Player, GivesTheClipsOfTheStep) {
