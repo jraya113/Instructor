@@ -12,7 +12,10 @@ Rectangle {
     height: Math.min(heading.height + column.implicitHeight + 3 * Theme.gap, maximumHeight)
     property real maximumHeight: 400
 
-    MouseArea { anchors.fill: parent } // Keeps touches away from the model below.
+    MouseArea { // Keeps touches and the wheel away from the model below.
+        anchors.fill: parent
+        onWheel: (wheel) => wheel.accepted = true
+    }
     Text {
         id: heading
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.gap }

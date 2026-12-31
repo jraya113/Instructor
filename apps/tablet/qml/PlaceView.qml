@@ -7,7 +7,10 @@ Rectangle {
     signal chosen(string station, string place)
 
     color: Theme.page
-    MouseArea { anchors.fill: parent } // Nothing below gets a touch.
+    MouseArea { // Nothing below gets a touch or the wheel.
+        anchors.fill: parent
+        onWheel: (wheel) => wheel.accepted = true
+    }
     Text {
         id: question
         anchors { top: parent.top; horizontalCenter: parent.horizontalCenter; margins: 40 }

@@ -7,8 +7,18 @@ Rectangle {
     property bool remind: false
     signal otherFileWanted()
 
+    function showOpenQuestion() {
+        const first = runner.answers.findIndex(answer => answer.unfinished)
+        if (first >= 0) {
+            list.positionViewAtIndex(first, ListView.Contain)
+        }
+    }
+
     color: Theme.page
-    MouseArea { anchors.fill: parent } // Nothing below gets a touch.
+    MouseArea { // Nothing below gets a touch or the wheel.
+        anchors.fill: parent
+        onWheel: (wheel) => wheel.accepted = true
+    }
 
     Connections {
         target: view.runner
@@ -51,6 +61,11 @@ Rectangle {
             cacheBuffer: 4000 // Keeps the fields that someone typed into
             boundsBehavior: Flickable.StopAtBounds
             model: view.runner ? view.runner.questions : []
+            onHeightChanged: { // The message below takes some of the height, after the question was in view.
+                if (view.runner && view.runner.problem !== "") {
+                    view.showOpenQuestion()
+                }
+            }
             header: Column {
                 width: ListView.view.width
                 Rectangle {
@@ -145,10 +160,7 @@ Rectangle {
                     onClicked: {
                         if (!view.runner.finish(who.text, handover.text)) {
                             view.remind = true
-                            const first = view.runner.answers.findIndex(answer => answer.unfinished)
-                            if (first >= 0) {
-                                list.positionViewAtIndex(first, ListView.Contain)
-                            }
+                            view.showOpenQuestion()
                         }
                     }
                 }

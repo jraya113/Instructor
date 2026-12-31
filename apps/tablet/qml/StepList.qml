@@ -12,7 +12,10 @@ Rectangle {
     color: Theme.panel
     border.color: Theme.line
 
-    MouseArea { anchors.fill: parent } // Keeps touches away from the model below.
+    MouseArea { // Keeps touches and the wheel away from the model below.
+        anchors.fill: parent
+        onWheel: (wheel) => wheel.accepted = true
+    }
     Text {
         id: heading
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.gap }
