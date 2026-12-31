@@ -3,9 +3,11 @@ add_library(instructor_flexible STATIC
     include/instructor/flexible/line.hpp
     include/instructor/flexible/mesh.hpp
     include/instructor/flexible/middle_line.hpp
+    include/instructor/flexible/ready_shapes.hpp
     src/bending.cpp
     src/line.cpp
     src/middle_line.cpp
+    src/ready_shapes.cpp
     src/vectors.hpp
 )
 add_library(instructor::flexible ALIAS instructor_flexible)

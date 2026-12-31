@@ -53,7 +53,7 @@ instructor_add_tests(instructor_motion_tests
 )
 
 instructor_add_tests(instructor_flexible_tests
-    SOURCES flexible/flexible_tests.cpp
+    SOURCES flexible/flexible_tests.cpp flexible/ready_shapes_tests.cpp
     LIBRARIES instructor::flexible
 )
 
