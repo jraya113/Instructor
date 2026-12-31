@@ -1,6 +1,7 @@
 #include "instructor/assistant/model_report.hpp"
 
 #include "instructor/core/fasteners.hpp"
+#include "instructor/core/fixtures.hpp"
 
 #include "spark3d/kernel/kernel_adapter.hpp"
 
@@ -68,18 +69,19 @@ int LevelsIn(const std::vector<core::Node>& nodes) {
 /// Writes nodes that are beside each other. Equal ones that are not opened become one entry.
 class Writer {
 public:
-    explicit Writer(const PartBoxes& boxes) : boxes_(boxes) {}
+    Writer(const core::Model& model, const PartBoxes& boxes) : model_(model), boxes_(boxes) {}
 
     json Write(const std::vector<const core::Node*>& nodes, int depth) {
         json list = json::array();
         std::map<std::string, std::size_t> places; // Of entries that equal nodes can join
         for (const auto* node : nodes) {
-            const bool isOpened = node->IsAssembly() && depth > 1;
+            const bool isFixture = core::IsFixture(model_, node->id);
+            const bool isOpened = node->IsAssembly() && depth > 1 && !isFixture; // A fixture stays in one piece.
             const auto box = boxes_.Of(node->id);
             const auto size = box ? SizeOf(*box) : json();
             const auto name = WithoutCopyNumber(node->name);
             const auto count = CountParts(*node);
-            const auto key = name + '\n' + size.dump(-1, ' ', false, json::error_handler_t::replace) + '\n' + std::to_string(count) + (node->IsAssembly() ? "a" : "p");
+            const auto key = name + '\n' + size.dump(-1, ' ', false, json::error_handler_t::replace) + '\n' + std::to_string(count) + (node->IsAssembly() ? "a" : "p") + (isFixture ? "f" : "");
             if (const auto same = places.find(key); !isOpened && same != places.end()) {
                 Join(list[same->second], node->id, box);
                 continue;
@@ -89,7 +91,9 @@ public:
                 entry["size"] = size;
                 entry["centers"] = json::array({CenterOf(*box)});
             }
-            if (node->IsAssembly()) {
+            if (isFixture) {
+                entry["fixture"] = true;
+            } else if (node->IsAssembly()) {
                 entry["parts"] = count;
             } else if (core::IsFastenerName(node->name)) {
                 entry["fastener"] = true;
@@ -98,7 +102,7 @@ public:
                 entry["contains"] = Write(Pointers(node->children), depth - 1);
             } else {
                 places[key] = list.size();
-                if (node->IsAssembly()) {
+                if (node->IsAssembly() && !isFixture) {
                     entry["opened"] = false;
                 }
             }
@@ -126,6 +130,7 @@ private:
         }
     }
 
+    const core::Model& model_;
     const PartBoxes& boxes_;
     std::size_t entries_ = 0;
 };
@@ -220,12 +225,12 @@ core::Result<json> DescribeParts(const core::Project& project, const PartsWanted
                 found.push_back(part);
             }
         }
-        out["found"] = Writer(boxes).Write(found, 1);
+        out["found"] = Writer(model, boxes).Write(found, 1);
         return Out::Success(std::move(out));
     }
     const int levels = std::max(1, LevelsIn(nodes));
     for (int depth = std::clamp(wanted.depth.value_or(levels), 1, levels);; --depth) {
-        Writer writer(boxes);
+        Writer writer(model, boxes);
         auto tree = writer.Write(Writer::Pointers(nodes), depth);
         if (depth == 1 || wanted.depth || writer.Entries() <= kMostEntries) {
             out["contains"] = std::move(tree);
@@ -277,7 +282,11 @@ json DescribeInstruction(const core::Project& project) {
     for (std::size_t i = 0; i < project.steps.size(); ++i) {
         steps.push_back(DescribeStep(project, i));
     }
-    return {{"title", project.title}, {"model", project.model.name}, {"parts_in_model", core::PartsOf(project.model).size()}, {"steps", std::move(steps)}};
+    return {{"title", project.title},
+            {"model", project.model.name},
+            {"parts_in_model", core::PartsOf(project.model).size()},
+            {"fixtures", project.model.fixtures},
+            {"steps", std::move(steps)}};
 }
 
 } // namespace instructor::assistant

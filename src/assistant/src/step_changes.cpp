@@ -2,6 +2,7 @@
 
 #include "instructor/assistant/schema.hpp"
 #include "instructor/core/fasteners.hpp"
+#include "instructor/core/fixtures.hpp"
 
 #include <algorithm>
 #include <array>
@@ -59,6 +60,9 @@ void SetParts(core::Project& project, core::Step& step, const json& ids) {
         const auto id = each.get<std::string>();
         if (!core::FindNode(project.model, id)) {
             throw Refused("The model has no part with the ID \"" + id + "\". Use the IDs that list_parts gives.");
+        }
+        if (core::IsFixture(project.model, id)) {
+            throw Refused("\"" + id + "\" is marked as an assembly fixture, or is in one, so no step adds it. Name it in the text instead.");
         }
         if (std::ranges::any_of(parts, [&id](const auto& other) { return core::IsInNode(id, other) || core::IsInNode(other, id); })) {
             throw Refused("The part \"" + id + "\" is in the same step twice.");

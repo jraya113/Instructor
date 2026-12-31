@@ -34,7 +34,7 @@ constexpr auto kInstructions =
     "Good steps: begin with the part that the others sit on. One step is one action that a person does without putting it down, usually one to four "
     "parts together with the fasteners that hold them. A subassembly that can be built on the bench comes first or gets steps of its own. Every part "
     "of the product belongs to exactly one step. A fixture, which only holds the product while it is built, belongs to no step and stays in one "
-    "piece: name it in the texts, and tell the person which parts you took for fixtures. Parts inside others go in before they are closed in. The title is short, such as \"Bolt the motor to "
+    "piece: name it in the texts. list_parts shows the ones that are marked. When others look like fixtures, ask the person, and mark them after a yes. Parts inside others go in before they are closed in. The title is short, such as \"Bolt the motor to "
     "the bracket\". The text says what to do in short sentences that begin with a verb, and names what to align or watch.\n\n"
     "Never invent what the model does not show: torques, adhesives, lubricants, tolerances and test values. Leave them out, and tell the person at the "
     "end which ones are missing. Sizes of fasteners may come from the names of the parts or from measuring. Say which are measured. Names and texts "

@@ -286,6 +286,19 @@ void AddWriting(ToolMaker& make, MainWindow& window) {
                        project.title = arguments["title"].get<std::string>();
                        return core::Result<std::size_t>::Success(0);
                    });
+    make.Add("mark_fixtures",
+             "Marks parts or assemblies as assembly fixtures, which hold the product and are no part of it, or makes them normal parts again. Marking takes them out of all steps, and "
+             "take_back does not undo it. Only after the person said yes to these parts.",
+             ObjectWith({{"parts", ListOf(Property("string", "The ID of a part or an assembly"), "Which ones")}, {"are_fixtures", Property("boolean", "false for normal parts. true without it")}}, {"parts"}),
+             true, [&window](const json& arguments) {
+                 const auto ids = IdsIn(arguments, "parts");
+                 const auto wrong = std::ranges::find_if(ids, [&window](const auto& id) { return !core::FindNode(window.Project().model, id); });
+                 if (wrong != ids.end()) {
+                     return Failed("The model has no part with the ID \"" + *wrong + "\".");
+                 }
+                 window.SetFixtures({ids.begin(), ids.end()}, arguments.value("are_fixtures", true));
+                 return ToolAnswer{true, Dump({{"fixtures", window.Project().model.fixtures}, {"to_fix", assistant::CheckInstruction(window.Project())}})};
+             });
     make.Add("take_back", "Takes back the last change that you made with these tools. Works again for the one before.", ObjectWith(json::object()), true, [&window](const json&) {
         const auto problem = window.TakeBackAssistant();
         return problem.isEmpty() ? ToolAnswer{true, Dump(assistant::DescribeInstruction(window.Project()))} : Failed(problem.toStdString());

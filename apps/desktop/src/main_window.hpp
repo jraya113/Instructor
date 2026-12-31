@@ -168,6 +168,7 @@ private:
         std::map<std::string, std::string> media; // The files that nothing uses since
         std::string titleAfter;
         std::vector<core::Step> stepsAfter;
+        std::set<std::string> fixtures; // Marked at that time. The steps from before could have one that is marked since.
     };
 
     ModelTree* tree_ = nullptr;
