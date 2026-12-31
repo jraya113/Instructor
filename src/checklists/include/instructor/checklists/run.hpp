@@ -34,6 +34,9 @@ struct Judgement {
     friend bool operator==(const Judgement&, const Judgement&) = default;
 };
 
+/// "19.8 to 20.2 mm", or with one limit "at least 19.8 mm". Empty without limits
+[[nodiscard]] std::string LimitsOf(const core::Question& question);
+
 /// What an instruction and the shop add to a checklist
 struct Situation {
     std::vector<core::Tool> tools;  // Of the instruction, see core::NeededFor

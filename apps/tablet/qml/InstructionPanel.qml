@@ -109,6 +109,7 @@ Panel {
                 wrapMode: Text.Wrap
                 textFormat: Text.PlainText
                 text: ({ warning: qsTr("Warning: "), caution: qsTr("Caution: "), check: qsTr("Check: ") }[note.modelData.kind] || "") + note.modelData.text
+                      + (note.modelData.limits ? "\n" + note.modelData.limits : "")
                 color: Theme.ink
                 font.pixelSize: 18
                 font.weight: note.isSerious ? Font.DemiBold : Font.Normal

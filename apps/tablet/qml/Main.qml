@@ -24,6 +24,9 @@ Window {
 
     // Going on needs all checks of the step, also when a voice asks for it.
     function goTo(step) {
+        if (checklists.open) {
+            return
+        }
         window.playing = false
         const wanted = step === 0 ? player.count : step
         if (wanted > player.step && (player.openChecks > 0 || player.waitsFor.length > 0)) {
@@ -31,6 +34,16 @@ Window {
             window.openPanel = "instruction"
         } else {
             player.goTo(wanted)
+        }
+    }
+
+    function finishUnit() {
+        window.playing = false
+        if (player.openChecks > 0 || player.waitsFor.length > 0) {
+            window.remindOfChecks = true
+            window.openPanel = "instruction"
+        } else {
+            checklists.finishUnit()
         }
     }
 
@@ -55,10 +68,19 @@ Window {
             window.showHelp = false
         }
         onCheckDone: {
+            if (checklists.open) {
+                checklists.okNext()
+                return
+            }
             window.openPanel = "instruction"
             player.tickNextCheck()
         }
         onHelpWanted: window.showHelp = true
+    }
+
+    ChecklistRunner {
+        id: checklists
+        player: player
     }
 
     Player {
@@ -150,6 +172,12 @@ Window {
             open: window.showSteps
             onClicked: window.showSteps = !window.showSteps
         }
+        PanelButton { // The checklists of the shift need a folder that the shop shares.
+            objectName: "shiftButton"
+            visible: player.hasProject
+            text: checklists.hasShop ? qsTr("End shift") : qsTr("Shop folder")
+            onClicked: checklists.hasShop ? checklists.endShift() : shopFolder.open()
+        }
         PanelButton {
             visible: player.hasProject
             text: qsTr("Fit view")
@@ -233,7 +261,7 @@ Window {
         waitsFor: player.waitsFor
         onFinishedConfirmed: player.confirmFinished()
         remind: window.remindOfChecks
-        onCheckTapped: (note) => player.toggleCheck(note)
+        onCheckTapped: (note) => player.notes[note].asks ? checklists.askForStep() : player.toggleCheck(note)
         tools: player.tools
         fasteners: player.fasteners
         pictures: player.pictures
@@ -254,6 +282,7 @@ Window {
 
     StepBar {
         id: steps
+        onFinished: window.finishUnit()
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: Theme.gap }
         title: player.stepTitle
         step: player.step
@@ -294,6 +323,31 @@ Window {
         onChosen: (station, place) => player.choosePlace(station, place)
     }
 
+    ChecklistView {
+        objectName: "checklistView"
+        anchors.fill: parent
+        visible: checklists.open
+        runner: checklists
+        onOtherFileWanted: files.open()
+    }
+    Rectangle { // What went wrong with the shop folder, or which steps are still open
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: steps.top; bottomMargin: Theme.gap }
+        visible: checklists.problem !== "" && !checklists.open && player.hasProject
+        width: Math.min(560, parent.width - 2 * Theme.gap)
+        height: trouble.implicitHeight + 2 * Theme.gap
+        radius: Theme.radius
+        color: Theme.caution
+        Text {
+            id: trouble
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.gap }
+            wrapMode: Text.Wrap
+            textFormat: Text.PlainText
+            text: checklists.problem
+            color: Theme.ink
+            font.pixelSize: 18
+        }
+    }
+
     PictureView {
         id: pictureView
         anchors.fill: parent
@@ -309,6 +363,11 @@ Window {
         }
     }
 
+    FolderDialog {
+        id: shopFolder
+        title: qsTr("Folder for the checklists, gages and records of the shop")
+        onAccepted: checklists.setShopFolder(selectedFolder)
+    }
     FileDialog {
         id: files
         title: qsTr("Open")

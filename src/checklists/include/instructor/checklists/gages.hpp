@@ -21,8 +21,15 @@ struct Gage {
 
 enum class GageState { Ready, DueSoon, Overdue, OutOfUse, Unknown };
 
+enum class ListState {
+    None,    // The shop keeps no list, so nobody judges its gages
+    Read,
+    Missing, // There should be one, but it cannot be read. Then no gage counts as good
+};
+
 /// The shop's own list
 struct GageList {
+    ListState state = ListState::None;
     std::vector<Gage> gages;
     Day changed{}; // When the list was last saved. A device whose clock is before that cannot judge dates
     int warnDays = 7;

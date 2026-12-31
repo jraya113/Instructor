@@ -18,19 +18,10 @@ std::string TextOf(const core::Tool& tool) {
     return tool.name + (tool.setting.empty() ? "" : ", " + tool.setting) + (tool.count > 1 ? " (" + std::to_string(tool.count) + ")" : "");
 }
 
-/// "19.8 to 20.2 mm", or with one limit "at least 19.8 mm"
-std::string LimitsOf(const Question& question) {
-    const auto unit = question.unit.empty() ? "" : " " + question.unit;
-    if (question.min && question.max) {
-        return NumberText(*question.min) + " to " + NumberText(*question.max) + unit;
-    }
-    return question.min ? "at least " + NumberText(*question.min) + unit : "at most " + NumberText(*question.max) + unit;
-}
-
 Judgement JudgeMeasure(const Question& question, const std::string& value) {
     const auto number = NumberFrom(value);
     if (!number) {
-        return {Verdict::Open, IsBlank(value) ? "" : "Type a number, such as 20.1."};
+        return {Verdict::Open, IsBlank(value) ? "" : "Type a clear number, such as 20.1 or 1234."};
     }
     if ((question.min && *number < *question.min) || (question.max && *number > *question.max)) {
         return {Verdict::Bad, "Outside the limits: " + LimitsOf(question) + "."};
@@ -39,6 +30,17 @@ Judgement JudgeMeasure(const Question& question, const std::string& value) {
 }
 
 } // namespace
+
+std::string LimitsOf(const Question& question) {
+    const auto unit = question.unit.empty() ? "" : " " + question.unit;
+    if (question.min && question.max) {
+        return NumberText(*question.min) + " to " + NumberText(*question.max) + unit;
+    }
+    if (!question.min && !question.max) {
+        return {};
+    }
+    return question.min ? "at least " + NumberText(*question.min) + unit : "at most " + NumberText(*question.max) + unit;
+}
 
 core::Checklist Prepare(const core::Checklist& checklist, const Situation& situation) {
     core::Checklist prepared = checklist;
@@ -111,6 +113,12 @@ std::string Run::GageOf(const Question& question) const {
 }
 
 Judgement Run::JudgeGage(const std::string& gage) const {
+    if (gages_.state == ListState::None && !gage.empty()) {
+        return {Verdict::Open, "There is no gage list here, so look at the calibration label of " + gage + "."};
+    }
+    if (gages_.state == ListState::Missing) {
+        return {Verdict::Bad, "The gage list cannot be read, so nobody knows whether " + gage + " is due for calibration."};
+    }
     if (!gages_.CanJudge(today_)) {
         return {Verdict::Bad, "The clock of this device is wrong, so it cannot tell whether " + gage + " is due for calibration. Set the clock first."};
     }

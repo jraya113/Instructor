@@ -6,6 +6,8 @@ qt_add_qml_module(instructor_tablet_ui
     URI Instructor.Tablet
     VERSION 1.0
     SOURCES
+        src/checklist_runner.cpp
+        src/checklist_runner.hpp
         src/media_images.cpp
         src/media_images.hpp
         src/model_item.cpp
@@ -15,6 +17,9 @@ qt_add_qml_module(instructor_tablet_ui
         src/voice_input.cpp
         src/voice_input.hpp
     QML_FILES
+        qml/ChecklistQuestion.qml
+        qml/ChecklistView.qml
+        qml/InputField.qml
         qml/DrawingPanel.qml
         qml/GestureSurface.qml
         qml/HelpPanel.qml
@@ -35,6 +40,7 @@ target_include_directories(instructor_tablet_ui PUBLIC src)
 target_link_libraries(instructor_tablet_ui
     PUBLIC
         instructor_compile_options
+        instructor::checklists
         instructor::core
         instructor::viewer
         instructor_sound_and_video

@@ -3,6 +3,7 @@ add_library(instructor_checklists STATIC
     include/instructor/checklists/gages.hpp
     include/instructor/checklists/records.hpp
     include/instructor/checklists/run.hpp
+    include/instructor/checklists/shop.hpp
     include/instructor/checklists/standard.hpp
     src/calendar.cpp
     src/csv.cpp
@@ -11,6 +12,9 @@ add_library(instructor_checklists STATIC
     src/number.hpp
     src/records.cpp
     src/run.cpp
+    src/files.cpp
+    src/files.hpp
+    src/shop.cpp
     src/standard.cpp
 )
 add_library(instructor::checklists ALIAS instructor_checklists)

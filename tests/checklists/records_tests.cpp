@@ -41,6 +41,7 @@ protected:
         length.gage = "PG-21";
         checklist.Add({}).text = "No scratches";
         GageList gages;
+        gages.state = ListState::Read;
         gages.gages = {{"PG-21", "", 2026y / 1 / 1, true}, {"PG-22", "", 2028y / 1 / 1, true}};
         instructor::checklists::Run run(checklist, gages, kNow.Today()); // GoogleTest has a Run too.
         run.UseGage("q1", "PG-22");

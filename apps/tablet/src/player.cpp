@@ -1,6 +1,7 @@
 #include "player.hpp"
 
 #include "instructor/cad/open_model.hpp"
+#include "instructor/checklists/run.hpp"
 #include "drawing_pages.hpp"
 #include "media_images.hpp"
 
@@ -32,6 +33,9 @@ QString NameOf(core::NoteKind kind) {
     }
     return {};
 }
+
+
+bool AsksForMore(const core::Note& note) { return note.kind == core::NoteKind::Check && note.question.has_value(); }
 
 } // namespace
 
@@ -147,6 +151,7 @@ void Player::ShowProject(core::Project project) {
         images_->SetProject(project_);
     }
     SetProblem({});
+    emit unitChanged();
     emit projectChanged();
     emit stepChanged();
 }
@@ -260,7 +265,9 @@ QVariantList Player::Notes() const {
     QVariantList all;
     if (const auto* step = Current()) {
         for (const auto& note : step->notes) {
-            all << QVariantMap{{QStringLiteral("kind"), NameOf(note.kind)}, {QStringLiteral("text"), QString::fromStdString(note.text)}};
+            all << QVariantMap{{QStringLiteral("kind"), NameOf(note.kind)}, {QStringLiteral("text"), QString::fromStdString(note.text)},
+                               {QStringLiteral("limits"), note.question ? QString::fromStdString(checklists::LimitsOf(*note.question)) : QString()},
+                               {QStringLiteral("asks"), AsksForMore(note)}};
         }
     }
     return all;
@@ -352,7 +359,8 @@ bool Player::HasWarning() const {
 
 void Player::toggleCheck(int note) {
     const auto* step = Current();
-    if (!step || note < 0 || static_cast<std::size_t>(note) >= step->notes.size() || step->notes[static_cast<std::size_t>(note)].kind != core::NoteKind::Check) {
+    if (!step || note < 0 || static_cast<std::size_t>(note) >= step->notes.size() || step->notes[static_cast<std::size_t>(note)].kind != core::NoteKind::Check ||
+        AsksForMore(step->notes[static_cast<std::size_t>(note)])) {
         return;
     }
     auto& done = doneChecks_[step->id];
@@ -366,11 +374,84 @@ void Player::tickNextCheck() {
     const auto* step = Current();
     const auto done = DoneChecks();
     for (int i = 0; step && i < static_cast<int>(step->notes.size()); ++i) {
-        if (step->notes[static_cast<std::size_t>(i)].kind == core::NoteKind::Check && !done.contains(i)) {
+        const auto& note = step->notes[static_cast<std::size_t>(i)];
+        if (note.kind == core::NoteKind::Check && !AsksForMore(note) && !done.contains(i)) {
             toggleCheck(i);
             return;
         }
     }
+}
+
+core::Checklist Player::QuestionsOfTheStep() const {
+    core::Checklist questions;
+    if (const auto* step = Current()) {
+        questions.id = step->id;
+        questions.title = step->title;
+        questions.when = core::When::Step;
+        for (const auto& note : step->notes) {
+            if (AsksForMore(note)) {
+                questions.questions.push_back(*note.question);
+                questions.questions.back().text = note.text;
+            }
+        }
+    }
+    return questions;
+}
+
+void Player::TickQuestions() {
+    const auto* step = Current();
+    for (std::size_t i = 0; step && i < step->notes.size(); ++i) {
+        if (AsksForMore(step->notes[i])) {
+            doneChecks_[step->id].insert(static_cast<int>(i));
+        }
+    }
+    emit checksChanged();
+}
+
+QStringList Player::LeaveLastStep() {
+    if (Current() && OpenChecks() == 0 && WaitsFor().isEmpty()) {
+        doneSteps_.insert(position_);
+        emit stepChanged();
+    }
+    QStringList open;
+    for (const auto position : own_) {
+        if (!doneSteps_.contains(position)) {
+            open << QString::fromStdString(project_->steps[position].title);
+        }
+    }
+    return open;
+}
+
+void Player::startNextUnit() {
+    if (!project_) {
+        return;
+    }
+    stopClip();
+    doneChecks_.clear();
+    doneSteps_.clear();
+    position_ = own_.empty() ? project_->steps.size() : own_.front();
+    emit unitChanged();
+    emit projectChanged();
+    emit stepChanged();
+}
+
+std::vector<core::Step> Player::StepsHere() const {
+    std::vector<core::Step> here;
+    for (const auto position : own_) {
+        here.push_back(project_->steps[position]);
+    }
+    return here;
+}
+
+QStringList Player::OtherPlaces() const {
+    QStringList names;
+    for (std::size_t i = 0; project_ && i < project_->steps.size(); ++i) {
+        const auto name = QString::fromStdString(project_->WhereOf(project_->steps[i]));
+        if (std::ranges::find(own_, i) == own_.end() && !name.isEmpty() && !names.contains(name)) {
+            names << name;
+        }
+    }
+    return names;
 }
 
 QStringList Player::StepTitles() const {
