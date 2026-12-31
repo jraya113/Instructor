@@ -111,6 +111,26 @@ TEST(ChecklistEditor, ChangesCopiesOfTheStandard) {
     EXPECT_EQ(editor.Checklists()[1].title, "Packing");
 }
 
+TEST(ChecklistEditor, LetsTheAuthorChooseWhatStopsTheWork) {
+    ChecklistEditor editor({When::UnitEnd}, {}, nullptr);
+    editor.AddCopy(checklists::StandardChecklists()[2]);
+    auto* second = Find<QTreeWidget>(editor, "questions").topLevelItem(1);
+    EXPECT_EQ(second->checkState(3), Qt::Checked);
+    second->setCheckState(3, Qt::Unchecked);
+    EXPECT_TRUE(editor.Checklists()[0].questions[0].stop);
+    EXPECT_FALSE(editor.Checklists()[0].questions[1].stop);
+}
+
+TEST(ChecklistDialog, LetsAnInstructionLeaveOutTheShift) {
+    core::Project project;
+    project.shiftChecklists.atEnd = false;
+    ChecklistDialog dialog(project, nullptr);
+    EXPECT_EQ(dialog.Shifts(), project.shiftChecklists);
+    EXPECT_TRUE(dialog.Checklists().empty()) << "Nothing is there that the author did not add";
+    Find<QCheckBox>(dialog, "atShiftStart").setChecked(false);
+    EXPECT_FALSE(dialog.Shifts().atStart);
+}
+
 TEST(Gages, NeedAnIdOfTheirOwn) {
     GageTable table(nullptr);
     table.AddGage({"CAL-14", "Caliper", 2099y / 4 / 30, true});

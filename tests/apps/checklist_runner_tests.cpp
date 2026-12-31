@@ -188,6 +188,29 @@ TEST_F(Checklists, OfAShiftUseTheShopFolder) {
     EXPECT_TRUE(QTest::qWaitFor([this] { return Records().size() == 2; })) << "In the shop folder";
 }
 
+TEST_F(Checklists, OfAShiftStayAwayWhenTheInstructionLeavesThemOut) {
+    const QTemporaryDir shop;
+    shop_ = shop.path();
+    auto project = TwoSteps();
+    project.shiftChecklists = {false, false};
+    player_.ShowProject(project);
+    EXPECT_FALSE(runner_->UsesShifts());
+    runner_->setShopFolder(QUrl::fromLocalFile(shop.path()));
+    runner_->WaitForShop();
+    QTest::qWait(50);
+    EXPECT_FALSE(runner_->IsOpen());
+
+    project.shiftChecklists = {true, false};
+    player_.ShowProject(project);
+    ASSERT_TRUE(QTest::qWaitFor([this] { return runner_->IsOpen(); })) << "Another instruction asks for the start";
+    SayOk();
+    ASSERT_TRUE(runner_->finish("Sam", {}));
+    EXPECT_TRUE(runner_->ShiftRuns());
+    runner_->endShift();
+    EXPECT_FALSE(runner_->EndsShift());
+    EXPECT_FALSE(runner_->ShiftRuns()) << "It ends without a checklist";
+}
+
 TEST_F(Checklists, OfAnotherFileTakeThePlaceOfTheOpenOne) {
     auto project = TwoSteps();
     project.checklists = {Inspection(When::UnitStart)};

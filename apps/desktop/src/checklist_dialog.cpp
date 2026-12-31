@@ -4,6 +4,7 @@
 #include "gage_table.hpp"
 #include "records_page.hpp"
 
+#include <QCheckBox>
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QFileDialog>
@@ -42,7 +43,16 @@ QLabel* MakeHelp(const QString& text, QWidget* parent) {
 ChecklistDialog::ChecklistDialog(const core::Project& project, QWidget* parent) : QDialog(parent) {
     setWindowTitle(tr("Checklists of this instruction"));
     auto* rows = new QVBoxLayout(this);
-    rows->addWidget(MakeHelp(tr("Operator shows these for each unit, and the work waits for them. The first text question is the serial number of the unit."), this));
+    rows->addWidget(MakeHelp(tr("All checklists are optional. These two belong to the shop, under \"Shifts, gages and records\":"), this));
+    atStart_ = new QCheckBox(tr("Ask for the checklist at the start of a shift"), this);
+    atStart_->setObjectName(QStringLiteral("atShiftStart"));
+    atStart_->setChecked(project.shiftChecklists.atStart);
+    atEnd_ = new QCheckBox(tr("Ask for the checklist at the end of a shift"), this);
+    atEnd_->setObjectName(QStringLiteral("atShiftEnd"));
+    atEnd_->setChecked(project.shiftChecklists.atEnd);
+    rows->addWidget(atStart_);
+    rows->addWidget(atEnd_);
+    rows->addWidget(MakeHelp(tr("Add checklists for each unit here if you want them. The first text question is the serial number of the unit."), this));
     editor_ = new ChecklistEditor({When::UnitEnd, When::UnitStart}, project.stations, this);
     editor_->SetChecklists(project.checklists);
     rows->addWidget(editor_, 1);
@@ -55,6 +65,10 @@ ChecklistDialog::ChecklistDialog(const core::Project& project, QWidget* parent) 
 
 std::vector<core::Checklist> ChecklistDialog::Checklists() const {
     return editor_->Checklists();
+}
+
+core::ShiftChecklists ChecklistDialog::Shifts() const {
+    return {atStart_->isChecked(), atEnd_->isChecked()};
 }
 
 ShopDialog::ShopDialog(const std::vector<core::Station>& stations, QWidget* parent) : QDialog(parent) {

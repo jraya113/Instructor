@@ -29,6 +29,7 @@ constexpr std::string_view kMediaFolder = "media/";
 // What a project can need from version 2 on. A program that does not know a word would lose that when it saves.
 constexpr const char* kStations = "stations";
 constexpr const char* kChecklists = "checklists";
+constexpr const char* kShiftChecklists = "shiftChecklists";
 constexpr const char* kFlexible = "flexible";
 constexpr std::array kKnownNeeds{kStations, kChecklists, kFlexible};
 
@@ -198,7 +199,7 @@ std::vector<std::string> NeedsOf(const Project& project) {
         needs.emplace_back(kStations);
     }
     const auto asksForMore = [](const Step& step) { return std::ranges::any_of(step.notes, AsksForMore); };
-    if (!project.checklists.empty() || std::ranges::any_of(project.steps, asksForMore)) {
+    if (!project.checklists.empty() || project.shiftChecklists != ShiftChecklists() || std::ranges::any_of(project.steps, asksForMore)) {
         needs.emplace_back(kChecklists);
     }
     if (!project.flexible.empty() || std::ranges::any_of(project.steps, [](const Step& step) { return !step.shapes.empty(); })) {
@@ -315,6 +316,9 @@ Result<bool> SaveProject(const Project& project, const std::filesystem::path& pa
         for (const auto& checklist : project.checklists) {
             j["checklists"].push_back(ChecklistToJson(checklist));
         }
+        if (project.shiftChecklists != ShiftChecklists()) {
+            j[kShiftChecklists] = {{"start", project.shiftChecklists.atStart}, {"end", project.shiftChecklists.atEnd}};
+        }
         entries.insert(entries.begin(), {std::string(kProjectEntry), j.dump(1), 0});
         for (const auto& [name, bytes] : project.media) {
             entries.push_back({std::string(kMediaFolder) + name, bytes, 0});
@@ -366,6 +370,8 @@ Result<Project> LoadProject(const std::filesystem::path& path) {
         for (const auto& checklist : j.value("checklists", json::array())) {
             project.checklists.push_back(ChecklistFrom(checklist));
         }
+        const json shifts = j.value(kShiftChecklists, json::object());
+        project.shiftChecklists = {shifts.value("start", true), shifts.value("end", true)};
         project.nextStep = j.at("nextStep").get<int>();
         for (const auto& entry : file->Names()) {
             if (entry.starts_with(kMediaFolder) && entry.size() > kMediaFolder.size()) {

@@ -133,7 +133,7 @@ TEST(Desktop, ChangesWhatAChecklistAndACheckAskFor) {
     project.AddStep(0).notes = {{instructor::core::NoteKind::Info, "Height"}};
     MainWindow window;
     window.ShowProject(project, {});
-    window.SetChecklists({});
+    window.SetChecklists({}, {});
     EXPECT_FALSE(window.isWindowModified()) << "Nothing is different";
     auto& notes = Find<QTableWidget>(window, "notes");
     notes.selectRow(0);
@@ -152,8 +152,9 @@ TEST(Desktop, ChangesWhatAChecklistAndACheckAskFor) {
 
     instructor::core::Checklist last;
     last.id = "last";
-    window.SetChecklists({last});
+    window.SetChecklists({last}, {false, true});
     EXPECT_EQ(window.Project().checklists.size(), 1U);
+    EXPECT_FALSE(window.Project().shiftChecklists.atStart);
 }
 
 TEST(Desktop, ObeysSpokenCommands) {

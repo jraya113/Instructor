@@ -195,7 +195,7 @@ void ChecklistRunner::AskBeforeTheWork() {
     if (!player_ || !player_->HasProject() || player_->NeedsPlace() || IsOpen() || (HasShop() && reading_.isRunning())) {
         return;
     }
-    if (HasShop() && !ShiftRuns()) {
+    if (HasShop() && !ShiftRuns() && player_->ShiftChecklists().atStart) {
         if (!sinceRead_.isValid() || sinceRead_.hasExpired(kFresh)) { // Gages and notes can have changed.
             ReadShopFolder();
             return;
@@ -228,7 +228,9 @@ void ChecklistRunner::finishUnit() {
 
 void ChecklistRunner::endShift() {
     if (player_ && HasShop() && !IsOpen()) {
-        Ask(Moment::ShiftEnd, checklists::ChecklistsFor(shop_.shop, When::ShiftEnd, player_->Station().toStdString()));
+        // An instruction without this checklist ends the shift at once.
+        Ask(Moment::ShiftEnd, player_->ShiftChecklists().atEnd ? checklists::ChecklistsFor(shop_.shop, When::ShiftEnd, player_->Station().toStdString())
+                                                               : std::vector<core::Checklist>());
     }
 }
 
@@ -375,6 +377,11 @@ const core::Question* ChecklistRunner::QuestionAt(int question) const {
     return run_ && question >= 0 && static_cast<std::size_t>(question) < run_->Checklist().questions.size()
                ? &run_->Checklist().questions[static_cast<std::size_t>(question)]
                : nullptr;
+}
+
+bool ChecklistRunner::UsesShifts() const {
+    const auto uses = player_ ? player_->ShiftChecklists() : core::ShiftChecklists{false, false};
+    return uses.atStart || uses.atEnd;
 }
 
 const core::Question* ChecklistRunner::UnitNumber() const {

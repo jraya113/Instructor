@@ -162,8 +162,10 @@ std::vector<std::string> Run::Unfinished() const {
     for (const auto& question : checklist_.questions) {
         const auto verdict = Judge(question).verdict;
         const auto answer = answers_.find(question.id);
+        // With an overdue gage it is Bad before anyone has answered. A note alone does not take the place of the answer.
+        const bool isAnswered = answer != answers_.end() && (question.kind == AnswerKind::Measure ? NumberFrom(answer->second.value).has_value() : !IsBlank(answer->second.value));
         const bool hasNote = answer != answers_.end() && !IsBlank(answer->second.note);
-        if (verdict == Verdict::Open || (verdict == Verdict::Bad && (question.stop || !hasNote))) {
+        if (verdict == Verdict::Open || (verdict == Verdict::Bad && (question.stop || !hasNote || !isAnswered))) {
             unfinished.push_back(question.id);
         }
     }
