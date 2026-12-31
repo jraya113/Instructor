@@ -29,7 +29,7 @@ TEST(DxfDrawing, BecomesAPictureWithUpAtTheTop) {
     EXPECT_NE(svg.find(R"(viewBox="0 0 4160.00 2160.00")"), std::string::npos) << svg.substr(0, 300);
     EXPECT_NE(svg.find("80.00,2080.00 4080.00,2080.00"), std::string::npos) << "The lower line is at the bottom";
     EXPECT_NE(svg.find("4080.00,2080.00 4080.00,80.00"), std::string::npos);
-    EXPECT_NE(svg.find(R"(translate(280.00 1880.00) rotate(-0.00)" x="0" y="0.00" font-size="166.67" text-anchor="start">M6</text>)"), std::string::npos) << svg;
+    EXPECT_NE(svg.find(R"svg(translate(280.00 1880.00) rotate(-0.00)" x="0" y="0.00" font-size="166.67" text-anchor="start">M6</text>)svg"), std::string::npos) << svg;
 }
 
 TEST(DxfDrawing, HasRoomForTexts) {
