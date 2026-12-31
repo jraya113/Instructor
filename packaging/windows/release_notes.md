@@ -20,6 +20,8 @@ Windows may show "Windows protected your PC", because the programs are not signe
 
 - A part that a Spark3D assembly places in another version, such as 80 mm instead of 50 mm, was shown in the wrong version. Spark3D files do not have that shape yet, so the part is now left out. Author, Operator, the browser page and the PDF say so. Open older projects from such assemblies again from the Spark3D file.
 - Parts that cannot be shown are now named to operators too, such as parts of an Alibre assembly whose files are missing, or parts without a shape in a STEP file.
+- Videos did not play in Operator. The screen stayed black.
+- Drawings in Operator always opened on page 1, also when the author had chosen another page.
 - Dragging a point of a cable also turned the 3D view.
 - The note for the next shift was hidden above its list.
 - The first page of a PDF showed a pale shape of a bending part.
