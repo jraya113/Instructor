@@ -87,7 +87,7 @@ While other work runs on the computer, use `-Jobs 4` on Windows. `-Tests Without
 
 Look at the exit code of the script, not at the last line of its output. The first build takes longer, because vcpkg builds the libraries. The programs are in `build/<preset>/bin`. Start one with `--self-test --picture=file.png samples/shaft_support.winst` to get a picture of its window.
 
-**A package for other computers:** `scripts\pack_windows.ps1 -Name trial-4` makes a ZIP file and checks an unpacked copy. Update the texts in `packaging/windows` first. Publishing it needs the owner's approval each time.
+**A package for other computers:** `scripts\pack_windows.ps1 -Name trial-5` makes a ZIP file and checks an unpacked copy. Update the texts in `packaging/windows` first. Publishing it needs the owner's approval each time.
 
 `docs/camera.md` describes taking pictures and videos in Author, with a camera or a phone.
 

@@ -1,6 +1,6 @@
 An early test version of both apps for 64-bit Windows. There is nothing to install, and you can skip the earlier trials.
 
-1. Download `Instructor-trial-4-windows-x64.zip` below.
+1. Download `Instructor-trial-5-windows-x64.zip` below.
 2. Right-click it, choose **Extract All**, and open the new folder. The programs do not start from inside the ZIP file.
 3. Start `InstructorAuthor.exe` to write instructions, or `InstructorOperator.exe` to follow them.
 4. Open the sample `samples\shaft_support.winst`.
@@ -13,10 +13,13 @@ Windows may show "Windows protected your PC", because the programs are not signe
 - **Plugs and grommets** get narrow while they pass their hole. **Rings** and other soft parts can stretch.
 - **Connectors** move with the end of their cable.
 - **Colors, fonts and text sizes** for each instruction, and for the apps themselves.
+- **Report a problem:** operators circle on the screen what is wrong and send a note to the author. The answer shows at the step. This needs a shop folder that Author and Operator both reach. Browsers can send notes too, when the author allows it while sharing.
+- **Pictures and videos** for a step straight from a camera, or from a phone on the same network, on the tab **Media** in Author.
 
 **Corrected since Trial 3**
 
 - A part that a Spark3D assembly places in another version, such as 80 mm instead of 50 mm, was shown in the wrong version. Spark3D files do not have that shape yet, so the part is now left out. Author, Operator, the browser page and the PDF say so. Open older projects from such assemblies again from the Spark3D file.
+- Parts that cannot be shown are now named to operators too, such as parts of an Alibre assembly whose files are missing, or parts without a shape in a STEP file.
 - Dragging a point of a cable also turned the 3D view.
 - The note for the next shift was hidden above its list.
 - The first page of a PDF showed a pale shape of a bending part.
@@ -35,7 +38,7 @@ Windows may show "Windows protected your PC", because the programs are not signe
 - **Drawings and PDF:** drawings beside the 3D model, and export of the instruction to PDF.
 - **Browser:** the 3D model turns, and **File > Publish for browsers > Share on the network** gives phones, tablets and TVs an address and a QR code.
 
-**Keep a copy of your files.** Trial 4 opens files from Trials 2 and 3. Trial 3 cannot open files that use drawn cables, plugs, connectors or stretched parts, or that have parts left out, and if it saves a file, its colors and fonts are lost. Trial 2 also cannot open files that use stations, checklists or bending parts.
+**Keep a copy of your files.** Trial 5 opens files from the earlier trials. Trial 3 cannot open files that use drawn cables, plugs, connectors or stretched parts, or that have parts left out, and if it saves a file, its colors and fonts are lost. Trial 2 also cannot open files that use stations, checklists or bending parts.
 
 **Not in this version:** Inventor assemblies (save them as STEP first), tablets that tell each other which steps are finished, checklists in the browser and in the PDF, an app for Android.
 
@@ -44,6 +47,7 @@ Windows may show "Windows protected your PC", because the programs are not signe
 - The automatic tests pass on Windows and Linux, but nobody has built a real product with these instructions yet. This download is for Windows only.
 - Alibre, Inventor and FBX files: only public samples were tried.
 - Voice commands: nobody has tried them with a real microphone yet.
+- Pictures and videos from a camera or a phone: only tested with made-up pictures, not with a real camera or phone.
 
 The licenses of all libraries are in the folder `licenses`.
 

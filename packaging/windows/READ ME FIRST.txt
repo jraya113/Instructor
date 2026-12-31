@@ -1,4 +1,4 @@
-INSTRUCTOR, TRIAL 4 FOR WINDOWS (64-BIT)
+INSTRUCTOR, TRIAL 5 FOR WINDOWS (64-BIT)
 
 This is an early test version. There is nothing to install.
 
@@ -12,8 +12,8 @@ HOW TO START
 Windows may say "Windows protected your PC", because the programs are not
 signed yet. Choose "More info", then "Run anyway".
 
-PLEASE KEEP A COPY of your .winst files. Trial 4 opens files from Trials 2 and
-3. Trial 3 cannot open files that use drawn cables, plugs, connectors or
+PLEASE KEEP A COPY of your .winst files. Trial 5 opens files from the
+earlier trials. Trial 3 cannot open files that use drawn cables, plugs, connectors or
 stretched parts. If it saves a file, your colors and fonts are lost. Trial 2
 also cannot open files with stations, checklists or parts that bend.
 
@@ -23,8 +23,15 @@ NEW SINCE TRIAL 3
 - Rings and other soft parts can stretch.
 - A connector moves with the end of its cable.
 - Choose colors, fonts and text sizes for an instruction and for the apps.
+- "Report a problem" in Operator: circle what is wrong and send a note to the
+  author, who answers in Author. Both need the same shop folder. Browsers can
+  send notes too, when the author allows it while sharing.
+- Take pictures and videos for a step with a camera, or with a phone on the
+  same network. See the tab "Media" in Author.
 
 CORRECTED SINCE TRIAL 3
+- Some Spark3D parts were shown in the wrong version. Parts that cannot be
+  shown are now left out, and both apps name them.
 - Dragging a point of a cable also turned the 3D view.
 - The note for the next shift was hidden above its list.
 - The first page of a PDF showed a pale shape of a bending part.
@@ -53,6 +60,8 @@ PLEASE TRY
   sample files. Colors from Alibre do not come through yet.
 - Voice commands with a real microphone. So far only recorded and made voices
   were tested.
+- Pictures and videos with a real camera and with a phone. If Windows asks
+  about its firewall, a phone only reaches Author when you allow it.
 
 NOT IN THIS VERSION
 - Inventor assemblies. Save them as STEP in Inventor first.
