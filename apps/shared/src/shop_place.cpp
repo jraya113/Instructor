@@ -1,5 +1,7 @@
 #include "shop_place.hpp"
 
+#include "preview_mode.hpp"
+
 #include <QDateTime>
 #include <QSettings>
 #include <QStandardPaths>
@@ -12,11 +14,17 @@ constexpr auto kShopSetting = "shopFolder";
 
 std::filesystem::path PathOf(const QString& text) { return text.toStdU16String(); }
 
-std::filesystem::path ShopFolder() { return PathOf(QSettings().value(kShopSetting).toString()); }
+std::filesystem::path ShopFolder() { return IsPreview() ? std::filesystem::path() : PathOf(QSettings().value(kShopSetting).toString()); }
 
-void SetShopFolder(const QString& folder) { QSettings().setValue(kShopSetting, folder); }
+void SetShopFolder(const QString& folder) {
+    if (!IsPreview()) {
+        QSettings().setValue(kShopSetting, folder);
+    }
+}
 
-std::filesystem::path DeviceFolder() { return PathOf(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)); }
+std::filesystem::path DeviceFolder() {
+    return PathOf(IsPreview() ? PreviewFolder() : QStandardPaths::writableLocation(QStandardPaths::AppDataLocation));
+}
 
 checklists::Moment Now() {
     const auto now = QDateTime::currentDateTime();

@@ -82,7 +82,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), voice_(shared::Ma
         arriving_.stop();
         progress_ = 1.0;
         play_->setEnabled(steps_->CurrentStep().has_value());
-        for (auto* action : {stepPicture_, pdf_, publishFolder_, publishFile_, share_}) {
+        for (auto* action : {previewAction_, stepPicture_, pdf_, publishFolder_, publishFile_, share_}) {
             action->setEnabled(steps_->CurrentStep().has_value());
         }
         UpdateShownParts();
@@ -201,6 +201,7 @@ void MainWindow::MakeActions() {
     play_ = make(tr("&Play step"), QKeySequence(Qt::Key_F5), [this] { PlayStep(); });
     play_->setObjectName(QStringLiteral("playStep"));
     play_->setEnabled(false);
+    MakePreviewAction();
     checklists_ = make(tr("Checklists of this &instruction..."), {}, [this] { EditChecklists(); });
     checklists_->setObjectName(QStringLiteral("checklists"));
     checklists_->setEnabled(false);
@@ -216,7 +217,7 @@ void MainWindow::MakeActions() {
     file->addSeparator();
     file->addAction(quit);
     auto* view = menuBar()->addMenu(tr("&View"));
-    view->addActions({hide_, showAll, fit, followSteps_, play_});
+    view->addActions({hide_, showAll, fit, followSteps_, play_, previewAction_});
     AddFixtureAction(*view);
     AddLookActions(*view);
     menuBar()->addMenu(tr("&Checklists"))->addActions({checklists_, shop});
@@ -227,7 +228,7 @@ void MainWindow::MakeActions() {
     tools->setObjectName(QStringLiteral("toolBar"));
     tools->addActions({open_, save_});
     tools->addSeparator();
-    tools->addActions({hide_, showAll, fit, followSteps_, play_});
+    tools->addActions({hide_, showAll, fit, followSteps_, play_, previewAction_});
     voiceBar_ = new VoiceBar(voice_, this);
     addToolBar(voiceBar_);
 }

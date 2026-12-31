@@ -55,8 +55,10 @@ qt_add_library(instructor_graphics_check STATIC
 target_include_directories(instructor_graphics_check PUBLIC src)
 target_link_libraries(instructor_graphics_check PUBLIC instructor_compile_options Qt6::Gui)
 
-# The shop folder, and the folder of this device
+# The shop folder, the folder of this device, and what takes their place in a preview
 qt_add_library(instructor_shop_place STATIC
+    src/preview_mode.cpp
+    src/preview_mode.hpp
     src/shop_place.cpp
     src/shop_place.hpp
 )

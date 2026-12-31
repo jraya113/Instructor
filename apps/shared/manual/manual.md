@@ -59,13 +59,17 @@ This uses a model of your own. Any assembly with a few parts will do, for exampl
 7. Open the tab **Tools**, click **From library...** and choose the tool.
 8. Click **Show the current step** in the bar at the top. The view now hides what later steps add. Go through the list of steps, and press **F5** to see the parts of a step arrive.
 9. Press **Ctrl+S** and save. The file ends in `.winst`.
-10. Start **Instructor Operator**, tap **Open** and choose the file. This is what the person at the bench sees.
+10. Press **F6** to [preview it](#preview). This is what the person at the bench sees. To hand it over, open the file in **Instructor Operator** there.
 
 ![Author with the example. At the left the parts, in the center the 3D view, at the right the list of steps with the title, text and tabs of the current one.](images/author.png)
 
 To look at a finished instruction first, open **Instructor sample** from the Start menu.
 
 ### What is new {#whats-new}
+
+New since Trial 7:
+
+- **Preview:** press **F6** in Author to see the step [as the operator will](#preview), without saving first.
 
 New in Trial 7:
 
@@ -385,6 +389,21 @@ For an instruction, begin with one of the ready looks: Light, Dark, High contras
 
 Warnings and cautions keep their colors, because these have a meaning. Paper stays white. Choose a common font: a device that does not have it shows its own one.
 
+### Preview what operators will see {#preview}
+
+Click **Preview** in the bar at the top, or press **F6**. Operator opens in a window of its own, at the step that you have open. It shows the instruction as it is now, also what you have not saved.
+
+![The preview: Operator with the sign Preview at the top left.](images/preview.png)
+
+- After a change, or to look at another step, press **F6** again in Author. The same window then shows the new state.
+- Everything works as on the shop floor: the movement of the parts, pictures, videos, drawings, checks, and the [checklists for each unit](#unit-checklists). To go on past a check without ticking it, choose the next step in Author and press **F6**.
+- The preview acts as if all steps before were done. The checklists before the work appear when you preview the first step. **Back to the steps** leaves them.
+- When the work is [divided between stations](#stations), the preview begins with all steps. Click **All steps** at the top to see what one station gets.
+- Nothing is recorded. Answers do not reach the shop folder, and **Report a problem** is not there. The checklists for shifts are not shown, because they belong to the shop and not to the instruction.
+- The colors and fonts are those of the instruction. A tablet where someone chose others under **Display** looks different.
+
+The preview closes when you close Author. For the look in a browser, [publish the instruction](#publish).
+
 ## Give the instruction to others {#give}
 
 | How | Best for | What works there |
@@ -687,6 +706,7 @@ In Author:
 | **Ctrl+Shift+H** | Show all parts |
 | **Ctrl+0** | Fit the view |
 | **F5** | Play the step |
+| **F6** | [Preview](#preview) the step as the operator will see it |
 | **F8** | Turn the voice on or off |
 
 Those of the browser page are under [Follow an instruction in a browser](#browser).

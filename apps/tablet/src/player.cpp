@@ -157,6 +157,20 @@ void Player::ShowProject(core::Project project) {
     emit stepChanged();
 }
 
+void Player::StartAt(int step) {
+    if (NeedsPlace()) {
+        choosePlace({}, {});
+    }
+    if (step <= 1 || step > Count()) {
+        return; // It is at the first step already.
+    }
+    position_ = own_[static_cast<std::size_t>(step - 1)];
+    for (std::size_t i = 0; i < position_; ++i) {
+        doneSteps_.insert(i);
+    }
+    emit stepChanged();
+}
+
 void Player::SetProblem(const QString& problem) {
     if (problem_ != problem) {
         problem_ = problem;

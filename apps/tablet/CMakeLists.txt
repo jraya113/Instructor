@@ -24,6 +24,8 @@ qt_add_qml_module(instructor_tablet_ui
         src/model_item.hpp
         src/player.cpp
         src/player.hpp
+        src/preview_link.cpp
+        src/preview_link.hpp
         src/voice_input.cpp
         src/voice_input.hpp
     QML_FILES
@@ -65,6 +67,7 @@ target_link_libraries(instructor_tablet_ui
         instructor_drawing_pages
         instructor_manual
         instructor_shop_place
+        Qt6::Network
         Qt6::Quick
         VTK::GUISupportQtQuick
     PRIVATE

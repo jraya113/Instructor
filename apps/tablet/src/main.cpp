@@ -1,6 +1,7 @@
 #include "graphics_check.hpp"
 #include "instructor/core/version.hpp"
 #include "player.hpp"
+#include "preview_mode.hpp"
 #include "program_icon.hpp"
 
 #include <QGuiApplication>
@@ -8,6 +9,7 @@
 #include <QQuickStyle>
 #include <QQuickVTKItem.h>
 #include <QQuickWindow>
+#include <QSettings>
 #include <QTimer>
 #include <QUrl>
 
@@ -22,6 +24,7 @@ int main(int argc, char* argv[]) {
     QQuickStyle::setStyle(QStringLiteral("Basic")); // Looks the same on every system
 
     // InstructorOperator [--self-test] [--picture=file.png] [--step=2] [--panel=drawing] [project or model]
+    // InstructorOperator --preview=folder, which only Author uses
     QStringList arguments = QGuiApplication::arguments().mid(1);
     const bool selfTest = arguments.removeAll(QStringLiteral("--self-test")) > 0;
     const auto take = [&arguments](const QString& name) {
@@ -35,6 +38,13 @@ int main(int argc, char* argv[]) {
     const QString picture = take(QStringLiteral("--picture=")); // Of the screen, once the file is open
     const int step = take(QStringLiteral("--step=")).toInt();   // What the picture shows. All three only with --self-test
     const QString panel = take(QStringLiteral("--panel="));
+
+    if (const QString folder = take(QStringLiteral("--preview=")); !folder.isEmpty()) {
+        instructor::shared::SetPreviewFolder(folder);
+        // With settings of its own, and none from last time: the look is the one of the instruction.
+        QGuiApplication::setApplicationName(QStringLiteral("Instructor Preview"));
+        QSettings().clear();
+    }
 
     QQmlApplicationEngine engine;
     const bool opensFile = !arguments.isEmpty(); // The self-test without a file needs no 3D.

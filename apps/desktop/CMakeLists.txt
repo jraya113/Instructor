@@ -68,6 +68,9 @@ qt_add_library(instructor_desktop_ui STATIC
     src/pdf_export.hpp
     src/phone_dialog.cpp
     src/phone_dialog.hpp
+    src/preview.cpp
+    src/preview.hpp
+    src/preview_menu.cpp
     src/publishing.cpp
     src/question_dialog.cpp
     src/question_dialog.hpp

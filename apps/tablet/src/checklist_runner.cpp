@@ -1,6 +1,7 @@
 #include "checklist_runner.hpp"
 
 #include "instructor/core/needed.hpp"
+#include "preview_mode.hpp"
 #include "shop_place.hpp"
 
 #include <QDate>
@@ -307,7 +308,10 @@ void ChecklistRunner::AllAnswered() {
     }
 }
 
-bool ChecklistRunner::CanClose() const { return moment_ == Moment::Step || moment_ == Moment::UnitEnd || moment_ == Moment::ShiftEnd; }
+bool ChecklistRunner::CanClose() const {
+    const bool isOptional = moment_ == Moment::Step || moment_ == Moment::UnitEnd || moment_ == Moment::ShiftEnd;
+    return isOptional || (IsOpen() && shared::IsPreview());
+}
 
 void ChecklistRunner::close() {
     if (CanClose()) {
@@ -373,6 +377,9 @@ const core::Question* ChecklistRunner::QuestionAt(int question) const {
 }
 
 bool ChecklistRunner::UsesShifts() const {
+    if (shared::IsPreview()) {
+        return false; // They belong to the shop, not to the instruction.
+    }
     const auto uses = player_ ? player_->ShiftChecklists() : core::ShiftChecklists{false, false};
     return uses.atStart || uses.atEnd;
 }

@@ -8,7 +8,7 @@ Window {
     minimumWidth: 640
     minimumHeight: 480
     visible: true
-    title: qsTr("Instructor")
+    title: preview.active ? qsTr("Preview - Instructor") : qsTr("Instructor")
     color: Theme.page
 
     property bool playing: false // Goes through the steps by itself
@@ -112,6 +112,23 @@ Window {
         player: player
     }
 
+    PreviewLink { // Only at work when Author has started this program to preview an instruction
+        id: preview
+        player: player
+        checklists: checklists
+        onRequested: {
+            window.shownVideo = null
+            pictureView.picture = null
+            window.showManual = false
+            if (window.visibility === Window.Minimized) {
+                window.showNormal()
+            }
+            window.raise()
+            window.requestActivate()
+        }
+        onAuthorLeft: Qt.quit()
+    }
+
     FeedbackBox {
         id: feedback
         player: player
@@ -182,7 +199,7 @@ Window {
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
         textFormat: Text.PlainText
-        text: player.busy ? qsTr("Opening...") : player.problem ? player.problem : player.hasProject ? "" : qsTr("Open a work instruction to begin.")
+        text: player.busy || (preview.active && !player.hasProject && !player.problem) ? qsTr("Opening...") : player.problem ? player.problem : player.hasProject ? "" : qsTr("Open a work instruction to begin.")
         color: Theme.quiet
         font.family: Theme.family
         font.pixelSize: Theme.px(22)
@@ -192,10 +209,29 @@ Window {
         id: leftButtons
         anchors { left: parent.left; right: panelButtons.left; top: parent.top; margins: Theme.gap }
         spacing: Theme.gap
+        Rectangle { // Nobody may take it for real work, because nothing is recorded.
+            objectName: "previewSign"
+            visible: preview.active
+            width: previewText.implicitWidth + 2 * 18
+            height: Math.max(Theme.touch, previewText.implicitHeight + Theme.gap)
+            radius: Theme.radius
+            color: Theme.caution
+            Text {
+                id: previewText
+                anchors.centerIn: parent
+                text: qsTr("Preview")
+                color: Theme.noteInk
+                font.family: Theme.family
+                font.pixelSize: Theme.px(18)
+                font.weight: Font.DemiBold
+            }
+        }
         PanelButton {
+            objectName: "openButton"
+            visible: !preview.active || player.title !== ""
             width: Math.min(implicitWidth, leftButtons.width)
             text: player.title ? player.title : qsTr("Open")
-            onClicked: files.open()
+            onClicked: if (!preview.active) files.open()
         }
         PanelButton { // Later it is under "Display", to keep the row short.
             visible: !player.hasProject
@@ -249,7 +285,7 @@ Window {
         PanelButton {
             objectName: "reportButton"
             isLarge: true
-            visible: player.count > 0
+            visible: player.count > 0 && !preview.active
             text: qsTr("Report a problem")
             onClicked: window.report()
         }
@@ -454,7 +490,7 @@ Window {
         objectName: "reportAboveButton"
         anchors { right: parent.right; top: parent.top; margins: Theme.gap }
         isLarge: true
-        visible: pictureView.visible || window.shownVideo !== null
+        visible: (pictureView.visible || window.shownVideo !== null) && !preview.active
         text: qsTr("Report a problem")
         onClicked: window.report()
     }

@@ -35,6 +35,7 @@ class FeedbackPage;
 class FlexiblePage;
 class ManualWindow;
 class ModelTree;
+class Preview;
 class StepEditor;
 class ViewWidget;
 class VoiceBar;
@@ -141,6 +142,9 @@ private:
     // These are false when the command is not for them.
     bool ObeyInSteps(const voice::Command& command);
     bool ObeyInView(voice::Action action);
+    // These are in preview_menu.cpp.
+    void MakePreviewAction();
+    void ShowPreview(); // The current step, as operators will see it
     // These are in step_movement.cpp.
     void ShowPartsOf(std::optional<std::size_t> step); // Without those that come later. All without a step
     void ShowToolsOf(std::optional<std::size_t> step); // On the screws that they fit
@@ -200,9 +204,11 @@ private:
     QAction* hide_ = nullptr;
     QAction* fixture_ = nullptr;
     QAction* play_ = nullptr;
+    QAction* previewAction_ = nullptr;
     QAction* followSteps_ = nullptr; // Shows the model as it is in the current step
     VoiceBar* voiceBar_ = nullptr;
     ManualWindow* manual_ = nullptr; // Only after it was opened once
+    Preview* preview_ = nullptr;     // The same
     shared::VoiceControl voice_;
     QVariantAnimation arriving_;
     std::map<std::string, core::Vec3> sides_; // From where the parts of the step arrive

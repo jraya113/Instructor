@@ -86,6 +86,8 @@ public:
     Q_INVOKABLE void confirmFinished();
 
     void ShowProject(core::Project project);
+    /// Goes to this step of all, counted from 1, as if everything before it was done. For a preview.
+    void StartAt(int step);
     /// The checks of this step that need more than a tick, as one checklist
     [[nodiscard]] core::Checklist QuestionsOfTheStep() const;
     /// Ticks those, once they are answered.

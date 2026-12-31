@@ -187,7 +187,12 @@ if(INSTRUCTOR_NODE AND INSTRUCTOR_CHROME)
     set_tests_properties(browser_reports_a_problem PROPERTIES FIXTURES_REQUIRED Sample ENVIRONMENT "CHROME=${INSTRUCTOR_CHROME}" TIMEOUT 60)
 endif()
 
-add_executable(instructor_tablet_tests apps/checklist_runner_tests.cpp apps/tablet_tests.cpp)
+# What Author does for the preview. The program starts itself in the place of Operator.
+add_executable(instructor_preview_tests apps/preview_tests.cpp)
+target_link_libraries(instructor_preview_tests PRIVATE instructor_desktop_ui Qt6::Network Qt6::Test GTest::gtest)
+gtest_discover_tests(instructor_preview_tests DISCOVERY_MODE PRE_TEST PROPERTIES TIMEOUT 60)
+
+add_executable(instructor_tablet_tests apps/checklist_runner_tests.cpp apps/preview_link_tests.cpp apps/tablet_tests.cpp)
 target_include_directories(instructor_tablet_tests PRIVATE support)
 target_link_libraries(instructor_tablet_tests PRIVATE instructor_tablet_ui Qt6::Test GTest::gtest)
 # One after the other, because the tests of the checklists share their settings and their folder.
@@ -243,6 +248,14 @@ target_include_directories(instructor_view_widget_tests PRIVATE support)
 target_link_libraries(instructor_view_widget_tests PRIVATE instructor_desktop_ui Qt6::Test GTest::gtest)
 add_test(NAME view_widget_follows_the_mouse COMMAND ${_on_screen} $<TARGET_FILE:instructor_view_widget_tests>)
 set_tests_properties(view_widget_follows_the_mouse PROPERTIES TIMEOUT 60 LABELS window)
+
+# Author opens Operator, which is in the same folder, as its preview.
+add_executable(instructor_preview_window_tests apps/preview_window_tests.cpp)
+target_compile_definitions(instructor_preview_window_tests PRIVATE INSTRUCTOR_SAMPLES="${PROJECT_SOURCE_DIR}/samples")
+target_link_libraries(instructor_preview_window_tests PRIVATE instructor_desktop_ui Qt6::Test GTest::gtest)
+add_dependencies(instructor_preview_window_tests instructor_tablet)
+add_test(NAME preview_opens_operator COMMAND ${_on_screen} $<TARGET_FILE:instructor_preview_window_tests>)
+set_tests_properties(preview_opens_operator PROPERTIES TIMEOUT 60 LABELS window)
 
 # The operator circles a part of the 3D model.
 add_executable(instructor_feedback_window_tests apps/feedback_window_tests.cpp)
