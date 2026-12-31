@@ -15,6 +15,7 @@ enum class FlexibleKind {
     Cable, // Cables, hoses, tubes. Bends along its middle, and keeps its length
     Sheet, // Insulation, foam, film. Bends across its width
     Seal,  // Gaskets, O-rings, cords. Can also be squeezed
+    Plug,  // Plugs and grommets. Gets narrow where it is in its hole while it arrives
 };
 
 /// A cable that the author drew, because the model leaves it out
@@ -25,6 +26,16 @@ struct DrawnCable {
     friend bool operator==(const DrawnCable&, const DrawnCable&) = default;
 };
 
+/// The narrow place of a plug, which sits in the hole. `from` and `to` are places along its line: 0 is the start, and 1
+/// the end.
+struct Neck {
+    double from = 0.0;
+    double to = 0.0;
+    double diameter = 0.0;
+
+    friend bool operator==(const Neck&, const Neck&) = default;
+};
+
 /// How a part can bend
 struct FlexiblePart {
     FlexibleKind kind = FlexibleKind::Cable;
@@ -33,6 +44,7 @@ struct FlexiblePart {
     std::optional<Point> up{};     // Of a seal: from the side that it lies on to the side that is pressed
     bool closed = false;         // A ring. The last point of the line is the first one again
     double smallestRadius = 0.0; // The tightest bend that is allowed. 0 when nobody has said
+    std::optional<Neck> neck{};        // Only for a plug. Its line is its axis, and ends at its wider end
     std::optional<DrawnCable> drawn{}; // Only for a cable that Author made. `line` follows from it
 
     friend bool operator==(const FlexiblePart&, const FlexiblePart&) = default;

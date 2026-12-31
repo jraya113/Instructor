@@ -194,6 +194,27 @@ TEST(Publish, WritesTheShapesOfFlexibleParts) {
     EXPECT_GT(model["meshes"][1]["triangles"].get<int>(), 12) << "The long triangles of the box are split";
 }
 
+TEST(Publish, WritesTheNeckOfAPlug) {
+    const TestFolder folder;
+    auto project = TwoSteps();
+    project.model.roots = {{"plate", "Plate", Box(100, 50, 10), {}, {}}, {"plug", "Plug", Box(8, 8, 30, {0, 0, 10}), {}, {}}};
+    project.steps[0].parts = {"plate"};
+    project.steps[1].parts = {"plug"};
+    auto& plug = project.flexible["plug"];
+    plug.kind = instructor::core::FlexibleKind::Plug;
+    plug.line = {{4, 4, 10}, {4, 4, 25}, {4, 4, 40}};
+    plug.neck = {0.25, 0.5, 6.0};
+    const auto done = PublishFolder(project, {}, Viewer(), folder / "Plug");
+    ASSERT_TRUE(done) << done.error;
+    const auto model = ModelIn(Read(folder / "Plug" / "model.js"));
+    EXPECT_EQ(model["version"], 2) << "An older viewer must not show it";
+    EXPECT_FALSE(model["parts"][0].contains("bend"));
+    const auto& bend = model["parts"][1]["bend"];
+    EXPECT_EQ(bend["neck"], nlohmann::json::parse("[0.25, 0.5, 6.0]"));
+    EXPECT_EQ(bend["radii"].size(), bend["line"].get<std::size_t>()) << "One for each point of the line";
+    EXPECT_TRUE(bend["steps"][1].is_null()) << "Its arrival decides its shape";
+}
+
 TEST(Publish, SimplifiesLargeModels) {
     const TestFolder folder;
     const auto ball = spark3d::kernel::KernelAdapter::MakeSphere(50.0);

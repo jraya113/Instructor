@@ -11,7 +11,8 @@ namespace {
 using nlohmann::json;
 
 // These names are in saved files. Add new ones, but never change one.
-constexpr std::array kKinds{std::pair{FlexibleKind::Cable, "cable"}, std::pair{FlexibleKind::Sheet, "sheet"}, std::pair{FlexibleKind::Seal, "seal"}};
+constexpr std::array kKinds{std::pair{FlexibleKind::Cable, "cable"}, std::pair{FlexibleKind::Sheet, "sheet"}, std::pair{FlexibleKind::Seal, "seal"},
+                            std::pair{FlexibleKind::Plug, "plug"}};
 
 std::optional<Point> PointIn(const json& j, const char* name) {
     const auto found = j.find(name);
@@ -39,6 +40,9 @@ json FlexiblePartToJson(const FlexiblePart& part) {
     if (part.smallestRadius > 0.0) {
         j["smallestRadius"] = part.smallestRadius;
     }
+    if (part.neck) {
+        j["neck"] = {{"from", part.neck->from}, {"to", part.neck->to}, {"diameter", part.neck->diameter}};
+    }
     if (part.drawn) {
         j["drawn"] = {{"route", part.drawn->route}, {"diameter", part.drawn->diameter}};
     }
@@ -63,6 +67,12 @@ FlexiblePart FlexiblePartFrom(const json& j) {
     part.up = PointIn(j, "up");
     part.closed = j.value("closed", false);
     part.smallestRadius = j.value("smallestRadius", 0.0);
+    if (const auto neck = j.find("neck"); neck != j.end()) {
+        part.neck = Neck{neck->at("from").get<double>(), neck->at("to").get<double>(), neck->at("diameter").get<double>()};
+        if (!(part.neck->diameter > 0.0) || !(part.neck->from <= part.neck->to)) {
+            throw std::runtime_error("The neck of a plug cannot be read");
+        }
+    }
     if (const auto drawn = j.find("drawn"); drawn != j.end()) {
         part.drawn = DrawnCable{drawn->at("route").get<std::vector<Point>>(), drawn->at("diameter").get<double>()};
         if (part.drawn->route.size() < 2 || !(part.drawn->diameter > 0.0)) {

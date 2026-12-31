@@ -18,6 +18,7 @@ All flexible parts work the same way: a **line** runs through the part, and the 
 | `cable`: cables, wires, hoses, tubes | Along its middle | The way of the line. The length stays |
 | `sheet`: insulation, foam, film, mats | Across the sheet, in the direction in which it is rolled or bent | Flat, bent, rolled or wrapped around something. The size stays |
 | `seal`: gaskets, O-rings, edge seals, cords | Along the cord, closed for a ring | The way of the line, and how much it is squeezed |
+| `plug`: plugs and grommets of rubber or silicone | Along its axis, from the narrow end to the wide one | Narrow where it passes its hole. See "Plugs" |
 
 A flat gasket that only gets thinner is a `sheet` that is squeezed.
 
@@ -37,13 +38,14 @@ Checklists and stations use version 2 too. So a file of version 2 has a list `ne
 
 | Value | Type | Meaning |
 | --- | --- | --- |
-| `kind` | Text | `cable`, `sheet` or `seal` |
+| `kind` | Text | `cable`, `sheet`, `seal` or `plug` |
 | `line` | List of `[x, y, z]` | The line in the shape that the model has, in millimeters. Saved, so that every program bends the part in the same way |
 | `across` | `[x, y, z]` | Only for a sheet: the direction that stays straight |
 | `up` | `[x, y, z]` | For a seal: the direction in which it is squeezed. Can be missing |
 | `closed` | Boolean | `true` for a ring. Can be missing |
 | `smallestRadius` | Number | The tightest bend that is allowed, in millimeters. Can be missing |
 | `drawn` | `{"route": [[x, y, z], ...], "diameter": n}` | Only for a cable that was drawn in Author. A smooth curve goes through the points of the route, and `line` follows from it. The project then also has `drawn-cables` in `needs`, because Trial 3 knows `flexible` but would drop this value |
+| `neck` | `{"from": a, "to": b, "diameter": d}` | Only for a plug: where its neck begins and ends along the line, from 0 to 1, and its diameter. The project then also has `plugs` in `needs` |
 
 `shapes` in a step has a list for the ID of each part that changes its shape there, first to last:
 
@@ -93,27 +95,26 @@ Author says when a bend is tighter than the smallest radius, and when a ring get
 Many CAD models leave out cables. The author draws them in the panel **Cables**, which is a tab beside **Flexible parts**:
 
 1. Press **New cable**. Then each click on the model adds a point. The cable lies on the surface there. A click beside the model gives a point that is as far away as the one before.
-2. Press **Draw by clicking** again when the cable is complete. Drag its points, with Shift all of them, or add and remove some. Choose its thickness, color and name.
+2. Press **Stop drawing** when the cable is complete. Drag its points, with Shift all of them, or add and remove some. Choose its thickness, color and name.
 3. Select the cable and add it to a step, like any other part. The panel **Flexible parts** gives it shapes there.
 
 With its second point, the cable becomes an ordinary part at the top of the model, with an ID of its own and a shape made of triangles. So Operator, the browser viewer and the PDF need to know nothing about it. Its route is the shape "as in the model". When the route changes, the shapes in the steps keep their points, and the cable has its new length in all of them. `drawn_cable.hpp` in `src/flexible` makes the cable. It does not use the `SweepTube` of the copied Spark3D code: a sweep of exact surfaces can fail in a tight bend, and bends are often too tight for a moment while a point is dragged. Triangles always give a shape, and Author says when a bend is too tight.
 
 ## Plugs
 
-This is the design. Nothing of it is written yet.
-
 A plug of rubber or silicone has a **neck**: the narrow place that sits in the hole when the plug is installed. So the model already says how wide the hole is, how deep, and where. The author does not have to choose the hole.
 
 - `kind` is `plug`, and `line` is its axis. `neck` is `{"from": a, "to": b, "diameter": d}`: the two places along the line, from 0 to 1, and how wide the plug is there. It is saved, so that every program moves the plug in the same way. The project has `plugs` in `needs`.
 - The plug arrives along its axis. While it moves, each part of it that is at the place of the hole is as narrow as the neck. Before and behind the hole it gets wide again within a short way. When the plug is in its place, it has exactly the shape of the model.
-- Author finds the neck, and says when a part has none. A plug without a neck, such as a cone, needs a diameter from the author.
+- Author finds the neck, and says when a part has none. A plug without a neck, such as a cone, stays an ordinary part that slides in stiff.
+- It comes from the side of its wider end, so the narrow end goes through the hole first. The author can choose another side in the step.
 - A plug has no shapes in the steps, because its arrival decides its shape.
 
 ## What it cannot do at first
 
 - **Cables with branches in one body.** Those with one body for each branch work, each as a part of its own.
 - **Bending in two directions at once**, such as a mat over a ball, or a sheet that is folded crosswise.
-- **Plugs**, which are squeezed all around in their hole. Today they can only slide in as a stiff part.
+- **Plugs without a neck**, and plugs that are not round about one axis. Instructor does not look at the real hole, only at the neck.
 - **Stiff connectors on a cable.** In one body with the cable, they bend too. As a part of their own, they do not follow it.
 - **Stretching**, such as an O-ring that is pulled over a shaft. A `stretch` value beside `squeeze` can come later.
 - For such parts, a second model of the part in its other shape can come later. Instructor would then fade from one to the other.
@@ -143,7 +144,7 @@ Spark3D needs no new feature for this. An export to a Spark3D presentation can c
 3. Author: the page for flexible parts, with shapes from the list and dragging. **Written.**
 4. The browser viewer. Then the PDF export. **Written.**
 5. Cables that are not in the model. **Written**, not tried on a screen yet.
-6. Plugs of rubber or silicone, which get narrow while they pass their hole and wide again behind it.
+6. Plugs of rubber or silicone, which get narrow while they pass their hole and wide again behind it. **Written**, not tried on a screen yet.
 7. Stretching, and stiff connectors that follow the end of their cable.
 
 ## What was tried

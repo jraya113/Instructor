@@ -57,3 +57,20 @@ test("A squeezed part keeps its lowest side in place and gets wider", () => {
     near(start, [5, 3 / Math.sqrt(1.5), 1, 20, 0, 4, 10, 0, -2]);
     near(shown(makeBend(kPoints, kNormals), 2, 1, 3).points, kPoints);
 });
+
+test("A plug is as narrow as its neck in the hole, and has its own shape in the end", () => {
+    // Along x from 0 to 20, with the hole at the middle point. The wide end, at 20, stays outside.
+    const rest = new Float32Array([0, 10, 20].flatMap((x) => [x, 0, 0, ...kUpright]));
+    const points = new Float32Array([0, 0, 8, 10, 6, 0, 20, 0, 10]);
+    const bytes = new ArrayBuffer(rest.byteLength + 8);
+    new Float32Array(bytes, 0, rest.length).set(rest);
+    new Uint16Array(bytes, rest.byteLength, 3).set([0, 32767.5, 65535]);
+    const bend = new Bend({ line: 3, floor: -10, rest: 0, along: rest.byteLength, steps: [null], neck: [0.5, 0.5, 12], radii: [8, 6, 10] }, bytes, points, points);
+    assert.equal(bend.isPlug, true);
+    const out = new Float32Array(9);
+    bend.showOnTheWay([10, 0, 0], out); // Its narrow end is in the hole now.
+    near([...out], [0, 0, 6, 10, 6, 0, 20, 0, 10]);
+    bend.showOnTheWay([0, 0, 0], out);
+    near([...out], [...points]);
+    assert.equal(makeBend(kPoints, kNormals).isPlug, false);
+});

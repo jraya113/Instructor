@@ -1,5 +1,6 @@
 #pragma once
 
+#include "instructor/core/flexible.hpp"
 #include "instructor/flexible/line.hpp"
 #include "instructor/flexible/mesh.hpp"
 
@@ -21,6 +22,7 @@ namespace instructor::flexible {
 struct Bendable {
     Line line;
     std::optional<core::Vec3> across{};
+    std::optional<core::Neck> neck{}; // Only for a plug
 };
 
 /// A shape of such a part. Its line has as many points as the one in Bendable.
@@ -29,6 +31,8 @@ struct BentShape {
     /// The height compared with the model, along the z of the frames. The lowest side of the part stays in its place,
     /// because it lies on something. The part gets wider as it gets lower, because rubber keeps its volume.
     double squeeze = 1.0;
+    /// How wide the part is around each point of the line, compared with the model. Empty when it is as wide everywhere.
+    std::vector<double> widths{};
 };
 
 /// A mesh that follows a line.

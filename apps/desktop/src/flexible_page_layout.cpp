@@ -31,6 +31,9 @@ FlexiblePage::FlexiblePage(MeshOf meshOf, QWidget* parent) : QWidget(parent), me
     name_->setWordWrap(true);
     rows->addWidget(name_);
     MakeKindRow();
+    plugHelp_ = new QLabel(tr("The plug squeezes through its hole in the step that adds it, and is wide again behind it. It comes from the side of its wider end, unless you choose another side for the part in the step."), this);
+    plugHelp_->setWordWrap(true);
+    rows->addWidget(plugHelp_);
     details_ = new QWidget(this);
     MakeShapeRows();
     rows->addWidget(details_, 1);
@@ -45,11 +48,11 @@ FlexiblePage::FlexiblePage(MeshOf meshOf, QWidget* parent) : QWidget(parent), me
 void FlexiblePage::MakeKindRow() {
     kind_ = new QComboBox(this);
     kind_->setObjectName(QStringLiteral("flexibleKind"));
-    kind_->addItems({tr("Does not bend"), tr("Cable, hose or tube"), tr("Sheet, such as insulation"), tr("Seal or gasket")});
+    kind_->addItems({tr("Does not bend"), tr("Cable, hose or tube"), tr("Sheet, such as insulation"), tr("Seal or gasket"), tr("Plug or grommet")});
     across_ = new QComboBox(this);
     across_->setObjectName(QStringLiteral("flexibleAcross"));
-    across_->setToolTip(tr("The direction in which the sheet stays straight when it bends"));
-    across_->addItems({tr("Straight along: automatic"), tr("Straight along X"), tr("Straight along Y"), tr("Straight along Z")});
+    across_->setToolTip(tr("The direction in which a sheet stays straight when it bends, or a plug goes through its hole"));
+    across_->addItems({{}, {}, {}, {}}); // Fill gives them their names.
     smallest_ = new QDoubleSpinBox(this);
     smallest_->setObjectName(QStringLiteral("smallestRadius"));
     smallest_->setToolTip(tr("The tightest bend that is allowed, as a radius. Author says when a shape is bent more."));
@@ -84,6 +87,10 @@ void FlexiblePage::MakeShapeRows() {
     shapes_->setObjectName(QStringLiteral("shapes"));
     shapes_->setToolTip(tr("Double-click a name to change it."));
     rows->addWidget(shapes_, 1);
+    ending_ = new QLabel(tr("The part keeps the last shape after this step. To end in its place, add \"As in the model\" as the last shape."), details_);
+    ending_->setObjectName(QStringLiteral("shapeEnding"));
+    ending_->setWordWrap(true);
+    rows->addWidget(ending_);
 
     const auto button = [this](const QString& text, const char* name, auto pressed) {
         auto* made = new QPushButton(text, details_);
@@ -143,6 +150,7 @@ void FlexiblePage::MakeShapeRows() {
     connect(height_, &QDoubleSpinBox::valueChanged, this, [this](double percent) {
         if (auto* shape = Selected()) {
             shape->squeeze = percent / 100.0;
+            ShowProblem();
             emit edited();
             emit shownChanged();
         }

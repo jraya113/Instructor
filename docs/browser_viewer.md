@@ -109,6 +109,8 @@ A part that changes its shape has a `bend`. Its mesh follows a line, see [flexib
 | `rest` | The first byte of the line in the shape of the model |
 | `along` | The first byte of a 16-bit number for each point of the mesh. It says where the point is along the line, from 0 to 65535 |
 | `steps` | For each step `null`, when the part is as in the model, or `start`, the first byte of its lines, and `heights`, one for each of these lines, compared with the model |
+| `neck` | Only for a plug: where its neck begins and ends along the line, from 0 to 1, and its diameter. The viewer works out how wide the plug is while it arrives |
+| `radii` | Only for a plug: how far it reaches away from each point of the line |
 
 A line has seven 32-bit floating-point numbers for each point: its place in millimeters, and its frame as a quaternion with `w` last. A step with one line does not change the shape.
 

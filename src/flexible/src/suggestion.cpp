@@ -2,6 +2,7 @@
 
 #include "instructor/flexible/bending.hpp"
 #include "instructor/flexible/middle_line.hpp"
+#include "instructor/flexible/plug.hpp"
 #include "vectors.hpp"
 
 #include <array>
@@ -164,6 +165,9 @@ core::Result<FlexiblePart> SuggestFlexible(const Mesh& mesh, std::optional<Flexi
     const auto size = SizeOf(mesh);
     if (!(size.volume > 0.0)) {
         return Found::Failure("The part has no volume, so it cannot bend.");
+    }
+    if (kind == FlexibleKind::Plug) {
+        return SuggestPlug(mesh, across);
     }
     if (kind) {
         return *kind == FlexibleKind::Sheet ? AsSheet(mesh, across) : AsCord(mesh, *kind);

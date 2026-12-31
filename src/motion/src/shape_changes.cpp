@@ -102,10 +102,10 @@ const PartShape* ShapeBefore(const std::vector<core::Step>& steps, std::size_t p
 std::map<std::string, flexible::Bendable> BendableParts(const core::Project& project) {
     std::map<std::string, flexible::Bendable> parts;
     for (const auto& [id, part] : project.flexible) {
-        const bool lacksDirection = part.kind == core::FlexibleKind::Sheet && !part.across;
-        if (part.line.size() > 1 && !lacksDirection) {
+        const bool lacksSomething = (part.kind == core::FlexibleKind::Sheet && !part.across) || (part.kind == core::FlexibleKind::Plug && !part.neck);
+        if (part.line.size() > 1 && !lacksSomething) {
             const auto options = FramesOf(part);
-            parts.emplace(id, flexible::Bendable{flexible::WithFrames(ToVec3(part.line), options), options.across});
+            parts.emplace(id, flexible::Bendable{flexible::WithFrames(ToVec3(part.line), options), options.across, part.neck});
         }
     }
     return parts;
@@ -125,6 +125,9 @@ ShapeChanges::ShapeChanges(const core::Project& project, std::size_t position) {
     legs_ = hasArrivals_ ? 1 : 0;
     for (const auto& [id, rest] : BendableParts(project)) {
         const auto& part = project.flexible.at(id);
+        if (part.kind == core::FlexibleKind::Plug) {
+            continue; // The 3D view makes it narrow while it arrives.
+        }
         std::vector<PartShape> wanted;
         const auto* before = ShapeBefore(project.steps, position, id);
         const auto* shapes = ShapesIn(step, id);

@@ -199,4 +199,45 @@ TEST(FlexiblePageTest, APartThatCannotBendStaysAsItIs) {
     EXPECT_TRUE(project.flexible.empty());
 }
 
+TEST(FlexiblePageTest, APlugNeedsNoShapes) {
+    auto project = FlexibleProject();
+    FlexiblePage page([](const std::string& part) { // The cube is a plug now: two wide ends with a neck between them
+        if (part != "Cube") {
+            return MeshOfPart(part);
+        }
+        auto mesh = Pulled(WithFrames({{0, 0, 0}, {4, 0, 0}, {5, 0, 0}, {8, 0, 0}, {9, 0, 0}, {20, 0, 0}}), Round(10));
+        for (auto& p : mesh.points) {
+            const double width = p.x > 4.5 && p.x < 8.5 ? 0.6 : p.x > 8.5 ? 0.8 : 1.0;
+            p.y *= width;
+            p.z *= width;
+        }
+        return mesh;
+    });
+    page.SetProject(&project);
+    page.ShowPart("Cube", 0);
+    ASSERT_EQ(page.LetBend(FlexibleKind::Plug), QString());
+    const auto& plug = project.flexible.at("Cube");
+    ASSERT_TRUE(plug.neck);
+    EXPECT_NEAR(plug.neck->diameter, 12.0, 0.2);
+    EXPECT_NEAR(plug.line.back()[0], 0.0, 0.1) << "Its wide end comes last";
+    EXPECT_TRUE(Find<QToolButton>(page, "addShape").isHidden() || Find<QToolButton>(page, "addShape").parentWidget()->isHidden());
+    EXPECT_NE(page.LetBend(FlexibleKind::Cable), QString()) << "It is too thick for a cable";
+    page.ShowPart("Cable", 0);
+    EXPECT_TRUE(page.LetBend(FlexibleKind::Plug).contains("no neck"));
+}
+
+TEST(FlexiblePageTest, SaysWhenThePartDoesNotEndInItsPlace) {
+    auto project = FlexibleProject();
+    FlexiblePage page(MeshOfPart);
+    page.SetProject(&project);
+    page.ShowPart("Cable", 0);
+    ASSERT_EQ(page.LetBend(FlexibleKind::Cable), QString());
+    const auto& ending = Find<QLabel>(page, "shapeEnding");
+    EXPECT_TRUE(ending.isHidden());
+    Add(page, "Coiled");
+    EXPECT_FALSE(ending.isHidden());
+    Add(page, "As in the model");
+    EXPECT_TRUE(ending.isHidden());
+}
+
 } // namespace

@@ -28,7 +28,7 @@ using core::FlexibleKind;
 using core::PartShape;
 using core::Vec3;
 
-constexpr std::array kKinds{FlexibleKind::Cable, FlexibleKind::Sheet, FlexibleKind::Seal}; // In the order of the box, behind "Does not bend"
+constexpr std::array kKinds{FlexibleKind::Cable, FlexibleKind::Sheet, FlexibleKind::Seal, FlexibleKind::Plug}; // In the order of the box, behind "Does not bend"
 constexpr std::array kAxes{Vec3{1, 0, 0}, Vec3{0, 1, 0}, Vec3{0, 0, 1}};                   // Behind "Automatic"
 
 template <typename Values, typename Value>
@@ -120,17 +120,24 @@ void FlexiblePage::ChooseKind() {
 void FlexiblePage::Fill() {
     const auto* part = Flexible();
     const auto* node = project_ ? core::FindNode(project_->model, part_) : nullptr;
+    const bool isPlug = part && part->kind == FlexibleKind::Plug;
     name_->setText(node ? QString::fromStdString(node->name) : tr("Select one part to say how it bends."));
+    plugHelp_->setVisible(isPlug);
     kind_->setEnabled(node && !(part && part->drawn)); // A drawn cable is always a cable.
     kind_->setCurrentIndex(part ? IndexIn(kKinds, part->kind) + 1 : 0);
-    across_->setVisible(part && part->kind == FlexibleKind::Sheet);
-    smallest_->setEnabled(part != nullptr);
+    across_->setVisible(isPlug || (part && part->kind == FlexibleKind::Sheet));
+    const QStringList axes = isPlug ? QStringList{tr("Axis: automatic"), tr("Axis along X"), tr("Axis along Y"), tr("Axis along Z")}
+                                    : QStringList{tr("Straight along: automatic"), tr("Straight along X"), tr("Straight along Y"), tr("Straight along Z")};
+    for (int i = 0; i < across_->count(); ++i) {
+        across_->setItemText(i, axes[i]);
+    }
+    smallest_->setEnabled(part && !isPlug);
     {
         const QSignalBlocker quiet(smallest_);
         smallest_->setValue(part ? part->smallestRadius : 0.0);
     }
     thickness_ = part ? flexible::ThicknessOf(meshOf_(part_), *part) : 0.0;
-    details_->setVisible(part && step_);
+    details_->setVisible(part && !isPlug && step_);
     FillMenu();
     FillShapes(0);
 }
@@ -216,6 +223,8 @@ void FlexiblePage::ShowSelected() {
 }
 
 void FlexiblePage::ShowProblem() {
+    const auto* shapes = Shapes();
+    ending_->setVisible(shapes && !shapes->empty() && !(shapes->back().installed && shapes->back().squeeze == 1.0));
     QStringList problems;
     if (const auto problem = ProblemOfShape(); !problem.isEmpty()) {
         problems << problem;

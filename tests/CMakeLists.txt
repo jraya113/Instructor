@@ -53,7 +53,7 @@ instructor_add_tests(instructor_motion_tests
 )
 
 instructor_add_tests(instructor_flexible_tests
-    SOURCES flexible/drawn_cable_tests.cpp flexible/flexible_tests.cpp flexible/ready_shapes_tests.cpp flexible/suggestion_tests.cpp
+    SOURCES flexible/drawn_cable_tests.cpp flexible/flexible_tests.cpp flexible/plug_tests.cpp flexible/ready_shapes_tests.cpp flexible/suggestion_tests.cpp
     LIBRARIES instructor::flexible
 )
 

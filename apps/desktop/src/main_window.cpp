@@ -293,8 +293,6 @@ void MainWindow::ShowProject(core::Project project, const QString& file) {
     cables_->SetProject(&project_);
     steps_->setEnabled(true);
     explosion_->setValue(0);
-    const auto parts = PartsOf(project_.model).size();
-    explosion_->setEnabled(parts > 1);
     saveAs_->setEnabled(true);
     checklists_->setEnabled(true);
     look_->setEnabled(true);
@@ -304,7 +302,7 @@ void MainWindow::ShowProject(core::Project project, const QString& file) {
     fileState_ = file_.isEmpty() ? std::nullopt : core::StateOf(PathFrom(file_));
     ShowFileState();
     SetEdited(false);
-    statusBar()->showMessage(parts == 1 ? tr("1 part") : tr("%1 parts").arg(parts));
+    ShowPartCount();
     ShowWarnings();
 }
 

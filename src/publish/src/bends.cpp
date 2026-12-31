@@ -1,6 +1,7 @@
 #include "bends.hpp"
 
 #include "bytes.hpp"
+#include "instructor/flexible/plug.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -45,6 +46,12 @@ void AppendLine(std::string& bytes, const flexible::Line& line) {
 
 Bends::Bends(const core::Project& project) {
     auto all = motion::BendableParts(project);
+    for (const auto& [id, part] : all) {
+        const auto adds = [&id = id](const core::Step& step) { return std::ranges::any_of(step.parts, [&id](const auto& each) { return core::IsInNode(id, each); }); };
+        if (part.neck && std::ranges::any_of(project.steps, adds)) {
+            parts_.emplace(id, part);
+        }
+    }
     for (std::size_t i = 0; i < project.steps.size(); ++i) {
         steps_.emplace_back(project, i);
         for (const auto& [id, shape] : steps_.back().ShapesAt(1.0)) {
@@ -60,8 +67,8 @@ bool Bends::Has(const std::string& part) const {
 }
 
 TriangleMesh Bends::Refined(const std::string& part, const TriangleMesh& mesh) const {
-    const auto& [line, across] = parts_.at(part);
-    const auto fine = flexible::Refined(ToFlexible(mesh), flexible::LongestEdgeFor(line), across);
+    const auto& bendable = parts_.at(part);
+    const auto fine = flexible::Refined(ToFlexible(mesh), flexible::LongestEdgeFor(bendable.line), bendable.across);
     const auto toFloats = [](const core::Vec3& v) { return std::array{static_cast<float>(v.x), static_cast<float>(v.y), static_cast<float>(v.z)}; };
     TriangleMesh out;
     out.triangles = fine.triangles;
@@ -82,6 +89,11 @@ json Bends::Write(const std::string& part, const TriangleMesh& mesh, std::string
         Append(bytes, static_cast<std::uint16_t>(std::lround(share * std::numeric_limits<std::uint16_t>::max())));
     }
     bytes.resize((bytes.size() + 3) / 4 * 4);
+
+    if (bendable.neck) {
+        out["neck"] = {bendable.neck->from, bendable.neck->to, bendable.neck->diameter};
+        out["radii"] = flexible::RadiiAlong(ToFlexible(mesh), bendable.line);
+    }
 
     json steps = json::array();
     for (const auto& step : steps_) {

@@ -35,6 +35,36 @@ export class Bend {
         return (this.steps[step]?.heights.length ?? 0) > 1;
     }
 
+    get isPlug() {
+        return Boolean(this.bend.neck);
+    }
+
+    /// How wide a plug is on its way through its hole, for each point of its line. The same as WidthsOnTheWay in
+    /// src/flexible/src/plug.cpp. `ahead` is the way that it still has to go, in the direction of its line.
+    widthsOnTheWay(ahead, length) {
+        const [from, to, diameter] = this.bend.neck;
+        const narrow = diameter / 2;
+        const soft = Math.min(narrow, Math.abs(ahead));
+        return this.bend.radii.map((radius, i) => {
+            const place = (length * i) / (this.bend.line - 1) + ahead;
+            const outside = Math.max(from * length - place, place - to * length, 0); // Of the hole
+            const share = outside === 0 ? 0 : outside < soft ? outside / soft : 1;
+            const start = narrow / radius;
+            return radius > narrow ? start + (1 - start) * share * share * (3 - 2 * share) : 1;
+        });
+    }
+
+    /// Writes the points of a plug that still has to move by this vector to arrive. The caller moves the mesh itself.
+    showOnTheWay(ahead, outPoints) {
+        const end = (this.bend.line - 1) * kNumbers;
+        const along = [0, 1, 2].map((k) => this.rest[end + k] - this.rest[k]);
+        const length = Math.hypot(...along);
+        const way = along.reduce((sum, each, k) => sum + each * ahead[k], 0) / length;
+        this.line.set(this.rest);
+        this.widthsOnTheWay(way, length).forEach((width, i) => this.setMatrices(i, 1, width));
+        this.eachPoint((i, piece, share) => this.follow(this.places, piece, share, this.points, 1, i, outPoints));
+    }
+
     /// Writes the points and normals for this moment of the step, from 0 to 1.
     show(step, progress, outPoints, outNormals) {
         const shapes = this.steps[step];
@@ -44,12 +74,19 @@ export class Bend {
             return;
         }
         this.setLine(shapes, Math.min(1, Math.max(0, progress)));
+        this.eachPoint((i, piece, share) => {
+            this.follow(this.places, piece, share, this.points, 1, i, outPoints);
+            this.follow(this.turns, piece, share, this.normals, 0, i, outNormals);
+        });
+    }
+
+    /// Calls `use` for each point of the mesh, with the piece of the line that it is at, and how far along that.
+    eachPoint(use) {
         const last = this.bend.line - 1;
         for (let i = 0; i < this.along.length; ++i) {
             const place = (this.along[i] / 65535) * last;
             const piece = Math.min(last - 1, Math.floor(place));
-            this.follow(this.places, piece, place - piece, this.points, 1, i, outPoints);
-            this.follow(this.turns, piece, place - piece, this.normals, 0, i, outNormals);
+            use(i, piece, place - piece);
         }
     }
 
@@ -95,13 +132,13 @@ export class Bend {
     }
 
     /// From the shape of the model to the frame of the line there, squeezed in that frame, and back out at the new place
-    setMatrices(i, height) {
+    setMatrices(i, height, width = 1) {
         const rest = this.rest.subarray(i * kNumbers, (i + 1) * kNumbers);
         const now = this.line.subarray(i * kNumbers, (i + 1) * kNumbers);
         const from = rotation(...rest.subarray(3));
         const to = rotation(...now.subarray(3));
-        const squeeze = [1, 1 / Math.sqrt(height), height]; // Rubber gets wider as it gets lower.
-        const lift = this.bend.floor * (1 - height); // The lowest side stays in its place.
+        const squeeze = [1, width / Math.sqrt(height), width * height]; // Rubber gets wider as it gets lower.
+        const lift = this.bend.floor * (1 - height) * width; // The lowest side stays in its place.
         for (let row = 0; row < 3; ++row) {
             const m = i * kMatrix + 4 * row;
             this.places[m + 3] = now[row] + to[3 * row + 2] * lift;

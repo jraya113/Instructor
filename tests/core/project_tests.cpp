@@ -312,6 +312,24 @@ TEST(ProjectFile, KeepsHowACableWasDrawn) {
     EXPECT_FALSE(LoadProject(file));
 }
 
+TEST(ProjectFile, KeepsTheNeckOfAPlug) {
+    const TestFolder folder;
+    const auto file = folder / "pump.winst";
+    auto project = SmallProject();
+    auto& plug = project.flexible["Lid"];
+    plug.kind = FlexibleKind::Plug;
+    plug.line = {{0, 0, 0}, {0, 0, 10}};
+    plug.neck = {0.25, 0.5, 12.5};
+    ASSERT_TRUE(SaveProject(project, file));
+    EXPECT_NE(JsonOf(file).find("\"plugs\""), std::string::npos) << "Among the needs";
+    const auto loaded = LoadProject(file);
+    ASSERT_TRUE(loaded) << loaded.error;
+    EXPECT_EQ(loaded.value.flexible, project.flexible);
+    plug.neck->to = 0.1;
+    ASSERT_TRUE(SaveProject(project, file));
+    EXPECT_FALSE(LoadProject(file)) << "It would end before it begins";
+}
+
 TEST(ProjectFile, RefusesWhatItWouldLose) {
     const TestFolder folder;
     const auto file = folder / "new.winst";

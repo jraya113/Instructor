@@ -6,12 +6,16 @@
 #include <vtkActor.h>
 #include <vtkActorCollection.h>
 #include <vtkCamera.h>
+#include <vtkMapper.h>
 #include <vtkNew.h>
+#include <vtkPolyData.h>
 #include <vtkProperty.h>
 #include <vtkRenderWindow.h>
 #include <vtkRenderer.h>
 
 #include <algorithm>
+#include <cmath>
+#include <vector>
 
 namespace {
 
@@ -188,6 +192,41 @@ TEST(ModelView, BendsAFlexiblePart) {
     view.SetHidden("Bar", false);
     view.SetFlexible({});
     EXPECT_NEAR(top(), 3.0, 0.01) << "The shape of the model is back";
+}
+
+TEST(ModelView, APlugIsNarrowInItsHoleWhileItArrives) {
+    ModelView view;
+    Model model;
+    model.roots = {{"plug", "Plug", Box(10, 10, 40, {-5, -5, 0}), std::nullopt, {}}};
+    view.SetModel(model);
+    instructor::flexible::Bendable plug;
+    std::vector<instructor::core::Vec3> line;
+    for (int i = 0; i <= 40; ++i) {
+        line.push_back({0, 0, static_cast<double>(i)});
+    }
+    plug.line = instructor::flexible::WithFrames(line);
+    plug.neck = {0.5, 0.6, 4.0}; // The hole is from 20 to 24, and 4 wide.
+    view.SetFlexible({{"plug", plug}});
+    auto* actor = view.Renderer()->GetActors()->GetLastActor();
+    const auto widestIn = [actor](double from, double to) {
+        auto* data = vtkPolyData::SafeDownCast(actor->GetMapper()->GetInput());
+        double most = 0.0;
+        for (vtkIdType i = 0; i < data->GetNumberOfPoints(); ++i) {
+            const double* p = data->GetPoint(i);
+            const double height = p[2] + actor->GetPosition()[2];
+            if (height >= from && height <= to) {
+                most = std::max(most, std::hypot(p[0], p[1]));
+            }
+        }
+        return most;
+    };
+    view.SetArrival({{"plug", {0, 0, 1}}}, 0.0);
+    EXPECT_GT(actor->GetPosition()[2], 20.0);
+    EXPECT_NEAR(widestIn(-100, 100), std::hypot(5.0, 5.0), 1e-3);
+    view.SetArrival({{"plug", {0, 0, 1}}}, 0.3);
+    view.SetShapes({}); // As the apps do
+    EXPECT_LT(widestIn(20.5, 23.5), 2.01);
+    EXPECT_GT(widestIn(-100, 100), 6.9);
 }
 
 } // namespace
