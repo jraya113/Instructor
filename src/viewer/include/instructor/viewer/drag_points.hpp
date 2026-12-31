@@ -22,6 +22,7 @@ public:
     void Show(const std::vector<core::Vec3>& points, double radius, std::optional<std::size_t> chosen = std::nullopt);
 
     [[nodiscard]] bool IsEmpty() const { return points_.empty(); }
+    [[nodiscard]] std::size_t Count() const { return points_.size(); }
     /// Hides them for a moment, for example for a picture.
     void SetShown(bool shown);
 

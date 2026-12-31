@@ -11,6 +11,7 @@ namespace instructor::flexible {
 struct MiddleLine {
     std::vector<core::Vec3> points; // At equal distances
     bool closed = false;            // A ring. The last point is then at the same place as the first
+    bool hollow = false;            // A hose or a tube. The line runs through its hole
 };
 
 /// Finds the line in the middle of a cable, hose, cord, ring or bent sheet from its triangles alone, with `pieces`

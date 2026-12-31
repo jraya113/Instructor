@@ -1,6 +1,6 @@
 # Flexible parts
 
-Cables, hoses, insulation, gaskets and seals change their shape while they are installed. This is the design for showing that. The project file has the shapes, and Author and Operator play them. The PDF export shows the last shape of a step, with the first one pale behind it. See [What was tried](#what-was-tried).
+Cables, hoses, insulation, gaskets and seals change their shape while they are installed. This is the design for showing that. The project file has the shapes, and Author and Operator play them. The PDF export shows the last shape of a step, with the first one pale behind it. Author also draws cables that the model leaves out. See [What was tried](#what-was-tried).
 
 ## What it has to do
 
@@ -43,6 +43,7 @@ Checklists and stations use version 2 too. So a file of version 2 has a list `ne
 | `up` | `[x, y, z]` | For a seal: the direction in which it is squeezed. Can be missing |
 | `closed` | Boolean | `true` for a ring. Can be missing |
 | `smallestRadius` | Number | The tightest bend that is allowed, in millimeters. Can be missing |
+| `drawn` | `{"route": [[x, y, z], ...], "diameter": n}` | Only for a cable that was drawn in Author. A smooth curve goes through the points of the route, and `line` follows from it. The project then also has `drawn-cables` in `needs`, because Trial 3 knows `flexible` but would drop this value |
 
 `shapes` in a step has a list for the ID of each part that changes its shape there, first to last:
 
@@ -89,12 +90,20 @@ Author says when a bend is tighter than the smallest radius, and when a ring get
 
 ## Cables that are not in the model
 
-Many CAD models leave out cables. Author can make one from a line that the author draws: thickness, color and points. It becomes an ordinary part of the project, made with `SweepTube`, which is in the copied Spark3D code. All of the above then works for it.
+Many CAD models leave out cables. The author draws them in the panel **Cables**, which is a tab beside **Flexible parts**:
+
+1. Press **New cable**. Then each click on the model adds a point. The cable lies on the surface there. A click beside the model gives a point that is as far away as the one before.
+2. Press **Draw by clicking** again when the cable is complete. Drag its points, with Shift all of them, or add and remove some. Choose its thickness, color and name.
+3. Select the cable and add it to a step, like any other part. The panel **Flexible parts** gives it shapes there.
+
+With its second point, the cable becomes an ordinary part at the top of the model, with an ID of its own and a shape made of triangles. So Operator, the browser viewer and the PDF need to know nothing about it. Its route is the shape "as in the model". When the route changes, the shapes in the steps keep their points, and the cable has its new length in all of them. `drawn_cable.hpp` in `src/flexible` makes the cable. It does not use the `SweepTube` of the copied Spark3D code: that fails when a bend is too tight, which happens all the time while a point is dragged. Author says instead that the bend is too tight.
 
 ## What it cannot do at first
 
 - **Cables with branches in one body.** Those with one body for each branch work, each as a part of its own.
 - **Bending in two directions at once**, such as a mat over a ball, or a sheet that is folded crosswise.
+- **Plugs**, which are squeezed all around in their hole. Today they can only slide in as a stiff part.
+- **Stiff connectors on a cable.** In one body with the cable, they bend too. As a part of their own, they do not follow it.
 - **Stretching**, such as an O-ring that is pulled over a shaft. A `stretch` value beside `squeeze` can come later.
 - For such parts, a second model of the part in its other shape can come later. Instructor would then fade from one to the other.
 
@@ -103,11 +112,11 @@ Many CAD models leave out cables. Author can make one from a line that the autho
 | Where | What |
 | --- | --- |
 | `src/core`: `project.hpp`, `project_file.cpp` | The two values, and the word `flexible` in `needs` |
-| `src/flexible`, new, without Qt | Finding the line, tying the triangles, and the line at each moment |
+| `src/flexible`, new, without Qt | Finding the line, tying the triangles, the line at each moment, and drawn cables |
 | `src/motion`: `shape_changes.*` | Which shapes a step goes through, and the shape at each moment |
 | `src/viewer`: `model_view.*` | Moving the points of a flexible part. VTK does this without new software |
 | `src/publish`, `apps/browser` | `bends.cpp` writes where each point is along the line, and 30 lines for each change. `bending.js` only moves the points. `browser_viewer.md` has the format |
-| `apps/desktop` | The page for flexible parts, and dragging of points |
+| `apps/desktop` | The pages for flexible parts and for drawn cables, and dragging of points |
 | PDF export | The last shape of the step, with the first one pale behind it |
 
 No new libraries are needed.
@@ -122,7 +131,9 @@ Spark3D needs no new feature for this. An export to a Spark3D presentation can c
 2. Operator and Author show and play the shapes. **Written.**
 3. Author: the page for flexible parts, with shapes from the list and dragging. **Written.**
 4. The browser viewer. Then the PDF export. **Written.**
-5. Cables that are not in the model.
+5. Cables that are not in the model. **Written**, not tried on a screen yet.
+6. Plugs of rubber or silicone, which get narrow while they pass their hole and wide again behind it.
+7. Stretching, and stiff connectors that follow the end of their cable.
 
 ## What was tried
 
@@ -133,6 +144,7 @@ Spark3D needs no new feature for this. An export to a Spark3D presentation can c
 | | Line found | Length found |
 | --- | --- | --- |
 | Round and flat cable, 344 mm | Within 0.1 mm of the true one | Within 0.5% |
+| Hollow hose, 344 mm, from 8 to 30 mm thick | Within 0.1 mm | Within 0.5% |
 | Sheet, 8 mm thick, around a pipe | Within 0.3 mm | Within 1% |
 | Ring with a section of 5 x 4 mm | Within 0.2 mm | Within 1% |
 

@@ -24,6 +24,7 @@ class QSlider;
 
 namespace instructor::desktop {
 
+class CablePage;
 class FlexiblePage;
 class ModelTree;
 class StepEditor;
@@ -112,12 +113,18 @@ private:
     void MakeFlexiblePanel(QDockWidget* beside);
     void ChooseFlexiblePart(); // The selected one, in the step that is shown
     void ShowChosenShape();    // The one that the author edits, with its points
+    // These are in cable_panel.cpp.
+    void MakeCablePanel(QDockWidget* beside);
+    void ShowCableList();   // In the tree and the steps, after cables were added, removed or renamed
+    void ShowChosenCable(); // The one that the author draws, with its points
 
     ModelTree* tree_ = nullptr;
     ViewWidget* view_ = nullptr;
     StepEditor* steps_ = nullptr;
     FlexiblePage* flexible_ = nullptr;
+    CablePage* cables_ = nullptr;
     bool editsShapes_ = false; // The panel for flexible parts is in front.
+    bool editsCables_ = false; // The panel for cables is in front.
     QSlider* explosion_ = nullptr;
     QAction* open_ = nullptr;
     QAction* save_ = nullptr;

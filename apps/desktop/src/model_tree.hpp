@@ -3,6 +3,7 @@
 #include "instructor/core/model.hpp"
 
 #include <QString>
+#include <QStringList>
 #include <QTreeWidget>
 
 #include <set>
@@ -18,6 +19,10 @@ public:
     explicit ModelTree(QWidget* parent = nullptr);
 
     void SetModel(const core::Model& model);
+    /// Adds a part at the top, or gives it another name when it is there. The other boxes stay as they are.
+    void SetPart(const core::Node& part);
+    void RemovePart(const QString& id); // One at the top
+    [[nodiscard]] QStringList TopIds() const;
     [[nodiscard]] std::set<std::string> SelectedIds() const;
     /// Selects this node alone, or nothing when there is no such node.
     void SelectId(const QString& id);

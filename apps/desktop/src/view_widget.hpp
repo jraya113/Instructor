@@ -10,6 +10,7 @@
 
 #include <cstddef>
 #include <optional>
+#include <string>
 
 namespace instructor::desktop {
 
@@ -25,12 +26,17 @@ public:
     [[nodiscard]] viewer::DragPoints& Points() { return points_; }
     /// Draws again. Call it after each change to the view.
     void Redraw();
+    /// While `picks` is set, a click gives a place on the model and not the part there. It looks through the part `without`.
+    void SetPicksPlaces(bool picks, const QString& without = {});
     /// What the view shows now, in the pixels of the screen, without the points to drag.
     [[nodiscard]] QImage Picture();
 
 signals:
     /// Empty for a click beside the model.
     void partClicked(const QString& id);
+    /// In place of `partClicked`, see SetPicksPlaces. `outward` points away from the surface. It is zero beside the
+    /// model, where the place is as far away as the last of the points to drag.
+    void placeClicked(const instructor::core::Vec3& place, const instructor::core::Vec3& outward);
     /// The user pressed on a point, and may drag it next.
     void pointPressed(std::size_t point);
     /// The user drags a point to this place. `all` when the others should move along, with Shift.
@@ -45,8 +51,12 @@ protected:
 private:
     [[nodiscard]] QPointF InPixels(const QMouseEvent& event) const; // Of the screen, from the bottom up, as VTK does
 
+    void Click(const QPointF& pixels); // At a place that InPixels gave
+
     viewer::ModelView view_;
     viewer::DragPoints points_{view_.Renderer()};
+    bool picksPlaces_ = false;
+    std::string without_; // The part that is not in the way then
     std::optional<std::size_t> pressed_; // The point under the mouse button
     bool isDragged_ = false;
     QPoint pressedAt_;

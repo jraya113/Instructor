@@ -1,6 +1,7 @@
 #include "main_window.hpp"
 
 #include "instructor/cad/open_model.hpp"
+#include "cable_page.hpp"
 #include "flexible_page.hpp"
 #include "media_list.hpp"
 #include "model_tree.hpp"
@@ -110,6 +111,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), voice_(shared::Ma
 }
 
 MainWindow::~MainWindow() {
+    cables_->parentWidget()->disconnect(this);
     flexible_->parentWidget()->disconnect(this); // The panels hide when they go, and that would still be a signal.
     reading_.disconnect(this);
     reading_.waitForFinished();
@@ -148,6 +150,7 @@ void MainWindow::MakePanels() {
     steps->setWidget(steps_);
     addDockWidget(Qt::RightDockWidgetArea, steps);
     MakeFlexiblePanel(steps);
+    MakeCablePanel(steps);
     resizeDocks({parts, steps}, {280, 440}, Qt::Horizontal);
 }
 
@@ -269,6 +272,7 @@ void MainWindow::ShowProject(core::Project project, const QString& file) {
     arriving_.stop();
     steps_->SetProject(nullptr); // They still point into the old one.
     flexible_->SetProject(nullptr);
+    cables_->SetProject(nullptr);
     project_ = std::move(project);
     file_ = file;
     hidden_.clear();
@@ -279,6 +283,7 @@ void MainWindow::ShowProject(core::Project project, const QString& file) {
     tree_->SetModel(project_.model);
     steps_->SetProject(&project_);
     flexible_->SetProject(&project_);
+    cables_->SetProject(&project_);
     steps_->setEnabled(true);
     explosion_->setValue(0);
     const auto parts = PartsOf(project_.model).size();
@@ -467,8 +472,9 @@ void MainWindow::SelectionChanged() {
     const auto ids = tree_->SelectedIds();
     hide_->setEnabled(!ids.empty());
     steps_->SetSelectedParts(ids);
-    view_->View().Select(ids);
+    view_->View().Select(editsCables_ ? std::set<std::string>() : ids);
     ChooseFlexiblePart();
+    cables_->ShowCable(ids.size() == 1 ? *ids.begin() : std::string());
     view_->Redraw();
 }
 

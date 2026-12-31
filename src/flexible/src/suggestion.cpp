@@ -120,11 +120,15 @@ core::Result<MiddleLine> LineThrough(const Mesh& mesh, double thickness, const s
     return FindMiddleLine(Refined(mesh, longest, across), pieces, across);
 }
 
-Found AsCord(const Mesh& mesh, FlexibleKind kind) {
+/// `isHollow` becomes true for a hose.
+Found AsCord(const Mesh& mesh, FlexibleKind kind, bool* isHollow = nullptr) {
     const auto size = SizeOf(mesh);
     const auto line = LineThrough(mesh, 4.0 * size.volume / size.area, std::nullopt);
     if (!line) {
         return Found::Failure(line.error);
+    }
+    if (isHollow) {
+        *isHollow = line.value.hollow;
     }
     FlexiblePart part{.kind = kind, .closed = line.value.closed};
     for (const auto& p : line.value.points) {
@@ -164,7 +168,8 @@ core::Result<FlexiblePart> SuggestFlexible(const Mesh& mesh, std::optional<Flexi
     if (kind) {
         return *kind == FlexibleKind::Sheet ? AsSheet(mesh, across) : AsCord(mesh, *kind);
     }
-    if (auto cord = AsCord(mesh, FlexibleKind::Cable); cord && !IsLikeSheet(size, cord.value)) {
+    bool isHollow = false; // The wall of a hose is as thin as a sheet.
+    if (auto cord = AsCord(mesh, FlexibleKind::Cable, &isHollow); cord && (isHollow || !IsLikeSheet(size, cord.value))) {
         return cord.value.closed ? AsCord(mesh, FlexibleKind::Seal) : cord;
     }
     return AsSheet(mesh, across);
@@ -178,7 +183,9 @@ double ThicknessOf(const Mesh& mesh, const FlexiblePart& part) {
         const double width = WidthAlong(mesh, Unit({across[0], across[1], across[2]}));
         return length > 0.0 && width > 0.0 ? size.volume / length / width : 0.0;
     }
-    return length > 0.0 ? 2.0 * std::sqrt(size.volume / (std::numbers::pi * length)) : 0.0;
+    // The outer diameter D of a hose with a hole of d: its girths add up to pi * (D + d), and 4 * volume / area is D - d.
+    // For a round cable, both are its diameter.
+    return length > 0.0 && size.area > 0.0 ? (size.area / (std::numbers::pi * length) + 4.0 * size.volume / size.area) / 2.0 : 0.0;
 }
 
 } // namespace instructor::flexible

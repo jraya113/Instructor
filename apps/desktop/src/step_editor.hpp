@@ -36,6 +36,8 @@ public:
 
     /// Edits this project from now on. It must live until the next call, or as long as the editor.
     void SetProject(core::Project* project);
+    /// Shows the step again, after something else changed it or the names of the parts.
+    void ShowAgain() { ShowCurrent(); }
     /// The parts that "Add selected parts" takes.
     void SetSelectedParts(const std::set<std::string>& ids);
     [[nodiscard]] MediaList& Media() { return *media_; }

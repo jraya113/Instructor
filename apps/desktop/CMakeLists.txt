@@ -1,5 +1,8 @@
 # The window is a library, so that the tests can use it.
 qt_add_library(instructor_desktop_ui STATIC
+    src/cable_page.cpp
+    src/cable_page.hpp
+    src/cable_panel.cpp
     src/checklist_dialog.cpp
     src/checklist_dialog.hpp
     src/checklist_editor.cpp
@@ -7,6 +10,7 @@ qt_add_library(instructor_desktop_ui STATIC
     src/checklists_menu.cpp
     src/clip_dialog.cpp
     src/clip_dialog.hpp
+    src/drag_route.hpp
     src/drawing_dialog.cpp
     src/drawing_dialog.hpp
     src/flexible_page.cpp

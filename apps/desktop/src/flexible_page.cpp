@@ -1,5 +1,6 @@
 #include "flexible_page.hpp"
 
+#include "drag_route.hpp"
 #include "instructor/flexible/ready_shapes.hpp"
 #include "instructor/flexible/suggestion.hpp"
 #include "instructor/motion/shape_changes.hpp"
@@ -29,14 +30,6 @@ using core::Vec3;
 
 constexpr std::array kKinds{FlexibleKind::Cable, FlexibleKind::Sheet, FlexibleKind::Seal}; // In the order of the box, behind "Does not bend"
 constexpr std::array kAxes{Vec3{1, 0, 0}, Vec3{0, 1, 0}, Vec3{0, 0, 1}};                   // Behind "Automatic"
-
-core::Point PointOf(const Vec3& v) {
-    return {v.x, v.y, v.z};
-}
-
-Vec3 Vec3Of(const core::Point& p) {
-    return {p[0], p[1], p[2]};
-}
 
 template <typename Values, typename Value>
 int IndexIn(const Values& values, const Value& value) {
@@ -128,7 +121,7 @@ void FlexiblePage::Fill() {
     const auto* part = Flexible();
     const auto* node = project_ ? core::FindNode(project_->model, part_) : nullptr;
     name_->setText(node ? QString::fromStdString(node->name) : tr("Select one part to say how it bends."));
-    kind_->setEnabled(node != nullptr);
+    kind_->setEnabled(node && !(part && part->drawn)); // A drawn cable is always a cable.
     kind_->setCurrentIndex(part ? IndexIn(kKinds, part->kind) + 1 : 0);
     across_->setVisible(part && part->kind == FlexibleKind::Sheet);
     smallest_->setEnabled(part != nullptr);
@@ -347,13 +340,7 @@ void FlexiblePage::MovePoint(std::size_t point, const Vec3& to, bool all) {
         return;
     }
     chosen_ = point;
-    const Vec3 from = Vec3Of(shape->points[point]);
-    for (std::size_t i = 0; i < shape->points.size(); ++i) {
-        if (all || i == point) {
-            auto& moved = shape->points[i];
-            moved = {moved[0] + to.x - from.x, moved[1] + to.y - from.y, moved[2] + to.z - from.z};
-        }
-    }
+    MovePointTo(shape->points, point, to, all);
     removePoint_->setEnabled(shape->points.size() > 2);
     ShowProblem();
     emit shownChanged();
@@ -368,12 +355,7 @@ void FlexiblePage::AddPoint() {
     if (!shape || shape->points.size() < 2) {
         return;
     }
-    // Behind the last one there is no other to be halfway to.
-    const std::size_t before = std::min(chosen_.value_or(shape->points.size() - 2), shape->points.size() - 2);
-    const auto& a = shape->points[before];
-    const auto& b = shape->points[before + 1];
-    shape->points.insert(shape->points.begin() + static_cast<std::ptrdiff_t>(before) + 1, {(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2});
-    chosen_ = before + 1;
+    chosen_ = AddPointBetween(shape->points, chosen_);
     ShowSelected();
     emit edited();
 }

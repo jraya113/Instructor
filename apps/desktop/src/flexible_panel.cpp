@@ -41,9 +41,16 @@ void MainWindow::MakeFlexiblePanel(QDockWidget* beside) {
         SetEdited(true);
         UpdateShownParts(); // Also the shape at the end of the step may be another one now.
     });
-    connect(view_, &ViewWidget::pointPressed, flexible_, &FlexiblePage::ChoosePoint);
-    connect(view_, &ViewWidget::pointDragged, flexible_, &FlexiblePage::MovePoint);
-    connect(view_, &ViewWidget::pointDropped, flexible_, &FlexiblePage::EndMove);
+    const auto whileInFront = [this](auto what) { // The panel for cables has points too.
+        return [this, what](const auto&... values) {
+            if (editsShapes_) {
+                (flexible_->*what)(values...);
+            }
+        };
+    };
+    connect(view_, &ViewWidget::pointPressed, this, whileInFront(&FlexiblePage::ChoosePoint));
+    connect(view_, &ViewWidget::pointDragged, this, whileInFront(&FlexiblePage::MovePoint));
+    connect(view_, &ViewWidget::pointDropped, this, whileInFront(&FlexiblePage::EndMove));
 }
 
 void MainWindow::ChooseFlexiblePart() {
@@ -58,6 +65,10 @@ void MainWindow::ChooseFlexiblePart() {
 }
 
 void MainWindow::ShowChosenShape() {
+    if (editsCables_) {
+        ShowChosenCable();
+        return;
+    }
     if (arriving_.state() == QAbstractAnimation::Running) {
         return; // It would jump. The author sees the shape with the next click on it.
     }

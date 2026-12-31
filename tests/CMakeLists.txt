@@ -53,7 +53,7 @@ instructor_add_tests(instructor_motion_tests
 )
 
 instructor_add_tests(instructor_flexible_tests
-    SOURCES flexible/flexible_tests.cpp flexible/ready_shapes_tests.cpp flexible/suggestion_tests.cpp
+    SOURCES flexible/drawn_cable_tests.cpp flexible/flexible_tests.cpp flexible/ready_shapes_tests.cpp flexible/suggestion_tests.cpp
     LIBRARIES instructor::flexible
 )
 
@@ -131,7 +131,7 @@ if(WIN32)
     set_tests_properties(recognizer_hears_commands PROPERTIES TIMEOUT 120)
 endif()
 # This one has a main of its own, for the QApplication.
-add_executable(instructor_desktop_tests apps/checklist_dialog_tests.cpp apps/desktop_tests.cpp apps/flexible_page_tests.cpp)
+add_executable(instructor_desktop_tests apps/cable_page_tests.cpp apps/checklist_dialog_tests.cpp apps/desktop_tests.cpp apps/flexible_page_tests.cpp)
 target_include_directories(instructor_desktop_tests PRIVATE support)
 target_link_libraries(instructor_desktop_tests PRIVATE instructor_desktop_ui instructor::media Qt6::Test GTest::gtest)
 gtest_discover_tests(instructor_desktop_tests

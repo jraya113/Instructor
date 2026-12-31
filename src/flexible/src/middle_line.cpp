@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <numbers>
 #include <numeric>
 #include <queue>
 #include <tuple>
@@ -164,8 +165,11 @@ public:
             return Out::Failure("The part has several bodies. Only a part with one body can bend.");
         }
         MiddleLine line;
-        // Halfway from any point of a ring, there are two places: one on each side.
-        line.closed = !across_ && surface_.PiecesBetween(ways_, 0.45 * total_, 0.55 * total_).size() == 2;
+        // Halfway from any point of a ring, there are two places: one on each side. In a hose, these are its two walls.
+        if (const auto places = surface_.PiecesBetween(ways_, 0.45 * total_, 0.55 * total_); !across_ && places.size() == 2) {
+            line.hollow = AreWallsOfHose(places[0], places[1]);
+            line.closed = !line.hollow;
+        }
         // The surface of a rod is its length times its girth, and the girth is at least twice its width.
         thick_ = across_ ? 3.0 * total_ / pieces_ : surface_.Area() / (line.closed ? 2.0 * total_ : total_) / 2.0;
         if (!across_ && total_ * (line.closed ? 2.0 : 1.0) < kLeastSlender * thick_) {
@@ -187,6 +191,24 @@ public:
 
 private:
     using Triangle = Surface::Triangle;
+
+    /// Whether one of these pieces of the surface, each a tenth of the whole way long, lies inside the other. The two
+    /// sides of a ring lie beside each other instead, so their middles are at least as far apart as the ring is thick.
+    [[nodiscard]] bool AreWallsOfHose(const std::vector<const Triangle*>& a, const std::vector<const Triangle*>& b) const {
+        double most = 0.0; // The larger surface
+        std::array<Vec3, 2> middles;
+        for (std::size_t i = 0; i < middles.size(); ++i) {
+            double area = 0.0;
+            for (const auto* t : i == 0 ? a : b) {
+                area += surface_.AreaOf(*t);
+                middles[i] = middles[i] + surface_.MiddleOf(*t) * surface_.AreaOf(*t);
+            }
+            middles[i] = middles[i] * (1.0 / std::max(area, 1e-12));
+            most = std::max(most, area);
+        }
+        const double radius = most / (0.1 * total_) / (2.0 * std::numbers::pi);
+        return Length(middles[0] - middles[1]) < radius;
+    }
 
     /// The line of a sheet lies in one plane, in the middle of its width.
     [[nodiscard]] Vec3 InMiddleOfWidth(const Vec3& point) const {

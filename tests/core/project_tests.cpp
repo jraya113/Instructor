@@ -278,6 +278,25 @@ TEST(ProjectFile, HasVersion2ForFlexibleParts) {
     EXPECT_FALSE(LoadProject(file)) << "Nothing can be pressed to no height at all";
 }
 
+TEST(ProjectFile, KeepsHowACableWasDrawn) {
+    const TestFolder folder;
+    const auto file = folder / "pump.winst";
+    auto project = SmallProject();
+    auto& cable = project.flexible["Lid"];
+    cable.line = {{0, 0, 0}, {5, 0, 0}, {10, 0, 0}};
+    ASSERT_TRUE(SaveProject(project, file));
+    EXPECT_EQ(JsonOf(file).find("drawn-cables"), std::string::npos) << "Older programs can open it";
+    cable.drawn = {{{0, 0, 0}, {10, 0, 0}}, 6.5};
+    ASSERT_TRUE(SaveProject(project, file));
+    EXPECT_NE(JsonOf(file).find("\"drawn-cables\""), std::string::npos) << "Trial 3 would drop the route";
+    const auto loaded = LoadProject(file);
+    ASSERT_TRUE(loaded) << loaded.error;
+    EXPECT_EQ(loaded.value.flexible, project.flexible);
+    cable.drawn->diameter = 0.0;
+    ASSERT_TRUE(SaveProject(project, file));
+    EXPECT_FALSE(LoadProject(file));
+}
+
 TEST(ProjectFile, RefusesWhatItWouldLose) {
     const TestFolder folder;
     const auto file = folder / "new.winst";

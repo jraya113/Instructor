@@ -10,6 +10,7 @@
 
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -31,6 +32,13 @@ public:
 
     /// Shows this model in place of the one before, whole and seen from the front, right and top.
     void SetModel(const core::Model& model);
+
+    /// Shows a part that is new, or that has another shape or color now. The camera stays, and the part cannot bend until
+    /// the next SetFlexible.
+    void SetPart(const core::Node& part);
+    void RemovePart(const std::string& partId);
+    /// Works out again where the parts are when they are apart. Call it after parts were added, changed or removed.
+    void UpdateExplosion(const core::Model& model);
 
     /// IDs here can name an assembly, which stands for all parts in it.
     void SetHidden(const std::string& id, bool hidden);
@@ -73,6 +81,14 @@ public:
     /// The part at this place of the window, counted in pixels from its lower left corner. Empty beside the model.
     [[nodiscard]] std::string PartAt(double x, double y) const;
 
+    /// A place on the surface of the model
+    struct Spot {
+        core::Vec3 place{};
+        core::Vec3 outward{}; // Away from the surface, towards the user. The length is 1.
+    };
+    /// The spot at this place of the window, as for PartAt. Looks through the part `without`. Nothing beside the model.
+    [[nodiscard]] std::optional<Spot> SpotAt(double x, double y, const std::string& without = {}) const;
+
     /// Moves the camera so that all that is shown fits, without turning it.
     void Fit();
 
@@ -91,6 +107,7 @@ private:
         double missing = 0.0;    // The way that is still ahead
         vtkSmartPointer<vtkPolyData> triangles; // In the shape of the model
         std::shared_ptr<BentPart> bent{};       // Only for a part that can bend
+        bool isSelected = false;
     };
 
     struct ShownTool {
@@ -100,6 +117,7 @@ private:
     };
 
     void PlaceParts();
+    static void Paint(const Part& part); // In its color, or as selected
 
     vtkSmartPointer<vtkRenderer> renderer_;
     std::map<std::string, Part> parts_;

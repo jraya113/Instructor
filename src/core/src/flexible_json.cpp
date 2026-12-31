@@ -39,6 +39,9 @@ json FlexiblePartToJson(const FlexiblePart& part) {
     if (part.smallestRadius > 0.0) {
         j["smallestRadius"] = part.smallestRadius;
     }
+    if (part.drawn) {
+        j["drawn"] = {{"route", part.drawn->route}, {"diameter", part.drawn->diameter}};
+    }
     return j;
 }
 
@@ -60,6 +63,12 @@ FlexiblePart FlexiblePartFrom(const json& j) {
     part.up = PointIn(j, "up");
     part.closed = j.value("closed", false);
     part.smallestRadius = j.value("smallestRadius", 0.0);
+    if (const auto drawn = j.find("drawn"); drawn != j.end()) {
+        part.drawn = DrawnCable{drawn->at("route").get<std::vector<Point>>(), drawn->at("diameter").get<double>()};
+        if (part.drawn->route.size() < 2 || !(part.drawn->diameter > 0.0)) {
+            throw std::runtime_error("A drawn cable cannot be read");
+        }
+    }
     return part;
 }
 

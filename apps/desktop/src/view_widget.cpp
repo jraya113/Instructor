@@ -24,6 +24,22 @@ void ViewWidget::Redraw() {
     renderWindow()->Render();
 }
 
+void ViewWidget::SetPicksPlaces(bool picks, const QString& without) {
+    picksPlaces_ = picks;
+    without_ = without.toStdString();
+    setCursor(picks ? Qt::CrossCursor : Qt::ArrowCursor);
+}
+
+void ViewWidget::Click(const QPointF& pixels) {
+    if (!picksPlaces_) {
+        emit partClicked(QString::fromStdString(view_.PartAt(pixels.x(), pixels.y())));
+    } else if (const auto spot = view_.SpotAt(pixels.x(), pixels.y(), without_)) {
+        emit placeClicked(spot->place, spot->outward);
+    } else if (!points_.IsEmpty()) {
+        emit placeClicked(points_.Dragged(points_.Count() - 1, pixels.x(), pixels.y()), {});
+    }
+}
+
 QImage ViewWidget::Picture() {
     points_.SetShown(false);
     Redraw();
@@ -82,8 +98,7 @@ void ViewWidget::mouseReleaseEvent(QMouseEvent* event) {
     if (event->button() != Qt::LeftButton || (at - pressedAt_).manhattanLength() >= QApplication::startDragDistance()) {
         return; // The model was turned.
     }
-    const QPointF pixels = InPixels(*event);
-    emit partClicked(QString::fromStdString(view_.PartAt(pixels.x(), pixels.y())));
+    Click(InPixels(*event));
 }
 
 } // namespace instructor::desktop

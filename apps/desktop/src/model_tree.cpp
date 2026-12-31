@@ -44,6 +44,28 @@ void ModelTree::SetModel(const core::Model& model) {
     expandToDepth(1);
 }
 
+void ModelTree::SetPart(const core::Node& part) {
+    const QSignalBlocker quiet(this);
+    if (auto* item = ItemOf(QString::fromStdString(part.id))) {
+        item->setText(0, QString::fromStdString(part.name));
+        item->setToolTip(0, item->text(0));
+    } else {
+        addTopLevelItem(MakeItem(part));
+    }
+}
+
+void ModelTree::RemovePart(const QString& id) {
+    delete ItemOf(id); // Qt takes it out of the tree, and also out of the selection.
+}
+
+QStringList ModelTree::TopIds() const {
+    QStringList ids;
+    for (int i = 0; i < topLevelItemCount(); ++i) {
+        ids << topLevelItem(i)->data(0, kIdRole).toString();
+    }
+    return ids;
+}
+
 std::set<std::string> ModelTree::SelectedIds() const {
     std::set<std::string> ids;
     for (const auto* item : selectedItems()) {

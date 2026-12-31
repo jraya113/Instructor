@@ -1,4 +1,5 @@
 #include "main_window.hpp"
+#include "cable_page.hpp"
 #include "drawing_pages.hpp"
 #include "instructor/core/project_file.hpp"
 #include "instructor/media/wav.hpp"
@@ -317,6 +318,52 @@ TEST(Desktop, TheAuthorBendsAPartInTheView) {
     EXPECT_NEAR(scene->ComputeVisiblePropBounds()[1], 52.5, 0.1) << "The post lies down, and keeps its length";
     emit Find<QDockWidget>(window, "flexiblePanel").visibilityChanged(false);
     EXPECT_NEAR(scene->ComputeVisiblePropBounds()[5], 35.0, 0.1) << "The view shows the model again";
+}
+
+TEST(Desktop, TheAuthorDrawsACableAndBendsIt) {
+    const TestFolder folder;
+    auto project = TwoParts();
+    project.AddStep(0);
+    MainWindow window;
+    window.ShowProject(std::move(project), {});
+    Find<QListWidget>(window, "steps").setCurrentRow(0);
+    auto& tree = *window.findChild<QTreeWidget*>();
+    auto& page = *window.findChild<instructor::desktop::CablePage*>();
+    auto& view = *window.findChild<ViewWidget*>();
+    auto* scene = view.View().Renderer();
+    emit Find<QDockWidget>(window, "cablePanel").visibilityChanged(true); // The author opens the panel.
+    Click(window, "newCable");
+    emit view.placeClicked({10, 10, 5}, {0, 0, 1});
+    EXPECT_EQ(window.Project().model.roots.size(), 2U);
+    emit view.placeClicked({90, 10, 5}, {0, 0, 1});
+    ASSERT_EQ(window.Project().model.roots.size(), 3U);
+    EXPECT_TRUE(window.isWindowModified());
+    ASSERT_EQ(tree.topLevelItemCount(), 3);
+    EXPECT_TRUE(tree.topLevelItem(2)->isSelected());
+    EXPECT_NEAR(scene->ComputeVisiblePropBounds()[1], 90.0, 0.01);
+    emit view.pointPressed(1);
+    emit view.pointDragged(1, {120, 10, 8}, false);
+    emit view.pointDropped();
+    EXPECT_NEAR(scene->ComputeVisiblePropBounds()[1], 120.0, 0.01) << "The view follows the points";
+    ASSERT_FALSE(page.Points().empty());
+    const auto id = page.Cable();
+    Click(window, "drawCable"); // It is ready.
+    Click(window, "addParts");
+    EXPECT_EQ(window.Project().steps[0].parts, std::vector{id});
+    emit Find<QDockWidget>(window, "cablePanel").visibilityChanged(false);
+    EXPECT_EQ(window.findChild<instructor::desktop::FlexiblePage*>()->Part(), id) << "It can get shapes like any flexible part";
+
+    const auto file = folder / "stand.winst";
+    ASSERT_EQ(window.SaveTo(QString::fromStdU16String(file.u16string())), QString());
+    const auto loaded = instructor::core::LoadProject(file);
+    ASSERT_TRUE(loaded) << loaded.error;
+    EXPECT_EQ(loaded.value.flexible, window.Project().flexible);
+    EXPECT_EQ(loaded.value.model.roots.back().name, "Cable 1");
+
+    Click(window, "removeCable");
+    EXPECT_EQ(tree.topLevelItemCount(), 2);
+    EXPECT_TRUE(window.Project().steps[0].parts.empty());
+    EXPECT_NEAR(scene->ComputeVisiblePropBounds()[1], 50.0, 0.01);
 }
 
 TEST(Desktop, TheAuthorChoosesFromWhereAPartComes) {

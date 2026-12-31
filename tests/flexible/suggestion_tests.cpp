@@ -3,6 +3,7 @@
 
 #include <gtest/gtest.h>
 
+#include <utility>
 #include <vector>
 
 namespace {
@@ -32,6 +33,25 @@ TEST(SuggestFlexibleTest, TakesALongPartForACable) {
     EXPECT_FALSE(part.value.closed);
     EXPECT_NEAR(LengthOfLine(part.value), LengthOf(CableWay()), 3.0);
     EXPECT_NEAR(ThicknessOf(mesh, part.value), 8.0, 0.3);
+}
+
+TEST(SuggestFlexibleTest, FindsTheLineInTheHoleOfAHose) {
+    for (const auto& [outer, inner] : {std::pair{8.0, 6.0}, std::pair{30.0, 26.0}, std::pair{20.0, 10.0}}) {
+        const auto mesh = Hose(WithFrames(CableWay()), outer, inner);
+        const double wall = kPi * (outer * outer - inner * inner) / 4 * LengthOf(CableWay());
+        EXPECT_NEAR(VolumeOf(mesh), wall, 0.05 * wall) << "The mesh of the test is closed";
+        const auto part = SuggestFlexible(mesh);
+        ASSERT_TRUE(part) << part.error;
+        EXPECT_EQ(part.value.kind, FlexibleKind::Cable) << "And not a sheet, though its wall is thin";
+        EXPECT_FALSE(part.value.closed);
+        EXPECT_NEAR(LengthOfLine(part.value), LengthOf(CableWay()), 1.0);
+        EXPECT_NEAR(ThicknessOf(mesh, part.value), outer, 0.03 * outer);
+        std::vector<Vec3> line;
+        for (const auto& p : part.value.line) {
+            line.push_back({p[0], p[1], p[2]});
+        }
+        EXPECT_LT(FarthestFrom(line, CableWay()), 0.1);
+    }
 }
 
 TEST(SuggestFlexibleTest, TakesARingForASeal) {

@@ -11,7 +11,7 @@ A project is a ZIP file, so any ZIP program can look inside. It holds everything
 ## `project.json`
 
 - `format` is `"Instructor project"` and `version` is 1 or 2. A program must refuse a newer version. The version goes up when an older program could misread a new file, or lose something when it saves it.
-- `needs` is a list of words, and only there in version 2. Each stands for something that the project uses, and that a program must know to open it: `stations`, `checklists` or `flexible`. A program refuses a project that needs something it does not know. When it saves, it writes the words for what the project uses then. Without any, the file has version 1.
+- `needs` is a list of words, and only there in version 2. Each stands for something that the project uses, and that a program must know to open it: `stations`, `checklists`, `flexible` or `drawn-cables`. A program refuses a project that needs something it does not know. When it saves, it writes the words for what the project uses then. Without any, the file has version 1.
 - `stations` are the work stations, when the work is divided. One has an `id`, a `name` and `places`, which is a list with an `id` and a `name` for each place where one person works. These IDs are random, so that the same ID always means the same station.
 - `model` has the `name`, the `file` name that it came from (without the folder), and `nodes`. A node has an `id`, a `name`, and can have a `color` (red, green and blue from 0 to 1), a `shape` (the name of its entry) and `children`.
 - `steps` are in order. A step has an `id`, `title`, `text`, `parts`, `fasteners`, `tools`, `notes` and `attachments`.

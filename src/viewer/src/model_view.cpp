@@ -10,6 +10,7 @@
 #include <vtkBoundingBox.h>
 #include <vtkCamera.h>
 #include <vtkCellArray.h>
+#include <vtkCellPicker.h>
 #include <vtkFloatArray.h>
 #include <vtkLight.h>
 #include <vtkMath.h>
@@ -128,6 +129,40 @@ void ModelView::SetModel(const core::Model& model) {
     Fit();
 }
 
+void ModelView::SetPart(const core::Node& node) {
+    auto triangles = PolygonsOf(node.shape);
+    if (!triangles) {
+        return;
+    }
+    auto& part = parts_[node.id];
+    if (part.actor) {
+        vtkPolyDataMapper::SafeDownCast(part.actor->GetMapper())->SetInputData(triangles);
+    } else {
+        part.actor = ActorOf(triangles, kPlain);
+        renderer_->AddActor(part.actor);
+    }
+    part.triangles = std::move(triangles);
+    part.bent.reset();
+    part.color = node.color.value_or(kPlain);
+    Paint(part);
+}
+
+void ModelView::RemovePart(const std::string& partId) {
+    if (const auto part = parts_.find(partId); part != parts_.end()) {
+        renderer_->RemoveActor(part->second.actor);
+        parts_.erase(part);
+    }
+}
+
+void ModelView::UpdateExplosion(const core::Model& model) {
+    const auto moves = core::FullyExploded(model);
+    for (auto& [id, part] : parts_) {
+        const auto move = moves.find(id);
+        part.move = move == moves.end() ? core::Vec3{} : move->second;
+    }
+    PlaceParts();
+}
+
 void ModelView::SetHidden(const std::string& id, bool hidden) {
     if (const auto part = parts_.find(id); part != parts_.end()) {
         part->second.actor->SetVisibility(hidden ? 0 : 1); // The usual case, and fast in large models
@@ -154,9 +189,14 @@ bool ModelView::IsHidden(const std::string& partId) const {
 void ModelView::Select(const std::set<std::string>& ids) {
     for (auto& [partId, part] : parts_) {
         const bool selected = std::any_of(ids.begin(), ids.end(), [&id = partId](const auto& wanted) { return core::IsInNode(id, wanted); });
-        const auto& color = selected ? kSelected : part.color;
-        part.actor->GetProperty()->SetColor(color.r, color.g, color.b);
+        part.isSelected = selected;
+        Paint(part);
     }
+}
+
+void ModelView::Paint(const Part& part) {
+    const auto& color = part.isSelected ? kSelected : part.color;
+    part.actor->GetProperty()->SetColor(color.r, color.g, color.b);
 }
 
 void ModelView::SetExplosion(double amount) {
@@ -270,6 +310,31 @@ std::string ModelView::PartAt(double x, double y) const {
     const auto* actor = picker->GetActor();
     const auto found = std::find_if(parts_.begin(), parts_.end(), [actor](const auto& entry) { return entry.second.actor == actor; });
     return found == parts_.end() ? std::string() : found->first;
+}
+
+std::optional<ModelView::Spot> ModelView::SpotAt(double x, double y, const std::string& without) const {
+    const auto skipped = parts_.find(without);
+    if (skipped != parts_.end()) {
+        skipped->second.actor->PickableOff();
+    }
+    const vtkNew<vtkCellPicker> picker;
+    constexpr double kTolerance = 0.0005; // As a share of the window, so that thin edges are not missed
+    picker->SetTolerance(kTolerance);
+    const bool isHit = picker->Pick(x, y, 0.0, renderer_) != 0;
+    if (skipped != parts_.end()) {
+        skipped->second.actor->PickableOn();
+    }
+    if (!isHit) {
+        return std::nullopt;
+    }
+    double place[3];
+    double normal[3];
+    double view[3];
+    picker->GetPickPosition(place);
+    picker->GetPickNormal(normal);
+    renderer_->GetActiveCamera()->GetDirectionOfProjection(view);
+    const double side = vtkMath::Dot(normal, view) > 0.0 ? -1.0 : 1.0; // Some CAD files have faces that are inside out.
+    return Spot{{place[0], place[1], place[2]}, {normal[0] * side, normal[1] * side, normal[2] * side}};
 }
 
 void ModelView::Turn(double right, double down) {

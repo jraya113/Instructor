@@ -5,6 +5,10 @@
 
 #include <vtkActor.h>
 #include <vtkActorCollection.h>
+#include <vtkCamera.h>
+#include <vtkNew.h>
+#include <vtkProperty.h>
+#include <vtkRenderWindow.h>
 #include <vtkRenderer.h>
 
 #include <algorithm>
@@ -52,6 +56,52 @@ TEST(ModelView, HidesAndShowsParts) {
     EXPECT_FALSE(view.IsHidden("Lid"));
     view.ShowAll();
     EXPECT_FALSE(view.IsHidden("Unit/Plate"));
+}
+
+TEST(ModelView, OnePartCanBeAddedChangedAndRemoved) {
+    ModelView view;
+    view.SetModel(SmallModel());
+    auto* scene = view.Renderer();
+    const auto colorOfLast = [scene] { return scene->GetActors()->GetLastActor()->GetProperty()->GetColor()[0]; };
+    view.SetPart({"cable", "Cable", Box(10, 10, 100), instructor::core::Color{0.25, 0, 0}, {}});
+    EXPECT_EQ(scene->GetActors()->GetNumberOfItems(), 4);
+    EXPECT_NEAR(scene->ComputeVisiblePropBounds()[5], 100.0, 1e-6);
+    EXPECT_DOUBLE_EQ(colorOfLast(), 0.25);
+    view.Select({"cable"});
+    const double selected = colorOfLast();
+    view.SetPart({"cable", "Cable", Box(10, 10, 120), instructor::core::Color{0.5, 0, 0}, {}});
+    EXPECT_EQ(scene->GetActors()->GetNumberOfItems(), 4) << "In place of the one before";
+    EXPECT_NEAR(scene->ComputeVisiblePropBounds()[5], 120.0, 1e-6);
+    EXPECT_DOUBLE_EQ(colorOfLast(), selected) << "It is still selected";
+    view.Select({});
+    EXPECT_DOUBLE_EQ(colorOfLast(), 0.5);
+    view.RemovePart("cable");
+    EXPECT_EQ(scene->GetActors()->GetNumberOfItems(), 3);
+}
+
+TEST(ModelView, FindsTheSpotUnderTheMouse) {
+    ModelView view;
+    const vtkNew<vtkRenderWindow> window;
+    window->SetOffScreenRendering(1);
+    window->SetSize(400, 400);
+    window->AddRenderer(view.Renderer());
+    Model model;
+    model.roots = {{"plate", "Plate", Box(100, 100, 10, {-50, -50, 0}), std::nullopt, {}}, {"cable", "Cable", Box(20, 20, 5, {-10, -10, 10}), std::nullopt, {}}};
+    view.SetModel(model);
+    auto* camera = view.Renderer()->GetActiveCamera();
+    camera->SetFocalPoint(0, 0, 0);
+    camera->SetPosition(0, 0, 500);
+    camera->SetViewUp(0, 1, 0);
+    camera->SetClippingRange(1, 1000);
+    const auto top = view.SpotAt(200, 200);
+    ASSERT_TRUE(top);
+    EXPECT_NEAR(top->place.z, 15.0, 0.01);
+    EXPECT_NEAR(top->outward.z, 1.0, 1e-6) << "Towards the user";
+    const auto below = view.SpotAt(200, 200, "cable");
+    ASSERT_TRUE(below);
+    EXPECT_NEAR(below->place.z, 10.0, 0.01) << "The cable itself is not in the way";
+    EXPECT_TRUE(view.SpotAt(200, 200));
+    EXPECT_FALSE(view.SpotAt(2, 2));
 }
 
 TEST(ModelView, PartsArriveFromOutside) {

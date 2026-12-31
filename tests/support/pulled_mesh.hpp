@@ -73,6 +73,28 @@ inline Mesh Pulled(const Line& line, const Outline& outline, bool closed = false
     return mesh;
 }
 
+/// A hose along a line, with flat ends
+inline Mesh Hose(const Line& line, double outer, double inner) {
+    const auto outline = static_cast<std::uint32_t>(Round(1).size());
+    Mesh mesh = Pulled(line, Round(outer / 2), true);
+    const Mesh hole = Pulled(line, Round(inner / 2), true);
+    const auto first = static_cast<std::uint32_t>(mesh.points.size()); // Of the points of the hole
+    mesh.points.insert(mesh.points.end(), hole.points.begin(), hole.points.end());
+    mesh.normals.insert(mesh.normals.end(), hole.normals.begin(), hole.normals.end());
+    for (const auto& t : hole.triangles) {
+        mesh.triangles.push_back({first + t[0], first + t[2], first + t[1]});
+    }
+    const std::uint32_t end = first - outline;
+    for (std::uint32_t k = 0; k < outline; ++k) {
+        const std::uint32_t next = (k + 1) % outline;
+        mesh.triangles.push_back({k, first + k, first + next});
+        mesh.triangles.push_back({k, first + next, next});
+        mesh.triangles.push_back({end + k, first + end + next, first + end + k});
+        mesh.triangles.push_back({end + k, end + next, first + end + next});
+    }
+    return mesh;
+}
+
 /// Inside of the surface. Negative when it is inside out.
 inline double VolumeOf(const Mesh& mesh) {
     double volume = 0.0;

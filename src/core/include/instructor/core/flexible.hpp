@@ -17,6 +17,14 @@ enum class FlexibleKind {
     Seal,  // Gaskets, O-rings, cords. Can also be squeezed
 };
 
+/// A cable that the author drew, because the model leaves it out
+struct DrawnCable {
+    std::vector<Point> route{}; // From one end to the other. A smooth curve goes through the points
+    double diameter = 0.0;
+
+    friend bool operator==(const DrawnCable&, const DrawnCable&) = default;
+};
+
 /// How a part can bend
 struct FlexiblePart {
     FlexibleKind kind = FlexibleKind::Cable;
@@ -25,6 +33,7 @@ struct FlexiblePart {
     std::optional<Point> up{};     // Of a seal: from the side that it lies on to the side that is pressed
     bool closed = false;         // A ring. The last point of the line is the first one again
     double smallestRadius = 0.0; // The tightest bend that is allowed. 0 when nobody has said
+    std::optional<DrawnCable> drawn{}; // Only for a cable that Author made. `line` follows from it
 
     friend bool operator==(const FlexiblePart&, const FlexiblePart&) = default;
 };
