@@ -409,7 +409,7 @@ QImage MainWindow::StepPicture() {
     return MakeStepSheet(project_, *step, ModelIn({*step}).front());
 }
 
-std::vector<QImage> MainWindow::ModelIn(const std::vector<std::size_t>& steps) {
+std::vector<QImage> MainWindow::ModelIn(const std::vector<std::size_t>& steps, bool andFinished) {
     arriving_.stop();
     auto& view = view_->View();
     progress_ = 1.0;
@@ -421,6 +421,9 @@ std::vector<QImage> MainWindow::ModelIn(const std::vector<std::size_t>& steps) {
         pictures.push_back(view_->Picture());
     }
     view.SetPale({});
+    if (andFinished) {
+        pictures.push_back(view_->Picture());
+    }
     SelectionChanged(); // Back to what the user looked at
     UpdateShownParts();
     return pictures;

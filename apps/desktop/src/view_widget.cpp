@@ -41,42 +41,59 @@ QPointF ViewWidget::InPixels(const QMouseEvent& event) const {
     return {at.x() * scale, (height() - 1 - at.y()) * scale};
 }
 
-void ViewWidget::mousePressEvent(QMouseEvent* event) {
-    pressedAt_ = event->position().toPoint();
-    if (event->button() == Qt::LeftButton) {
+bool ViewWidget::event(QEvent* event) {
+    // VTK turns the model from its own event(), before Qt calls mousePressEvent() and the others. So a drag of a point
+    // has to be caught here.
+    switch (event->type()) {
+    case QEvent::MouseButtonPress:
+    case QEvent::MouseButtonDblClick:
+    case QEvent::MouseMove:
+    case QEvent::MouseButtonRelease:
+        if (MovesPoint(*static_cast<QMouseEvent*>(event))) {
+            event->accept();
+            return true;
+        }
+        break;
+    default: break;
+    }
+    return QVTKOpenGLNativeWidget::event(event);
+}
+
+bool ViewWidget::MovesPoint(const QMouseEvent& event) {
+    const QPointF at = InPixels(event);
+    if (!pressed_) {
+        if (event.button() != Qt::LeftButton || event.type() == QEvent::MouseButtonRelease) {
+            return false;
+        }
         constexpr double kReach = 10.0;
-        const QPointF at = InPixels(*event);
         pressed_ = points_.At(at.x(), at.y(), kReach * devicePixelRatioF());
+        pressedAt_ = event.position().toPoint();
         isDragged_ = false;
         if (pressed_) {
             emit pointPressed(*pressed_);
-            return; // The model must not turn.
         }
+        return pressed_.has_value();
     }
-    QVTKOpenGLNativeWidget::mousePressEvent(event);
-}
-
-void ViewWidget::mouseMoveEvent(QMouseEvent* event) {
-    if (pressed_) {
-        isDragged_ = isDragged_ || (event->position().toPoint() - pressedAt_).manhattanLength() >= QApplication::startDragDistance();
-        if (!isDragged_) {
-            return;
+    if (event.type() == QEvent::MouseMove) {
+        isDragged_ = isDragged_ || (event.position().toPoint() - pressedAt_).manhattanLength() >= QApplication::startDragDistance();
+        if (isDragged_) {
+            emit pointDragged(*pressed_, points_.Dragged(*pressed_, at.x(), at.y()), event.modifiers().testFlag(Qt::ShiftModifier));
         }
-        const QPointF at = InPixels(*event);
-        emit pointDragged(*pressed_, points_.Dragged(*pressed_, at.x(), at.y()), event->modifiers().testFlag(Qt::ShiftModifier));
-        return;
-    }
-    QVTKOpenGLNativeWidget::mouseMoveEvent(event);
-}
-
-void ViewWidget::mouseReleaseEvent(QMouseEvent* event) {
-    if (pressed_ && event->button() == Qt::LeftButton) {
+    } else if (event.type() == QEvent::MouseButtonRelease && event.button() == Qt::LeftButton) {
         pressed_.reset();
         if (isDragged_) {
             emit pointDropped();
         }
-        return;
     }
+    return true; // Another button must not turn the model meanwhile.
+}
+
+void ViewWidget::mousePressEvent(QMouseEvent* event) {
+    pressedAt_ = event->position().toPoint();
+    QVTKOpenGLNativeWidget::mousePressEvent(event);
+}
+
+void ViewWidget::mouseReleaseEvent(QMouseEvent* event) {
     QVTKOpenGLNativeWidget::mouseReleaseEvent(event);
     const QPoint at = event->position().toPoint();
     if (event->button() != Qt::LeftButton || (at - pressedAt_).manhattanLength() >= QApplication::startDragDistance()) {

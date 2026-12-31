@@ -1,0 +1,89 @@
+#include "view_widget.hpp"
+#include "test_files.hpp"
+
+#include <QApplication>
+#include <QSignalSpy>
+#include <QSurfaceFormat>
+#include <QTest>
+
+#include <vtkCamera.h>
+#include <vtkRenderer.h>
+
+#include <array>
+#include <gtest/gtest.h>
+
+namespace {
+
+using instructor::core::Vec3;
+using instructor::desktop::ViewWidget;
+
+/// The 3D view in a real window, with one point to drag in its middle
+class View : public ::testing::Test {
+protected:
+    void SetUp() override {
+        instructor::core::Model model;
+        model.roots = {{"", "Cube", instructor::test::Box(20, 20, 20), std::nullopt, {}}};
+        AssignIdsFromNames(model);
+        view_.resize(400, 300);
+        view_.View().SetModel(model);
+        view_.show();
+        ASSERT_TRUE(QTest::qWaitForWindowExposed(&view_));
+        view_.View().Fit();
+        std::array<double, 3> middle{};
+        Camera().GetFocalPoint(middle.data());
+        view_.Points().Show({Vec3{middle[0], middle[1], middle[2]}}, 1.0);
+        view_.Redraw();
+        QObject::connect(&view_, &ViewWidget::pointDragged, &view_, [this](std::size_t, const Vec3&, bool all) { all_ = all; });
+    }
+    vtkCamera& Camera() { return *view_.View().Renderer()->GetActiveCamera(); }
+    /// Everything about the camera that turning or sliding changes
+    std::array<double, 6> Look() {
+        std::array<double, 6> look{};
+        Camera().GetPosition(look.data());
+        Camera().GetFocalPoint(look.data() + 3);
+        return look;
+    }
+    void Drag(const QPoint& from, const QPoint& to, Qt::KeyboardModifiers keys = {}) {
+        QTest::mousePress(&view_, Qt::LeftButton, keys, from);
+        const QPointF at(to);
+        QMouseEvent move(QEvent::MouseMove, at, view_.mapToGlobal(at), Qt::NoButton, Qt::LeftButton, keys);
+        QApplication::sendEvent(&view_, &move);
+        QTest::mouseRelease(&view_, Qt::LeftButton, keys, to);
+    }
+
+    ViewWidget view_;
+    bool all_ = false;
+};
+
+TEST_F(View, StandsStillWhileAPointIsDragged) {
+    const QSignalSpy dragged(&view_, &ViewWidget::pointDragged);
+    const QSignalSpy dropped(&view_, &ViewWidget::pointDropped);
+    const auto before = Look();
+    Drag({200, 150}, {260, 100});
+    EXPECT_EQ(dragged.count(), 1);
+    EXPECT_FALSE(all_);
+    EXPECT_EQ(Look(), before);
+
+    Drag({200, 150}, {260, 100}, Qt::ShiftModifier);
+    EXPECT_EQ(dragged.count(), 2);
+    EXPECT_TRUE(all_);
+    EXPECT_EQ(dropped.count(), 2);
+    EXPECT_EQ(Look(), before);
+}
+
+TEST_F(View, TurnsWhenTheDragStartsBesideThePoint) {
+    const QSignalSpy dragged(&view_, &ViewWidget::pointDragged);
+    const auto before = Look();
+    Drag({60, 60}, {120, 100});
+    EXPECT_EQ(dragged.count(), 0);
+    EXPECT_NE(Look(), before);
+}
+
+} // namespace
+
+int main(int argc, char** argv) {
+    ::testing::InitGoogleTest(&argc, argv);
+    QSurfaceFormat::setDefaultFormat(ViewWidget::defaultFormat());
+    const QApplication app(argc, argv);
+    return RUN_ALL_TESTS();
+}

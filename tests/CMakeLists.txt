@@ -145,6 +145,13 @@ target_link_libraries(instructor_tablet_tests PRIVATE instructor_tablet_ui Qt6::
 # One after the other, because the tests of the checklists share their settings and their folder.
 gtest_discover_tests(instructor_tablet_tests DISCOVERY_MODE PRE_TEST PROPERTIES TIMEOUT 60 RESOURCE_LOCK tablet_settings)
 
+add_executable(instructor_checklist_view_tests apps/checklist_view_tests.cpp)
+target_link_libraries(instructor_checklist_view_tests PRIVATE instructor_tablet_ui instructor_tablet_uiplugin Qt6::Test GTest::gtest)
+gtest_discover_tests(instructor_checklist_view_tests
+    DISCOVERY_MODE PRE_TEST
+    PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software" TIMEOUT 60 RESOURCE_LOCK tablet_settings
+)
+
 # Both apps start, show their window and end. "offscreen" needs no screen, but it cannot draw 3D.
 # So the sample opens in a real window, and on Linux on a virtual screen when there is one.
 find_program(INSTRUCTOR_XVFB xvfb-run)
@@ -181,6 +188,13 @@ set(_page "${CMAKE_CURRENT_BINARY_DIR}/author.html")
 add_test(NAME app_desktop_publishes
     COMMAND ${_on_screen} $<TARGET_FILE:instructor_desktop> --self-test "--publish=${_page}" "--pdf=${CMAKE_CURRENT_BINARY_DIR}/author.pdf" "${PROJECT_SOURCE_DIR}/samples/shaft_support.winst"
 )
+# The mouse in the 3D view needs a real window too.
+add_executable(instructor_view_widget_tests apps/view_widget_tests.cpp)
+target_include_directories(instructor_view_widget_tests PRIVATE support)
+target_link_libraries(instructor_view_widget_tests PRIVATE instructor_desktop_ui Qt6::Test GTest::gtest)
+add_test(NAME view_widget_follows_the_mouse COMMAND ${_on_screen} $<TARGET_FILE:instructor_view_widget_tests>)
+set_tests_properties(view_widget_follows_the_mouse PROPERTIES TIMEOUT 60 LABELS window)
+
 set_tests_properties(app_desktop_publishes PROPERTIES TIMEOUT 60 LABELS window FIXTURES_SETUP author)
 if(INSTRUCTOR_NODE AND INSTRUCTOR_CHROME)
     add_test(NAME browser_uses_author COMMAND "${INSTRUCTOR_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/browser/viewer_check.mjs" "${_page}")

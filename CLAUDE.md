@@ -94,4 +94,4 @@ Look at the exit code of the script, not at the last line of its output. The fir
 
 Phases 1 and 3 are done. Phase 2 is done except for Inventor assemblies, which need a real assembly with its parts to test with. Phase 2b publishes steps, media and the 3D model for browsers and shares them on the network. Open there: the layout for TVs, the light version and tests on real devices. Phase 3b is done: tools beside the instruction, a library of hand tools, and tools on the screw in 3D. Work for several people, parts that bend and checklists are in both apps. See `docs/roadmap.md`.
 
-Trial 3 for Windows is on GitHub. Not checked for it yet: the tests that open windows, dragging the points of a cable, the look of the end of a shift, the mouse wheel over a checklist, and everything on Linux. A person still has to try the microphone.
+Trial 3 for Windows is on GitHub. It has three faults that are fixed since: dragging a point of a cable also turned the view, the note for the next shift was hidden above its list, and the first page of a PDF showed a pale shape. Everything on Linux is still to be tested for it. A person still has to try the microphone.

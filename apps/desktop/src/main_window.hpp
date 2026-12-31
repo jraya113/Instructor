@@ -51,8 +51,9 @@ public:
     [[nodiscard]] bool HasChangedOnDisk() const;
     /// The current step with its text, and the model as it is in that step. Empty without a step.
     [[nodiscard]] QImage StepPicture();
-    /// The model as it is in each of these steps, from where the user looks at it.
-    [[nodiscard]] std::vector<QImage> ModelIn(const std::vector<std::size_t>& steps);
+    /// The model as it is in each of these steps, from where the user looks at it. `andFinished` adds one more of the
+    /// last of them, without the pale shapes that show a movement.
+    [[nodiscard]] std::vector<QImage> ModelIn(const std::vector<std::size_t>& steps, bool andFinished = false);
     /// Asks where, and writes the instruction as a PDF file.
     void ExportAsPdf();
     /// Asks where, and writes the instruction for browsers.

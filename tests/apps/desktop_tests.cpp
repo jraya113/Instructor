@@ -223,6 +223,25 @@ TEST(Desktop, DrawingsGoToStepsAndIntoAPdf) {
     EXPECT_FALSE(instructor::desktop::ExportPdf(printed, {}, QStringLiteral("/no/such/folder/out.pdf")).isEmpty());
 }
 
+TEST(Desktop, PutsTheFinishedProductOnTheCover) {
+    const TestFolder folder;
+    auto project = TwoParts();
+    project.AddStep(0).title = "First";
+    std::vector<QImage> views(2, QImage(100, 100, QImage::Format_RGB888));
+    views[0].fill(Qt::red);
+    views[1].fill(Qt::blue);
+    ASSERT_EQ(instructor::desktop::ExportPdf(project, views, QString::fromStdU16String((folder / "out.pdf").u16string())), QString());
+    std::ifstream file(folder / "out.pdf", std::ios::binary);
+    const instructor::shared::DrawingPages pages(std::string(std::istreambuf_iterator<char>(file), {}));
+    ASSERT_EQ(pages.Count(), 2);
+    const auto colorOn = [&pages](int page) {
+        const QImage sheet = pages.Render(page, 800);
+        return sheet.pixelColor(sheet.width() / 4, sheet.height() / 2);
+    };
+    EXPECT_GT(colorOn(1).blue(), colorOn(1).red());
+    EXPECT_GT(colorOn(2).red(), colorOn(2).blue());
+}
+
 TEST(Desktop, ReadOnlyAndChangedFilesAreNoticed) {
     namespace fs = std::filesystem;
     constexpr auto kWrite = fs::perms::owner_write | fs::perms::group_write | fs::perms::others_write;
