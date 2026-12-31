@@ -100,6 +100,19 @@ TEST(ModelCheck, ARenamedPartFileIsNoChange) {
     EXPECT_EQ(check.state, ModelState::Same) << check.problem;
 }
 
+/// The files are also for the tests of Spark Vault.
+TEST(ModelCheck, AnInstructionFromAuthorFindsItsAssembly) {
+    const auto files = std::filesystem::path(INSTRUCTOR_TEST_FILES).parent_path() / "linked";
+    const auto project = Open(files / "Work instructions" / "cover.winst");
+    EXPECT_EQ(project.steps.size(), 3U);
+    ASSERT_TRUE(project.model.source);
+    const auto assembly = files / "Cover" / "cover_assembly.SPARK";
+    EXPECT_TRUE(std::filesystem::equivalent(project.model.source->file, assembly));
+    EXPECT_EQ(project.model.source->sha256, core::Sha256Of(assembly));
+    const auto check = cad::CheckModel(project.model);
+    EXPECT_EQ(check.state, ModelState::Same) << check.problem;
+}
+
 TEST(ModelCheck, SaysWhenNothingCanBeCompared) {
     const TestFolder folder;
     SaveShaft(folder, 50);

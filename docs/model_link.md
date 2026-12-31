@@ -30,12 +30,16 @@ An instruction holds a copy of its model, so it opens without any other file. Th
 4. **Adding from outside.** When an instruction outside of the vault folder names a file that is a copy from the vault, it means the file in the vault. No second copy of the assembly is added, and the vault writes the path that fits the new place.
 5. **Which version.** `sha256` is the checksum of a stored version when the model was read from an unchanged copy. So the vault can say from which version an instruction was made. No version has it when the copy had been changed or corrected at that time. Then nobody knows the version, which is no error.
 
+`tests/files/linked` has an instruction from Author with its assembly, to try this with.
+
+Spark Vault links only to files of Spark3D, STEP, IGES and BREP. It leaves a link to another file, such as a mesh, as it is, and Author still uses that.
+
 A vault that does not know the link stores the file as before. The link stays in it, and works as long as both files keep their places.
 
 ## What Author does with it
 
 - **Making it.** Opening a model starts a new instruction with a link to that file. Each time the project is saved, `path` is made anew for the folder that it is saved in.
-- **Checking it.** After a project was opened, and when the user comes back to the window after the model file has changed, Author reads the model file again in the background and compares the parts by their IDs: which are new, gone, moved, or have another shape. A file with the same `sha256` is not read when its format has everything in one file. Assemblies are always read, because their parts can change in files of their own. A change in such a file is found when the project is opened the next time.
+- **Checking it.** After a project was opened, and when the user comes back to the window after the model file has changed, Author reads the model file again in the background and compares the parts by their IDs: which are new, gone, moved, or have another shape. A file with the same `sha256` is not read when its format has everything in one file. Assemblies are always read, because their parts can change in files of their own. A change in such a file is found when the project is opened the next time. An assembly of Spark3D that keeps a copy of the part shows that copy until someone takes over the changed part in Spark3D. Author goes by what the assembly shows, so it says so only then.
 - **Only real changes count.** Another name or folder, a number that the vault wrote into the file, a new revision or saving again changes no part, so Author says nothing. **File > Compare with the model file** compares at any time, and also says when all is the same.
 - **Parts of STEP files** are known by their names, because these files have no lasting IDs. A renamed part shows up there as one that is gone and one that is new.
 - **When the assembly has changed,** Author names the parts, and offers to take over the new model. The steps, the fixtures and the cables that the author drew stay. A step keeps a part that is gone, because it can come back with another version. Until the author does that, the instruction shows the model as it was.
