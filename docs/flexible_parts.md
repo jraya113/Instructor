@@ -79,7 +79,7 @@ Checklists and stations use version 2 too. So a file of version 2 has a list `ne
 ## In Author
 
 1. Select a part in a step and choose **Flexible**. Author suggests the kind, and shows the line that it found.
-2. Add shapes from a list: **straight**, **coiled**, **first end only**, **flat**, **rolled**, **not squeezed**, or **as in the model**.
+2. Add shapes from a list: **straight**, **coiled**, **first end only**, **flat**, **rolled**, **not squeezed**, or **as in the model**. `ready_shapes.hpp` in `src/flexible` makes the first five.
 3. Drag the points of a shape in the 3D view. The part follows at once.
 4. Play the step.
 
