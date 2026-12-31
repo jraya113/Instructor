@@ -40,6 +40,7 @@ class ChecklistRunner : public QObject {
     Q_PROPERTY(QString operatorName READ OperatorName NOTIFY answered)
     Q_PROPERTY(QString problem READ Problem NOTIFY problemChanged)
     Q_PROPERTY(bool hasShop READ HasShop NOTIFY shopChanged)
+    Q_PROPERTY(bool usesShifts READ UsesShifts NOTIFY shopChanged)
     Q_PROPERTY(bool shiftRuns READ ShiftRuns NOTIFY shopChanged)
 
 public:
@@ -78,6 +79,7 @@ public:
     [[nodiscard]] QString OperatorName() const { return name_; }
     [[nodiscard]] QString Problem() const;
     [[nodiscard]] bool HasShop() const { return !shopFolder_.empty(); }
+    [[nodiscard]] bool UsesShifts() const; // False when the instruction leaves out both checklists
     [[nodiscard]] bool ShiftRuns() const;
 
     /// Waits until the shop folder is read and the records are sent.

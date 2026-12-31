@@ -179,7 +179,7 @@ Window {
         }
         PanelButton { // The checklists of the shift need a folder that the shop shares.
             objectName: "shiftButton"
-            visible: player.hasProject
+            visible: checklists.usesShifts
             text: checklists.hasShop ? qsTr("End shift") : qsTr("Shop folder")
             onClicked: checklists.hasShop ? checklists.endShift() : shopFolder.open()
         }

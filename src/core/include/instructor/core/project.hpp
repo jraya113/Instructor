@@ -111,6 +111,14 @@ struct Step {
     friend bool operator==(const Step&, const Step&) = default;
 };
 
+/// Which of the shop's checklists for shifts this instruction uses
+struct ShiftChecklists {
+    bool atStart = true;
+    bool atEnd = true;
+
+    friend bool operator==(const ShiftChecklists&, const ShiftChecklists&) = default;
+};
+
 /// A work instruction: a model, and the steps that put it together.
 struct Project {
     std::string title;
@@ -118,6 +126,7 @@ struct Project {
     std::vector<Step> steps;
     std::vector<Station> stations; // Empty when the work is not divided
     std::vector<Checklist> checklists; // Before and after each unit. Those for shifts belong to the shop
+    ShiftChecklists shiftChecklists;
     std::map<std::string, FlexiblePart> flexible; // The parts that can bend, by their IDs
     std::map<std::string, std::string> media; // The bytes of each file, by its name
     int nextStep = 1;                         // The number in the ID of the next new step

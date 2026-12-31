@@ -14,13 +14,15 @@ Today a step can have checks that the operator ticks before going on. The ticks 
 | Final inspection | Instruction | After the last step of each unit | Finishing the unit |
 | End of shift | Workstation | When the operator chooses "End shift" | Nothing, because people have to be able to go home. The next start of shift shows what was left open |
 
+**All of them are optional.** The author chooses for each instruction which ones it uses. The checklists for a unit are only there when the author adds them. Those for a shift are on until the author turns them off, and need a shop folder in Operator.
+
 A shop can add its own to any of these moments.
 
 **Standard and custom.** Instructor comes with one standard checklist for each moment. They cannot be changed, so that an update can improve them. "Copy and customize" makes a copy that belongs to the shop. A copy never changes by itself. Until a shop has its own for the start or the end of a shift, Operator uses the standard one. A shop that does not want one saves it without questions.
 
 ## Questions
 
-Every question has a text, a heading that groups it, and says what happens when the answer is not OK:
+Every question has a text, a heading that groups it, and says what happens when the answer is not OK. The author chooses this for each question with a tick, also for a gage that is overdue:
 
 - **Stop the work:** the operator corrects it, or a lead releases it with a name and a reason.
 - **Ask for a note:** the operator writes what is wrong and goes on.

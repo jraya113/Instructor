@@ -25,6 +25,8 @@ using core::When;
 
 namespace {
 
+constexpr int kStopColumn = 3;
+
 QString MomentName(When when) {
     switch (when) {
     case When::UnitStart: return ChecklistEditor::tr("Before each unit");
@@ -104,7 +106,7 @@ void ChecklistEditor::MakeDetails() {
     questions_ = new QTreeWidget(details_);
     questions_->setObjectName(QStringLiteral("questions"));
     questions_->setRootIsDecorated(false);
-    questions_->setHeaderLabels({tr("Group"), tr("Question"), tr("Answer"), tr("If not OK")});
+    questions_->setHeaderLabels({tr("Group"), tr("Question"), tr("Answer"), tr("Stops the work")});
     questions_->header()->setStretchLastSection(false);
     questions_->header()->setSectionResizeMode(QHeaderView::ResizeToContents);
     questions_->header()->setSectionResizeMode(1, QHeaderView::Stretch);
@@ -131,7 +133,13 @@ void ChecklistEditor::MakeDetails() {
         list_->currentItem()->setText(title);
     });
     connect(when_, &QComboBox::activated, this, [this] { Current()->when = static_cast<When>(when_->currentData().toInt()); });
-    connect(questions_, &QTreeWidget::itemDoubleClicked, this, &ChecklistEditor::EditQuestion);
+    questions_->headerItem()->setToolTip(kStopColumn, tr("Work waits until the item is OK or a lead releases it. Without a tick, the operator writes a note and goes on."));
+    connect(questions_, &QTreeWidget::itemDoubleClicked, this, [this](const QTreeWidgetItem*, int column) {
+        if (column != kStopColumn) { // Two quick clicks on the tick
+            EditQuestion();
+        }
+    });
+    connect(questions_, &QTreeWidget::itemChanged, this, [this](QTreeWidgetItem* item) { SetStops(*item); });
     connect(questions_, &QTreeWidget::currentItemChanged, this, &ChecklistEditor::UpdateButtons);
     connect(add, &QPushButton::clicked, this, &ChecklistEditor::AskForNewQuestion);
     connect(edit_, &QPushButton::clicked, this, &ChecklistEditor::EditQuestion);
@@ -233,11 +241,12 @@ void ChecklistEditor::SetStation(const std::string& id, bool isFor) {
 }
 
 void ChecklistEditor::ShowQuestions(int current) {
+    const QSignalBlocker quiet(questions_);
     questions_->clear();
     if (const auto* checklist = Current()) {
         for (const auto& question : checklist->questions) {
-            new QTreeWidgetItem(questions_, {QString::fromStdString(question.heading), QString::fromStdString(question.text), DescriptionOf(question),
-                                             question.stop ? tr("Stops the work") : tr("Asks for a note")});
+            auto* item = new QTreeWidgetItem(questions_, {QString::fromStdString(question.heading), QString::fromStdString(question.text), DescriptionOf(question)});
+            item->setCheckState(kStopColumn, question.stop ? Qt::Checked : Qt::Unchecked);
         }
     }
     questions_->setCurrentItem(questions_->topLevelItem(std::min(current, questions_->topLevelItemCount() - 1)));
@@ -273,6 +282,13 @@ void ChecklistEditor::EditQuestion() {
     if (QuestionDialog dialog(question, this); dialog.exec() == QDialog::Accepted) {
         question = *dialog.Question();
         ShowQuestions(row);
+    }
+}
+
+void ChecklistEditor::SetStops(QTreeWidgetItem& item) {
+    const int row = questions_->indexOfTopLevelItem(&item);
+    if (auto* checklist = Current(); checklist && row >= 0) {
+        checklist->questions[static_cast<std::size_t>(row)].stop = item.checkState(kStopColumn) == Qt::Checked;
     }
 }
 

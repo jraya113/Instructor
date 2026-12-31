@@ -14,6 +14,7 @@ class QMenu;
 class QPushButton;
 class QToolButton;
 class QTreeWidget;
+class QTreeWidgetItem;
 
 namespace instructor::desktop {
 
@@ -48,6 +49,7 @@ private:
     void RemoveChecklist();
     void EditQuestion(); // Asks. So does the next one.
     void AskForNewQuestion();
+    void SetStops(QTreeWidgetItem& item); // As its tick says
     void RemoveQuestion();
     void MoveQuestion(int by);
     void UpdateButtons();

@@ -10,6 +10,7 @@
 #include <filesystem>
 #include <vector>
 
+class QCheckBox;
 class QDialogButtonBox;
 class QLabel;
 class QTabWidget;
@@ -20,15 +21,18 @@ class ChecklistEditor;
 class GageTable;
 class RecordsPage;
 
-/// Edits the checklists before and after each unit, which are part of the instruction.
+/// Chooses the checklists of an instruction. All are optional: those of the shop for a shift, and its own for each unit.
 class ChecklistDialog final : public QDialog {
     Q_OBJECT
 
 public:
     ChecklistDialog(const core::Project& project, QWidget* parent);
     [[nodiscard]] std::vector<core::Checklist> Checklists() const;
+    [[nodiscard]] core::ShiftChecklists Shifts() const;
 
 private:
+    QCheckBox* atStart_ = nullptr;
+    QCheckBox* atEnd_ = nullptr;
     ChecklistEditor* editor_ = nullptr;
 };
 

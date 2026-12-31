@@ -59,8 +59,8 @@ public:
     void Publish(bool asOneFile);
     /// Opens the window that shares the instruction on the network.
     void Share();
-    /// Those before and after each unit
-    void SetChecklists(std::vector<core::Checklist> checklists);
+    /// Those before and after each unit, and which ones of the shop the instruction uses
+    void SetChecklists(std::vector<core::Checklist> checklists, core::ShiftChecklists shifts);
     /// Gives what went wrong, or nothing.
     [[nodiscard]] QString ExportPdfTo(const QString& path);
     [[nodiscard]] core::Result<publish::Published> PublishTo(const QString& path, bool asOneFile);

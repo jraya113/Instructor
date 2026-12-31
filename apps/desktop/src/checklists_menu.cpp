@@ -11,13 +11,14 @@ namespace instructor::desktop {
 void MainWindow::EditChecklists() {
     ChecklistDialog dialog(project_, this);
     if (dialog.exec() == QDialog::Accepted) {
-        SetChecklists(dialog.Checklists());
+        SetChecklists(dialog.Checklists(), dialog.Shifts());
     }
 }
 
-void MainWindow::SetChecklists(std::vector<core::Checklist> checklists) {
-    if (checklists != project_.checklists) {
+void MainWindow::SetChecklists(std::vector<core::Checklist> checklists, core::ShiftChecklists shifts) {
+    if (checklists != project_.checklists || shifts != project_.shiftChecklists) {
         project_.checklists = std::move(checklists);
+        project_.shiftChecklists = shifts;
         SetEdited(true);
     }
 }

@@ -218,6 +218,14 @@ TEST(ProjectFile, HasVersion2ForChecklistsAndMeasurements) {
     inspected.SetStations(inspected.stations);
     EXPECT_EQ(inspected.checklists[0].stations, (std::vector<std::string>{"a"}));
 
+    auto withoutShift = SmallProject();
+    withoutShift.shiftChecklists.atStart = false;
+    ASSERT_TRUE(SaveProject(withoutShift, file));
+    EXPECT_NE(JsonOf(file).find("\"checklists\""), std::string::npos) << "An older Operator would ask all the same";
+    loaded = LoadProject(file);
+    ASSERT_TRUE(loaded) << loaded.error;
+    EXPECT_EQ(loaded.value.shiftChecklists, withoutShift.shiftChecklists);
+
     measured.steps[0].notes.back().kind = NoteKind::Info;
     ASSERT_TRUE(SaveProject(measured, file));
     EXPECT_NE(JsonOf(file).find("\"version\": 1"), std::string::npos) << "Only a check asks";

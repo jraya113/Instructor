@@ -258,4 +258,16 @@ TEST(Answers, StopTheWorkOrNeedANote) {
     EXPECT_TRUE(goesOn.Unfinished().empty());
 }
 
+TEST(Answers, OnlyNeedANoteForAnOverdueGageThatDoesNotStopTheWork) {
+    auto question = Length();
+    question.gage = "PG-21";
+    question.stop = false;
+    auto run = RunOf(question);
+    run.SetNote("q1", "The new one comes tomorrow");
+    EXPECT_EQ(run.Unfinished().size(), 1U) << "Nobody has measured yet";
+    run.SetValue("q1", "20");
+    EXPECT_EQ(First(run).verdict, Verdict::Bad) << "The record shows it";
+    EXPECT_TRUE(run.Unfinished().empty());
+}
+
 } // namespace

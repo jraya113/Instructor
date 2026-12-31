@@ -96,6 +96,7 @@ public:
 
     [[nodiscard]] bool IsBusy() const { return reading_.isRunning(); }
     [[nodiscard]] bool HasProject() const { return project_ != nullptr; }
+    [[nodiscard]] core::ShiftChecklists ShiftChecklists() const { return project_ ? project_->shiftChecklists : core::ShiftChecklists{false, false}; }
     [[nodiscard]] QString Title() const;
     [[nodiscard]] QString Problem() const { return problem_; }
     [[nodiscard]] int Count() const; // Of the steps for this place. All others here count these too
