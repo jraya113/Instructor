@@ -28,6 +28,9 @@ public:
     /// How many legs the step has. Each should take as long as an arrival. 0 when nothing moves.
     [[nodiscard]] int Legs() const { return legs_; }
 
+    /// Whether the part has more than one shape during the step. A part that only arrives has one.
+    [[nodiscard]] bool Changes(const std::string& part) const;
+
     /// How far the new parts have arrived, from 0 to 1, for ModelView::SetArrival
     [[nodiscard]] double ArrivalAt(double progress) const;
 
@@ -39,12 +42,12 @@ private:
         flexible::BentShape shape;
         double held = 0.0;
     };
-    struct Changes {
+    struct PartChanges {
         std::vector<Stage> stages; // At least one
         bool closed = false;
     };
 
-    std::map<std::string, Changes> parts_;
+    std::map<std::string, PartChanges> parts_;
     int legs_ = 0;
     bool hasArrivals_ = false;
 };

@@ -1,5 +1,7 @@
 #include "meshes.hpp"
 
+#include "bends.hpp"
+#include "bytes.hpp"
 #include "instructor/motion/arrival.hpp"
 #include "spark3d/io/io_pipeline.hpp"
 #include "spark3d/kernel/kernel_adapter.hpp"
@@ -66,13 +68,6 @@ TriangleMesh Simplified(TriangleMesh mesh, std::size_t wanted) {
         }
     }
     return mesh;
-}
-
-template <typename Number>
-void Append(std::string& bytes, Number value) { // The lowest byte first, as browsers expect
-    for (std::size_t i = 0; i < sizeof(Number); ++i) {
-        bytes += static_cast<char>(static_cast<std::uint32_t>(value) >> (8 * i) & 0xffU);
-    }
 }
 
 /// The mesh in a box of 65535 units, with the place and size of that box.
@@ -189,6 +184,16 @@ WebModel MeshesOf(const core::Project& project, std::size_t mostTriangles) {
             out.triangles += part.mesh.triangles.size();
         }
     }
+    const Bends bends(project);
+    bool hasBends = false;
+    for (auto& part : parts) {
+        if (bends.Has(part.node->id)) {
+            const auto before = part.mesh.triangles.size();
+            part.mesh = bends.Refined(part.node->id, part.mesh);
+            out.triangles += part.mesh.triangles.size() - before;
+            hasBends = true;
+        }
+    }
     out.isEmpty = parts.empty();
 
     const auto sides = SidesOf(project);
@@ -212,6 +217,9 @@ WebModel MeshesOf(const core::Project& project, std::size_t mostTriangles) {
                         {"unit", packed.unit},
                         {"side", {side.x, side.y, side.z}},
                         {"from", FirstStepWith(part.node->id, project.steps)}});
+        if (bends.Has(part.node->id)) {
+            list.back()["bend"] = bends.Write(part.node->id, part.mesh, bytes);
+        }
     }
     json arrivals = json::array(); // For each step, the parts that it adds
     for (const auto& step : project.steps) {
@@ -223,7 +231,12 @@ WebModel MeshesOf(const core::Project& project, std::size_t mostTriangles) {
         }
         arrivals.push_back(std::move(added));
     }
-    out.json = json{{"version", 1}, {"meshes", meshes}, {"parts", list}, {"arrivals", arrivals}, {"data", Base64(Compressed(bytes))}}.dump();
+    // An older viewer would show the flexible parts in their last shape all the time.
+    json model{{"version", hasBends ? 2 : 1}, {"meshes", meshes}, {"parts", list}, {"arrivals", arrivals}, {"data", Base64(Compressed(bytes))}};
+    if (hasBends) {
+        model["legs"] = bends.Legs();
+    }
+    out.json = model.dump();
     return out;
 }
 

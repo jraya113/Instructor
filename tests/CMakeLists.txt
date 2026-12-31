@@ -74,6 +74,9 @@ instructor_add_tests(instructor_share_tests
 
 # Uses the viewer in a real browser, on computers that have Node.js and Chrome or Edge.
 find_program(INSTRUCTOR_NODE node)
+if(INSTRUCTOR_NODE)
+    add_test(NAME browser_bends_parts COMMAND "${INSTRUCTOR_NODE}" --test "${CMAKE_CURRENT_SOURCE_DIR}/browser/bending.test.mjs")
+endif()
 find_program(INSTRUCTOR_CHROME NAMES google-chrome chromium chrome msedge
     PATHS "$ENV{ProgramFiles}/Google/Chrome/Application" "$ENV{ProgramFiles\(x86\)}/Microsoft/Edge/Application")
 if(INSTRUCTOR_NODE AND INSTRUCTOR_CHROME)

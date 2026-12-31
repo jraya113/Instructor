@@ -140,7 +140,7 @@ ShapeChanges::ShapeChanges(const core::Project& project, std::size_t position) {
             const bool isThere = !wanted.empty() && wanted.back() == shapes->front();
             wanted.insert(wanted.end(), shapes->begin() + (isThere ? 1 : 0), shapes->end());
         }
-        Changes changes;
+        PartChanges changes;
         changes.closed = part.closed;
         for (const auto& shape : wanted) {
             if (auto bent = BentShapeOf(shape, part, rest)) {
@@ -152,6 +152,11 @@ ShapeChanges::ShapeChanges(const core::Project& project, std::size_t position) {
             parts_.emplace(id, std::move(changes));
         }
     }
+}
+
+bool ShapeChanges::Changes(const std::string& part) const {
+    const auto found = parts_.find(part);
+    return found != parts_.end() && found->second.stages.size() > 1;
 }
 
 double ShapeChanges::ArrivalAt(double progress) const {

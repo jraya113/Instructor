@@ -47,7 +47,6 @@ void ShowStepIn(ViewHolder& holder, const core::Project& project, std::size_t st
     for (const auto* part : PartsOf(project.model)) {
         holder.view.SetHidden(part->id, missing.contains(part->id));
     }
-    holder.view.Select(added);
     holder.sides = motion::SidesOfArrival(project, step); // Here, because this thread also makes the triangles
     std::vector<viewer::ModelView::Tool> tools;
     for (auto& tool : motion::ToolsAtWork(project, step)) {
@@ -55,6 +54,13 @@ void ShowStepIn(ViewHolder& holder, const core::Project& project, std::size_t st
     }
     holder.view.SetTools(tools);
     holder.changes.emplace(project, step);
+    auto busy = added;
+    for (const auto& [id, part] : project.flexible) {
+        if (holder.changes->Changes(id)) {
+            busy.insert(id);
+        }
+    }
+    holder.view.Select(busy);
     ShowProgressIn(holder, progress);
 }
 

@@ -1,6 +1,6 @@
 # Flexible parts
 
-Cables, hoses, insulation, gaskets and seals change their shape while they are installed. This is the design for showing that. The project file has the shapes, and Author and Operator play them. Author has no page in its window to make them yet, and the browser viewer and the PDF export do not show them. See [What was tried](#what-was-tried).
+Cables, hoses, insulation, gaskets and seals change their shape while they are installed. This is the design for showing that. The project file has the shapes, and Author and Operator play them. Author has no page in its window to make them yet, and the PDF export shows only the last shape of a step. See [What was tried](#what-was-tried).
 
 ## What it has to do
 
@@ -106,7 +106,7 @@ Many CAD models leave out cables. Author can make one from a line that the autho
 | `src/flexible`, new, without Qt | Finding the line, tying the triangles, and the line at each moment |
 | `src/motion`: `shape_changes.*` | Which shapes a step goes through, and the shape at each moment |
 | `src/viewer`: `model_view.*` | Moving the points of a flexible part. VTK does this without new software |
-| `src/publish`, `apps/browser` | `meshes.cpp` writes the ties and some lines for each change, worked out in C++. `model_view.js` only moves the points, so the maths is written once |
+| `src/publish`, `apps/browser` | `bends.cpp` writes where each point is along the line, and 30 lines for each change. `bending.js` only moves the points. `browser_viewer.md` has the format |
 | `apps/desktop` | The page for flexible parts, and dragging of points |
 | PDF export | The last shape of the step, with the first one pale behind it |
 
@@ -121,7 +121,7 @@ Spark3D needs no new feature for this. An export to a Spark3D presentation can c
 1. `src/flexible`, with tests. Then the project file. **Written**, see below.
 2. Operator and Author show and play the shapes. **Written.**
 3. Author: the page for flexible parts, with shapes from the list and dragging. **Written**, but not in the window yet.
-4. The browser viewer and the PDF export.
+4. The browser viewer. **Written**. Then the PDF export.
 5. Cables that are not in the model.
 
 ## What was tried

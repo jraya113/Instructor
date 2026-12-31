@@ -12,16 +12,6 @@
 
 namespace instructor::viewer {
 
-namespace {
-
-/// Short enough that a triangle follows the bends of the line, and not shorter, because each one costs time.
-double LongestEdge(const flexible::Line& line) {
-    constexpr double kPieces = 1.5;
-    return kPieces * flexible::LengthOf(line.points) / static_cast<double>(line.points.size() - 1);
-}
-
-} // namespace
-
 flexible::Mesh MeshFrom(vtkPolyData& triangles) {
     flexible::Mesh mesh;
     auto* normals = triangles.GetPointData()->GetNormals();
@@ -41,7 +31,7 @@ flexible::Mesh MeshFrom(vtkPolyData& triangles) {
 }
 
 BentPart::BentPart(vtkPolyData& triangles, const flexible::Bendable& rest)
-    : mesh_(flexible::Refined(MeshFrom(triangles), LongestEdge(rest.line), rest.across), rest), drawn_(vtkSmartPointer<vtkPolyData>::New()) {
+    : mesh_(flexible::Refined(MeshFrom(triangles), flexible::LongestEdgeFor(rest.line), rest.across), rest), drawn_(vtkSmartPointer<vtkPolyData>::New()) {
     const auto mesh = mesh_.In({rest.line});
     const vtkNew<vtkCellArray> cells;
     for (const auto& t : mesh.triangles) {
