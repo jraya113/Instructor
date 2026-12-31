@@ -11,7 +11,7 @@ A project is a ZIP file, so any ZIP program can look inside. It holds everything
 ## `project.json`
 
 - `format` is `"Instructor project"` and `version` is 1 or 2. A program must refuse a newer version. The version goes up when an older program could misread a new file, or lose something when it saves it.
-- `needs` is a list of words, and only there in version 2. Each stands for something that the project uses, and that a program must know to open it: `stations` or `checklists`. A program refuses a project that needs something it does not know. When it saves, it writes the words for what the project uses then. Without any, the file has version 1.
+- `needs` is a list of words, and only there in version 2. Each stands for something that the project uses, and that a program must know to open it: `stations`, `checklists` or `flexible`. A program refuses a project that needs something it does not know. When it saves, it writes the words for what the project uses then. Without any, the file has version 1.
 - `stations` are the work stations, when the work is divided. One has an `id`, a `name` and `places`, which is a list with an `id` and a `name` for each place where one person works. These IDs are random, so that the same ID always means the same station.
 - `model` has the `name`, the `file` name that it came from (without the folder), and `nodes`. A node has an `id`, a `name`, and can have a `color` (red, green and blue from 0 to 1), a `shape` (the name of its entry) and `children`.
 - `steps` are in order. A step has an `id`, `title`, `text`, `parts`, `fasteners`, `tools`, `notes` and `attachments`.
@@ -24,6 +24,7 @@ A project is a ZIP file, so any ZIP program can look inside. It holds everything
   - `after` is a list of the IDs of steps that other people have to finish first.
   - An attachment has a `kind` (`picture`, `video`, `audio` or `drawing`), a `caption`, and the name of its file in `media`. A drawing is a PDF file, an SVG file or a picture. It can have a `page`, counted from 1, which the step begins with. Without it, that is the first one. DXF files become SVG when they are added.
 - The name of a file in `media` has only letters, digits, `-`, `_` and `.`. No two differ only in capital letters.
+- `flexible` says which parts can bend, by their IDs, and `shapes` in a step says how they change their shape there. `flexible_parts.md` has their format.
 - `checklists` are what an operator checks before or after each unit. `checklists.md` has their format.
 - `nextStep` is the number for the ID of the next new step.
 

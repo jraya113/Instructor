@@ -3,6 +3,7 @@
 #include "instructor/core/project.hpp"
 #include "instructor/core/project_file.hpp"
 #include "instructor/core/result.hpp"
+#include "instructor/motion/shape_changes.hpp"
 #include "instructor/publish/publish.hpp"
 #include "instructor/voice/commands.hpp"
 #include "voice_control.hpp"
@@ -91,13 +92,15 @@ private:
     [[nodiscard]] bool IsFileReadOnly() const;
     void SelectionChanged();
     void UpdateShownParts();
-    void ShowPartsOf(std::optional<std::size_t> step); // Without those that come later. All without a step
-    void ShowToolsOf(std::optional<std::size_t> step); // On the screws that they fit
     void ShowWarnings();
     // These are false when the command is not for them.
     bool ObeyInSteps(const voice::Command& command);
     bool ObeyInView(voice::Action action);
-    void PlayStep(); // Shows how the parts of the step come to their places
+    // These are in step_movement.cpp.
+    void ShowPartsOf(std::optional<std::size_t> step); // Without those that come later. All without a step
+    void ShowToolsOf(std::optional<std::size_t> step); // On the screws that they fit
+    void PlayStep(); // Shows how the parts of the step come to their places and change their shapes
+    void ShowProgress(double progress); // From 0, where the step begins, to 1, where it is done
 
     ModelTree* tree_ = nullptr;
     ViewWidget* view_ = nullptr;
@@ -119,6 +122,8 @@ private:
     shared::VoiceControl voice_;
     QVariantAnimation arriving_;
     std::map<std::string, core::Vec3> sides_; // From where the parts of the step arrive
+    std::optional<motion::ShapeChanges> changes_; // Of the flexible parts in the step that the view shows
+    double progress_ = 1.0; // Of the movement in that step
     std::optional<core::Step> toolsOf_; // The step whose tools the view shows, as it was then
     core::Project project_;
     QString file_;    // Of the project

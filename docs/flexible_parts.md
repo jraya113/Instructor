@@ -1,6 +1,6 @@
 # Flexible parts
 
-Cables, hoses, insulation, gaskets and seals change their shape while they are installed. This is the design for showing that. `src/flexible` has the maths, and `ModelView` in `src/viewer` can draw a part in other shapes. The project file and the apps do not use it yet. See [What was tried](#what-was-tried).
+Cables, hoses, insulation, gaskets and seals change their shape while they are installed. This is the design for showing that. The project file has the shapes, and Author and Operator play them. Author cannot make them yet, and the browser viewer and the PDF export do not show them. See [What was tried](#what-was-tried).
 
 ## What it has to do
 
@@ -31,7 +31,7 @@ This shows a movement that the author planned. It does not calculate forces: no 
 
 Both values are optional. A project that has one of them is saved as `version` 2, and all others stay at 1. Otherwise an older Author would drop the shapes without a word when it saves.
 
-Checklists use version 2 too, and stations will. So a file of version 2 has a list `needs` with the names of the features that it uses, such as `["flexible"]`. A program refuses the file when it does not know one of them, and says that the project needs a newer version of Instructor. Author writes the list from what the project uses each time it saves. Without any of these features, the file goes back to version 1 and has no `needs`.
+Checklists and stations use version 2 too. So a file of version 2 has a list `needs` with the names of the features that it uses, such as `["flexible"]`. A program refuses the file when it does not know one of them, and says that the project needs a newer version of Instructor. Author writes the list from what the project uses each time it saves. Without any of these features, the file goes back to version 1 and has no `needs`.
 
 `flexible` in `project.json` says which parts can bend, by the ID of the part:
 
@@ -40,6 +40,7 @@ Checklists use version 2 too, and stations will. So a file of version 2 has a li
 | `kind` | Text | `cable`, `sheet` or `seal` |
 | `line` | List of `[x, y, z]` | The line in the shape that the model has, in millimeters. Saved, so that every program bends the part in the same way |
 | `across` | `[x, y, z]` | Only for a sheet: the direction that stays straight |
+| `up` | `[x, y, z]` | For a seal: the direction in which it is squeezed. Can be missing |
 | `closed` | Boolean | `true` for a ring. Can be missing |
 | `smallestRadius` | Number | The tightest bend that is allowed, in millimeters. Can be missing |
 
@@ -49,9 +50,9 @@ Checklists use version 2 too, and stations will. So a file of version 2 has a li
 | --- | --- | --- |
 | `name` | Text | "First plug in". Can be empty |
 | `installed` | Boolean | `true`: the shape in the model. Then the other values are missing |
-| `points` | List of `[x, y, z]` | A smooth curve goes through them. It gives the places in the model. The part keeps its own length: it goes on straight when the curve is too short, and ends early when it is too long |
+| `points` | List of `[x, y, z]` | A smooth curve goes through them. It gives the places in the model. The part keeps its own length: it goes on straight when the curve is too short, and ends early when it is too long. Only a ring takes the length of its curve, because its ends have to meet |
 | `up` | `[x, y, z]` | Which side of the part is up at its start. Can be missing |
-| `squeeze` | Number | The height compared with the model. 1.3 is a seal that is still 30% higher. 1 when it is missing |
+| `squeeze` | Number | The height compared with the model. 1.3 is a seal that is still 30% higher. The lowest side stays where it is. More than 0, and 1 when it is missing |
 | `held` | Number from 0 to 1 | The place along the line that leads the movement: 0 for the start, 0.5 for the middle of a sheet. 0 when it is missing |
 
 ```json
@@ -69,9 +70,9 @@ Checklists use version 2 too, and stations will. So a file of version 2 has a li
 
 ### Rules
 
-- **The shape at the start of a step** is the last one that an earlier step gave the part. When there is none, it is the first one listed in the step, or the one in the model. It is worked out by going through the steps in order, like `Project::PartsStillMissing`, and never saved in later steps. So steps can be moved.
-- **When a step adds the part**, it first arrives in the first shape of the list, by `arrivals` or a later `paths`, and then goes through the others. When the part was already there, it only changes its shape.
-- **One value from 0 to 1** runs the whole step, for arrivals, paths and shapes. Each arrival and each change of shape gets the same share of it.
+- **The shape at the start of a step** is the last one that an earlier step gave the part. When there is none, and no step adds the part, it is the first one that any later step lists. Otherwise it is the one in the model. It is worked out by going through the steps in order, like `Project::PartsStillMissing`, and never saved in later steps. So steps can be moved.
+- **When a step adds the part**, it first arrives in the first shape of the list, or as in the model without a list, by `arrivals` or a later `paths`, and then goes through the others. When the part was already there, it only changes its shape.
+- **One value from 0 to 1** runs the whole step, for arrivals, paths and shapes. New parts arrive together, and then the shapes change. Each of these movements gets the same share of it, and takes 1.5 seconds.
 - **Work in parallel:** when the work is divided between stations or people, two steps that may run at the same time must not change the shape of the same part. Author warns about it.
 - **After a new version of the model**, the line is found again. The shapes stay, and Author marks those that no longer fit in length.
 
@@ -97,8 +98,9 @@ Many CAD models leave out cables. Author can make one from a line that the autho
 
 | Where | What |
 | --- | --- |
-| `src/core`: `project.hpp`, `project_file.cpp` | The two values, version 2, and the shape at the start of a step |
+| `src/core`: `project.hpp`, `project_file.cpp` | The two values, and the word `flexible` in `needs` |
 | `src/flexible`, new, without Qt | Finding the line, tying the triangles, and the line at each moment |
+| `src/motion`: `shape_changes.*` | Which shapes a step goes through, and the shape at each moment |
 | `src/viewer`: `model_view.*` | Moving the points of a flexible part. VTK does this without new software |
 | `src/publish`, `apps/browser` | `meshes.cpp` writes the ties and some lines for each change, worked out in C++. `model_view.js` only moves the points, so the maths is written once |
 | `apps/desktop` | The page for flexible parts, and dragging of points |
@@ -112,15 +114,15 @@ Spark3D needs no new feature for this. An export to a Spark3D presentation can c
 
 ## Order of work
 
-1. `src/flexible`, with tests. **Written**, see below. Then the project file.
-2. Operator and Author show and play the shapes.
+1. `src/flexible`, with tests. Then the project file. **Written**, see below.
+2. Operator and Author show and play the shapes. **Written.**
 3. Author: the page for flexible parts, first with shapes from the list, then with dragging.
 4. The browser viewer and the PDF export.
 5. Cables that are not in the model.
 
 ## What was tried
 
-**In C++:** `src/flexible` with its tests bends a round and a flat cable, a sheet around a pipe, and a ring with round corners. All lines are found from the triangles alone. On 31 December 2026 the tests of this library passed on Linux, with GCC and Clang. The test of the 3D view passed on Linux too, with boxes in place of Open CASCADE. A build of all of Instructor, and one on Windows, have not been run with either yet.
+**In C++:** `src/flexible` with its tests bends a round and a flat cable, a sheet around a pipe, and a ring with round corners. All lines are found from the triangles alone. On 31 December 2026 the tests of this library passed on Linux, with GCC and Clang. The test of the 3D view passed on Linux too, with boxes in place of Open CASCADE. So did those of the project file and of the shapes in a step. A build of all of Instructor, and one on Windows, have not been run with any of this yet.
 
 **In a browser:** `tools/flexible_demo` shows a cable, insulation and a seal in motion. Its script was the first trial of the maths. Run `node --test flexible.test.mjs` there to test it.
 

@@ -1,7 +1,5 @@
 #include "main_window.hpp"
 
-#include "instructor/motion/arrival.hpp"
-#include "instructor/motion/tool_places.hpp"
 #include "instructor/cad/open_model.hpp"
 #include "media_list.hpp"
 #include "model_tree.hpp"
@@ -79,7 +77,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), voice_(shared::Ma
     connect(view_, &ViewWidget::partClicked, tree_, &ModelTree::SelectId);
     connect(steps_, &StepEditor::currentStepChanged, this, [this] {
         arriving_.stop();
-        view_->View().SetArrival({}, 1.0);
+        progress_ = 1.0;
         play_->setEnabled(steps_->CurrentStep().has_value());
         for (auto* action : {stepPicture_, pdf_, publishFolder_, publishFile_, share_}) {
             action->setEnabled(steps_->CurrentStep().has_value());
@@ -88,9 +86,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), voice_(shared::Ma
     });
     arriving_.setStartValue(0.0);
     arriving_.setEndValue(1.0);
-    arriving_.setDuration(1500);
     connect(&arriving_, &QVariantAnimation::valueChanged, this, [this](const QVariant& progress) {
-        view_->View().SetArrival(sides_, progress.toDouble());
+        ShowProgress(progress.toDouble());
         view_->Redraw();
     });
     connect(steps_, &StepEditor::arrivalChosen, this, &MainWindow::PlayStep);
@@ -264,6 +261,8 @@ void MainWindow::ShowProject(core::Project project, const QString& file) {
     hidden_.clear();
     toolsOf_.reset();
     view_->View().SetModel(project_.model);
+    view_->View().SetFlexible(motion::BendableParts(project_));
+    progress_ = 1.0;
     tree_->SetModel(project_.model);
     steps_->SetProject(&project_);
     steps_->setEnabled(true);
@@ -279,22 +278,6 @@ void MainWindow::ShowProject(core::Project project, const QString& file) {
     SetEdited(false);
     statusBar()->showMessage(parts == 1 ? tr("1 part") : tr("%1 parts").arg(parts));
     ShowWarnings();
-}
-
-void MainWindow::PlayStep() {
-    const auto step = steps_->CurrentStep();
-    if (!step) {
-        return;
-    }
-    if (!followSteps_->isChecked()) {
-        followSteps_->trigger(); // Parts of later steps would be in the way.
-    }
-    arriving_.stop();
-    // The animation reports only changes, so the first time it would not report its start.
-    sides_ = motion::SidesOfArrival(project_, *step);
-    view_->View().SetArrival(sides_, 0.0);
-    view_->Redraw();
-    arriving_.start();
 }
 
 void MainWindow::ShowWarnings() {
@@ -414,7 +397,7 @@ QImage MainWindow::StepPicture() {
 std::vector<QImage> MainWindow::ModelIn(const std::vector<std::size_t>& steps) {
     arriving_.stop();
     auto& view = view_->View();
-    view.SetArrival({}, 1.0);
+    progress_ = 1.0;
     view.Select({});
     std::vector<QImage> pictures;
     for (const auto step : steps) {
@@ -474,37 +457,6 @@ void MainWindow::SelectionChanged() {
 void MainWindow::UpdateShownParts() {
     ShowPartsOf(followSteps_->isChecked() ? steps_->CurrentStep() : std::nullopt);
     view_->Redraw();
-}
-
-void MainWindow::ShowPartsOf(std::optional<std::size_t> step) {
-    const auto missing = step ? project_.PartsStillMissing(*step) : std::set<std::string>();
-    for (const auto* part : PartsOf(project_.model)) {
-        view_->View().SetHidden(part->id, hidden_.contains(part->id) || missing.contains(part->id));
-    }
-    ShowToolsOf(step);
-}
-
-void MainWindow::ShowToolsOf(std::optional<std::size_t> step) {
-    core::Step shown;
-    if (step && *step < project_.steps.size()) {
-        const auto& now = project_.steps[*step];
-        // Only what decides about the tools, so that typing a text does not make them again
-        shown.id = now.id;
-        shown.parts = now.parts;
-        shown.tools = now.tools;
-        shown.arrivals = now.arrivals;
-    }
-    if (toolsOf_ == shown) {
-        return;
-    }
-    std::vector<viewer::ModelView::Tool> tools;
-    if (!shown.tools.empty()) {
-        for (auto& tool : motion::ToolsAtWork(project_, *step)) {
-            tools.push_back({std::move(tool.model), std::move(tool.part), tool.side});
-        }
-    }
-    view_->View().SetTools(tools);
-    toolsOf_ = std::move(shown);
 }
 
 } // namespace instructor::desktop
