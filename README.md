@@ -7,7 +7,7 @@ Instructor is an application for writing step-by-step assembly work instructions
 
 It is made to work together with [Spark3D](https://github.com/jraya113/SPARK3D).
 
-The first version runs: the desktop app opens models and edits steps, and the tablet app goes through them. There is no installer yet. `scripts\pack_windows.ps1` puts both apps into a ZIP file that runs on other computers.
+The first version runs: the desktop app opens models and edits steps, and the tablet app goes through them. `scripts\pack_windows.ps1` puts both apps into a ZIP file that runs on other computers, and `scripts\make_installer.ps1` makes an installer from it.
 
 ## Build it
 

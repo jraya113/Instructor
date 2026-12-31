@@ -1,5 +1,7 @@
 # The window is a library, so that the tests can use it.
 qt_add_library(instructor_desktop_ui STATIC
+    src/about_dialog.cpp
+    src/about_dialog.hpp
     src/app_look.cpp
     src/app_look.hpp
     src/app_look_dialog.cpp
@@ -42,6 +44,7 @@ qt_add_library(instructor_desktop_ui STATIC
     src/flexible_panel.cpp
     src/gage_table.cpp
     src/gage_table.hpp
+    src/help_menu.cpp
     src/look_dialog.cpp
     src/look_dialog.hpp
     src/look_menu.cpp
@@ -104,6 +107,7 @@ target_link_libraries(instructor_desktop_ui
         instructor::share
         instructor::tools
         instructor::viewer
+        instructor_about
         instructor_sound_and_video
         instructor_voice_control
         instructor_drawing_pages

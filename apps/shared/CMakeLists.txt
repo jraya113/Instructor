@@ -62,3 +62,17 @@ qt_add_library(instructor_shop_place STATIC
 )
 target_include_directories(instructor_shop_place PUBLIC src)
 target_link_libraries(instructor_shop_place PUBLIC instructor_compile_options instructor::checklists Qt6::Core)
+
+# What both apps say about themselves. The list of open source software is the one in docs.
+qt_add_library(instructor_about STATIC
+    src/about.cpp
+    src/about.hpp
+)
+target_include_directories(instructor_about PUBLIC src)
+target_compile_definitions(instructor_about PRIVATE INSTRUCTOR_RELEASE="${INSTRUCTOR_RELEASE}")
+target_link_libraries(instructor_about PUBLIC instructor_compile_options Qt6::Core PRIVATE instructor::core)
+qt_add_resources(instructor_about "about"
+    PREFIX "/about"
+    BASE "${PROJECT_SOURCE_DIR}/docs"
+    FILES "${PROJECT_SOURCE_DIR}/docs/THIRD_PARTY.md"
+)

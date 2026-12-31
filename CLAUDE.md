@@ -87,7 +87,7 @@ While other work runs on the computer, use `-Jobs 4` on Windows. `-Tests Without
 
 Look at the exit code of the script, not at the last line of its output. The first build takes longer, because vcpkg builds the libraries. The programs are in `build/<preset>/bin`. Start one with `--self-test --picture=file.png samples/shaft_support.winst` to get a picture of its window.
 
-**A package for other computers:** `scripts\pack_windows.ps1 -Name trial-5` makes a ZIP file and checks an unpacked copy. Then `scripts\make_installer.ps1 -Name trial-5 -Test` makes the installer from that ZIP file, installs it into `build\pack`, starts both apps and uninstalls it again. Every trial gets both files. Update the texts in `packaging/windows` first. Publishing it needs the owner's approval each time.
+**A package for other computers:** `scripts\pack_windows.ps1 -Name trial-5` makes a ZIP file and checks an unpacked copy. Then `scripts\make_installer.ps1 -Name trial-5 -Test` makes the installer from that ZIP file, installs it into `build\pack`, starts both apps and uninstalls it again. Every trial gets both files. Before the build, set `INSTRUCTOR_RELEASE` in `CMakeLists.txt` to the name of the trial, because the apps show it, and update the texts in `packaging/windows`. Publishing it needs the owner's approval each time.
 
 `docs/camera.md` describes taking pictures and videos in Author, with a camera or a phone.
 
@@ -102,5 +102,7 @@ Phases 1 and 3 are done. Phase 2 is done except for Inventor assemblies, which n
 Trial 5 for Windows is on GitHub, made from commit `7399abb`. Trial 4 was never published. Trial 5 corrects these faults of Trial 3: videos did not start in Operator, drawings always opened on their first page, dragging a point of a cable also turned the view, the note for the next shift was hidden above its list, the first page of a PDF showed a pale shape, flat faces of mesh files such as STL and 3MF looked round, and check boxes in Author looked ticked on a dark Windows. New in it are cables that are drawn in Author, plugs, parts that stretch, connectors that follow the end of their cable, and the choice of colors and fonts.
 
 Instructor reads the files that Spark3D saves since v0.8.0-review.14: parts in several versions, shapes that an assembly makes itself, unfolded sheet metal, instructions with media, and texts of DXF drawings. This came after Trial 5, so that download does not have it. Spark3D v0.8.0-review.14 is the first version that saves them.
+
+Both apps have an About window with the version, the open source software of `docs/THIRD_PARTY.md` and the license texts of the package. In Author it is in the menu Help, in Operator on the start screen and under Display. This is also newer than Trial 5.
 
 All of this was tested on Windows and Linux. A person still has to try the microphone.
