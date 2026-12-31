@@ -3,6 +3,7 @@
 #include "instructor/assistant/schema.hpp"
 #include "instructor/core/fasteners.hpp"
 #include "instructor/core/fixtures.hpp"
+#include "instructor/core/step_sight.hpp"
 
 #include <algorithm>
 #include <array>
@@ -130,6 +131,18 @@ void SetArrivals(core::Step& step, const json& arrivals) {
     }
 }
 
+/// Replaces the parts that the step shows in this way.
+void SetSight(const core::Project& project, core::Step& step, const json& ids, core::Sight sight) {
+    (sight == core::Sight::Hidden ? step.hidden : step.seeThrough).clear();
+    for (const auto& each : ids) {
+        const auto id = each.get<std::string>();
+        if (!core::FindNode(project.model, id)) {
+            throw Refused("The model has no part with the ID \"" + id + "\". Use the IDs that list_parts gives.");
+        }
+        core::SetSight(project.model, step, id, sight);
+    }
+}
+
 void Apply(core::Project& project, core::Step& step, const json& fields, const ToolPictures& pictures) {
     if (fields.contains("title")) {
         step.title = fields["title"].get<std::string>();
@@ -154,6 +167,12 @@ void Apply(core::Project& project, core::Step& step, const json& fields, const T
     }
     if (fields.contains("comes_from")) {
         SetArrivals(step, fields["comes_from"]);
+    }
+    if (fields.contains("hidden")) {
+        SetSight(project, step, fields["hidden"], core::Sight::Hidden);
+    }
+    if (fields.contains("see_through")) {
+        SetSight(project, step, fields["see_through"], core::Sight::SeeThrough);
     }
 }
 
@@ -207,7 +226,11 @@ json StepSchema() {
          {"comes_from", ListOf(ObjectWith({{"part", Property("string", "One of the parts of this step")},
                                            {"side", OneOf(sides, "still: it does not move")}},
                                           {"part", "side"}),
-                               "From where a part moves to its place in the animation. Leave it out when Instructor may choose")}},
+                               "From where a part moves to its place in the animation. Leave it out when Instructor may choose")},
+         {"hidden", ListOf(Property("string", "An ID from list_parts"), "Parts that are in place, but would cover the work, so this step does not draw them. "
+                                                                         "The operator is told so. A step always shows the parts that it adds")},
+         {"see_through", ListOf(Property("string", "An ID from list_parts"), "The same, but these stay visible as if made of glass. Good for a housing with "
+                                                                              "the work inside")}},
         {"title"});
 }
 

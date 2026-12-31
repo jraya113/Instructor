@@ -4,6 +4,7 @@
 #include "bytes.hpp"
 #include "instructor/core/fixtures.hpp"
 #include "instructor/core/sharp_edges.hpp"
+#include "instructor/core/step_sight.hpp"
 #include "instructor/motion/arrival.hpp"
 #include "spark3d/io/io_pipeline.hpp"
 #include "spark3d/kernel/kernel_adapter.hpp"
@@ -19,6 +20,7 @@
 #include <limits>
 #include <map>
 #include <optional>
+#include <set>
 #include <stdexcept>
 #include <string_view>
 #include <utility>
@@ -240,10 +242,33 @@ WebModel MeshesOf(const core::Project& project, std::size_t mostTriangles) {
         }
         arrivals.push_back(std::move(added));
     }
-    // An older viewer would show the flexible parts in their last shape all the time.
-    json model{{"version", hasBends ? 2 : 1}, {"meshes", meshes}, {"parts", list}, {"arrivals", arrivals}, {"data", Base64(Compressed(bytes))}};
+    // For each step, the parts that it hides, and those that it makes see-through
+    json hidden = json::array();
+    json seeThrough = json::array();
+    bool hasSight = false;
+    for (std::size_t step = 0; step < project.steps.size(); ++step) {
+        const auto sight = core::SightIn(project, step);
+        const auto numbers = [&places](const std::set<std::string>& ids) {
+            json list = json::array();
+            for (const auto& id : ids) {
+                if (const auto place = places.find(id); place != places.end()) {
+                    list.push_back(place->second);
+                }
+            }
+            return list;
+        };
+        hidden.push_back(numbers(sight.hidden));
+        seeThrough.push_back(numbers(sight.seeThrough));
+        hasSight = hasSight || !hidden.back().empty() || !seeThrough.back().empty();
+    }
+    // An older viewer would show the flexible parts in their last shape all the time, and hidden parts in every step.
+    json model{{"version", hasSight ? 3 : hasBends ? 2 : 1}, {"meshes", meshes}, {"parts", list}, {"arrivals", arrivals}, {"data", Base64(Compressed(bytes))}};
     if (hasBends) {
         model["legs"] = bends.Legs();
+    }
+    if (hasSight) {
+        model["hidden"] = std::move(hidden);
+        model["seeThrough"] = std::move(seeThrough);
     }
     out.json = model.dump();
     return out;

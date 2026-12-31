@@ -197,7 +197,7 @@ bool WriteAll(Book& book, const core::Project& project, const std::vector<QImage
     for (std::size_t i = 0; i < project.steps.size(); ++i) {
         QTextDocument text;
         StyleSheetText(text, book.Look());
-        WriteStepText(project, project.steps[i], text);
+        WriteStepText(project, i, text);
         const QString name = QStringLiteral("%1. %2").arg(i + 1).arg(QString::fromStdString(project.steps[i].title));
         const QString under = Tr("Step %1 of %2").arg(i + 1).arg(project.steps.size());
         if (!WritePages(book, name, under, i < views.size() ? views[i] : QImage(), text)) {

@@ -2,6 +2,7 @@
 
 #include "main_window.hpp"
 
+#include "instructor/core/step_sight.hpp"
 #include "instructor/motion/arrival.hpp"
 #include "instructor/motion/tool_places.hpp"
 #include "step_editor.hpp"
@@ -51,9 +52,11 @@ void MainWindow::ShowProgress(double progress) {
 
 void MainWindow::ShowPartsOf(std::optional<std::size_t> step) {
     const auto missing = step ? project_.PartsStillMissing(*step) : std::set<std::string>();
+    const auto sight = step ? core::SightIn(project_, *step) : core::StepSight();
     for (const auto* part : PartsOf(project_.model)) {
-        view_->View().SetHidden(part->id, hidden_.contains(part->id) || missing.contains(part->id));
+        view_->View().SetHidden(part->id, hidden_.contains(part->id) || missing.contains(part->id) || sight.hidden.contains(part->id));
     }
+    view_->View().SetSeeThrough(sight.seeThrough);
     ShowToolsOf(step);
     changes_.reset();
     if (step) {

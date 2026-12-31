@@ -39,7 +39,10 @@ constexpr const char* kConnectors = "connectors";
 constexpr const char* kStretching = "stretching";
 constexpr const char* kNotShown = "not-shown"; // An older program would show the model as if it were whole.
 constexpr const char* kFixtures = "fixtures";  // An older program would lose which parts are no part of the product.
-constexpr std::array kKnownNeeds{kStations, kChecklists, kFlexible, kDrawnCables, kPlugs, kConnectors, kStretching, kNotShown, kFixtures};
+constexpr const char* kHiddenInStep = "hidden-in-step"; // An older program would cover the work with these parts.
+constexpr const char* kSeeThrough = "see-through";     // The same
+constexpr std::array kKnownNeeds{kStations,   kChecklists, kFlexible, kDrawnCables,  kPlugs,     kConnectors,
+                                 kStretching, kNotShown,   kFixtures, kHiddenInStep, kSeeThrough};
 // Not among the needs: a program that does not know it shows the same steps in the standard look.
 constexpr const char* kLook = "look";
 // Not among the needs either: without the link, the instruction itself is still whole.
@@ -178,6 +181,12 @@ json ToJson(const Step& step) {
     if (!step.after.empty()) {
         out["after"] = step.after;
     }
+    if (!step.hidden.empty()) {
+        out["hidden"] = step.hidden;
+    }
+    if (!step.seeThrough.empty()) {
+        out["seeThrough"] = step.seeThrough;
+    }
     return out;
 }
 
@@ -275,6 +284,12 @@ std::vector<std::string> NeedsOf(const Project& project) {
     if (!project.model.fixtures.empty()) {
         needs.emplace_back(kFixtures);
     }
+    if (std::ranges::any_of(project.steps, [](const Step& step) { return !step.hidden.empty(); })) {
+        needs.emplace_back(kHiddenInStep);
+    }
+    if (std::ranges::any_of(project.steps, [](const Step& step) { return !step.seeThrough.empty(); })) {
+        needs.emplace_back(kSeeThrough);
+    }
     return needs;
 }
 
@@ -322,6 +337,8 @@ Step StepFrom(const json& j) {
     step.station = j.value("station", std::string());
     step.place = j.value("place", std::string());
     step.after = j.value("after", std::vector<std::string>());
+    step.hidden = j.value("hidden", std::set<std::string>());
+    step.seeThrough = j.value("seeThrough", std::set<std::string>());
     return step;
 }
 

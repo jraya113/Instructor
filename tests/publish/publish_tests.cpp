@@ -183,6 +183,26 @@ TEST(Publish, WritesThePartsWithTheirSteps) {
     EXPECT_EQ(model["arrivals"], nlohmann::json::parse("[[], [1, 2]]"));
 }
 
+TEST(Publish, HidesPartsInOneStep) {
+    const TestFolder folder;
+    auto project = TwoSteps();
+    project.model.roots.resize(2);
+    project.model.roots[0] = {"housing", "Housing", Box(100, 50, 10), {}, {}};
+    project.model.roots[1] = {"pin", "Pin", Box(10, 10, 40, {0, 0, 10}), {}, {}};
+    ASSERT_TRUE(PublishFolder(project, {}, Viewer(), folder / "without"));
+    EXPECT_FALSE(ModelIn(Read(folder / "without" / "model.js")).contains("hidden"));
+    project.steps[0].seeThrough = {"housing"};
+    project.steps[1].hidden = {"housing"};
+    ASSERT_TRUE(PublishFolder(project, {}, Viewer(), folder / "with"));
+    const auto model = ModelIn(Read(folder / "with" / "model.js"));
+    EXPECT_EQ(model["version"], 3) << "An older viewer must not show it";
+    EXPECT_EQ(model["seeThrough"].dump(), "[[0],[]]");
+    EXPECT_EQ(model["hidden"].dump(), "[[],[0]]");
+    const auto instruction = InstructionIn(Read(folder / "with" / "instruction.js"));
+    EXPECT_FALSE(instruction["steps"][0].contains("hiddenText"));
+    EXPECT_NE(instruction["steps"][1]["hiddenText"].get<std::string>().find("Housing"), std::string::npos);
+}
+
 TEST(Publish, FixturesAreThereFromTheStart) {
     const TestFolder folder;
     auto project = TwoSteps();

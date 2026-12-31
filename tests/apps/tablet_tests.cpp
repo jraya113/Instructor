@@ -83,6 +83,17 @@ TEST(Player, FixturesAreNoNewParts) {
     EXPECT_EQ(player.MissingParts(), (std::set<std::string>{"Post"}));
 }
 
+TEST(Player, TellsWhichPartsAStepHides) {
+    auto project = TwoSteps();
+    project.steps[1].hidden = {"Plate"};
+    Player player;
+    player.ShowProject(project);
+    EXPECT_TRUE(player.HiddenParts().isEmpty());
+    player.next();
+    EXPECT_TRUE(player.HiddenParts().contains(QStringLiteral("Plate"))) << qPrintable(player.HiddenParts());
+    EXPECT_TRUE(player.MissingParts().empty()) << "It is still a part of the product";
+}
+
 TEST(Player, GivesThePicturesOfItsProject) {
     QImage red(40, 30, QImage::Format_RGB888);
     red.fill(Qt::red);

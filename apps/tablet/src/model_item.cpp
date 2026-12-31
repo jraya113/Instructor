@@ -1,5 +1,6 @@
 #include "model_item.hpp"
 
+#include "instructor/core/step_sight.hpp"
 #include "instructor/motion/arrival.hpp"
 #include "instructor/motion/shape_changes.hpp"
 #include "instructor/motion/tool_places.hpp"
@@ -47,9 +48,11 @@ void ShowProgressIn(ViewHolder& holder, double progress) {
 
 void ShowStepIn(ViewHolder& holder, const core::Project& project, std::size_t step, const std::set<std::string>& missing,
                 const std::set<std::string>& added, double progress) {
+    const auto sight = core::SightIn(project, step);
     for (const auto* part : PartsOf(project.model)) {
-        holder.view.SetHidden(part->id, missing.contains(part->id));
+        holder.view.SetHidden(part->id, missing.contains(part->id) || sight.hidden.contains(part->id));
     }
+    holder.view.SetSeeThrough(sight.seeThrough);
     holder.sides = motion::SidesOfArrival(project, step); // Here, because this thread also makes the triangles
     std::vector<viewer::ModelView::Tool> tools;
     for (auto& tool : motion::ToolsAtWork(project, step)) {

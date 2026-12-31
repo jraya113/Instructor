@@ -71,6 +71,7 @@ New since Trial 8:
 
 - **Title:** give the instruction a [title of its own](#save). Operator, browsers and the PDF show it.
 - **Files with several models:** Author asks [which one you mean](#open-models), with the assembly first.
+- **Hidden and see-through parts:** a step can [hide parts, or let operators look through them](#step-sight), such as a housing with the work inside.
 - **Names of parts:** mirrored parts and copies of a pattern are named after their part, and you can [rename every part](#rename).
 - **Author:** parts have dark edges, so that pale ones stand out. **Home view** goes back to the first view, and a triple click selects the whole instruction of a step.
 - **Operator:** warnings and cautions have a color and a heading, a drawing no longer takes the instruction away, and **Finish unit** says [where the record is](#records).
@@ -94,7 +95,7 @@ New in Trial 6:
 
 New in Trial 5: [cables that you draw](#cables), [plugs, stretching and connectors](#flexible), [colors and fonts](#look), [notes from operators](#feedback), and [pictures from a camera or a phone](#camera).
 
-**Older versions:** Instructor opens the files of all earlier trials. An earlier trial refuses files with features that it does not know, and says so. Trial 7 and older lose the [link to the model file](#model-file) when they save, and Trial 3 also loses the colors and fonts of an instruction. Trial 8 and older lose the names that you gave to parts, and which model of a file you chose.
+**Older versions:** Instructor opens the files of all earlier trials. An earlier trial refuses files with features that it does not know, and says so. Trial 7 and older lose the [link to the model file](#model-file) when they save, and Trial 3 also loses the colors and fonts of an instruction. Trial 8 and older lose the names that you gave to parts, and which model of a file you chose. They cannot open a file with [parts that a step hides](#step-sight).
 
 ## Write instructions in Author {#author}
 
@@ -106,7 +107,7 @@ This chapter goes through Author in the order in which you need it: open a model
 | --- | --- |
 | Menus and bar at the top | Open, save, change the view, turn on the voice |
 | **AI** (menu) | [Let an AI program write the first draft](#ai) |
-| **Parts** (left) | All parts of the model as a tree. The tick shows or hides a part |
+| **Parts** (left) | All parts of the model as a tree. The tick shows or hides a part in Author. To hide it for operators, see [Hide parts in one step](#step-sight) |
 | **Feedback** (left, second tab) | [Notes from operators](#feedback). The number is how many are open |
 | 3D view (center) | The model. **Explode** below it pulls the parts apart |
 | **Steps** (right) | The [title of the instruction](#save), the list of steps, and everything that belongs to the current one |
@@ -126,7 +127,7 @@ You can make the panels at the sides wider, drag them to another place, or pull 
 | See everything | **Ctrl+0**, or **Fit view** in the bar |
 | Go back to the first view | **Ctrl+Shift+0**, or **Home view** in the bar |
 | Select a part | Click it |
-| Hide the selected parts | **Ctrl+H** |
+| Hide the selected parts, only in Author | **Ctrl+H** |
 | Show all parts again | **Ctrl+Shift+H** |
 | Look inside | Move the slider **Explode** |
 
@@ -236,6 +237,24 @@ The tabs below hold everything else. The number on a tab says how much is in it.
 A part is added in one step only. If you add it to another step, it moves there.
 
 **From where a part comes:** Author looks for a side where nothing is in the way. If you want another one, select the part in the tab and choose under **Comes**: from above, below, the front, the back, the left or the right, or without moving. The step plays at once, so that you see the result.
+
+### Hide parts in one step {#step-sight}
+
+Work inside a housing cannot be seen from outside. So a step can hide parts that are in the way, or make them see-through. All other steps show them as before.
+
+1. Choose the step, and select the parts in the list **Parts** or in the 3D view.
+2. Right-click them in the list and open **In this step**, or open it in the menu **View**.
+3. Choose **Make see-through** or **Hide**. **Show normally** takes it back.
+
+![The menu In this step with its three choices, and a step with a see-through housing.](images/step-sight.png)
+
+- **See-through is often better,** because operators still see where the work is. A click on a part inside then selects that part, and not the one in front of it.
+- **The list Parts** shows in gray what the current step hides or makes see-through.
+- **Everyone sees the same:** Operator, browsers, the [preview](#preview), the PDF and the picture of a step.
+- **Nobody takes a hidden part for a missing one.** Below the instruction, operators read "In place, but not shown in this step" and the names of the parts.
+- **New parts stay visible.** A step cannot hide a part that it adds, but it can make it see-through.
+
+The ticks in the list **Parts** and **Hide selected parts** are something else. They only change what you see in Author, in all steps, and are not saved.
 
 ### Names of parts {#rename}
 
@@ -630,6 +649,8 @@ Operator is made for tablets, with large buttons that also work with gloves. It 
 | See a picture or tool larger | Tap it. Tap again to close it |
 | Play a video or a sound | Tap **Watch** or **Listen** in the instruction |
 
+**When a part seems to be missing:** a step can hide parts that would cover the work. The instruction then says "In place, but not shown in this step" with their names. Leave these parts where they are.
+
 **When it does not go on:** if the step has checks, tick them first. If it says **Wait until this is finished**, ask whether that work is done, and tap **It is finished**.
 
 The ticks are only for this unit. They are gone when you close Operator.
@@ -754,7 +775,7 @@ In Author:
 | **F1** | Open this manual |
 | **Ctrl+O** | Open a model or a project |
 | **Ctrl+S** | Save |
-| **Ctrl+H** | Hide the selected parts |
+| **Ctrl+H** | Hide the selected parts, only in Author |
 | **Ctrl+Shift+H** | Show all parts |
 | **Ctrl+0** | Fit the view |
 | **Ctrl+Shift+0** | Go back to the first view |
@@ -822,6 +843,7 @@ The window also lists all open source software in Instructor with its version, i
 ## What Instructor cannot do yet {#not-yet}
 
 - Take a fixture away after a certain step
+- Hide a part in several steps at once. Choose it in each of them
 - Undo in Author, except for the last change of an AI program
 - Open Inventor assemblies and DWG drawings directly
 - Say which steps a changed part is in, when it takes over a new version of the model

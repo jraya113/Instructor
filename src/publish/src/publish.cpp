@@ -2,6 +2,7 @@
 
 #include "instructor/core/fixtures.hpp"
 #include "instructor/core/project_file.hpp"
+#include "instructor/core/step_sight.hpp"
 #include "instructor/media/media_type.hpp"
 #include "meshes.hpp"
 
@@ -119,6 +120,11 @@ std::string InstructionScript(const core::Project& project, const Pictures& pict
     for (std::size_t i = 0; i < project.steps.size() && i < views.size(); ++i) {
         if (!views[i].empty()) {
             out["steps"][i]["view"] = source("views/" + std::to_string(i + 1) + ".png", views[i]);
+        }
+    }
+    for (std::size_t i = 0; i < project.steps.size(); ++i) {
+        if (const auto hidden = core::HiddenText(project, i); !hidden.empty()) {
+            out["steps"][i]["hiddenText"] = hidden;
         }
     }
     out["media"] = json::object();

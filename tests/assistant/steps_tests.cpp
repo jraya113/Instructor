@@ -105,6 +105,20 @@ TEST(ModelReport, FindsWhatAScrewHolds) {
     EXPECT_FALSE(DescribeNeighbors(project, {"Pump"}, 0.2, boxes));
 }
 
+TEST(StepChanges, HidesPartsInOneStep) {
+    auto project = Stand();
+    ASSERT_TRUE(AddSteps(project, {{{"title", "Post"}, {"parts", {"Post"}}, {"hidden", {"Lamp"}}, {"see_through", {"Plate"}}}}, "", {}));
+    EXPECT_EQ(project.steps[0].hidden, (std::set<std::string>{"Lamp"}));
+    EXPECT_EQ(project.steps[0].seeThrough, (std::set<std::string>{"Plate"}));
+    const auto step = DescribeInstruction(project)["steps"][0];
+    EXPECT_EQ(step["hidden"], json({"Lamp"}));
+    EXPECT_EQ(step["see_through"], json({"Plate"}));
+    EXPECT_FALSE(ChangeStep(project, project.steps[0].id, {{"hidden", {"Pump"}}}, {})) << "There is no such part";
+    ASSERT_TRUE(ChangeStep(project, project.steps[0].id, {{"hidden", json::array()}}, {}));
+    EXPECT_TRUE(project.steps[0].hidden.empty());
+    EXPECT_EQ(project.steps[0].seeThrough.size(), 1U) << "Only what is named changes";
+}
+
 TEST(StepChanges, AddStepsWithAllTheirFields) {
     auto project = Stand();
     const json steps{{{"title", "Place the plate"}, {"text", "Lay it flat."}, {"parts", {"Plate"}}, {"comes_from", {{{"part", "Plate"}, {"side", "below"}}}}},

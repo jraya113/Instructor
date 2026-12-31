@@ -10,7 +10,7 @@ function(instructor_add_tests name)
 endfunction()
 
 instructor_add_tests(instructor_core_tests
-    SOURCES core/fasteners_tests.cpp core/fixtures_tests.cpp core/instruction_name_tests.cpp core/look_tests.cpp core/model_changes_tests.cpp core/model_link_tests.cpp core/model_tests.cpp core/needed_tests.cpp core/project_tests.cpp core/sharp_edges_tests.cpp core/version_tests.cpp
+    SOURCES core/fasteners_tests.cpp core/fixtures_tests.cpp core/instruction_name_tests.cpp core/look_tests.cpp core/model_changes_tests.cpp core/model_link_tests.cpp core/model_tests.cpp core/needed_tests.cpp core/project_tests.cpp core/sharp_edges_tests.cpp core/step_sight_tests.cpp core/version_tests.cpp
     LIBRARIES instructor::core spark3d::kernel spark3d::package nlohmann_json::nlohmann_json
 )
 instructor_add_tests(instructor_checklists_tests
@@ -108,6 +108,9 @@ if(INSTRUCTOR_NODE AND INSTRUCTOR_CHROME)
     add_test(NAME browser_uses_stations
         COMMAND "${INSTRUCTOR_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/browser/stations_check.mjs" "${CMAKE_CURRENT_BINARY_DIR}/Sample/index.html")
     set_tests_properties(browser_uses_stations PROPERTIES FIXTURES_REQUIRED Sample ENVIRONMENT "CHROME=${INSTRUCTOR_CHROME}" TIMEOUT 60)
+    add_test(NAME browser_hides_parts_in_one_step
+        COMMAND "${INSTRUCTOR_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/browser/sight_check.mjs" "${CMAKE_CURRENT_BINARY_DIR}/Sample")
+    set_tests_properties(browser_hides_parts_in_one_step PROPERTIES FIXTURES_REQUIRED Sample ENVIRONMENT "CHROME=${INSTRUCTOR_CHROME}" TIMEOUT 60)
 endif()
 
 find_package(FFMPEG REQUIRED)
