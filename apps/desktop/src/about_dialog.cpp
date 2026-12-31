@@ -1,10 +1,11 @@
 #include "about_dialog.hpp"
 
 #include "about.hpp"
+#include "program_icon.hpp"
 
 #include <QApplication>
 #include <QDialogButtonBox>
-#include <QHeaderView>
+#include <QHBoxLayout>
 #include <QLabel>
 #include <QListWidget>
 #include <QPlainTextEdit>
@@ -19,16 +20,23 @@ AboutDialog::AboutDialog(const QString& licenses, QWidget* parent) : QDialog(par
     setWindowTitle(tr("About Instructor Author"));
     resize(860, 560);
     auto* rows = new QVBoxLayout(this);
+    auto* top = new QHBoxLayout();
+    auto* icon = new QLabel(this);
+    icon->setPixmap(shared::ProgramIcon(QStringLiteral("author")).pixmap(QSize(64, 64), devicePixelRatio()));
+    top->addWidget(icon);
+    auto* names = new QVBoxLayout();
+    top->addLayout(names, 1);
+    rows->addLayout(top);
     auto* name = new QLabel(QStringLiteral("Instructor Author"), this);
     QFont large = name->font();
     large.setPointSizeF(1.6 * large.pointSizeF());
     large.setBold(true);
     name->setFont(large);
-    rows->addWidget(name);
+    names->addWidget(name);
     auto* version = new QLabel(shared::VersionText(), this);
     version->setObjectName(QStringLiteral("version"));
     version->setTextInteractionFlags(Qt::TextSelectableByMouse); // For a message about a mistake
-    rows->addWidget(version);
+    names->addWidget(version);
     auto* text = new QLabel(tr("Writes work instructions for assembly, made from 3D models.") + QStringLiteral("\n\n") + shared::OpenSourceText(), this);
     text->setTextFormat(Qt::PlainText);
     text->setTextInteractionFlags(Qt::TextSelectableByMouse);
