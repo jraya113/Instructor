@@ -25,7 +25,41 @@ async function openedPage(port) {
     throw new Error("Chrome did not open the page.");
 }
 
-/// Opens `url`, evaluates `expression` in it, which can be a promise, and gives its value.
+/// Gives a function that evaluates an expression in the page and gives its value.
+function evaluatorFor(socket) {
+    let last = 0;
+    return (expression) =>
+        new Promise((resolve, reject) => {
+            const id = ++last;
+            const receive = (message) => {
+                const answer = JSON.parse(message.data);
+                if (answer.id !== id) {
+                    return;
+                }
+                socket.removeEventListener("message", receive);
+                if (answer.error || answer.result.exceptionDetails) {
+                    reject(new Error(JSON.stringify(answer.error ?? answer.result.exceptionDetails)));
+                } else {
+                    resolve(answer.result.result.value);
+                }
+            };
+            socket.addEventListener("message", receive);
+            socket.send(JSON.stringify({ id, method: "Runtime.evaluate", params: { expression, awaitPromise: true, returnByValue: true } }));
+        });
+}
+
+/// Chrome may give the address of the page while its empty first document is still there. That one is complete too.
+async function untilLoaded(evaluate) {
+    for (let i = 0; i < 200; ++i) {
+        if (await evaluate(`location.href !== "about:blank" && document.readyState === "complete"`)) {
+            return;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    throw new Error("The page did not load.");
+}
+
+/// Opens `url`, waits until it is loaded, evaluates `expression` in it, which can be a promise, and gives its value.
 export async function evaluateIn(url, expression, flags = []) {
     const browser = kPlaces.find((place) => place && existsSync(place));
     if (!browser) {
@@ -52,14 +86,9 @@ export async function evaluateIn(url, expression, flags = []) {
             socket.onopen = resolve;
             socket.onerror = () => reject(new Error("No connection to Chrome"));
         });
-        const answer = await new Promise((resolve) => {
-            socket.onmessage = (message) => resolve(JSON.parse(message.data));
-            socket.send(JSON.stringify({ id: 1, method: "Runtime.evaluate", params: { expression, awaitPromise: true, returnByValue: true } }));
-        });
-        if (answer.error || answer.result.exceptionDetails) {
-            throw new Error(JSON.stringify(answer.error ?? answer.result.exceptionDetails));
-        }
-        return answer.result.result.value;
+        const evaluate = evaluatorFor(socket);
+        await untilLoaded(evaluate);
+        return await evaluate(expression);
     } finally {
         chrome.kill();
         await ended;

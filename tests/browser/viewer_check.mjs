@@ -111,15 +111,7 @@ async function useIt() {
 }
 
 const page = pathToFileURL(resolve(process.argv[2])).href;
-const wrong = await evaluateIn(
-    page,
-    `(async () => {
-        while (document.readyState !== "complete") {
-            await new Promise((r) => setTimeout(r, 50));
-        }
-        return (${useIt})();
-    })()`,
-);
+const wrong = await evaluateIn(page, `(${useIt})()`);
 wrong.forEach((each) => console.log("WRONG: " + each));
 console.log(wrong.length === 0 ? "All good" : "");
 process.exitCode = wrong.length === 0 ? 0 : 1;
