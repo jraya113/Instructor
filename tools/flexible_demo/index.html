@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flexible parts demo</title>
+<meta name="claude:search" content="Interactive 3D demo of flexible parts in an assembly instruction. Choose a cable, pipe insulation or a gasket, then play or step through how it changes shape while it is installed: loose, partly in place, installed. The flexible part is orange, the rigid parts are gray.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15191b);--ink:light-dark(#15191b,#f1f3f2);--soft:light-dark(#566065,#a9b3b6);--field:light-dark(#dfe5e3,#22292c);--part:#e8590c;--on:light-dark(#c2410c,#ff8a4c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+header,footer{padding:16px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.05;margin:0}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+button{font:600 16px Barlow,system-ui,sans-serif;color:var(--ink);background:none;border:0;min-height:44px;padding:0 16px;cursor:pointer;border-radius:4px}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+main{flex:1 1 320px;min-height:260px;position:relative;background:var(--field)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#state{position:absolute;left:max(4vw,16px);top:16px;margin:0;font-weight:500}
+footer{display:block}
+#caption{margin:0 0 10px;max-width:68ch;min-height:3em}
+#caption b{display:block;font-size:21px}
+#row{display:flex;gap:14px;align-items:center}
+#play{background:#c2410c;color:#fff;flex:none;min-width:96px}
+#at{flex:1;height:44px;accent-color:#c2410c}
+#marks{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-top:6px}
+#marks button{font-size:15px;font-weight:500;line-height:1.2;padding:8px 6px;border-top:4px solid var(--field);border-radius:0;color:var(--soft)}
+#marks button[aria-current=step]{border-color:var(--on);color:var(--ink)}
+#numbers{margin:10px 0 0;color:var(--soft);font-size:15px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header><h1>Flexible parts demo</h1><nav id="parts" aria-label="Part"></nav></header>
+<main><canvas id="view" aria-label="3D view. Drag to turn it."></canvas><p id="state" role="status">Loading the 3D view…</p></main>
+<footer>
+<p id="caption"></p>
+<div id="row"><button id="play">Play</button><input id="at" type="range" min="0" max="3" step="0.001" value="0" aria-label="Progress"></div>
+<div id="marks"></div>
+<p id="numbers"></p>
+</footer>
+<script type="module" src="./demo.js"></script>
+</body>
+</html>
