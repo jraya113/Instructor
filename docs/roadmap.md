@@ -92,8 +92,8 @@ The owner asked for this after trying Trial 2.
 
 ## Phase 8: installers and tablet polish
 
-- Windows installer, Linux AppImage, tests on real tablets.
-- So that Spark Vault finds the app: on Windows the installer writes `HKCU\Software\Classes\Applications\InstructorAuthor.exe\shell\open\command`, like Spark3D's setup does for its own program. On Linux `InstructorAuthor` is on the `PATH`.
+- Linux AppImage, tests on real tablets. The Windows installer is done: `packaging/windows/setup.nsi`, made and tested by `scripts/make_installer.ps1`.
+- So that Spark Vault finds the app: on Windows the installer writes (done) `HKCU\Software\Classes\Applications\InstructorAuthor.exe\shell\open\command`, like Spark3D's setup does for its own program. On Linux `InstructorAuthor` is on the `PATH`.
 
 ## Phase 9: Android
 

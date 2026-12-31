@@ -1,8 +1,14 @@
 INSTRUCTOR, TRIAL 5 FOR WINDOWS (64-BIT)
 
-This is an early test version. There is nothing to install.
+This is an early test version.
 
-HOW TO START
+HOW TO START AFTER INSTALLING
+Open the Start menu and type "Instructor". Instructor Author writes
+instructions, and Instructor Operator follows them on a tablet. "Instructor
+sample" opens the sample. To remove the programs, open "Installed apps" in
+the Windows settings. Your own files and settings stay.
+
+HOW TO START FROM THE ZIP FILE
 1. Unpack the whole ZIP file first (right-click it, "Extract All").
    The programs do not start from inside the ZIP file.
 2. Open InstructorAuthor.exe to write instructions, or

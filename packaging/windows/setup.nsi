@@ -1,0 +1,201 @@
+; The Windows installer of Instructor. scripts\make_installer.ps1 passes the definitions and runs NSIS.
+;
+; It installs for the person who starts it, so it needs no administrator rights. Microsoft's Visual C++ runtime lies
+; beside the programs, so nothing is downloaded.
+;
+; Without windows, for example for tests: setup.exe /S /D=C:\some\folder
+
+Unicode true
+ManifestDPIAware true
+RequestExecutionLevel user
+SetCompressor /SOLID lzma
+SetCompressorDictSize 32
+
+!include "MUI2.nsh"
+!include "WinVer.nsh"
+!include "x64.nsh"
+
+!define APP "Instructor"
+!define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP}"
+!define CLASSES "Software\Classes"
+!define FILE_CLASS "Instructor.Instruction"
+
+Name "${APP}"
+OutFile "${OUTPUT}"
+InstallDir "$LOCALAPPDATA\Programs\${APP}"
+InstallDirRegKey HKCU "${UNINSTALL_KEY}" "InstallLocation"
+BrandingText "${APP} ${VERSION}"
+ShowInstDetails nevershow
+ShowUninstDetails nevershow
+
+VIProductVersion "${FILE_VERSION}"
+VIAddVersionKey "ProductName" "${APP}"
+VIAddVersionKey "ProductVersion" "${VERSION}"
+VIAddVersionKey "FileVersion" "${VERSION}"
+VIAddVersionKey "FileDescription" "${APP} Setup"
+VIAddVersionKey "LegalCopyright" ""
+
+!define MUI_ABORTWARNING
+!define MUI_WELCOMEPAGE_TITLE "Install ${APP} ${VERSION}"
+!define MUI_WELCOMEPAGE_TEXT "Instructor Author writes assembly work instructions. Instructor Operator shows them where the work is done.$\r$\n$\r$\nThis is an early test version. An earlier version that was installed with a setup is replaced. Your own files and settings stay.$\r$\n$\r$\nClose both programs before you go on."
+!define MUI_COMPONENTSPAGE_NODESC
+!define MUI_FINISHPAGE_NOAUTOCLOSE
+!define MUI_FINISHPAGE_TEXT "Instructor Author, Instructor Operator and a sample are in the Start menu.$\r$\n$\r$\nTo remove them, open Installed apps in the Windows settings."
+!define MUI_FINISHPAGE_RUN "$INSTDIR\InstructorAuthor.exe"
+!define MUI_FINISHPAGE_RUN_TEXT "Start Instructor Author"
+
+!insertmacro MUI_PAGE_WELCOME
+!insertmacro MUI_PAGE_COMPONENTS
+!define MUI_PAGE_CUSTOMFUNCTION_LEAVE CheckFolder
+!insertmacro MUI_PAGE_DIRECTORY
+!insertmacro MUI_PAGE_INSTFILES
+!insertmacro MUI_PAGE_FINISH
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_LANGUAGE "English"
+
+; Goes on only when this program is closed: Windows does not let anyone write to a running program.
+!macro WaitForProgram FOLDER PROGRAM NAME
+    ${Do}
+        ${IfNot} ${FileExists} "${FOLDER}\${PROGRAM}"
+            ${ExitDo}
+        ${EndIf}
+        ClearErrors
+        FileOpen $0 "${FOLDER}\${PROGRAM}" a
+        ${IfNot} ${Errors}
+            FileClose $0
+            ${ExitDo}
+        ${EndIf}
+        MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "${NAME} is open. Save your work, close it, and choose Retry." /SD IDCANCEL IDRETRY +3
+        SetErrorLevel 2
+        Quit
+    ${Loop}
+!macroend
+!macro WaitUntilClosed FOLDER
+    !insertmacro WaitForProgram "${FOLDER}" "InstructorAuthor.exe" "Instructor Author"
+    !insertmacro WaitForProgram "${FOLDER}" "InstructorOperator.exe" "Instructor Operator"
+!macroend
+
+!macro TellWindows ; Shows new and removed file types at once.
+    System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
+!macroend
+
+Function .onInit
+    ${IfNot} ${RunningX64}
+    ${OrIfNot} ${AtLeastWin10}
+        MessageBox MB_OK|MB_ICONSTOP "${APP} needs a 64-bit version of Windows 10 or 11." /SD IDOK
+        SetErrorLevel 3
+        Quit
+    ${EndIf}
+FunctionEnd
+
+Function CheckFolder
+    ClearErrors
+    CreateDirectory "$INSTDIR"
+    GetTempFileName $0 "$INSTDIR"
+    ${If} ${Errors}
+        MessageBox MB_OK|MB_ICONEXCLAMATION "You are not allowed to write to this folder. Choose another one, for example in your own user folder."
+        Abort
+    ${EndIf}
+    Delete $0
+    RMDir "$INSTDIR" ; Only when it is empty.
+FunctionEnd
+
+Section "Instructor" SectionPrograms
+    SectionIn RO
+    SetShellVarContext current
+
+    ReadRegStr $1 HKCU "${UNINSTALL_KEY}" "InstallLocation"
+    ${If} $1 != ""
+    ${AndIf} ${FileExists} "$1\Uninstall.exe"
+        !insertmacro WaitUntilClosed "$1"
+        DetailPrint "Removing the earlier version"
+        ExecWait '"$1\Uninstall.exe" /S _?=$1' $2
+        ${If} $2 != 0
+            MessageBox MB_OK|MB_ICONSTOP "The earlier version in $1 could not be removed. Uninstall it in the Windows settings, then start this setup again." /SD IDOK
+            SetErrorLevel 2
+            Quit
+        ${EndIf}
+        Delete "$1\Uninstall.exe" ; It cannot delete itself when it runs in its own folder.
+        RMDir "$1"
+    ${EndIf}
+    !insertmacro WaitUntilClosed "$INSTDIR"
+
+    SetOutPath "$INSTDIR"
+    File /r "${SOURCE}\*"
+    WriteUninstaller "$INSTDIR\Uninstall.exe"
+    ; An update replaces the samples, so changes to them have to be saved in another place.
+    SetFileAttributes "$INSTDIR\samples\shaft_support.winst" READONLY
+
+    CreateShortCut "$SMPROGRAMS\Instructor Author.lnk" "$INSTDIR\InstructorAuthor.exe"
+    CreateShortCut "$SMPROGRAMS\Instructor Operator.lnk" "$INSTDIR\InstructorOperator.exe"
+    CreateShortCut "$SMPROGRAMS\Instructor sample.lnk" "$INSTDIR\InstructorAuthor.exe" '"$INSTDIR\samples\shaft_support.winst"'
+
+    ; A double-click on an instruction opens it in Author. A right-click offers Operator.
+    WriteRegStr HKCU "${CLASSES}\${FILE_CLASS}" "" "Instructor work instruction"
+    WriteRegStr HKCU "${CLASSES}\${FILE_CLASS}\DefaultIcon" "" "$INSTDIR\InstructorAuthor.exe,0"
+    WriteRegStr HKCU "${CLASSES}\${FILE_CLASS}\shell\open\command" "" '"$INSTDIR\InstructorAuthor.exe" "%1"'
+    WriteRegStr HKCU "${CLASSES}\${FILE_CLASS}\shell\operator" "" "Open in Instructor Operator"
+    WriteRegStr HKCU "${CLASSES}\${FILE_CLASS}\shell\operator\command" "" '"$INSTDIR\InstructorOperator.exe" "%1"'
+    WriteRegStr HKCU "${CLASSES}\.winst" "" "${FILE_CLASS}"
+    WriteRegStr HKCU "${CLASSES}\.winst\OpenWithProgids" "${FILE_CLASS}" ""
+
+    ; Spark Vault and "Open with" find the programs here.
+    !macro AddProgram PROGRAM NAME
+        WriteRegStr HKCU "${CLASSES}\Applications\${PROGRAM}" "FriendlyAppName" "${NAME}"
+        WriteRegStr HKCU "${CLASSES}\Applications\${PROGRAM}\shell\open\command" "" '"$INSTDIR\${PROGRAM}" "%1"'
+        WriteRegStr HKCU "${CLASSES}\Applications\${PROGRAM}\SupportedTypes" ".winst" ""
+    !macroend
+    !insertmacro AddProgram "InstructorAuthor.exe" "Instructor Author"
+    !insertmacro AddProgram "InstructorOperator.exe" "Instructor Operator"
+
+    ; "Installed apps" in the Windows settings
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "${APP}"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${VERSION}"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\InstructorAuthor.exe,0"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "Instructor"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'
+    WriteRegDWORD HKCU "${UNINSTALL_KEY}" "EstimatedSize" ${SIZE_KB}
+    WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoModify" 1
+    WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoRepair" 1
+    !insertmacro TellWindows
+SectionEnd
+
+Section /o "Shortcuts on the desktop" SectionDesktop
+    SetShellVarContext current
+    SetOutPath "$INSTDIR"
+    CreateShortCut "$DESKTOP\Instructor Author.lnk" "$INSTDIR\InstructorAuthor.exe"
+    CreateShortCut "$DESKTOP\Instructor Operator.lnk" "$INSTDIR\InstructorOperator.exe"
+SectionEnd
+
+Section "Uninstall"
+    SetShellVarContext current
+    !insertmacro WaitUntilClosed "$INSTDIR"
+
+    ; Only the files that came with this version, so nothing of the user is lost.
+    SetFileAttributes "$INSTDIR\samples\shaft_support.winst" NORMAL
+    !include "${UNINSTALL_LIST}"
+    Delete "$INSTDIR\Uninstall.exe"
+    RMDir "$INSTDIR"
+
+    Delete "$SMPROGRAMS\Instructor Author.lnk"
+    Delete "$SMPROGRAMS\Instructor Operator.lnk"
+    Delete "$SMPROGRAMS\Instructor sample.lnk"
+    Delete "$DESKTOP\Instructor Author.lnk"
+    Delete "$DESKTOP\Instructor Operator.lnk"
+
+    DeleteRegKey HKCU "${CLASSES}\Applications\InstructorAuthor.exe"
+    DeleteRegKey HKCU "${CLASSES}\Applications\InstructorOperator.exe"
+    DeleteRegKey HKCU "${CLASSES}\${FILE_CLASS}"
+    DeleteRegValue HKCU "${CLASSES}\.winst\OpenWithProgids" "${FILE_CLASS}"
+    ReadRegStr $0 HKCU "${CLASSES}\.winst" ""
+    ${If} $0 == "${FILE_CLASS}"
+        DeleteRegValue HKCU "${CLASSES}\.winst" ""
+    ${EndIf}
+    DeleteRegKey /ifempty HKCU "${CLASSES}\.winst\OpenWithProgids"
+    DeleteRegKey /ifempty HKCU "${CLASSES}\.winst"
+    DeleteRegKey HKCU "${UNINSTALL_KEY}"
+    !insertmacro TellWindows
+SectionEnd

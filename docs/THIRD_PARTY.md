@@ -37,11 +37,12 @@ The modules `package`, `kernel`, `io`, `process`, `assembly` and `voice` of Spar
 | QR Code generator by Nayuki | 1.8.0 | MIT | QR code of the shared address | No |
 | three.js | 0.188.0 | MIT | 3D in the browser viewer. Its license text is inside the packed viewer | No |
 | esbuild | 0.28.2 | MIT | Packs the browser viewer. Build only | No |
+| NSIS | 3.13 | Zlib, its LZMA compression CPL-1.0 with an exception for installers | Makes the Windows installer. A small part of it is in the installer, not in the apps | Spark3D uses the same |
 | Qt PDF, with PDFium inside | With Qt 6.12.0 | LGPL-3.0, PDFium BSD-3-Clause and Apache-2.0 | Showing PDF drawings page by page | No |
 
 Planned for tests of the browser viewer, not used yet: Playwright 1.66.1 (Apache-2.0). Spark3D does not need it.
 
-`scripts/pack_windows.ps1` puts the license texts of all libraries into the folder `licenses` of the package.
+`scripts/pack_windows.ps1` puts the license texts of all libraries into the folder `licenses` of the package. `scripts/make_installer.ps1` adds the one of NSIS.
 
 ## Rules for these
 

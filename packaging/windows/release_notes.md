@@ -1,11 +1,12 @@
-An early test version of both apps for 64-bit Windows. There is nothing to install, and you can skip the earlier trials.
+An early test version of both apps for 64-bit Windows 10 and 11. You can skip the earlier trials.
 
-1. Download `Instructor-trial-5-windows-x64.zip` below.
-2. Right-click it, choose **Extract All**, and open the new folder. The programs do not start from inside the ZIP file.
-3. Start `InstructorAuthor.exe` to write instructions, or `InstructorOperator.exe` to follow them.
-4. Open the sample `samples\shaft_support.winst`.
+1. Download `Instructor-trial-5-windows-x64-setup.exe` below and start it. It needs no administrator rights.
+2. Windows may show "Windows protected your PC", because the programs are not signed yet. Choose **More info**, then **Run anyway**.
+3. Open the Start menu and type `Instructor`. **Instructor Author** writes instructions, **Instructor Operator** follows them, and **Instructor sample** opens a sample.
 
-Windows may show "Windows protected your PC", because the programs are not signed yet. Choose **More info**, then **Run anyway**.
+A double-click on a `.winst` file opens it in Author. To remove the programs, open **Installed apps** in the Windows settings. Your own files and settings stay.
+
+**Without installing:** download `Instructor-trial-5-windows-x64.zip` instead, right-click it and choose **Extract All**. Start `InstructorAuthor.exe` or `InstructorOperator.exe` in the new folder. Both downloads have the same programs.
 
 **New since Trial 3**
 
@@ -53,4 +54,6 @@ Windows may show "Windows protected your PC", because the programs are not signe
 
 The licenses of all libraries are in the folder `licenses`.
 
-SHA-256: `HASH`
+SHA-256 of the installer: `HASH`
+
+SHA-256 of the ZIP file: `HASH`
