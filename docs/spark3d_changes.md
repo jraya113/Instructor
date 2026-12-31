@@ -16,7 +16,7 @@ Checked against Spark3D v0.8.0-review.13. Add an entry as soon as a gap is found
 | 6 | Read texts and dimensions from DXF files | Helpful | 3 | Written, for v0.8.0-review.14 |
 | 7 | Save the shapes of parts that are placed in another version | Needed | 2 | Written, for v0.8.0-review.14 |
 
-"Written" means that the change is on the branch `claude/instructor-changes` of Spark3D, and not in a release yet. Instructor does not read these files yet.
+"Written" means that the change is on the branch `claude/instructor-changes` of Spark3D, and not in a release yet. Instructor reads these files. That was tested only with small files made for the tests, and not with files that Spark3D saved.
 
 ## What Spark3D made of it
 
@@ -28,7 +28,7 @@ Compared with that branch on 31 December 2026, by reading its code. The points a
 - **4, joined steps:** When someone joins two steps, unknown objects with the same name are merged. The first step wins for a member that both have. The `id` of the second step is gone, so other steps can name one that is not there.
 - **5:** The code for rockets left `core/generators`, which now needs only `core/kernel`.
 - **6:** Texts in mirrored blocks can be read too.
-- **7:** Each component with `configuration` is in `bodies`, also when the version is the active one of its file. An assembly that was saved earlier has none of them, so a component with `configuration` that is not in `bodies` has to be reported as missing.
+- **7:** Each component with `configuration` is in `bodies`, also when the version is the active one of its file. An assembly that was saved earlier has none of them, so Instructor shows a component with `configuration` that is not in `bodies` only when the file of the part has that version as its active one. Otherwise it says that the part is missing.
 
 ## What the Spark3D project says about them
 

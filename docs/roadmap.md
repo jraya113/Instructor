@@ -57,7 +57,7 @@ Shows instructions in a web browser on many kinds of devices, see `browser_viewe
 ## Phase 3: voice, drawings and PDF
 
 - **Spoken commands** in both apps, without internet: move between steps, control the view, add a step, add a tool or warning, and dictate instruction text. English first. See `voice.md`. **Done**, still to be tried with a real microphone.
-- PDF, DXF, SVG and picture drawings beside the model, linked to steps. **Done.** Of DXF files only the lines are shown, not the texts and dimensions.
+- PDF, DXF, SVG and picture drawings beside the model, linked to steps. **Done.**
 - PDF export of the work instruction. **Done**
 
 ## Phase 3b: accurate tools

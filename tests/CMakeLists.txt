@@ -22,7 +22,7 @@ instructor_add_tests(instructor_feedback_tests
     LIBRARIES instructor::feedback
 )
 instructor_add_tests(instructor_spark_tests
-    SOURCES spark/spark_model_tests.cpp
+    SOURCES spark/presentation_steps_tests.cpp spark/spark_model_tests.cpp spark/stored_shapes_tests.cpp
     LIBRARIES instructor::spark spark3d::kernel spark3d::package nlohmann_json::nlohmann_json
 )
 instructor_add_tests(instructor_cad_tests

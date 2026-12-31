@@ -45,7 +45,7 @@ QString Convert(const QString& path, MediaFile& file) {
     }
     file.bytes = std::move(drawing.value.svg);
     if (drawing.value.leftOut > 0) {
-        file.remark = Tr("%1 has %2 texts, dimensions or other things that are not shown, only its lines. A PDF file of the drawing shows everything.")
+        file.remark = Tr("%1 has %2 things that are not shown, such as hatches or pictures. A PDF file of the drawing shows everything.")
                           .arg(QFileInfo(path).fileName())
                           .arg(drawing.value.leftOut);
     }

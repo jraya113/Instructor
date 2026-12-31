@@ -45,7 +45,7 @@ graph TD
 | `src/publish` | Writes a project for browsers, as a folder or one file | `publish.hpp` |
 | `src/share` | Lets browsers on the private network read a published folder, and takes pictures from the author's phone, see `camera.md` | `server.hpp`, `phone_inbox.hpp` |
 | `src/media` | Tells pictures, videos, sounds and drawings by their first bytes, and writes WAV files | `media_type.hpp`, `wav.hpp` |
-| `src/drawings` | Turns the lines of a DXF file into an SVG picture | `dxf_drawing.hpp` |
+| `src/drawings` | Turns the lines, texts and dimensions of a DXF file into an SVG picture | `dxf_drawing.hpp` |
 | `src/motion` | Finds from which side each part of a step can come without moving through others, and how flexible parts change their shape | `arrival.hpp`, `shape_changes.hpp` |
 | `src/checklists` | Judges the answers of a checklist, knows which gages are due for calibration, and keeps records. Operator uses it through `ChecklistRunner` | `run.hpp`, `records.hpp`, `shop.hpp` |
 | `src/feedback` | Keeps the notes of operators and the answers of the author as files in the shop folder. See `feedback.md` | `feedback.hpp` |
@@ -67,7 +67,7 @@ graph TD
 - **Projects contain the model**, so the tablet needs only one file. See `project_file.md`.
 - **FBX files:** `src/cad` reads them with Assimp. All other mesh files go through the copied Spark3D code.
 - **Files of other CAD programs:** `src/cad` starts the program cadmpeg, which turns them into STEP. It is only looked for beside the app.
-- **Drawings** are attachments of a step, with the page that the step begins with. `DrawingPages` draws PDF, SVG and pictures for both apps. DXF becomes SVG when it is added. Its texts and dimensions are lost then, and Author says so.
+- **Drawings** are attachments of a step, with the page that the step begins with. `DrawingPages` draws PDF, SVG and pictures for both apps. DXF becomes SVG when it is added. What cannot be shown, such as hatches, is counted, and Author says so.
 - **How parts arrive:** `SidesOfArrival` first takes what the author chose. Otherwise it tries the side of the exploded view, then the six sides of the model, and takes the one where the least of the part is blocked by parts that are there already. It looks along the way with a grid of heights, so it knows holes and pockets. It only knows straight ways, and parts of the same step do not block each other. An assembly that a step adds as a whole moves as one.
 - **PDF export:** `ExportPdf` writes A4 pages with the same look as the picture of a step (`step_sheet.hpp`): what is needed, the steps, and the pages of drawings that the steps begin with.
 - **Shared files:** `SaveProject` never replaces a read-only file. `StateOf` remembers the time and size of a file, so that Author notices when someone else has changed it.

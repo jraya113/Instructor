@@ -24,11 +24,22 @@ TEST(DxfDrawing, BecomesAPictureWithUpAtTheTop) {
                                                  "0\nCIRCLE\n8\n0\n10\n50\n20\n25\n40\n10\n0\nTEXT\n8\n0\n10\n5\n20\n5\n40\n3\n1\nM6\n");
     const auto drawing = ReadDxf(file);
     ASSERT_TRUE(drawing) << drawing.error;
-    EXPECT_EQ(drawing.value.leftOut, 1) << "The text";
+    EXPECT_EQ(drawing.value.leftOut, 0);
     const auto& svg = drawing.value.svg;
     EXPECT_NE(svg.find(R"(viewBox="0 0 4160.00 2160.00")"), std::string::npos) << svg.substr(0, 300);
     EXPECT_NE(svg.find("80.00,2080.00 4080.00,2080.00"), std::string::npos) << "The lower line is at the bottom";
     EXPECT_NE(svg.find("4080.00,2080.00 4080.00,80.00"), std::string::npos);
+    EXPECT_NE(svg.find(R"(translate(280.00 1880.00) rotate(-0.00)" x="0" y="0.00" font-size="166.67" text-anchor="start">M6</text>)"), std::string::npos) << svg;
+}
+
+TEST(DxfDrawing, HasRoomForTexts) {
+    const TestFolder folder;
+    const auto drawing = ReadDxf(Write(folder / "note.dxf", "0\nTEXT\n8\n0\n10\n0\n20\n0\n40\n10\n50\n90\n1\nA<B & C\n"));
+    ASSERT_TRUE(drawing) << drawing.error;
+    const auto& svg = drawing.value.svg;
+    EXPECT_NE(svg.find("A&lt;B &amp; C</text>"), std::string::npos) << svg;
+    EXPECT_NE(svg.find("rotate(-90.00)"), std::string::npos) << "Up along the edge";
+    EXPECT_NE(svg.find(R"(height="4160.00")"), std::string::npos) << "It is higher than wide";
 }
 
 TEST(DxfDrawing, SaysWhatIsWrong) {
