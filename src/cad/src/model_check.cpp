@@ -46,7 +46,8 @@ ModelCheck CheckModel(const core::Model& before) {
     }
     const auto wasMissing = [&before](const std::string& part) { return std::ranges::find(before.notShown, part) != before.notShown.end(); };
     if (!std::ranges::all_of(now.value.notShown, wasMissing)) {
-        return Failed(ModelState::NotWhole, "The model file " + file + " cannot be compared. " + core::NotShownText(now.value));
+        return Failed(ModelState::NotWhole, "The model file " + file + " cannot be compared, because these parts of it cannot be read: " +
+                                                core::NotShownNames(now.value) + ". Check that their files are there, and compare again.");
     }
     check.changes = core::CompareModels(before, now.value);
     if (check.changes.Any()) {

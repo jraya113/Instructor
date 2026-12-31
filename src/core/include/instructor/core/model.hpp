@@ -57,6 +57,9 @@ struct Model {
     std::optional<ModelSource> source{}; // Nothing without a link to a file. Saved in projects as a path from there
 };
 
+/// The names of the parts that are missing in the model, such as "Shaft, Seal and 2 more". Empty when none are.
+[[nodiscard]] std::string NotShownNames(const Model& model);
+
 /// Tells everyone who builds from the model that parts are missing in it. Empty when none are.
 [[nodiscard]] std::string NotShownText(const Model& model);
 
