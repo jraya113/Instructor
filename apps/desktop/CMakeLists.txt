@@ -17,8 +17,11 @@ qt_add_library(instructor_desktop_ui STATIC
     src/publishing.cpp
     src/share_dialog.cpp
     src/share_dialog.hpp
+    src/station_dialog.cpp
+    src/station_dialog.hpp
     src/step_editor.cpp
     src/step_editor.hpp
+    src/step_editor_stations.cpp
     src/step_editor_tables.cpp
     src/spoken_commands.cpp
     src/step_sheet.cpp

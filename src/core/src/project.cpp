@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cctype>
 #include <iterator>
+#include <random>
 #include <utility>
 
 namespace instructor::core {
@@ -51,8 +52,67 @@ void Project::MoveStep(std::size_t from, std::size_t to) {
 
 void Project::RemoveStep(std::size_t position) {
     if (position < steps.size()) {
+        const std::string id = steps[position].id;
         steps.erase(steps.begin() + static_cast<std::ptrdiff_t>(position));
+        for (auto& step : steps) {
+            std::erase(step.after, id);
+        }
     }
+}
+
+void Project::SetStations(std::vector<Station> wanted) {
+    stations = std::move(wanted);
+    for (auto& step : steps) {
+        const auto station = std::ranges::find(stations, step.station, &Station::id);
+        if (station == stations.end()) {
+            step.station.clear();
+            step.place.clear();
+        } else if (std::ranges::find(station->places, step.place, &Place::id) == station->places.end()) {
+            step.place.clear();
+        }
+    }
+}
+
+std::vector<std::size_t> Project::StepsAt(std::string_view station, std::string_view place) const {
+    std::vector<std::size_t> found;
+    for (std::size_t i = 0; i < steps.size(); ++i) {
+        const auto& step = steps[i];
+        const bool isHere = station.empty() || step.station.empty() ||
+                            (step.station == station && (place.empty() || step.place.empty() || step.place == place));
+        if (isHere) {
+            found.push_back(i);
+        }
+    }
+    return found;
+}
+
+std::vector<std::size_t> Project::StepsBefore(std::size_t position) const {
+    std::vector<std::size_t> found;
+    for (std::size_t i = 0; position < steps.size() && i < steps.size(); ++i) {
+        if (i != position && std::ranges::find(steps[position].after, steps[i].id) != steps[position].after.end()) {
+            found.push_back(i);
+        }
+    }
+    return found;
+}
+
+std::string Project::WhereOf(const Step& step) const {
+    const auto station = std::ranges::find(stations, step.station, &Station::id);
+    if (step.station.empty() || station == stations.end()) {
+        return {};
+    }
+    const auto place = std::ranges::find(station->places, step.place, &Place::id);
+    return place == station->places.end() ? station->name : station->name + ", " + place->name;
+}
+
+std::string RandomId() {
+    constexpr std::string_view kDigits = "0123456789abcdef";
+    std::random_device random;
+    std::string id;
+    for (int i = 0; i < 16; ++i) {
+        id += kDigits[random() % kDigits.size()];
+    }
+    return id;
 }
 
 std::string Project::AddMedia(std::string_view wanted, std::string bytes) {

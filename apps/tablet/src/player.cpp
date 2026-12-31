@@ -70,25 +70,56 @@ void Player::open(const QUrl& file) {
 }
 
 void Player::next() {
-    GoTo(position_ + 1);
+    if (Step() < Count()) {
+        goTo(Step() + 1);
+    }
 }
 
 void Player::previous() {
-    if (position_ > 0) {
-        GoTo(position_ - 1);
+    if (Step() > 1) {
+        goTo(Step() - 1);
     }
 }
 
 void Player::goTo(int step) {
     if (step >= 0 && step <= Count() && Count() > 0) {
-        GoTo(static_cast<std::size_t>((step == 0 ? Count() : step) - 1));
+        GoTo(own_[static_cast<std::size_t>((step == 0 ? Count() : step) - 1)]);
+    }
+}
+
+void Player::choosePlace(const QString& station, const QString& place) {
+    if (!project_) {
+        return;
+    }
+    stopClip();
+    station_ = station.toStdString();
+    place_ = place.toStdString();
+    hasPlace_ = true;
+    own_ = project_->StepsAt(station_, place_);
+    if (std::ranges::find(own_, position_) == own_.end()) {
+        position_ = own_.empty() ? project_->steps.size() : own_.front();
+    }
+    emit projectChanged();
+    emit stepChanged();
+}
+
+void Player::changePlace() {
+    hasPlace_ = false;
+    emit projectChanged();
+}
+
+void Player::confirmFinished() {
+    if (Current()) {
+        const auto before = project_->StepsBefore(position_);
+        doneSteps_.insert(before.begin(), before.end());
+        emit stepChanged();
     }
 }
 
 void Player::GoTo(std::size_t position) {
     if (project_ && position < project_->steps.size() && position != position_) {
         stopClip();
-        if (position > position_ && OpenChecks() == 0) {
+        if (position > position_ && OpenChecks() == 0 && WaitsFor().isEmpty()) {
             doneSteps_.insert(position_);
         }
         position_ = position;
@@ -100,6 +131,10 @@ void Player::ShowProject(core::Project project) {
     stopClip();
     project_ = std::make_shared<const core::Project>(std::move(project));
     position_ = 0;
+    own_ = project_->StepsAt({}, {});
+    station_.clear();
+    place_.clear();
+    hasPlace_ = false;
     doneChecks_.clear();
     doneSteps_.clear();
     pages_.clear();
@@ -132,7 +167,57 @@ QString Player::Title() const {
 }
 
 int Player::Count() const {
-    return project_ ? static_cast<int>(project_->steps.size()) : 0;
+    return static_cast<int>(own_.size());
+}
+
+int Player::Step() const {
+    const auto found = std::ranges::find(own_, position_);
+    return found == own_.end() ? 0 : static_cast<int>(found - own_.begin()) + 1;
+}
+
+QVariantList Player::Places() const {
+    QVariantList all;
+    const auto add = [&all](const std::string& station, const std::string& place, const QString& name) {
+        all << QVariantMap{{QStringLiteral("station"), QString::fromStdString(station)}, {QStringLiteral("place"), QString::fromStdString(place)}, {QStringLiteral("name"), name}};
+    };
+    if (!project_ || project_->stations.empty()) {
+        return all;
+    }
+    for (const auto& station : project_->stations) {
+        const auto name = QString::fromStdString(station.name);
+        for (const auto& place : station.places) {
+            add(station.id, place.id, tr("%1, %2").arg(name, QString::fromStdString(place.name)));
+        }
+        add(station.id, {}, station.places.empty() ? name : tr("%1, all places").arg(name));
+    }
+    add({}, {}, tr("All steps"));
+    return all;
+}
+
+QString Player::PlaceName() const {
+    for (const auto& each : Places()) {
+        const auto place = each.toMap();
+        if (hasPlace_ && place.value(QStringLiteral("station")).toString().toStdString() == station_ && place.value(QStringLiteral("place")).toString().toStdString() == place_) {
+            return place.value(QStringLiteral("name")).toString();
+        }
+    }
+    return {};
+}
+
+QStringList Player::WaitsFor() const {
+    QStringList all;
+    if (!Current()) {
+        return all;
+    }
+    for (const auto position : project_->StepsBefore(position_)) {
+        if (!doneSteps_.contains(position)) {
+            const auto& step = project_->steps[position];
+            const auto where = project_->WhereOf(step);
+            const auto title = QString::fromStdString(step.title);
+            all << (where.empty() ? title : tr("%1 (%2)").arg(title, QString::fromStdString(where)));
+        }
+    }
+    return all;
 }
 
 QString Player::StepTitle() const {
@@ -290,16 +375,18 @@ void Player::tickNextCheck() {
 
 QStringList Player::StepTitles() const {
     QStringList titles;
-    for (int i = 0; i < Count(); ++i) {
-        titles << QString::fromStdString(project_->steps[static_cast<std::size_t>(i)].title);
+    for (const auto position : own_) {
+        titles << QString::fromStdString(project_->steps[position].title);
     }
     return titles;
 }
 
 QList<int> Player::DoneSteps() const {
     QList<int> done;
-    for (const auto position : doneSteps_) {
-        done << static_cast<int>(position) + 1;
+    for (std::size_t i = 0; i < own_.size(); ++i) {
+        if (doneSteps_.contains(own_[i])) {
+            done << static_cast<int>(i) + 1;
+        }
     }
     return done;
 }

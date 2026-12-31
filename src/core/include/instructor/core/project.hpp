@@ -66,6 +66,23 @@ struct Direction {
     friend bool operator==(const Direction&, const Direction&) = default;
 };
 
+/// Where one person works at a station, such as "Left side"
+struct Place {
+    std::string id; // As that of a station
+    std::string name;
+
+    friend bool operator==(const Place&, const Place&) = default;
+};
+
+/// A work station. Without places, one person does all of its steps.
+struct Station {
+    std::string id; // Random, so that no two stations share one, also in different projects
+    std::string name;
+    std::vector<Place> places;
+
+    friend bool operator==(const Station&, const Station&) = default;
+};
+
 struct Step {
     std::string id; // Never used again in the same project, also after the step is gone
     std::string title;
@@ -78,6 +95,9 @@ struct Step {
     /// From which side a part comes to its place, by its ID in `parts`. (0, 0, 0) is for a part that does not
     /// move. The program chooses for the parts that are not here.
     std::map<std::string, Direction> arrivals{};
+    std::string station{};            // The ID of the station that does the step. Empty for all of them
+    std::string place{};              // The ID of the place there. Empty for all places of the station
+    std::vector<std::string> after{}; // IDs of steps of other people that have to be finished first
 
     friend bool operator==(const Step&, const Step&) = default;
 };
@@ -87,6 +107,7 @@ struct Project {
     std::string title;
     Model model;
     std::vector<Step> steps;
+    std::vector<Station> stations; // Empty when the work is not divided
     std::map<std::string, std::string> media; // The bytes of each file, by its name
     int nextStep = 1;                         // The number in the ID of the next new step
 
@@ -95,6 +116,16 @@ struct Project {
     /// Moves a step to another place. Nothing happens when one of them does not exist.
     void MoveStep(std::size_t from, std::size_t to);
     void RemoveStep(std::size_t position);
+
+    /// Takes over the stations, and gives the steps of those that are gone back to everyone.
+    void SetStations(std::vector<Station> wanted);
+    /// The positions of the steps that someone at this place does, in order. Steps for everyone are among them.
+    /// An empty station gives all steps, and an empty place those of the whole station.
+    [[nodiscard]] std::vector<std::size_t> StepsAt(std::string_view station, std::string_view place) const;
+    /// The positions of the steps that have to be finished before this one, and that `after` names.
+    [[nodiscard]] std::vector<std::size_t> StepsBefore(std::size_t position) const;
+    /// Such as "Station 1, Left side". Empty for a step for everyone.
+    [[nodiscard]] std::string WhereOf(const Step& step) const;
 
     /// Keeps the bytes of a file, and gives the name to use in Attachment::media. The name is `wanted` as far
     /// as that is free and safe. The same bytes are kept only once.
@@ -110,6 +141,9 @@ struct Project {
 /// Steps to look at a model that has no instruction yet: one for each part or unit at the top, in the order
 /// of the tree. They are only a stand-in, until someone plans the order.
 [[nodiscard]] std::vector<Step> PlaceholderSteps(const Model& model);
+
+/// A new ID for a station or a place
+[[nodiscard]] std::string RandomId();
 
 /// True when `part` is the node `id`, or lies in it.
 [[nodiscard]] bool IsInNode(std::string_view part, std::string_view id);

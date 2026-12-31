@@ -26,7 +26,7 @@ Window {
     function goTo(step) {
         window.playing = false
         const wanted = step === 0 ? player.count : step
-        if (wanted > player.step && player.openChecks > 0) {
+        if (wanted > player.step && (player.openChecks > 0 || player.waitsFor.length > 0)) {
             window.remindOfChecks = true
             window.openPanel = "instruction"
         } else {
@@ -77,7 +77,7 @@ Window {
             }
             window.shownStep = step
             window.remindOfChecks = false
-            if (hasWarning) { // Nobody may miss a warning.
+            if (hasWarning || waitsFor.length > 0) { // Nobody may miss a warning.
                 window.openPanel = "instruction"
             } else if (window.openPanel === "drawing" && drawings.length === 0) {
                 window.openPanel = ""
@@ -136,6 +136,12 @@ Window {
         PanelButton {
             text: player.title ? player.title : qsTr("Open")
             onClicked: files.open()
+        }
+        PanelButton {
+            objectName: "placeButton"
+            visible: player.placeName !== ""
+            text: player.placeName
+            onClicked: player.changePlace()
         }
         PanelButton {
             objectName: "stepsButton"
@@ -224,6 +230,8 @@ Window {
         text: player.text
         notes: player.notes
         doneChecks: player.doneChecks
+        waitsFor: player.waitsFor
+        onFinishedConfirmed: player.confirmFinished()
         remind: window.remindOfChecks
         onCheckTapped: (note) => player.toggleCheck(note)
         tools: player.tools
@@ -276,6 +284,14 @@ Window {
         visible: window.showHelp && player.count > 0
         examples: voice.examples
         onClosed: window.showHelp = false
+    }
+
+    PlaceView {
+        objectName: "placeView"
+        anchors.fill: parent
+        visible: player.needsPlace
+        places: player.places
+        onChosen: (station, place) => player.choosePlace(station, place)
     }
 
     PictureView {

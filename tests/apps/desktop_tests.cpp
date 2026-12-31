@@ -8,6 +8,8 @@
 #include "step_editor.hpp"
 #include "step_sheet.hpp"
 #include "test_files.hpp"
+#include "station_dialog.hpp"
+#include "step_editor.hpp"
 #include "tool_dialog.hpp"
 #include "view_widget.hpp"
 
@@ -454,6 +456,46 @@ TEST(Desktop, DraggingAStepChangesTheOrder) {
     EXPECT_EQ(titles(), "BAC");
     list.setCurrentRow(1);
     EXPECT_EQ(Find<QLineEdit>(window, "stepTitle").text(), "A");
+}
+
+TEST(Desktop, DividesTheWorkBetweenStations) {
+    MainWindow window;
+    auto project = TwoParts();
+    project.steps.clear();
+    for (const char* title : {"A", "B", "C"}) {
+        project.AddStep(project.steps.size()).title = title;
+    }
+    window.ShowProject(std::move(project), {});
+    auto& where = Find<QComboBox>(window, "where");
+    EXPECT_FALSE(where.isEnabled()) << "There are no stations yet";
+
+    instructor::desktop::StationDialog dialog({}, nullptr);
+    dialog.AddStation();
+    dialog.AddPlace();
+    dialog.AddPlace();
+    const auto stations = dialog.Stations();
+    ASSERT_EQ(stations.size(), 1U);
+    ASSERT_EQ(stations[0].places.size(), 2U);
+    EXPECT_NE(stations[0].places[0].id, stations[0].places[1].id);
+
+    auto& editor = *window.findChild<instructor::desktop::StepEditor*>();
+    editor.SetStations(stations);
+    ASSERT_EQ(where.count(), 4) << "Everyone, the station, and its places";
+    auto& list = Find<QListWidget>(window, "steps");
+    list.setCurrentRow(2);
+    where.setCurrentIndex(3);
+    emit where.activated(3);
+    const auto& steps = window.Project().steps;
+    EXPECT_EQ(steps[2].place, stations[0].places[1].id);
+    EXPECT_TRUE(list.item(2)->text().contains("Place 2")) << list.item(2)->text().toStdString();
+    editor.SetWaitsFor(steps[0].id, true);
+    editor.SetWaitsFor(steps[1].id, true);
+    EXPECT_EQ(steps[2].after.size(), 2U);
+    Click(window, "moveUp"); // Now B comes after C.
+    EXPECT_EQ(steps[1].after, (std::vector<std::string>{steps[0].id}));
+    EXPECT_EQ(where.currentIndex(), 3);
+    editor.SetStations({});
+    EXPECT_TRUE(steps[1].station.empty() && steps[1].after.empty());
 }
 
 } // namespace

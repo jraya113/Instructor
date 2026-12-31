@@ -1,5 +1,7 @@
 #include "instructor/core/project.hpp"
 #include "instructor/core/project_file.hpp"
+#include "spark3d/package/package.hpp"
+#include "spark3d/package/safe_file.hpp"
 #include "test_files.hpp"
 
 #include <fstream>
@@ -84,6 +86,49 @@ TEST(Project, StepsMoveAndKeepTheirIds) {
     EXPECT_EQ(project.AddStep(0).id, "step-5") << "The ID of a step that is gone is not used again";
 }
 
+/// Four steps: one for everyone, one for each side of station A, and one for station B
+Project DividedProject() {
+    auto project = SmallProject();
+    project.stations = {{"a", "Station A", {{"l", "Left side"}, {"r", "Right side"}}}, {"b", "Station B", {}}};
+    project.AddStep(2);
+    project.AddStep(3);
+    project.steps[1].station = "a";
+    project.steps[1].place = "l";
+    project.steps[2].station = "a";
+    project.steps[2].place = "r";
+    project.steps[3].station = "b";
+    project.steps[3].after = {project.steps[2].id, project.steps[1].id, "step-99"};
+    return project;
+}
+
+TEST(Project, EachPlaceHasItsSteps) {
+    using Positions = std::vector<std::size_t>;
+    auto project = DividedProject();
+    EXPECT_EQ(project.StepsAt("", ""), (Positions{0, 1, 2, 3}));
+    EXPECT_EQ(project.StepsAt("a", ""), (Positions{0, 1, 2}));
+    EXPECT_EQ(project.StepsAt("a", "l"), (Positions{0, 1}));
+    EXPECT_EQ(project.StepsAt("b", ""), (Positions{0, 3}));
+    EXPECT_EQ(project.WhereOf(project.steps[0]), "");
+    EXPECT_EQ(project.WhereOf(project.steps[1]), "Station A, Left side");
+    EXPECT_EQ(project.WhereOf(project.steps[3]), "Station B");
+    EXPECT_EQ(project.StepsBefore(3), (Positions{1, 2})) << "A step that is not there does not count";
+    project.MoveStep(1, 2);
+    EXPECT_EQ(project.StepsBefore(3), (Positions{1, 2}));
+    project.RemoveStep(1);
+    EXPECT_EQ(project.StepsBefore(2), (Positions{1}));
+}
+
+TEST(Project, StepsOfARemovedStationAreForEveryone) {
+    auto project = DividedProject();
+    project.SetStations({{"a", "New name", {{"r", "Right side"}}}});
+    EXPECT_EQ(project.WhereOf(project.steps[1]), "New name");
+    EXPECT_EQ(project.steps[1].place, "");
+    EXPECT_EQ(project.WhereOf(project.steps[2]), "New name, Right side");
+    EXPECT_EQ(project.steps[3].station, "");
+    EXPECT_NE(RandomId(), RandomId());
+    EXPECT_EQ(RandomId().size(), 16U);
+}
+
 TEST(Project, PlaceholderStepsSkipTheUnitAroundEverything) {
     auto model = SmallProject().model;
     EXPECT_EQ(PlaceholderSteps(model).size(), 2U);
@@ -111,6 +156,49 @@ TEST(ProjectFile, KeepsEverything) {
     ASSERT_NE(plate, nullptr);
     EXPECT_EQ(plate->color, (Color{1.0, 0.5, 0.0}));
     EXPECT_NEAR(BoundsOf(FindNode(loaded.value.model, "Lid")->shape).max.z, 7.0, 1e-3);
+}
+
+std::string JsonOf(const std::filesystem::path& file) {
+    return spark3d::package::Reader::OpenFile(file, nullptr)->Read("project.json").value();
+}
+
+TEST(ProjectFile, HasVersion2OnlyWhenTheWorkIsDivided) {
+    const TestFolder folder;
+    const auto file = folder / "pump.winst";
+    ASSERT_TRUE(SaveProject(SmallProject(), file));
+    EXPECT_NE(JsonOf(file).find("\"version\": 1"), std::string::npos);
+    EXPECT_EQ(JsonOf(file).find("needs"), std::string::npos);
+
+    auto project = DividedProject();
+    ASSERT_TRUE(SaveProject(project, file));
+    EXPECT_NE(JsonOf(file).find("\"version\": 2"), std::string::npos);
+    const auto loaded = LoadProject(file);
+    ASSERT_TRUE(loaded) << loaded.error;
+    EXPECT_EQ(loaded.value.steps, project.steps);
+    EXPECT_EQ(loaded.value.stations, project.stations);
+
+    project.steps[3].after.clear();
+    project.SetStations({});
+    ASSERT_TRUE(SaveProject(project, file));
+    EXPECT_NE(JsonOf(file).find("\"version\": 1"), std::string::npos) << "Older programs can read it again";
+}
+
+TEST(ProjectFile, RefusesWhatItWouldLose) {
+    const TestFolder folder;
+    const auto file = folder / "new.winst";
+    const std::string text = R"({"format": "Instructor project", "version": 2, "needs": ["something"], "title": "", "model": {"name": "", "file": "", "nodes": []}, "steps": [], "nextStep": 1})";
+    const auto write = [&file](const std::string& json) {
+        const std::vector<spark3d::package::Entry> entries{{"project.json", json, 0}};
+        return spark3d::package::WriteSafely(file, spark3d::package::Write(entries).value());
+    };
+    ASSERT_EQ(write(text), "");
+    const auto loaded = LoadProject(file);
+    ASSERT_FALSE(loaded);
+    EXPECT_NE(loaded.error.find("newer version"), std::string::npos) << loaded.error;
+    auto known = text;
+    known.replace(known.find("something"), 9, "stations");
+    ASSERT_EQ(write(known), "");
+    EXPECT_TRUE(LoadProject(file));
 }
 
 TEST(ProjectFile, SavingTheSameAgainGivesTheSameBytes) {

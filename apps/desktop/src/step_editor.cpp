@@ -9,11 +9,13 @@
 #include <QHeaderView>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QMenu>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QTabWidget>
 #include <QTableWidget>
+#include <QToolButton>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -36,11 +38,6 @@ constexpr std::array kSides{Side{QT_TRANSLATE_NOOP("StepEditor", "from above"), 
                             Side{QT_TRANSLATE_NOOP("StepEditor", "from the right"), {1, 0, 0}},  Side{QT_TRANSLATE_NOOP("StepEditor", "from the left"), {-1, 0, 0}},
                             Side{QT_TRANSLATE_NOOP("StepEditor", "without moving"), {0, 0, 0}}};
 constexpr int kAutomatic = 0; // In the list of choices. The sides come after it.
-
-QString StepLabel(std::size_t position, const core::Step& step) {
-    const QString title = step.title.empty() ? StepEditor::tr("Without a title") : QString::fromStdString(step.title);
-    return QStringLiteral("%1. %2").arg(position + 1).arg(title);
-}
 
 QTableWidget* MakeTable(const QStringList& headers, int wideColumn, const QString& name) {
     auto* table = new QTableWidget(0, static_cast<int>(headers.size()));
@@ -92,7 +89,10 @@ StepEditor::StepEditor(QWidget* parent) : QWidget(parent) {
     moveUp_->setObjectName(QStringLiteral("moveUp"));
     moveDown_ = new QPushButton(tr("Down"), this);
     auto* stepButtons = new QHBoxLayout();
-    for (auto* button : {add, removeStep_, moveUp_, moveDown_}) {
+    auto* stations = new QPushButton(tr("Stations..."), this);
+    stations->setObjectName(QStringLiteral("stations"));
+    stations->setToolTip(tr("Divides the work between stations and people"));
+    for (auto* button : {add, removeStep_, moveUp_, moveDown_, stations}) {
         stepButtons->addWidget(button);
     }
     rows->addLayout(stepButtons);
@@ -108,6 +108,17 @@ StepEditor::StepEditor(QWidget* parent) : QWidget(parent) {
     text_->setTabChangesFocus(true);
     form->addRow(tr("Title"), title_);
     form->addRow(tr("Instruction"), text_);
+    where_ = new QComboBox(details_);
+    where_->setObjectName(QStringLiteral("where"));
+    after_ = new QToolButton(details_);
+    after_->setObjectName(QStringLiteral("after"));
+    after_->setToolTip(tr("Steps of other people that have to be finished before this one"));
+    after_->setPopupMode(QToolButton::InstantPopup);
+    after_->setMenu(new QMenu(after_));
+    auto* who = new QHBoxLayout();
+    who->addWidget(where_, 1);
+    who->addWidget(after_);
+    form->addRow(tr("Who"), who);
     details->addLayout(form, 1);
 
     parts_ = new QListWidget(details_);
@@ -170,6 +181,9 @@ StepEditor::StepEditor(QWidget* parent) : QWidget(parent) {
         ShowCurrent();
         emit currentStepChanged();
     });
+    connect(stations, &QPushButton::clicked, this, &StepEditor::EditStations);
+    connect(where_, &QComboBox::activated, this, &StepEditor::ChoosePlace);
+    connect(after_->menu(), &QMenu::aboutToShow, this, &StepEditor::FillAfterMenu);
     connect(title_, &QLineEdit::textEdited, this, &StepEditor::SetTitle);
     connect(text_, &QPlainTextEdit::textChanged, this, [this] {
         if (auto* step = Current()) {
@@ -248,7 +262,7 @@ void StepEditor::FillSteps(int current) {
         const QSignalBlocker quiet(steps_);
         steps_->clear();
         for (std::size_t i = 0; project_ && i < project_->steps.size(); ++i) {
-            steps_->addItem(StepLabel(i, project_->steps[i]));
+            steps_->addItem(LabelOf(i));
         }
         steps_->setCurrentRow(std::min(current, steps_->count() - 1));
     }
@@ -267,6 +281,7 @@ void StepEditor::ShowCurrent() {
     const auto& shown = step ? *step : none;
     title_->setText(QString::fromStdString(shown.title));
     text_->setPlainText(QString::fromStdString(shown.text));
+    ShowPlaces();
     ShowParts(shown);
     fasteners_->setRowCount(0);
     for (const auto& fastener : shown.fasteners) {
@@ -337,7 +352,7 @@ void StepEditor::GoTo(std::size_t step) {
 void StepEditor::SetTitle(const QString& title) {
     if (auto* step = Current()) {
         step->title = title.toStdString();
-        steps_->currentItem()->setText(StepLabel(*CurrentStep(), *step));
+        steps_->currentItem()->setText(LabelOf(*CurrentStep()));
         if (title_->text() != title) { // The cursor stays when the title comes from there.
             title_->setText(title);
         }
@@ -382,6 +397,7 @@ void StepEditor::MoveStep(int by) {
     const int to = from + by;
     if (CurrentStep() && to >= 0 && to < steps_->count()) {
         project_->MoveStep(static_cast<std::size_t>(from), static_cast<std::size_t>(to));
+        DropLaterWaits();
         FillSteps(to);
         emit edited();
     }
@@ -392,9 +408,8 @@ void StepEditor::StepDragged(int from, int to) {
         return;
     }
     project_->MoveStep(static_cast<std::size_t>(from), static_cast<std::size_t>(to));
-    for (int i = 0; i < steps_->count(); ++i) { // Their numbers have changed.
-        steps_->item(i)->setText(StepLabel(static_cast<std::size_t>(i), project_->steps[static_cast<std::size_t>(i)]));
-    }
+    DropLaterWaits();
+    NameSteps();
     ShowCurrent();
     emit currentStepChanged();
     emit edited();

@@ -11,7 +11,7 @@ endfunction()
 
 instructor_add_tests(instructor_core_tests
     SOURCES core/fasteners_tests.cpp core/model_tests.cpp core/needed_tests.cpp core/project_tests.cpp core/version_tests.cpp
-    LIBRARIES instructor::core
+    LIBRARIES instructor::core spark3d::package
 )
 instructor_add_tests(instructor_spark_tests
     SOURCES spark/spark_model_tests.cpp

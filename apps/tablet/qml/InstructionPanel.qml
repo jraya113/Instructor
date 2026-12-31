@@ -16,16 +16,48 @@ Panel {
     signal pictureTapped(var picture)
     signal clipTapped(var clip)
     signal checkTapped(int note)
+    property var waitsFor: [] // Steps of other people that have to be finished first
+    signal finishedConfirmed()
     title: qsTr("Instruction")
 
     Text {
         width: parent.width
         visible: panel.remind
         wrapMode: Text.Wrap
-        text: qsTr("Tick the checks before you go on.")
+        text: panel.waitsFor.length > 0 ? qsTr("This step has to wait for others.") : qsTr("Tick the checks before you go on.")
         color: Theme.accent
         font.pixelSize: 18
         font.weight: Font.DemiBold
+    }
+
+    Rectangle {
+        width: parent.width
+        visible: panel.waitsFor.length > 0
+        height: waiting.implicitHeight + 2 * Theme.gap
+        radius: Theme.radius
+        color: Theme.caution
+        border.width: panel.remind ? 3 : 0
+        border.color: Theme.accent
+        Column {
+            id: waiting
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.gap }
+            spacing: Theme.gap
+            Text {
+                width: parent.width
+                wrapMode: Text.Wrap
+                textFormat: Text.PlainText
+                text: qsTr("Wait until this is finished:") + "\n" + panel.waitsFor.join("\n")
+                color: Theme.ink
+                font.pixelSize: 18
+                font.weight: Font.DemiBold
+            }
+            StepButton {
+                objectName: "finishedButton"
+                width: parent.width
+                text: qsTr("It is finished")
+                onClicked: panel.finishedConfirmed()
+            }
+        }
     }
 
     Repeater {

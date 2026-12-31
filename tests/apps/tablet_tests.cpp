@@ -171,6 +171,44 @@ TEST(Player, KnowsWhichStepsAreDone) {
     EXPECT_TRUE(player.DoneSteps().isEmpty());
 }
 
+TEST(Player, ShowsTheStepsOfOnePlace) {
+    auto project = TwoSteps();
+    project.AddStep(2).title = "Lid";
+    project.stations = {{"a", "Station A", {{"l", "Left"}, {"r", "Right"}}}};
+    project.steps[1].station = "a";
+    project.steps[1].place = "l";
+    project.steps[2].station = "a";
+    project.steps[2].place = "r";
+    project.steps[2].after = {project.steps[1].id};
+    Player player;
+    player.ShowProject(project);
+    EXPECT_TRUE(player.NeedsPlace());
+    EXPECT_EQ(player.Places().size(), 4) << "Left, right, the whole station, and all steps";
+    player.choosePlace("a", "r");
+    EXPECT_FALSE(player.NeedsPlace());
+    EXPECT_EQ(player.PlaceName(), "Station A, Right");
+    EXPECT_EQ(player.StepTitles(), (QStringList{"Plate", "Lid"}));
+    player.next();
+    EXPECT_EQ(player.Step(), 2);
+    EXPECT_EQ(player.Position(), 2U);
+    EXPECT_EQ(player.StepTitle(), "Lid");
+    EXPECT_EQ(player.WaitsFor(), (QStringList{"Post (Station A, Left)"}));
+    player.next();
+    EXPECT_EQ(player.Step(), 2) << "It is the last one here";
+    player.confirmFinished();
+    EXPECT_TRUE(player.WaitsFor().isEmpty());
+    EXPECT_EQ(player.DoneSteps(), QList<int>{1}) << "Steps of others are not in the list";
+    player.choosePlace("a", "l");
+    EXPECT_EQ(player.Step(), 1) << "The lid is not for this place";
+    player.choosePlace("", "");
+    player.goTo(3);
+    EXPECT_TRUE(player.WaitsFor().isEmpty());
+    player.ShowProject(TwoSteps());
+    EXPECT_FALSE(player.NeedsPlace());
+    EXPECT_TRUE(player.Places().isEmpty());
+    EXPECT_EQ(player.Count(), 2);
+}
+
 TEST(VoiceInput, GivesASignalForEachCommand) {
     using instructor::voice::ParseSpeech;
     instructor::tablet::VoiceInput voice;

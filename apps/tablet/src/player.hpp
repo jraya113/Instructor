@@ -17,6 +17,7 @@
 #include <memory>
 #include <set>
 #include <string>
+#include <vector>
 
 namespace instructor::tablet {
 
@@ -31,6 +32,10 @@ class Player : public QObject {
     Q_PROPERTY(QString title READ Title NOTIFY projectChanged)
     Q_PROPERTY(QString problem READ Problem NOTIFY problemChanged)
     Q_PROPERTY(int count READ Count NOTIFY projectChanged)
+    Q_PROPERTY(QVariantList places READ Places NOTIFY projectChanged)
+    Q_PROPERTY(QString placeName READ PlaceName NOTIFY projectChanged)
+    Q_PROPERTY(bool needsPlace READ NeedsPlace NOTIFY projectChanged)
+    Q_PROPERTY(QStringList waitsFor READ WaitsFor NOTIFY stepChanged)
     Q_PROPERTY(int step READ Step NOTIFY stepChanged)
     Q_PROPERTY(QStringList stepTitles READ StepTitles NOTIFY projectChanged)
     Q_PROPERTY(QList<int> doneSteps READ DoneSteps NOTIFY stepChanged)
@@ -68,14 +73,25 @@ public:
     /// Ticks the first check that has no tick yet.
     Q_INVOKABLE void tickNextCheck();
 
+    /// Shows only the steps that someone at this place does. The IDs are from `places`.
+    Q_INVOKABLE void choosePlace(const QString& station, const QString& place);
+    /// Asks for the place again.
+    Q_INVOKABLE void changePlace();
+    /// The operator has seen that what this step waits for is finished.
+    Q_INVOKABLE void confirmFinished();
+
     void ShowProject(core::Project project);
 
     [[nodiscard]] bool IsBusy() const { return reading_.isRunning(); }
     [[nodiscard]] bool HasProject() const { return project_ != nullptr; }
     [[nodiscard]] QString Title() const;
     [[nodiscard]] QString Problem() const { return problem_; }
-    [[nodiscard]] int Count() const;
-    [[nodiscard]] int Step() const { return Count() > 0 ? static_cast<int>(position_) + 1 : 0; } // From 1, or 0 without steps
+    [[nodiscard]] int Count() const; // Of the steps for this place. All others here count these too
+    [[nodiscard]] int Step() const;  // From 1, or 0 without steps
+    [[nodiscard]] QVariantList Places() const; // Each with station, place and name. Empty when the work is not divided
+    [[nodiscard]] QString PlaceName() const;
+    [[nodiscard]] bool NeedsPlace() const { return project_ && !project_->stations.empty() && !hasPlace_; }
+    [[nodiscard]] QStringList WaitsFor() const; // Steps of others that have to be finished before this one
     [[nodiscard]] QStringList StepTitles() const; // Of all steps
     [[nodiscard]] QList<int> DoneSteps() const;   // Counted from 1. See doneSteps_
     [[nodiscard]] QString StepTitle() const;
@@ -113,10 +129,14 @@ private:
     [[nodiscard]] QString SourceOf(const std::string& media) const; // For an Image. Empty when there is no such file
 
     std::shared_ptr<const core::Project> project_;
-    std::size_t position_ = 0;
+    std::size_t position_ = 0; // Among all steps of the project
+    std::vector<std::size_t> own_; // The positions of the steps for this place
+    std::string station_;
+    std::string place_;
+    bool hasPlace_ = false;
     mutable std::map<std::string, int> pages_; // How many each drawing has, because counting them takes time
     std::map<std::string, std::set<int>> doneChecks_; // By the ID of the step. Only until the project is closed
-    std::set<std::size_t> doneSteps_; // Those that the operator left to go on, with all checks ticked
+    std::set<std::size_t> doneSteps_; // Those that the operator left to go on with all checks ticked, and those of others that they saw finished
     int projectNumber_ = 0;         // Counts the projects that were opened
     MediaImages* images_ = nullptr; // Belongs to the QML engine. Null without one, as in tests
     QString problem_;

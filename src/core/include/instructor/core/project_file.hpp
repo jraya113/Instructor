@@ -14,7 +14,8 @@
 namespace instructor::core {
 
 inline constexpr std::string_view kProjectEnding = ".winst";
-inline constexpr int kProjectVersion = 1;
+/// The newest version that this program reads. It saves version 1 when the project uses nothing newer.
+inline constexpr int kProjectVersion = 2;
 
 /// True for a file that nobody may write to, such as one that is not checked out of a vault.
 [[nodiscard]] bool IsReadOnly(const std::filesystem::path& file);

@@ -6,6 +6,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include <algorithm>
 #include <array>
 #include <stdexcept>
 #include <string>
@@ -23,6 +24,9 @@ namespace package = spark3d::package;
 constexpr const char* kFormat = "Instructor project";
 constexpr std::string_view kProjectEntry = "project.json";
 constexpr std::string_view kMediaFolder = "media/";
+// What a project can need from version 2 on. A program that does not know a word would lose that when it saves.
+constexpr const char* kStations = "stations";
+constexpr std::array kKnownNeeds{kStations};
 
 // These names are in saved files. Add new ones, but never change one.
 constexpr std::array kNoteKinds{std::pair{NoteKind::Info, "info"}, std::pair{NoteKind::Caution, "caution"},
@@ -134,7 +138,56 @@ json ToJson(const Step& step) {
     for (const auto& [part, side] : step.arrivals) {
         out["arrivals"][part] = {side.x, side.y, side.z};
     }
+    if (!step.station.empty()) {
+        out["station"] = step.station;
+    }
+    if (!step.place.empty()) {
+        out["place"] = step.place;
+    }
+    if (!step.after.empty()) {
+        out["after"] = step.after;
+    }
     return out;
+}
+
+json ToJson(const std::vector<Station>& stations) {
+    json all = json::array();
+    for (const auto& station : stations) {
+        json places = json::array();
+        for (const auto& place : station.places) {
+            places.push_back({{"id", place.id}, {"name", place.name}});
+        }
+        all.push_back({{"id", station.id}, {"name", station.name}, {"places", places}});
+    }
+    return all;
+}
+
+std::vector<Station> StationsFrom(const json& all) {
+    std::vector<Station> stations;
+    for (const auto& j : all) {
+        Station station{j.at("id").get<std::string>(), j.at("name").get<std::string>(), {}};
+        for (const auto& place : j.at("places")) {
+            station.places.push_back({place.at("id").get<std::string>(), place.at("name").get<std::string>()});
+        }
+        stations.push_back(std::move(station));
+    }
+    return stations;
+}
+
+/// The words for what this project uses beyond version 1
+std::vector<std::string> NeedsOf(const Project& project) {
+    std::vector<std::string> needs;
+    const auto isDivided = [](const Step& step) { return !step.station.empty() || !step.place.empty() || !step.after.empty(); };
+    if (!project.stations.empty() || std::ranges::any_of(project.steps, isDivided)) {
+        needs.emplace_back(kStations);
+    }
+    return needs;
+}
+
+bool KnowsAll(const json& needs) {
+    return std::ranges::all_of(needs, [](const json& need) {
+        return std::ranges::any_of(kKnownNeeds, [&need](const char* known) { return need == known; });
+    });
 }
 
 Step StepFrom(const json& j) {
@@ -162,6 +215,9 @@ Step StepFrom(const json& j) {
     for (const auto& [part, side] : arrivals.items()) {
         step.arrivals[part] = {side.at(0).get<double>(), side.at(1).get<double>(), side.at(2).get<double>()};
     }
+    step.station = j.value("station", std::string());
+    step.place = j.value("place", std::string());
+    step.after = j.value("after", std::vector<std::string>());
     return step;
 }
 
@@ -206,13 +262,20 @@ Result<bool> SaveProject(const Project& project, const std::filesystem::path& pa
         for (const auto& step : project.steps) {
             steps.push_back(ToJson(step));
         }
-        const json j{{"format", kFormat},
-                     {"version", kProjectVersion},
-                     {"title", project.title},
-                     // Only the name of the model file, because its folder can tell who made it.
-                     {"model", {{"name", project.model.name}, {"file", Utf8(project.model.file.filename())}, {"nodes", nodes}}},
-                     {"steps", steps},
-                     {"nextStep", project.nextStep}};
+        const auto needs = NeedsOf(project);
+        json j{{"format", kFormat},
+               {"version", needs.empty() ? 1 : kProjectVersion},
+               {"title", project.title},
+               // Only the name of the model file, because its folder can tell who made it.
+               {"model", {{"name", project.model.name}, {"file", Utf8(project.model.file.filename())}, {"nodes", nodes}}},
+               {"steps", steps},
+               {"nextStep", project.nextStep}};
+        if (!needs.empty()) {
+            j["needs"] = needs;
+        }
+        if (!project.stations.empty()) {
+            j["stations"] = ToJson(project.stations);
+        }
         entries.insert(entries.begin(), {std::string(kProjectEntry), j.dump(1), 0});
         for (const auto& [name, bytes] : project.media) {
             entries.push_back({std::string(kMediaFolder) + name, bytes, 0});
@@ -243,7 +306,7 @@ Result<Project> LoadProject(const std::filesystem::path& path) {
         if (!j.is_object() || j.value("format", json()) != kFormat) {
             return Out::Failure(name + " is not an Instructor project, or it is damaged.");
         }
-        if (j.at("version").get<int>() > kProjectVersion) {
+        if (j.at("version").get<int>() > kProjectVersion || !KnowsAll(j.value("needs", json::array()))) {
             return Out::Failure("The project " + name + " was saved by a newer version of Instructor.");
         }
         Project project;
@@ -256,6 +319,7 @@ Result<Project> LoadProject(const std::filesystem::path& path) {
         for (const auto& step : j.at("steps")) {
             project.steps.push_back(StepFrom(step));
         }
+        project.stations = StationsFrom(j.value("stations", json::array()));
         project.nextStep = j.at("nextStep").get<int>();
         for (const auto& entry : file->Names()) {
             if (entry.starts_with(kMediaFolder) && entry.size() > kMediaFolder.size()) {

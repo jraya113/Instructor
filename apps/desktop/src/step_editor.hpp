@@ -9,6 +9,7 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <vector>
 
 class QComboBox;
 class QLineEdit;
@@ -17,6 +18,7 @@ class QPlainTextEdit;
 class QPushButton;
 class QTableWidget;
 class QTabWidget;
+class QToolButton;
 
 namespace instructor::desktop {
 
@@ -45,6 +47,10 @@ public:
     /// A tool that the built-in library has gets the picture from there.
     void AddTool(core::Tool tool);
     void AddNote(const core::Note& note);
+    /// Changes the work stations of the whole project.
+    void SetStations(std::vector<core::Station> stations);
+    /// Lets the step that is shown wait for another one, or not any more.
+    void SetWaitsFor(const std::string& id, bool waits);
     void Write(const QString& phrase); // At the end of the instruction
 
     /// The place of the step that is shown. Empty when there are no steps.
@@ -68,6 +74,13 @@ private:
     void RemoveStep();
     void MoveStep(int by);
     void StepDragged(int from, int to); // The list has moved it already.
+    [[nodiscard]] QString LabelOf(std::size_t position) const; // In the list of steps
+    void NameSteps();      // Again, because their numbers or places have changed
+    void ShowPlaces();     // And which steps this one waits for
+    void ChoosePlace();
+    void FillAfterMenu();
+    void DropLaterWaits(); // After the order has changed. A step cannot wait for a later one.
+    void EditStations();
     void AddParts();
     void RemoveParts();
     void ShowArrival();   // Of the selected parts
@@ -92,6 +105,8 @@ private:
     QPlainTextEdit* text_ = nullptr;
     QListWidget* parts_ = nullptr;
     QComboBox* arrival_ = nullptr;
+    QComboBox* where_ = nullptr;   // Who does the step
+    QToolButton* after_ = nullptr; // Which steps have to be finished first
     QTabWidget* tabs_ = nullptr;
     MediaList* media_ = nullptr;
     QTableWidget* fasteners_ = nullptr;
