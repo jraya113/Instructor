@@ -58,11 +58,7 @@ void ShowStepIn(ViewHolder& holder, const core::Project& project, std::size_t st
     holder.view.SetTools(tools);
     holder.changes.emplace(project, step);
     auto busy = added;
-    for (const auto& [id, part] : project.flexible) {
-        if (holder.changes->Changes(id)) {
-            busy.insert(id);
-        }
-    }
+    busy.merge(holder.changes->Moving());
     holder.view.Select(busy);
     ShowProgressIn(holder, progress);
 }

@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -31,6 +32,9 @@ public:
     /// Whether the part has more than one shape during the step. A part that only arrives has one.
     [[nodiscard]] bool Changes(const std::string& part) const;
 
+    /// The parts that change their shape during the step, and the connectors that go with them
+    [[nodiscard]] std::set<std::string> Moving() const;
+
     /// How far the new parts have arrived, from 0 to 1, for ModelView::SetArrival
     [[nodiscard]] double ArrivalAt(double progress) const;
 
@@ -45,6 +49,7 @@ private:
     struct PartChanges {
         std::vector<Stage> stages; // At least one
         bool closed = false;
+        std::map<std::string, double> carries{}; // As in flexible::Bendable
     };
 
     std::map<std::string, PartChanges> parts_;

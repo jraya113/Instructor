@@ -30,6 +30,11 @@ void DragPoints::Show(const std::vector<core::Vec3>& points, double radius, std:
     sphere->SetPhiResolution(12);
     const vtkNew<vtkPolyDataMapper> mapper;
     mapper->SetInputConnection(sphere->GetOutputPort());
+    // Drawn as if they were in front of all parts, because a connector often covers the last point of its cable.
+    constexpr double kToTheFront = -66000.0; // More than the whole depth, in the units of OpenGL
+    // VTK has this switch only for the whole program. All parts then move by the same tiny depth, which nobody can see.
+    vtkMapper::SetResolveCoincidentTopologyToPolygonOffset();
+    mapper->SetRelativeCoincidentTopologyPolygonOffsetParameters(0.0, kToTheFront);
     for (std::size_t i = 0; i < points.size(); ++i) {
         auto ball = vtkSmartPointer<vtkActor>::New();
         ball->SetMapper(mapper);
