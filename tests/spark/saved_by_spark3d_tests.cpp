@@ -3,6 +3,10 @@
 
 #include "spark_files.hpp"
 
+#include <array>
+#include <fstream>
+#include <map>
+
 namespace {
 
 using namespace instructor::test;
@@ -71,4 +75,113 @@ TEST(SavedBySpark3d, AnAssemblyWithAPresentationInsideOpens) {
     ExpectBothCovers(project.value.model); // A presentation that cannot be read would give a warning.
     EXPECT_TRUE(project.value.steps.empty()) << "The views of its presentation have no steps";
 }
+const std::filesystem::path kExamples = kFiles / "examples";
+
+json Expected(const std::string& name) {
+    std::ifstream file(kExamples / (name + ".expected.json"), std::ios::binary);
+    return json::parse(file);
+}
+
+/// Compares every body with what Spark3D says about it. The order in the tree may be another one.
+void ExpectBodies(const instructor::core::Model& model, const json& bodies) {
+    EXPECT_TRUE(model.warnings.empty()) << model.warnings.front();
+    EXPECT_TRUE(model.notShown.empty()) << model.notShown.front();
+    EXPECT_EQ(PartsOf(model).size(), bodies.size());
+    for (const auto& body : bodies) {
+        const auto id = body.at("id").get<std::string>();
+        SCOPED_TRACE(id);
+        const auto* node = FindNode(model, id);
+        ASSERT_NE(node, nullptr);
+        ASSERT_FALSE(node->shape.IsNull());
+        EXPECT_EQ(node->name, body.at("name").get<std::string>());
+        EXPECT_NEAR(VolumeOf(node->shape), body.at("volume").get<double>(), 0.01);
+        const auto box = BoundsOf(node->shape);
+        const auto min = body.at("min").get<std::array<double, 3>>();
+        const auto max = body.at("max").get<std::array<double, 3>>();
+        EXPECT_NEAR(box.min.x, min[0], 2e-3);
+        EXPECT_NEAR(box.min.y, min[1], 2e-3);
+        EXPECT_NEAR(box.min.z, min[2], 2e-3);
+        EXPECT_NEAR(box.max.x, max[0], 2e-3);
+        EXPECT_NEAR(box.max.y, max[1], 2e-3);
+        EXPECT_NEAR(box.max.z, max[2], 2e-3);
+    }
+}
+
+TEST(SavedBySpark3d, ShapesThatAnAssemblyMakesAreRight) {
+    const auto expected = Expected("assembly_features");
+    ASSERT_EQ(expected.size(), 2U) << "The unfolded part and the assembly";
+    for (const auto& file : expected) {
+        const auto name = file.at("file").get<std::string>();
+        SCOPED_TRACE(name);
+        const auto model = ReadSparkModel(kExamples / name);
+        ASSERT_TRUE(model) << model.error;
+        ExpectBodies(model.value, file.at("bodies"));
+        EXPECT_EQ(FindNode(model.value, "body_6"), nullptr) << "It was joined with another part";
+    }
+}
+
+TEST(SavedBySpark3d, ShapesOfAnAssemblyNeedNoFilesOfTheParts) {
+    const TestFolder folder;
+    std::filesystem::copy_file(kExamples / "assembly_features.SPARK", folder / "assembly_features.SPARK");
+    const auto model = ReadSparkModel(folder / "assembly_features.SPARK");
+    ASSERT_TRUE(model) << model.error;
+    ExpectBodies(model.value, Expected("assembly_features").at(1).at("bodies"));
+}
+
+/// The text in the file for each kind of note or media
+std::string NameOf(instructor::core::NoteKind kind) {
+    using instructor::core::NoteKind;
+    return kind == NoteKind::Caution ? "caution" : kind == NoteKind::Warning ? "warning" : kind == NoteKind::Check ? "check" : "info";
+}
+
+std::string NameOf(instructor::core::MediaKind kind) {
+    using instructor::core::MediaKind;
+    return kind == MediaKind::Video ? "video" : kind == MediaKind::Audio ? "audio" : kind == MediaKind::Drawing ? "drawing" : "picture";
+}
+
+/// Writes a step as Spark3D does, without empty lists.
+json AsJson(const instructor::core::Step& step) {
+    json out{{"id", step.id}, {"title", step.title}, {"text", step.text}, {"bodies", step.parts}};
+    for (const auto& each : step.fasteners) {
+        out["fasteners"].push_back({{"name", each.name}, {"size", each.size}, {"torque", each.torque}, {"count", each.count}});
+    }
+    for (const auto& each : step.tools) {
+        json tool{{"name", each.name}, {"setting", each.setting}, {"count", each.count}};
+        if (!each.picture.empty()) {
+            tool["picture"] = each.picture;
+        }
+        out["tools"].push_back(tool);
+    }
+    for (const auto& each : step.notes) {
+        out["notes"].push_back({{"kind", NameOf(each.kind)}, {"text", each.text}});
+    }
+    for (const auto& each : step.attachments) {
+        out["attachments"].push_back({{"kind", NameOf(each.kind)}, {"media", each.media}, {"caption", each.caption}, {"page", each.page}});
+    }
+    return out;
+}
+
+TEST(SavedBySpark3d, InstructionsComeWithTheirMedia) {
+    const auto expected = Expected("cover_instructions");
+    const auto project = instructor::spark::ReadSparkProject(kExamples / "cover_instructions.SPARK");
+    ASSERT_TRUE(project) << project.error;
+    ExpectBodies(project.value.model, expected.at("bodies"));
+
+    auto steps = expected.at("presentation").at("steps");
+    ASSERT_EQ(project.value.steps.size(), steps.size());
+    for (std::size_t i = 0; i < steps.size(); ++i) {
+        steps[i].erase("exampleOfAnUnknownValue"); // Instructor has no place for it, and does not write presentations.
+        for (auto& attachment : steps[i].at("attachments")) {
+            attachment.emplace("page", 1); // Spark3D leaves it out.
+        }
+        EXPECT_EQ(AsJson(project.value.steps[i]).dump(1), steps[i].dump(1));
+    }
+
+    std::map<std::string, std::size_t> sizes;
+    for (const auto& [name, bytes] : project.value.media) {
+        sizes["media/" + name] = bytes.size();
+    }
+    EXPECT_EQ(sizes, (expected.at("presentation").at("mediaBytes").get<std::map<std::string, std::size_t>>()));
+}
+
 } // namespace
