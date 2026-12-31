@@ -163,9 +163,10 @@ gtest_discover_tests(instructor_tablet_tests DISCOVERY_MODE PRE_TEST PROPERTIES 
 
 add_executable(instructor_checklist_view_tests apps/checklist_view_tests.cpp apps/feedback_tests.cpp)
 target_link_libraries(instructor_checklist_view_tests PRIVATE instructor_tablet_ui instructor_tablet_uiplugin Qt6::Test GTest::gtest)
+# A second variable would need a semicolon, and then CMake drops the properties behind it, such as the lock.
 gtest_discover_tests(instructor_checklist_view_tests
     DISCOVERY_MODE PRE_TEST
-    PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software" TIMEOUT 60 RESOURCE_LOCK tablet_settings
+    PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen TIMEOUT 60 RESOURCE_LOCK tablet_settings
 )
 
 # Both apps start, show their window and end. "offscreen" needs no screen, but it cannot draw 3D.

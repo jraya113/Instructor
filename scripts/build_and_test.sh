@@ -18,5 +18,5 @@ export PATH
 cd "$(dirname "$0")/.."
 cmake --preset "$preset"
 cmake --build --preset "$preset" -- -k 0 # Lists the errors of all files at once
-ctest --preset "$preset" --parallel 8
+ctest --preset "$preset" --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-8}"
 echo "== All done. The apps are in build/$preset/bin"
