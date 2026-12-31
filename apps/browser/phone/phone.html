@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<!--
+The page that a phone opens with the QR code of Author, to take pictures and videos for a step.
+
+It is one ordinary file. PhoneInbox in src/share gives it out, "setup.json" with the steps, and takes the files.
+The camera opens through file inputs, because browsers let a page use the camera directly only with https.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pictures for Author</title>
+<style>
+/* The standard look, the same as in apps/browser/viewer/viewer.css */
+:root {
+    --page: #eef1f5;
+    --panel: #ffffff;
+    --ink: #1c2430;
+    --quiet: #5a6573;
+    --accent: #1f6fe5;
+    --accent-ink: #ffffff;
+    --line: #d5dbe3;
+    --warning: #fbd5d2;
+    --gap: 12px;
+    color-scheme: light;
+    font-size: 18px;
+}
+* {
+    box-sizing: border-box;
+    margin: 0;
+}
+body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    max-width: 34rem;
+    margin: 0 auto;
+    padding: var(--gap);
+    font-family: system-ui, sans-serif;
+    line-height: 1.4;
+    color: var(--ink);
+    background: var(--page);
+}
+h1 {
+    font-size: 1.1rem;
+}
+select,
+button,
+.button {
+    display: block;
+    width: 100%;
+    min-height: 56px;
+    padding: 0.8rem 1rem;
+    font: inherit;
+    color: var(--ink);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+.button {
+    text-align: center;
+    cursor: pointer;
+}
+#work:not([hidden]) {
+    display: grid;
+    gap: var(--gap);
+}
+.main {
+    padding: 1.3rem 1rem;
+    font-weight: 600;
+    color: var(--accent-ink);
+    background: var(--accent);
+}
+/* The label is the button. The input stays there for the keyboard and for screen readers. */
+input[type="file"] {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+input[type="file"]:focus-visible + .button,
+select:focus-visible,
+button:focus-visible {
+    outline: 4px solid var(--ink);
+    outline-offset: 2px;
+}
+#files {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0;
+    list-style: none;
+}
+#files li {
+    padding: 0.6rem 1rem;
+    background: var(--panel);
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+}
+#files li.failed,
+#problem {
+    background: var(--warning);
+}
+#files button {
+    margin-top: 8px;
+}
+#problem {
+    padding: 0.8rem 1rem;
+    border-radius: 12px;
+}
+.quiet {
+    color: var(--quiet);
+}
+</style>
+</head>
+<body>
+<h1 id="title">Pictures for Author</h1>
+<p id="problem" role="alert" hidden></p>
+<main id="work" hidden>
+<label for="step">For this step</label>
+<select id="step"></select>
+<!-- Only JPEG, so that an iPhone does not send its own HEIC format -->
+<input type="file" id="picture" accept="image/jpeg" capture="environment">
+<label for="picture" class="button main">Take a picture</label>
+<input type="file" id="video" accept="video/*" capture="environment">
+<label for="video" class="button main">Take a video</label>
+<input type="file" id="ready" accept="image/jpeg,image/png,video/*" multiple>
+<label for="ready" class="button">Choose from this phone</label>
+</main>
+<ul id="files" aria-live="polite"></ul>
+<p class="quiet">Keep the window with the code open in Author until everything is sent.</p>
+<noscript>This page needs JavaScript.</noscript>
+<script>
+"use strict";
+(() => {
+    const kLongestSide = 2560; // Pixels. Sharp on every screen, and much smaller than what the camera makes
+    const kQuality = 0.9;
+    const get = (id) => document.getElementById(id);
+    let largestFile = 0;
+    let waiting = Promise.resolve(); // One file after the other
+    let open = 0; // How many are not sent yet
+
+    const showProblem = (text) => {
+        get("problem").textContent = text;
+        get("problem").hidden = false;
+    };
+
+    /// The picture as a smaller JPEG, the right way up. That also leaves out what the camera wrote into the file, such as
+    /// the place where it was taken. A file that this browser cannot read is sent as it is, and Author judges it.
+    const preparePicture = async (file) => {
+        const address = URL.createObjectURL(file);
+        try {
+            const picture = new Image();
+            picture.src = address;
+            await picture.decode();
+            const share = Math.min(1, kLongestSide / Math.max(picture.naturalWidth, picture.naturalHeight));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(picture.naturalWidth * share));
+            canvas.height = Math.max(1, Math.round(picture.naturalHeight * share));
+            const pen = canvas.getContext("2d");
+            pen.fillStyle = "#ffffff"; // JPEG has no transparent parts.
+            pen.fillRect(0, 0, canvas.width, canvas.height);
+            pen.drawImage(picture, 0, 0, canvas.width, canvas.height);
+            return (await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", kQuality))) ?? file;
+        } catch {
+            return file;
+        } finally {
+            URL.revokeObjectURL(address);
+        }
+    };
+
+    /// Gives what went wrong, or nothing.
+    const send = (body, step, showShare) =>
+        new Promise((resolve) => {
+            const request = new XMLHttpRequest(); // fetch() does not tell how much is sent.
+            request.open("POST", "files?step=" + encodeURIComponent(step));
+            request.setRequestHeader("Content-Type", "application/octet-stream");
+            request.upload.onprogress = (event) => event.lengthComputable && showShare(event.loaded / event.total);
+            request.onload = () => resolve(request.status === 200 ? "" : request.status === 413 ? "The file is too large." : request.responseText || "Author did not take the file.");
+            request.onerror = () => resolve("Author does not answer. Is its window with the code still open, and is the phone in the same Wi-Fi?");
+            request.send(body);
+        });
+
+    const add = (file) => {
+        const step = get("step").value;
+        const isPicture = file.type.startsWith("image/") || /\.(jpe?g|png|hei[cf])$/i.test(file.name);
+        const name = `${isPicture ? "Picture" : "Video"} for ${get("step").selectedOptions[0].textContent}`;
+        const line = document.createElement("li");
+        const text = document.createElement("span");
+        line.append(text);
+        get("files").prepend(line);
+
+        const fail = (why) => {
+            text.textContent = `${name}: not sent. ${why}`;
+            line.className = "failed";
+            const again = document.createElement("button");
+            again.textContent = "Send again";
+            again.onclick = () => {
+                again.remove();
+                line.className = "";
+                start();
+            };
+            line.append(again);
+        };
+        const work = async () => {
+            const body = isPicture ? await preparePicture(file) : file;
+            if (body.size > largestFile) {
+                return `Videos can have ${Math.floor(largestFile / 1048576)} MB at most. This one has ${Math.ceil(body.size / 1048576)} MB.`;
+            }
+            return send(body, step, (share) => (text.textContent = `${name}: ${Math.floor(share * 100)} %`));
+        };
+        const start = () => {
+            ++open;
+            text.textContent = `${name}: waiting`;
+            waiting = waiting.then(async () => {
+                const problem = await work();
+                --open;
+                if (problem) {
+                    fail(problem);
+                } else {
+                    text.textContent = `${name}: sent`;
+                }
+            });
+        };
+        start();
+    };
+
+    for (const id of ["picture", "video", "ready"]) {
+        get(id).addEventListener("change", (event) => {
+            [...event.target.files].forEach(add);
+            event.target.value = ""; // So that the same file can be chosen again
+        });
+    }
+    window.addEventListener("beforeunload", (event) => open > 0 && event.preventDefault());
+
+    fetch("setup.json")
+        .then((answer) => (answer.ok ? answer.json() : Promise.reject()))
+        .then((setup) => {
+            largestFile = setup.largestFile;
+            get("title").textContent = setup.title ? `Pictures for "${setup.title}"` : "Pictures for Author";
+            for (const step of setup.steps) {
+                get("step").append(new Option(step.name, step.id, false, step.id === setup.chosen));
+            }
+            get("work").hidden = false;
+        })
+        .catch(() => showProblem("Author does not answer. Open its window with the code again, and scan the new code."));
+})();
+</script>
+</body>
+</html>

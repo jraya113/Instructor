@@ -1,10 +1,12 @@
 #include "media_list.hpp"
 
 #include "audio_converter.hpp"
+#include "camera_dialog.hpp"
 #include "clip_dialog.hpp"
 #include "drawing_dialog.hpp"
 #include "drawing_pages.hpp"
 #include "media_file.hpp"
+#include "phone_dialog.hpp"
 
 #include <QBuffer>
 #include <QFile>
@@ -12,6 +14,7 @@
 #include <QFileInfo>
 #include <QGridLayout>
 #include <QListWidget>
+#include <QMediaDevices>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSaveFile>
@@ -29,7 +32,16 @@ using core::MediaKind;
 
 constexpr QSize kThumbnail{120, 90};
 constexpr int kLongestRecording = 30 * 60; // Seconds. Somebody may forget to stop it.
+constexpr int kPhotoQuality = 90;           // Of 100
 constexpr auto kFolderSetting = "lastPictureFolder";
+
+std::string AsFile(const QImage& picture, const char* format, int quality = -1) {
+    QByteArray bytes;
+    QBuffer buffer(&bytes);
+    buffer.open(QIODevice::WriteOnly);
+    picture.save(&buffer, format, quality);
+    return bytes.toStdString();
+}
 
 } // namespace
 
@@ -50,6 +62,12 @@ MediaList::MediaList(QWidget* parent) : QWidget(parent) {
     addDrawing->setToolTip(tr("Adds a PDF, DXF, SVG or picture that operators see beside the model"));
     auto* take = new QPushButton(tr("Picture of view"), this);
     take->setObjectName(QStringLiteral("takePicture"));
+    camera_ = new QPushButton(tr("Camera..."), this);
+    camera_->setObjectName(QStringLiteral("camera"));
+    camera_->setToolTip(tr("Takes pictures and videos with a camera of this computer or tablet"));
+    phone_ = new QPushButton(tr("From phone..."), this);
+    phone_->setObjectName(QStringLiteral("phone"));
+    phone_->setToolTip(tr("Takes pictures and videos with a phone, which needs no app"));
     record_ = new QPushButton(this);
     record_->setToolTip(tr("Records from the microphone"));
     play_ = new QPushButton(tr("Play"), this);
@@ -63,10 +81,14 @@ MediaList::MediaList(QWidget* parent) : QWidget(parent) {
     grid->addWidget(export_, 2, 1);
     grid->addWidget(remove_, 2, 2);
     grid->addWidget(addDrawing, 3, 0);
+    grid->addWidget(camera_, 3, 1);
+    grid->addWidget(phone_, 3, 2);
 
     connect(add, &QPushButton::clicked, this, [this] { ChooseFiles(false); });
     connect(addDrawing, &QPushButton::clicked, this, [this] { ChooseFiles(true); });
     connect(take, &QPushButton::clicked, this, &MediaList::TakeFromView);
+    connect(camera_, &QPushButton::clicked, this, &MediaList::TakeWithCamera);
+    connect(phone_, &QPushButton::clicked, this, &MediaList::TakeWithPhone);
     connect(record_, &QPushButton::clicked, this, &MediaList::Record);
     connect(play_, &QPushButton::clicked, this, &MediaList::PlayCurrent);
     connect(export_, &QPushButton::clicked, this, &MediaList::ExportCurrent);
@@ -153,6 +175,22 @@ QString MediaList::AddFile(const QString& path, bool asDrawing, QString* remark)
     return {};
 }
 
+QString MediaList::AddTaken(const std::string& stepId, const QString& path, QString* remark) {
+    auto* step = StepWith(stepId);
+    if (!step) {
+        return tr("This step is not there any more.");
+    }
+    MediaFile file;
+    if (const QString problem = ReadMediaFile(path, file); !problem.isEmpty()) {
+        return problem;
+    }
+    if (remark) {
+        *remark = file.remark;
+    }
+    Add(*step, file.kind, file.name, std::move(file.bytes), {});
+    return {};
+}
+
 void MediaList::ChooseFiles(bool drawings) {
     QSettings settings;
     const QString kinds = drawings ? tr("Drawings (*.pdf *.dxf *.svg *.png *.jpg *.jpeg)")
@@ -172,7 +210,7 @@ void MediaList::ChooseFiles(bool drawings) {
         }
     }
     if (!remarks.isEmpty()) {
-        QMessageBox::information(this, tr("Added with less"), remarks.join(QLatin1Char('\n')).toHtmlEscaped());
+        QMessageBox::information(this, tr("Please note"), remarks.join(QLatin1Char('\n')).toHtmlEscaped());
     }
     if (!problems.isEmpty()) {
         QMessageBox::warning(this, tr("Not added"), problems.join(QLatin1Char('\n')).toHtmlEscaped());
@@ -184,11 +222,58 @@ void MediaList::TakeFromView() {
     if (picture.isNull()) {
         return;
     }
-    QByteArray bytes;
-    QBuffer buffer(&bytes);
-    buffer.open(QIODevice::WriteOnly);
-    picture.save(&buffer, "PNG");
-    Add(*step_, MediaKind::Picture, QStringLiteral("view.png"), bytes.toStdString(), {});
+    Add(*step_, MediaKind::Picture, QStringLiteral("view.png"), AsFile(picture, "PNG"), {});
+}
+
+void MediaList::TakeWithCamera() {
+    if (!step_) {
+        return;
+    }
+    const std::string id = step_->id; // Spoken commands can still change the steps.
+    CameraDialog dialog(QMediaDevices::videoInputs(), this);
+    connect(&dialog, &CameraDialog::pictureTaken, this, [this, id](const QImage& picture) {
+        if (auto* step = StepWith(id)) {
+            Add(*step, MediaKind::Picture, QStringLiteral("photo.jpg"), AsFile(picture, "JPG", kPhotoQuality), {});
+        }
+    });
+    connect(&dialog, &CameraDialog::videoTaken, this, [this, id, &dialog](const QString& path) {
+        if (const QString problem = AddTaken(id, path); !problem.isEmpty()) {
+            QMessageBox::warning(&dialog, tr("Not added"), problem.toHtmlEscaped());
+        }
+    });
+    dialog.exec();
+}
+
+void MediaList::TakeWithPhone() {
+    if (!step_) {
+        return;
+    }
+    share::PhonePage page;
+    page.title = project_->title;
+    page.chosen = step_->id;
+    for (std::size_t i = 0; i < project_->steps.size(); ++i) {
+        page.steps.push_back({project_->steps[i].id, std::to_string(i + 1) + ". " + project_->steps[i].title});
+    }
+    QStringList remarks;
+    const auto add = [this, &remarks](const QString& stepId, const QString& path) {
+        QString remark;
+        const QString problem = AddTaken(stepId.toStdString(), path, &remark);
+        if (!remark.isEmpty()) {
+            remarks << remark;
+        }
+        return problem;
+    };
+    PhoneDialog dialog(std::move(page), add, PrivateNetworks(), this);
+    dialog.exec();
+    if (!remarks.isEmpty()) {
+        QMessageBox::information(this, tr("Please note"), remarks.join(QLatin1Char('\n')).toHtmlEscaped());
+    }
+}
+
+core::Step* MediaList::StepWith(const std::string& id) {
+    auto& steps = project_->steps;
+    const auto step = std::ranges::find(steps, id, &core::Step::id);
+    return step == steps.end() ? nullptr : &*step;
 }
 
 void MediaList::Record() {
@@ -212,9 +297,8 @@ void MediaList::Record() {
 void MediaList::FinishRecording() {
     recordingTime_.stop();
     auto file = recorder_.Stop();
-    auto& steps = project_->steps;
-    const auto step = std::find_if(steps.begin(), steps.end(), [this](const auto& each) { return each.id == recordingStep_; });
-    if (file && step != steps.end()) {
+    auto* step = StepWith(recordingStep_);
+    if (file && step) {
         Add(*step, MediaKind::Audio, QStringLiteral("recording.wav"), std::move(file.value), tr("Recording"));
     } else if (!file) {
         QMessageBox::warning(this, tr("Nothing was recorded"), QString::fromStdString(file.error).toHtmlEscaped());

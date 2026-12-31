@@ -31,6 +31,9 @@ public:
     /// Gives what went wrong, or nothing. `remark` gets what the user has to know about the file. A picture can be added
     /// as a drawing, which operators see beside the model.
     QString AddFile(const QString& path, bool asDrawing = false, QString* remark = nullptr);
+    /// Adds a picture or video that was just taken to the step with this ID, which need not be the one that is shown.
+    /// Gives what went wrong, or nothing.
+    QString AddTaken(const std::string& stepId, const QString& path, QString* remark = nullptr);
 
 signals:
     void edited();
@@ -40,6 +43,9 @@ private:
     [[nodiscard]] QIcon IconOf(const core::Attachment& attachment) const;
     void ChooseFiles(bool drawings);
     void TakeFromView();
+    void TakeWithCamera();
+    void TakeWithPhone();
+    [[nodiscard]] core::Step* StepWith(const std::string& id); // Or null
     void Record(); // Starts or ends a recording
     void FinishRecording();
     void PlayCurrent(); // Or shows a drawing
@@ -60,6 +66,8 @@ private:
     std::string recordingStep_; // The ID of the step in which the recording began
     QTimer recordingTime_;
     QListWidget* list_ = nullptr;
+    QPushButton* camera_ = nullptr;
+    QPushButton* phone_ = nullptr;
     QPushButton* record_ = nullptr;
     QPushButton* play_ = nullptr;
     QPushButton* export_ = nullptr;

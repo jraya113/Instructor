@@ -1,6 +1,8 @@
 #include "instructor/media/media_type.hpp"
 
+#include <algorithm>
 #include <array>
+#include <cstdint>
 
 namespace instructor::media {
 
@@ -50,7 +52,52 @@ std::optional<MediaType> TypeOfMp4(std::string_view brand) {
     return MediaType{MediaKind::Video, brand == "qt  " ? ".mov"sv : ".mp4"sv};
 }
 
+std::uint64_t NumberAt(std::string_view bytes, std::size_t at, std::size_t length) {
+    std::uint64_t number = 0;
+    for (std::size_t i = 0; i < length; ++i) {
+        number = number << 8U | static_cast<unsigned char>(bytes[at + i]);
+    }
+    return number;
+}
+
+/// What is in the "moov" box, which describes the pictures and the sound. An MP4 file is a row of boxes. Each begins with
+/// its size and its name.
+std::string_view DescriptionOf(std::string_view file) {
+    while (file.size() >= 8) {
+        std::uint64_t size = NumberAt(file, 0, 4);
+        if (size == 1 && file.size() >= 16) { // A large one has its size behind its name.
+            size = NumberAt(file, 8, 8);
+        }
+        if (size == 0 || size > file.size()) { // Up to the end
+            size = file.size();
+        }
+        if (file.substr(4, 4) == "moov") {
+            return file.substr(0, static_cast<std::size_t>(size));
+        }
+        if (size < 8) {
+            break;
+        }
+        file.remove_prefix(static_cast<std::size_t>(size));
+    }
+    return {};
+}
+
 } // namespace
+
+bool IsHevc(std::string_view file) {
+    constexpr std::size_t kToFormat = 16; // From the name "stsd" to that of the first format in this box
+    if (file.size() < 12 || file.substr(4, 4) != "ftyp") {
+        return false;
+    }
+    const auto description = DescriptionOf(file);
+    for (auto at = description.find("stsd"); at != std::string_view::npos; at = description.find("stsd", at + 4)) {
+        const auto format = description.substr(std::min(at + kToFormat, description.size()), 4);
+        if (format == "hvc1" || format == "hev1" || format == "dvh1") { // The last one is for Dolby Vision.
+            return true;
+        }
+    }
+    return false;
+}
 
 std::optional<MediaType> TypeOf(std::string_view bytes) {
     for (const auto& start : kStarts) {

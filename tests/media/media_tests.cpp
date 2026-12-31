@@ -4,6 +4,8 @@
 #include <gtest/gtest.h>
 
 #include <array>
+#include <string>
+#include <string_view>
 
 extern "C" {
 #include <libavcodec/avcodec.h>
@@ -13,6 +15,7 @@ namespace {
 
 using namespace std::string_view_literals;
 using instructor::core::MediaKind;
+using instructor::media::IsHevc;
 using instructor::media::MakeWav;
 using instructor::media::MediaType;
 using instructor::media::TypeOf;
@@ -34,6 +37,24 @@ TEST(MediaTypes, AreKnownByTheFirstBytes) {
     for (const auto other : {""sv, "RIFF"sv, "RIFF....WEBP"sv, "\0\0\0\x18" "ftypheic"sv, "Just some text"sv}) {
         EXPECT_EQ(TypeOf(other), std::nullopt) << other;
     }
+}
+
+/// An MP4 file with a box of pictures first, as phones write it, and then the box that describes them
+std::string Mp4(std::string_view format) {
+    const auto box = [](std::string_view name, const std::string& content) {
+        return std::string("\0\0\0"sv) + static_cast<char>(content.size() + 8) + std::string(name) + content;
+    };
+    const auto formats = box("stsd", std::string("\0\0\0\0\0\0\0\1"sv) + box(format, "...."));
+    return box("ftyp", "isom") + box("mdat", "stsd............hvc1") + box("moov", formats);
+}
+
+TEST(MediaTypes, KnowsHevcVideos) {
+    EXPECT_TRUE(IsHevc(Mp4("hvc1")));
+    EXPECT_TRUE(IsHevc(Mp4("hev1")));
+    EXPECT_FALSE(IsHevc(Mp4("avc1"))) << "Only the description counts";
+    EXPECT_FALSE(IsHevc(Mp4("hvc1").substr(0, 60))) << "Cut off";
+    EXPECT_FALSE(IsHevc("\0\0\0\0ftypisom\0\0\0\0moov"sv));
+    EXPECT_FALSE(IsHevc(""));
 }
 
 TEST(Wav, HasAHeaderAndLowBytesFirst) {

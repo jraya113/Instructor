@@ -40,7 +40,7 @@ graph TD
 | `src/cad` | Picks the reader for a file ending | `open_model.hpp` |
 | `src/viewer` | Shows a model, hides and selects parts, explodes, turns the camera | `model_view.hpp` |
 | `src/publish` | Writes a project for browsers, as a folder or one file | `publish.hpp` |
-| `src/share` | Lets browsers on the private network read a published folder | `server.hpp` |
+| `src/share` | Lets browsers on the private network read a published folder, and takes pictures from the author's phone, see `camera.md` | `server.hpp`, `phone_inbox.hpp` |
 | `src/media` | Tells pictures, videos, sounds and drawings by their first bytes, and writes WAV files | `media_type.hpp`, `wav.hpp` |
 | `src/drawings` | Turns the lines of a DXF file into an SVG picture | `dxf_drawing.hpp` |
 | `src/motion` | Finds from which side each part of a step can come without moving through others, and how flexible parts change their shape | `arrival.hpp`, `shape_changes.hpp` |
@@ -71,7 +71,7 @@ graph TD
 
 ## The browser viewer
 
-`src/publish` turns a project into a folder for browsers, `src/share` shares it on the shop network, and `apps/browser` has the page. `cmake/BrowserViewer.cmake` packs the page's script together with three.js. `browser_viewer.md` has the design and its reasons.
+`src/publish` turns a project into a folder for browsers, `src/share` shares it on the shop network, and `apps/browser` has the page. `apps/browser/phone` is another page, for taking pictures with a phone (see `camera.md`). `cmake/BrowserViewer.cmake` packs the page's script together with three.js. `browser_viewer.md` has the design and its reasons.
 
 ## Decisions
 

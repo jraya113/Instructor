@@ -133,7 +133,7 @@ Many browsers cannot show a PDF file inside a page, above all on Android. So Aut
 - **Private addresses only:** the server listens on the network that the user picks, and refuses requests from outside of it. It opens nothing in the router, and uses no cloud service.
 - **Windows firewall:** a rule for private networks only. Windows asks the user for it.
 - **An access code** that is new each time. It is part of the address and of the QR code, so that scanning is enough.
-- **Read only:** the server gives out only the instruction as it was when sharing began, has no list of files, and takes no uploads.
+- **Read only:** the server gives out only the instruction as it was when sharing began, has no list of files, and takes no uploads. Taking pictures with the author's phone is a server of its own, see [camera.md](camera.md).
 - **While the window is open:** closing it ends the sharing.
 - **The page itself may not contact other addresses.** A content security policy in the page makes the browser enforce it.
 - **What this does not do:** with a plain `http` address, someone on the same network who records its traffic can read the instructions and the code. Whoever needs more puts the folder on the company's own `https` server, which works without changes.
