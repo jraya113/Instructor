@@ -52,6 +52,7 @@ TEST_F(CablePageTest, ClicksDrawACable) {
     EXPECT_EQ(page.Points().size(), 2U) << "The author has stopped drawing";
     Find<QPushButton>(page, "drawCable").click();
     page.AddPlace({200, 0, 3}, {});
+    page.AddPlace({200, 0, 3}, {}); // A double click
     EXPECT_EQ(project.flexible.at(page.Cable()).drawn->route.size(), 3U);
 }
 

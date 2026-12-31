@@ -215,7 +215,11 @@ void CablePage::AddPlace(const Vec3& place, const Vec3& outward) {
         return;
     }
     const double off = now_.diameter / 2.0;
-    now_.route.push_back({place.x + outward.x * off, place.y + outward.y * off, place.z + outward.z * off});
+    const Vec3 point{place.x + outward.x * off, place.y + outward.y * off, place.z + outward.z * off};
+    if (!now_.route.empty() && flexible::LengthOf({Vec3Of(now_.route.back()), point}) < off) {
+        return; // The second half of a double click
+    }
+    now_.route.push_back(PointOf(point));
     chosen_ = now_.route.size() - 1;
     if (Apply()) {
         emit edited();

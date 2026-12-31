@@ -111,6 +111,25 @@ TEST(FlexiblePageTest, ACableGetsShapesThatCanBeDragged) {
     EXPECT_EQ(shapes[0].name, "First plug in");
 }
 
+TEST(FlexiblePageTest, ThePointsStayWithACableThatIsTooShort) {
+    auto project = FlexibleProject();
+    FlexiblePage page(MeshOfPart);
+    page.SetProject(&project);
+    page.ShowPart("Cable", 0);
+    ASSERT_EQ(page.LetBend(FlexibleKind::Cable), QString());
+    Add(page, "Straight");
+    const auto last = page.Points().size() - 1;
+    const auto end = page.Points()[last];
+    page.MovePoint(last, {end.x + 200, end.y + 50, end.z}, false);
+    page.EndMove();
+    EXPECT_LT(Distance(page.Points()[last], page.Shown()->line.points.back()), 1.0) << "It does not float beside the end";
+    EXPECT_EQ(Problem(page), QString());
+    const auto before = page.Points()[last - 1];
+    page.MovePoint(last - 1, {before.x + 900, before.y, before.z}, false);
+    page.EndMove();
+    EXPECT_TRUE(Problem(page).contains("too short")) << Problem(page).toStdString();
+}
+
 TEST(FlexiblePageTest, SaysWhenABendIsTooTight) {
     auto project = FlexibleProject();
     FlexiblePage page(MeshOfPart);

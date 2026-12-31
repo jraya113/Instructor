@@ -236,6 +236,13 @@ QString FlexiblePage::ProblemOfShape() const {
     if (const double radius = flexible::TightestBend(shown->line.points); radius < kDoubt * part->smallestRadius) {
         return tr("This shape has a bend of %1 mm. At least %2 mm are allowed.").arg(radius, 0, 'f', 0).arg(part->smallestRadius, 0, 'f', 0);
     }
+    const auto points = Points();
+    if (!part->closed && points.size() > 2) {
+        const std::vector<Vec3> others(points.begin(), points.end() - 1);
+        if (flexible::LengthOf(flexible::Smooth(others)) >= flexible::LengthOf(shown->line.points)) {
+            return tr("The part is too short to reach its last points. Move the points closer together, or remove one.");
+        }
+    }
     if (part->closed) {
         std::vector<Vec3> rest;
         std::ranges::transform(part->line, std::back_inserter(rest), Vec3Of);
@@ -347,7 +354,36 @@ void FlexiblePage::MovePoint(std::size_t point, const Vec3& to, bool all) {
 }
 
 void FlexiblePage::EndMove() {
+    PullEndBack();
     emit edited();
+}
+
+void FlexiblePage::PullEndBack() {
+    auto* shape = Selected();
+    const auto* part = Flexible();
+    if (!shape || !part || part->closed || shape->installed || shape->points.size() < 2) {
+        return;
+    }
+    constexpr int kRounds = 3; // Another end also changes the curve a little.
+    for (int round = 0; round < kRounds; ++round) {
+        const auto shown = Shown();
+        if (!shown) {
+            return;
+        }
+        constexpr double kEnough = 1.001;
+        const double length = flexible::LengthOf(shown->line.points);
+        auto points = Points();
+        if (flexible::LengthOf(flexible::Smooth(points)) <= kEnough * length) {
+            break;
+        }
+        points.pop_back();
+        if (flexible::LengthOf(flexible::Smooth(points)) >= length) {
+            break; // The part ends before an earlier point. The author has to say which of them goes.
+        }
+        shape->points.back() = PointOf(shown->line.points.back());
+    }
+    ShowProblem();
+    emit shownChanged();
 }
 
 void FlexiblePage::AddPoint() {

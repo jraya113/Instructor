@@ -9,7 +9,9 @@
 #include <vtkCamera.h>
 #include <vtkRenderer.h>
 
+#include <algorithm>
 #include <array>
+#include <cmath>
 #include <gtest/gtest.h>
 
 namespace {
@@ -77,6 +79,27 @@ TEST_F(View, TurnsWhenTheDragStartsBesideThePoint) {
     Drag({60, 60}, {120, 100});
     EXPECT_EQ(dragged.count(), 0);
     EXPECT_NE(Look(), before);
+}
+
+TEST_F(View, AClickCanGiveAPlaceOnTheModel) {
+    const QSignalSpy parts(&view_, &ViewWidget::partClicked);
+    const QSignalSpy places(&view_, &ViewWidget::placeClicked);
+    view_.Points().Show({}, 1.0);
+    view_.SetPicksPlaces(true);
+    QTest::mouseClick(&view_, Qt::LeftButton, {}, {200, 150});
+    ASSERT_EQ(places.count(), 1);
+    EXPECT_EQ(parts.count(), 0);
+    const auto place = places[0][0].value<Vec3>();
+    const double farthest = std::max({std::abs(place.x - 10), std::abs(place.y - 10), std::abs(place.z - 10)});
+    EXPECT_NEAR(farthest, 10.0, 0.1) << "On the surface of the cube, not inside";
+    QTest::mouseClick(&view_, Qt::LeftButton, {}, {3, 3});
+    EXPECT_EQ(places.count(), 1) << "Beside the model, there is no distance to go by yet";
+    view_.Points().Show({place}, 1.0);
+    QTest::mouseClick(&view_, Qt::LeftButton, {}, {3, 3});
+    EXPECT_EQ(places.count(), 2);
+    view_.SetPicksPlaces(false);
+    QTest::mouseClick(&view_, Qt::LeftButton, {}, {60, 60});
+    EXPECT_EQ(parts.count(), 1);
 }
 
 } // namespace

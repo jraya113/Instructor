@@ -79,6 +79,7 @@ private:
     void AddPoints(const QString& name, const std::vector<core::Vec3>& points);
     void RemoveShape();
     void MoveShape(int by);
+    void PullEndBack(); // The last point, to where the part ends when it is too short to reach it
     void AddPoint(); // Behind the chosen one
     void RemovePoint();
 
