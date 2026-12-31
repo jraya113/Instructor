@@ -101,6 +101,9 @@ std::string InstructionScript(const core::Project& project, const Pictures& pict
     if (project.look != core::Look()) {
         out["look"] = LookOf(project.look);
     }
+    if (const auto notShown = core::NotShownText(project.model); !notShown.empty()) {
+        out["notShown"] = notShown;
+    }
     for (const auto& station : project.stations) { // Only there when the work is divided
         json places = json::array();
         for (const auto& place : station.places) {

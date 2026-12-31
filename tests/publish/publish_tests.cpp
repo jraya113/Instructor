@@ -93,6 +93,16 @@ TEST(Publish, TellsWhoDoesWhat) {
     EXPECT_EQ(instruction["steps"][0]["station"], "a");
 }
 
+TEST(Publish, SaysWhichPartsTheModelDoesNotShow) {
+    const TestFolder folder;
+    auto project = TwoSteps();
+    ASSERT_TRUE(PublishFolder(project, {}, Viewer(), folder / "whole"));
+    EXPECT_FALSE(InstructionIn(Read(folder / "whole" / "instruction.js")).contains("notShown"));
+    project.model.notShown = {"Shaft:2 (version 80 mm)"};
+    ASSERT_TRUE(PublishFolder(project, {}, Viewer(), folder / "part"));
+    EXPECT_EQ(InstructionIn(Read(folder / "part" / "instruction.js"))["notShown"], NotShownText(project.model));
+}
+
 TEST(Publish, TakesTheLookAlong) {
     const TestFolder folder;
     auto project = TwoSteps();

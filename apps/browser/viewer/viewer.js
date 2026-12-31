@@ -225,6 +225,9 @@ import { ModelView } from "./model_view.js";
         if (waitsFor().length > 0) {
             parts.unshift(waitElement());
         }
+        if (instruction.notShown) { // Parts that the model does not have
+            parts.unshift(noteElement({ kind: "caution", text: instruction.notShown }));
+        }
         if (now.text) {
             parts.push(make("p", "", now.text));
         }

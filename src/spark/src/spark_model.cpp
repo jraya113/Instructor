@@ -1,5 +1,6 @@
 #include "instructor/spark/spark_model.hpp"
 
+#include "presentation_steps.hpp"
 #include "spark3d/generators/library.hpp"
 #include "spark3d/kernel/kernel_adapter.hpp"
 #include "spark3d/kernel/shape_placement.hpp"
@@ -241,6 +242,7 @@ class ModelReader {
 public:
     [[nodiscard]] std::vector<Node> Read(const Source& source) { return NodesOf(source); }
     [[nodiscard]] std::vector<std::string> TakeWarnings() { return std::move(warnings_); }
+    [[nodiscard]] std::vector<std::string> TakeNotShown() { return std::move(notShown_); }
 
 private:
     /// The bodies of a document, around its own origin. A document that is used many times is read once.
@@ -267,6 +269,9 @@ private:
         const auto features = document.text.find("features");
         if (features == document.text.end() || !features->is_array()) {
             throw ReadError("The file " + name + " is damaged.");
+        }
+        if (const auto versions = document.text.find("configurations"); versions != document.text.end()) {
+            shownVersions_[document.source.Key()] = versions->at("active").get<std::string>();
         }
         const Looks looks = LooksOf(document.text);
         if (auto finished = FinishedBodies(document, *features, looks); !finished.empty()) {
@@ -331,8 +336,7 @@ private:
         const auto name = feature.at("name").get<std::string>();
         const auto link = feature.value("component", std::string());
         try {
-            auto inner = generators::IsLibraryKey(link) ? LibraryPart(link)
-                                                        : NodesOf(FollowLink(document, link, feature.value("componentContent", std::string())));
+            auto inner = generators::IsLibraryKey(link) ? LibraryPart(link) : PlacedPart(document, feature, link);
             const auto place = FrameFrom(feature.at("plane"));
             Node node = MakeNode(feature.at("outputBody").get<std::string>(), name, {}, looks);
             for (auto& child : inner) {
@@ -350,7 +354,20 @@ private:
         } catch (const ReadError& problem) {
             open_.resize(std::min(open_.size(), DepthOf(document)));
             Warn(name + " is not shown. " + problem.what());
+            const auto version = feature.value("configuration", std::string());
+            notShown_.push_back(version.empty() ? name : name + " (version " + version + ")");
         }
+    }
+
+    /// The bodies of the part that a component places. A part can have versions, and its file has only the shape of one.
+    std::vector<Node> PlacedPart(const Document& document, const json& feature, const std::string& link) {
+        const auto source = FollowLink(document, link, feature.value("componentContent", std::string()));
+        auto nodes = NodesOf(source);
+        const auto version = feature.value("configuration", std::string());
+        if (!version.empty() && version != shownVersions_[source.Key()]) {
+            throw ReadError("It is placed in the version " + version + ", and its file has the shape of another one. Export the assembly as STEP.");
+        }
+        return nodes;
     }
 
     /// A screw, a bearing or another standard part. Files only name them, and their shape is made from tables.
@@ -409,40 +426,11 @@ private:
     }
 
     std::map<std::string, std::vector<Node>> read_;
+    std::map<std::string, std::string> shownVersions_; // Of the parts that have several
     std::vector<std::string> open_; // From the outer assembly to the document being read
     std::vector<std::string> warnings_;
+    std::vector<std::string> notShown_; // As in core::Model
 };
-
-/// The view whose steps count. Null when no view has steps.
-const json* ViewWithSteps(const json& presentation) {
-    const auto hasSteps = [](const json& view) { return view.contains("steps") && !view.at("steps").empty(); };
-    const json* first = nullptr;
-    for (const auto& view : presentation.at("views")) {
-        if (hasSteps(view)) {
-            if (view.value("id", json()) == presentation.value("shown", json())) {
-                return &view;
-            }
-            first = first ? first : &view;
-        }
-    }
-    return first;
-}
-
-void AddSteps(const json& presentation, core::Project& project) {
-    const auto* view = ViewWithSteps(presentation);
-    if (!view) {
-        return;
-    }
-    for (const auto& from : view->at("steps")) {
-        auto& step = project.AddStep(project.steps.size());
-        step.title = from.at("title").get<std::string>();
-        step.parts = from.at("bodies").get<std::vector<std::string>>();
-        if (step.title.empty() && !step.parts.empty()) {
-            const auto* part = FindNode(project.model, step.parts.front());
-            step.title = part ? part->name : std::string();
-        }
-    }
-}
 
 } // namespace
 
@@ -465,6 +453,7 @@ core::Result<core::Project> ReadSparkProject(const std::filesystem::path& path) 
         model.file = path;
         model.roots = reader.Read(source);
         model.warnings = reader.TakeWarnings();
+        model.notShown = reader.TakeNotShown();
         if (model.roots.empty()) {
             return Out::Failure(model.warnings.empty() ? "The file has no bodies to show." : model.warnings.front());
         }

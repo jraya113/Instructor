@@ -350,6 +350,25 @@ TEST(ProjectFile, KeepsConnectorsAndStretchedShapes) {
     EXPECT_EQ(loaded.value.steps[0].shapes, project.steps[0].shapes);
 }
 
+TEST(ProjectFile, RemembersWhichPartsTheModelDoesNotShow) {
+    const TestFolder folder;
+    const auto file = folder / "pump.winst";
+    auto project = SmallProject();
+    ASSERT_TRUE(SaveProject(project, file));
+    EXPECT_EQ(JsonOf(file).find("not-shown"), std::string::npos);
+    EXPECT_EQ(NotShownText(project.model), "");
+    project.model.notShown = {"Shaft:2 (version 80 mm)", "Seal:1"};
+    ASSERT_TRUE(SaveProject(project, file));
+    EXPECT_NE(JsonOf(file).find("\"not-shown\""), std::string::npos) << "Among the needs, so that Trial 3 does not show it as if it were whole";
+    const auto loaded = LoadProject(file);
+    ASSERT_TRUE(loaded) << loaded.error;
+    EXPECT_EQ(loaded.value.model.notShown, project.model.notShown);
+    const std::string text = "Not in the 3D model: Shaft:2 (version 80 mm), Seal:1. Look at the drawing before you go on.";
+    EXPECT_EQ(loaded.value.model.warnings, std::vector<std::string>{text}) << "Author says it each time";
+    project.model.notShown.assign(12, "Screw");
+    EXPECT_NE(NotShownText(project.model).find("and 2 more."), std::string::npos);
+}
+
 TEST(ProjectFile, RefusesWhatItWouldLose) {
     const TestFolder folder;
     const auto file = folder / "new.winst";

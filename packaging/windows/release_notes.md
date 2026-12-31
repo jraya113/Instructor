@@ -16,6 +16,7 @@ Windows may show "Windows protected your PC", because the programs are not signe
 
 **Corrected since Trial 3**
 
+- A part that a Spark3D assembly places in another version, such as 80 mm instead of 50 mm, was shown in the wrong version. Spark3D files do not have that shape yet, so the part is now left out. Author, Operator, the browser page and the PDF say so. Open older projects from such assemblies again from the Spark3D file.
 - Dragging a point of a cable also turned the 3D view.
 - The note for the next shift was hidden above its list.
 - The first page of a PDF showed a pale shape of a bending part.
@@ -34,7 +35,7 @@ Windows may show "Windows protected your PC", because the programs are not signe
 - **Drawings and PDF:** drawings beside the 3D model, and export of the instruction to PDF.
 - **Browser:** the 3D model turns, and **File > Publish for browsers > Share on the network** gives phones, tablets and TVs an address and a QR code.
 
-**Keep a copy of your files.** Trial 4 opens files from Trials 2 and 3. Trial 3 cannot open files that use drawn cables, plugs, connectors or stretched parts, and if it saves a file, its colors and fonts are lost. Trial 2 also cannot open files that use stations, checklists or bending parts.
+**Keep a copy of your files.** Trial 4 opens files from Trials 2 and 3. Trial 3 cannot open files that use drawn cables, plugs, connectors or stretched parts, or that have parts left out, and if it saves a file, its colors and fonts are lost. Trial 2 also cannot open files that use stations, checklists or bending parts.
 
 **Not in this version:** Inventor assemblies (save them as STEP first), tablets that tell each other which steps are finished, checklists in the browser and in the PDF, an app for Android.
 

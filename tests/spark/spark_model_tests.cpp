@@ -192,6 +192,7 @@ TEST(SparkModel, ShowsTheRestWhenAPartIsMissing) {
     ASSERT_EQ(model.value.roots.size(), 1U);
     EXPECT_EQ(model.value.roots[0].name, "Housing");
     EXPECT_EQ(model.value.warnings.size(), 4U);
+    EXPECT_EQ(model.value.notShown, (std::vector<std::string>{"Gone:1", "M8 screw:1", "Far:1", "Self:1"}));
 }
 
 TEST(SparkModel, UsesTheCopyOfALinkedPart) {
@@ -208,6 +209,30 @@ TEST(SparkModel, UsesTheCopyOfALinkedPart) {
     ASSERT_TRUE(model) << model.error;
     EXPECT_TRUE(model.value.warnings.empty());
     EXPECT_NEAR(BoundsOf(model.value.roots.at(0).shape).max.z, 50.0, 1e-3);
+}
+
+TEST(SparkModel, NeverShowsAnotherVersionOfAPart) {
+    const TestFolder folder;
+    auto part = PartWithFinishedBody();
+    json document = json::parse(part.front().data);
+    document["configurations"] = {{"active", "50 mm"}, {"rows", json::array({{{"name", "50 mm"}}, {{"name", "80 mm"}}})}};
+    part.front() = DocumentEntry(document);
+    Save(folder / "Shaft.SPARK", package::Kind::Part, part);
+    auto same = Component("Shaft:1", "body_1", "Shaft.SPARK", {});
+    same["configuration"] = "50 mm";
+    auto other = Component("Shaft:2", "body_2", "Shaft.SPARK", {100, 0, 0});
+    other["configuration"] = "80 mm";
+    const auto whatItHas = Component("Shaft:3", "body_3", "Shaft.SPARK", {200, 0, 0});
+    Save(folder / "Pump.SPARK", package::Kind::Assembly, {DocumentEntry(DocumentWith({same, other, whatItHas}))});
+    const auto model = ReadSparkModel(folder / "Pump.SPARK");
+    ASSERT_TRUE(model) << model.error;
+    ASSERT_EQ(model.value.roots.size(), 2U);
+    EXPECT_EQ(model.value.roots[0].id, "body_1");
+    EXPECT_EQ(model.value.roots[1].id, "body_3");
+    ASSERT_EQ(model.value.warnings.size(), 1U);
+    EXPECT_NE(model.value.warnings[0].find("Shaft:2"), std::string::npos);
+    EXPECT_NE(model.value.warnings[0].find("80 mm"), std::string::npos);
+    EXPECT_EQ(model.value.notShown, (std::vector<std::string>{"Shaft:2 (version 80 mm)"}));
 }
 
 TEST(SparkModel, RefusesNewerFiles) {

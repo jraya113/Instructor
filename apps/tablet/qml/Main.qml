@@ -111,7 +111,7 @@ Window {
             }
             window.shownStep = step
             window.remindOfChecks = false
-            if (hasWarning || waitsFor.length > 0) { // Nobody may miss a warning.
+            if (hasWarning || waitsFor.length > 0 || (step === 1 && notShown !== "")) { // Nobody may miss a warning.
                 window.openPanel = "instruction"
             } else if (window.openPanel === "drawing" && drawings.length === 0) {
                 window.openPanel = ""
@@ -280,6 +280,7 @@ Window {
         maximumHeight: steps.y - y - Theme.gap
         visible: panelButtons.visible && window.openPanel === "instruction"
         text: player.text
+        notShown: player.notShown
         notes: player.notes
         doneChecks: player.doneChecks
         waitsFor: player.waitsFor

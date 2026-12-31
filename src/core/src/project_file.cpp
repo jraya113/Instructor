@@ -35,7 +35,8 @@ constexpr const char* kDrawnCables = "drawn-cables";
 constexpr const char* kPlugs = "plugs";
 constexpr const char* kConnectors = "connectors";
 constexpr const char* kStretching = "stretching";
-constexpr std::array kKnownNeeds{kStations, kChecklists, kFlexible, kDrawnCables, kPlugs, kConnectors, kStretching};
+constexpr const char* kNotShown = "not-shown"; // An older program would show the model as if it were whole.
+constexpr std::array kKnownNeeds{kStations, kChecklists, kFlexible, kDrawnCables, kPlugs, kConnectors, kStretching, kNotShown};
 // Not among the needs: a program that does not know it shows the same steps in the standard look.
 constexpr const char* kLook = "look";
 
@@ -261,6 +262,9 @@ std::vector<std::string> NeedsOf(const Project& project) {
     if (std::ranges::any_of(project.steps, Stretches)) {
         needs.emplace_back(kStretching);
     }
+    if (!project.model.notShown.empty()) {
+        needs.emplace_back(kNotShown);
+    }
     return needs;
 }
 
@@ -363,6 +367,9 @@ Result<bool> SaveProject(const Project& project, const std::filesystem::path& pa
         if (!needs.empty()) {
             j["needs"] = needs;
         }
+        if (!project.model.notShown.empty()) {
+            j["model"]["notShown"] = project.model.notShown;
+        }
         if (!project.stations.empty()) {
             j["stations"] = ToJson(project.stations);
         }
@@ -418,6 +425,10 @@ Result<Project> LoadProject(const std::filesystem::path& path) {
         const auto from = model.at("file").get<std::string>();
         project.model.file = std::filesystem::path(std::u8string(from.begin(), from.end()));
         project.model.roots = NodesFrom(model.at("nodes"), *file);
+        project.model.notShown = model.value("notShown", std::vector<std::string>());
+        if (!project.model.notShown.empty()) {
+            project.model.warnings = {NotShownText(project.model)};
+        }
         for (const auto& step : j.at("steps")) {
             project.steps.push_back(StepFrom(step));
         }

@@ -4,6 +4,7 @@ import QtQuick
 Panel {
     id: panel
     property string text: ""
+    property string notShown: "" // Which parts the model does not show
     property var notes: []
     property var tools: []
     property var fasteners: []
@@ -29,6 +30,26 @@ Panel {
         font.family: Theme.family
         font.pixelSize: Theme.px(18)
         font.weight: Font.DemiBold
+    }
+
+    Rectangle {
+        objectName: "notShown"
+        width: parent.width
+        visible: panel.notShown !== ""
+        height: missing.implicitHeight + 2 * Theme.gap
+        radius: Theme.radius
+        color: Theme.caution
+        Text {
+            id: missing
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.gap }
+            wrapMode: Text.Wrap
+            textFormat: Text.PlainText
+            text: panel.notShown
+            color: Theme.noteInk
+            font.family: Theme.family
+            font.pixelSize: Theme.px(18)
+            font.weight: Font.DemiBold
+        }
     }
 
     Rectangle {

@@ -14,6 +14,7 @@ Checked against Spark3D v0.8.0-review.13. Add an entry as soon as a gap is found
 | 4 | Keep values that Spark3D does not know in a presentation | Needed | 6 | Open |
 | 5 | Put the library of standard parts in a module of its own | Helpful | Any | Open |
 | 6 | Read texts and dimensions from DXF files | Helpful | 3 | Approved, planned with 1 to 5 |
+| 7 | Save the shapes of parts that are placed in another version | Needed | 2 | Asked for on 31 December 2026 |
 
 ## What the Spark3D project says about them
 
@@ -193,6 +194,15 @@ Wanted, only for showing the drawing as it looks:
 - The lines and arrows inside of those blocks, like the other lines of the drawing.
 
 Not needed: the value of a dimension as a number, and the points that it measures. Instructor shows a dimension and does not calculate with it. Sketches can go on ignoring the texts.
+
+## 7. Parts placed in another version
+
+- **Now:** A part can have versions, such as lengths of 50 mm and 80 mm. A component says in `configuration` which one it places. The file of the part has only the finished bodies of its active version, and the assembly does not store the others. `FILE_FORMAT.md` does not mention `configuration`.
+- **Effect:** The shape is in no file. A program that follows `FILE_FORMAT.md` shows the active version in its place, without a word.
+- **Way around:** Export the assembly as STEP.
+- **Change:** Store the body of such a component in the assembly like one that the assembly made, as in 1. The first one has a `file`, and others of the same version have `copyOf`. Do this also when the assembly has no features of its own. Describe `configuration` in `FILE_FORMAT.md`.
+- **Where:** `IsAsPlaced` and `BodiesToKeep` in `core/document/src/shown_bodies.cpp`, on the branch with the changes 1 to 6.
+- **How it was found:** By reading the code of both programs. No such file was tried yet.
 
 ## Not a change, but needed
 

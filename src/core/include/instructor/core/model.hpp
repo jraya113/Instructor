@@ -43,7 +43,11 @@ struct Model {
     std::filesystem::path file;
     std::vector<Node> roots;
     std::vector<std::string> warnings; // Sentences for the user about what could not be shown
+    std::vector<std::string> notShown; // The names of parts that the file places, but that have no shape here. Saved in projects
 };
+
+/// Tells everyone who builds from the model that parts are missing in it. Empty when none are.
+[[nodiscard]] std::string NotShownText(const Model& model);
 
 /// Calls `visit` for every node, each parent before its children.
 void ForEachNode(const Model& model, const std::function<void(const Node&)>& visit);

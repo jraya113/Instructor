@@ -119,7 +119,7 @@ QString Paragraph(const QString& html) {
 
 QString OverviewHtml(const core::Project& project) {
     const auto needed = core::NeededFor(project.steps);
-    QString html;
+    QString html = NotShownHtml(project);
     if (!needed.tools.empty()) {
         html += QStringLiteral("<p><b>%1</b></p>").arg(Tr("Tools"));
         for (const auto& tool : needed.tools) {

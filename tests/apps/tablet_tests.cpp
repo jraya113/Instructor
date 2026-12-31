@@ -60,6 +60,16 @@ TEST(Player, GoesThroughTheStepsAndStopsAtBothEnds) {
     EXPECT_EQ(player.Notes().at(0).toMap().value("kind"), "warning");
 }
 
+TEST(Player, SaysWhichPartsTheModelDoesNotShow) {
+    auto project = TwoSteps();
+    Player player;
+    player.ShowProject(project);
+    EXPECT_TRUE(player.NotShown().isEmpty());
+    project.model.notShown = {"Shaft:2 (version 80 mm)"};
+    player.ShowProject(project);
+    EXPECT_TRUE(player.NotShown().contains(QStringLiteral("Shaft:2 (version 80 mm)")));
+}
+
 TEST(Player, GivesThePicturesOfItsProject) {
     QImage red(40, 30, QImage::Format_RGB888);
     red.fill(Qt::red);

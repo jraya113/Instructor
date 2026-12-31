@@ -30,6 +30,7 @@
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTextDocument>
 #include <QToolButton>
 #include <QStatusBar>
 #include <QTreeWidget>
@@ -534,6 +535,25 @@ TEST(Share, QrCodesHaveABorder) {
     EXPECT_EQ(code.width(), code.height());
     EXPECT_EQ(code.pixelColor(7, 7), QColor(Qt::white));
     EXPECT_EQ(code.pixelColor(8, 8), QColor(Qt::black)) << "The corner of the first large square";
+}
+
+TEST(StepSheet, SaysWhichPartsTheModelDoesNotShow) {
+    auto project = TwoParts();
+    auto& step = project.AddStep(0);
+    step.text = "Hold it.";
+    const auto textOf = [&] {
+        QTextDocument text;
+        instructor::desktop::WriteStepText(project, step, text);
+        return text.toPlainText();
+    };
+    EXPECT_FALSE(textOf().contains(QStringLiteral("3D model")));
+    EXPECT_TRUE(instructor::desktop::NotShownHtml(project).isEmpty()) << "For the first page of a PDF";
+    project.model.notShown = {"Shaft:2 (version <80> mm)"};
+    EXPECT_TRUE(textOf().contains(QStringLiteral("Caution: Not in the 3D model: Shaft:2 (version <80> mm).")));
+    EXPECT_FALSE(instructor::desktop::NotShownHtml(project).isEmpty());
+    MainWindow window;
+    window.ShowProject(project, {});
+    EXPECT_TRUE(window.statusBar()->currentMessage().contains(QStringLiteral("1 not shown")));
 }
 
 TEST(StepSheet, ShowsTheModelAndGrowsWithTheText) {

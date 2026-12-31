@@ -91,7 +91,9 @@ void MainWindow::ShowCableList() {
 void MainWindow::ShowPartCount() {
     const auto parts = PartsOf(project_.model).size();
     explosion_->setEnabled(parts > 1);
-    statusBar()->showMessage(parts == 1 ? tr("1 part") : tr("%1 parts").arg(parts));
+    const auto missing = project_.model.notShown.size();
+    const QString count = parts == 1 ? tr("1 part") : tr("%1 parts").arg(parts);
+    statusBar()->showMessage(missing == 0 ? count : tr("%1, and %2 not shown").arg(count).arg(missing));
 }
 
 void MainWindow::ShowChosenCable() {

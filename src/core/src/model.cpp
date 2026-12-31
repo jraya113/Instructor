@@ -7,6 +7,8 @@ namespace instructor::core {
 
 namespace {
 
+constexpr std::size_t kMostNames = 10;
+
 void Visit(const std::vector<Node>& nodes, const std::function<void(const Node&)>& visit) {
     for (const auto& node : nodes) {
         visit(node);
@@ -35,6 +37,21 @@ void AssignIds(std::vector<Node>& nodes, const std::string& parent) {
 }
 
 } // namespace
+
+std::string NotShownText(const Model& model) {
+    const auto& names = model.notShown;
+    if (names.empty()) {
+        return {};
+    }
+    std::string text = "Not in the 3D model: ";
+    for (std::size_t i = 0; i < names.size() && i < kMostNames; ++i) {
+        text += (i > 0 ? ", " : "") + names[i];
+    }
+    if (names.size() > kMostNames) {
+        text += " and " + std::to_string(names.size() - kMostNames) + " more";
+    }
+    return text + ". Look at the drawing before you go on.";
+}
 
 void ForEachNode(const Model& model, const std::function<void(const Node&)>& visit) {
     Visit(model.roots, visit);

@@ -34,6 +34,9 @@ struct SheetLook {
 /// Such as "2 x Hex bit, 5 mm", for HTML. Empty texts are left out.
 [[nodiscard]] QString Counted(int count, const std::vector<std::string>& texts);
 
+/// A colored box that says which parts the model does not show. Empty when it shows all.
+[[nodiscard]] QString NotShownHtml(const core::Project& project);
+
 /// Makes a document look like a sheet. Its text is as wide as the column beside the model, or as wide as given.
 void StyleSheetText(QTextDocument& document, const SheetLook& look, int width = kSheetTextWidth);
 /// Writes what to do in a step, and what is needed, into the document.

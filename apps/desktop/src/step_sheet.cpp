@@ -65,7 +65,7 @@ public:
     SheetText(const core::Project& project, QTextDocument& document) : project_(project), document_(document) {}
 
     [[nodiscard]] QString Html(const core::Step& step) {
-        QString html;
+        QString html = NotShownHtml(project_);
         for (const auto& note : step.notes) {
             html += NoteHtml(note);
         }
@@ -119,6 +119,11 @@ QString Counted(int count, const std::vector<std::string>& texts) {
         }
     }
     return (count > 1 ? QStringLiteral("%1 x ").arg(count) : QString()) + shown.join(QStringLiteral(", "));
+}
+
+QString NotShownHtml(const core::Project& project) {
+    const auto text = core::NotShownText(project.model);
+    return text.empty() ? QString() : NoteHtml({core::NoteKind::Caution, text});
 }
 
 SheetLook SheetLookOf(const core::Look& look) {
