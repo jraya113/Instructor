@@ -23,6 +23,8 @@ The same button is there when the author shares an instruction on the network an
 
 The notes look like those of Operator, and go to the shop folder that Author uses. A browser cannot take a picture of a page, so `screen_picture.js` draws what the page shows once more. Whatever goes wrong while sending, the note stays on the screen for another try.
 
+The step shows the notes of this device and the answers to them, without names. The page asks every minute, and Author reads the shop folder at most every 20 seconds for all browsers together. The page keeps the IDs of its last 60 notes in a cookie for 90 days. So it finds the answers also after the instruction was shared again, as long as the computer of the author has the same address in the network. All who use the same browser see the same notes.
+
 ## In Author
 
 **Feedback** is a panel beside **Parts**, so the steps stay in view. Its title has the number of open notes. Author looks for new ones every minute.
@@ -62,7 +64,9 @@ The ID has the UTC time, the station and a random number, as that of a record. N
 
 ## What the server takes from a browser
 
-`POST <address of the instruction>notes` takes one note as `application/octet-stream`: a line of JSON, a line break, and the bytes of the JPEG picture, or nothing. The line has `kind`, `text`, `about`, `name`, and the IDs `step`, `station` and `place`. `GET` of the same address answers when notes are taken.
+`POST <address of the instruction>notes` takes one note as `application/octet-stream`: a line of JSON, a line break, and the bytes of the JPEG picture, or nothing. The line has `kind`, `text`, `about`, `name`, and the IDs `step`, `station` and `place`. The answer has the `id` of the new note.
+
+`GET` of the same address answers when notes are taken. With `?ids=` and IDs with a dot between them, it also gives these notes with their `state` and `answer`, when they are about this instruction. The random part of an ID keeps others from guessing it.
 
 - Only from private addresses, and only with the access code, as for reading.
 - A note has 2 MB at most, and its texts have limits too. One device can send 10 in a minute, and all together 300 while an instruction is shared.
@@ -82,6 +86,6 @@ The ID has the UTC time, the station and a random number, as that of a record. N
 
 ## Not built yet
 
-- **In the browser viewer:** the notes of others and the answers of the author. The page shows only what it has sent itself, until it is loaded again. The names in the notes would otherwise be readable for everyone with the address.
+- **In the browser viewer:** the notes of others. Everyone with the address could read them otherwise.
 - **Without a network,** a page in a browser cannot send anything, and nothing waits there.
 - Speaking a note instead of typing it.

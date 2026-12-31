@@ -22,7 +22,7 @@ int main(int argc, char** argv) {
         return 1;
     }
     instructor::share::Server server;
-    const auto started = server.Start("127.0.0.1", argv[2], instructor::desktop::BrowserNotes(project.value, instructor::feedback::FeedbackIn(argv[3])));
+    const auto started = server.Start("127.0.0.1", argv[2], instructor::desktop::KeeperOf(project.value, instructor::feedback::FeedbackIn(argv[3])));
     std::cout << (started ? started.value : started.error) << std::endl;
     std::cin.get();
     return started ? 0 : 1;

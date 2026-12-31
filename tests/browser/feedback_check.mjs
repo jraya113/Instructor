@@ -2,7 +2,7 @@
 //   node tests/browser/feedback_check.mjs <instructor_share_notes> <project> <index.html of the published project> [picture folder]
 // The instruction needs the steps of the sample, samples/shaft_support.winst.
 import { spawn } from "node:child_process";
-import { copyFileSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { evaluateIn } from "../../apps/browser/device_test/chrome.mjs";
@@ -12,9 +12,9 @@ async function useIt() {
     const wrong = [];
     const expect = (good, what) => good || wrong.push(what);
     const get = (id) => document.getElementById(id);
-    const until = async (isSo) => {
-        for (let i = 0; i < 200 && !isSo(); ++i) {
-            await new Promise((r) => setTimeout(r, 50));
+    const until = async (isSo, pause = 50) => {
+        for (let i = 0; i < 10000 / Math.min(pause, 200) && !isSo(); ++i) {
+            await new Promise((r) => setTimeout(r, pause));
         }
         return isSo();
     };
@@ -70,6 +70,11 @@ async function useIt() {
     expect(await until(() => !get("report").open), "The note is sent: " + get("reportProblem").textContent);
     expect(document.querySelector(".sent")?.textContent.includes('Use the "long" key <b>'), "The step shows what was sent");
 
+    const hears = () => document.dispatchEvent(new Event("visibilitychange")) && document.querySelector(".sent").textContent.includes("It is the long one now");
+    expect(await until(() => hears(), 500), "The answer of the author arrives");
+    expect(document.querySelector(".sent h3").textContent === "Changed by the author", "The step says what the author did");
+    expect(!document.querySelector(".sent").textContent.includes("Alex"), "Names stay in the shop");
+
     get("previous").click();
     expect(!document.querySelector(".sent"), "Other steps do not");
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
@@ -85,6 +90,17 @@ const [program, project, page, pictures] = process.argv.slice(2);
 const shop = mkdtempSync(join(tmpdir(), "feedback-check-"));
 const server = spawn(program, [project, dirname(resolve(page)), shop]);
 let wrong = [];
+/// The author answers as soon as there is a note.
+const answering = setInterval(() => {
+    const folder = join(shop, "feedback", "notes");
+    const note = existsSync(folder) && readdirSync(folder).find((each) => each.endsWith(".json"));
+    if (note) {
+        clearInterval(answering);
+        const answer = { format: "Instructor answer", version: 1, id: "a1", note: note.replace(".json", ""), state: "done", text: "It is the long one now", name: "Alex", written: new Date().toISOString().slice(0, 19) + "+00:00" };
+        mkdirSync(join(shop, "feedback", "answers"));
+        writeFileSync(join(shop, "feedback", "answers", "a1.json"), JSON.stringify(answer));
+    }
+}, 50);
 try {
     const address = await new Promise((resolve, reject) => {
         server.stdout.once("data", (data) => resolve(String(data).trim()));
@@ -111,6 +127,7 @@ try {
         }
     }
 } finally {
+    clearInterval(answering);
     const ended = new Promise((resolve) => server.once("exit", resolve));
     server.stdin.end();
     await ended;

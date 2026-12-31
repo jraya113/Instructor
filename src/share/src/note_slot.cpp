@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <exception>
 #include <optional>
+#include <sstream>
 #include <stdexcept>
 #include <string_view>
 
@@ -23,6 +24,7 @@ constexpr std::size_t kLongestLine = 32 * 1024;
 constexpr std::size_t kLongestText = 8 * 1024;
 constexpr std::size_t kLongestName = 400; // Also of a tool and the like
 constexpr std::size_t kMostThings = 50;
+constexpr std::size_t kLongestQuestion = 4096; // The IDs in one address
 constexpr std::size_t kPerMinute = 10; // From one device
 constexpr int kMost = 300;             // While an instruction is shared
 constexpr const char* kType = "application/octet-stream"; // Pages from elsewhere cannot send this without asking first.
@@ -73,8 +75,25 @@ std::optional<BrowserNote> NoteIn(std::string_view body) {
 
 void NoteSlot::Answer(httplib::Server& server, const std::string& path) {
     server.set_payload_max_length(kLargest);
-    server.Get(path, [](const httplib::Request&, httplib::Response& response) { response.set_content(R"({"takesNotes": true})", "application/json"); });
+    server.Get(path, [this](const httplib::Request& request, httplib::Response& response) { Tell(request, response); });
     server.Post(path, [this](const httplib::Request& request, httplib::Response& response) { Take(request, response); });
+}
+
+void NoteSlot::Tell(const httplib::Request& request, httplib::Response& response) const {
+    std::vector<std::string> ids;
+    const auto wanted = request.get_param_value("ids");
+    if (!wanted.empty() && wanted.size() <= kLongestQuestion) {
+        std::istringstream parts(wanted);
+        for (std::string id; std::getline(parts, id, '.');) {
+            ids.push_back(id);
+        }
+    }
+    auto notes = nlohmann::json::array();
+    for (const auto& each : ids.empty() ? std::vector<NoteState>() : keeper_.find(ids)) {
+        notes.push_back({{"id", each.id}, {"kind", each.kind}, {"text", each.text}, {"about", each.about}, {"step", each.step}, {"state", each.state}, {"answer", each.answer}});
+    }
+    const nlohmann::json all{{"takesNotes", true}, {"notes", notes}};
+    response.set_content(all.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace), "application/json");
 }
 
 std::string NoteSlot::WhyNotNow(const std::string& device) {
@@ -105,9 +124,12 @@ void NoteSlot::Take(const httplib::Request& request, httplib::Response& response
         Refuse(response, StatusCode::TooManyRequests_429, why);
         return;
     }
-    if (const auto problem = takeNote_(*note); !problem.empty()) {
-        Refuse(response, StatusCode::ServiceUnavailable_503, problem);
+    const auto taken = keeper_.take(*note);
+    if (!taken) {
+        Refuse(response, StatusCode::ServiceUnavailable_503, taken.error);
+        return;
     }
+    response.set_content(nlohmann::json{{"id", taken.value}}.dump(), "application/json");
 }
 
 } // namespace instructor::share

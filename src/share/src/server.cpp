@@ -11,19 +11,19 @@ struct Server::Running {
     NoteSlot notes;
     PrivateServer web; // Last, so that it ends before the rest goes away
 
-    explicit Running(TakeNote takeNote) : notes(std::move(takeNote)), web(notes.IsOpen()) {}
+    explicit Running(NoteKeeper keeper) : notes(std::move(keeper)), web(notes.IsOpen()) {}
 };
 
 Server::Server() = default;
 Server::~Server() = default;
 
-core::Result<std::string> Server::Start(const std::string& host, const std::filesystem::path& folder, TakeNote takeNote) {
+core::Result<std::string> Server::Start(const std::string& host, const std::filesystem::path& folder, NoteKeeper notes) {
     using Out = core::Result<std::string>;
     Stop();
     if (!IsPrivateAddress(host)) {
         return Out::Failure(NotPrivate(host));
     }
-    auto running = std::make_unique<Running>(std::move(takeNote));
+    auto running = std::make_unique<Running>(std::move(notes));
 
     // The code is part of the address, so the page needs no login, and its own files are found with the same code.
     const std::string code = NewCode();

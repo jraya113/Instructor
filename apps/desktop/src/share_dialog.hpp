@@ -33,9 +33,9 @@ public:
     /// `publish` writes the instruction to a folder that does not exist yet, and gives what went wrong, or nothing.
     using Publish = std::function<QString(const QString& folder)>;
 
-    /// Gives who takes the notes that operators send from their browsers, about the instruction as it is now. Gives nothing
+    /// Gives who keeps the notes that operators send from their browsers, about the instruction as it is now. Gives nothing
     /// when there is no shop folder. It is called right after `Publish`, and only when the author allows notes.
-    using NotesFrom = std::function<share::TakeNote()>;
+    using NotesFrom = std::function<share::NoteKeeper()>;
 
     ShareDialog(Publish publish, NotesFrom notesFrom, const QList<Network>& networks, QWidget* parent);
 
