@@ -12,8 +12,8 @@ HOW TO START
 Windows may say "Windows protected your PC", because the programs are not
 signed yet. Choose "More info", then "Run anyway".
 
-PLEASE KEEP A COPY of your .winst files. Trial 5 opens files from the
-earlier trials. Trial 3 cannot open files that use drawn cables, plugs, connectors or
+PLEASE KEEP A COPY of your .winst files. Trial 5 opens files from the earlier
+trials. Trial 3 cannot open files that use drawn cables, plugs, connectors or
 stretched parts. If it saves a file, your colors and fonts are lost. Trial 2
 also cannot open files with stations, checklists or parts that bend.
 
