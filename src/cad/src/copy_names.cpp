@@ -77,6 +77,8 @@ std::string NameOfShape(const Node& copy, const std::vector<Original>& originals
 
 } // namespace
 
+bool IsNameOfFeature(const std::string& name) { return MadeBy(name) != Made::Itself; }
+
 void NameCopies(core::Model& model) {
     std::vector<Node*> parts;
     AddParts(model.roots, parts);

@@ -123,7 +123,7 @@ private:
         const auto stored = ReadStoredShapes(document);
         std::vector<Node> nodes;
         if (stored && !stored->parts && !stored->bodies.empty()) {
-            AddStored(*stored, looks, nodes);
+            AddStored(*stored, *features, looks, nodes);
             return nodes;
         }
         const bool counts = stored && stored->parts && HasTheParts(document, *stored->parts);
@@ -152,7 +152,7 @@ private:
             notShown += AddCopies(*pattern, looks, nodes) ? 0 : 1;
         }
         if (counts) {
-            AddStored(*stored, looks, nodes);
+            AddStored(*stored, *features, looks, nodes);
             NameMirrored(*features, looks.names, nodes);
         } else if (notShown > 0) {
             Warn(name + " has " + std::to_string(notShown) + (notShown == 1 ? " feature" : " features") +
@@ -209,7 +209,7 @@ private:
     }
 
     /// Puts the stored bodies in the place of those with the same ID, or behind the others. Leaves out empty nodes.
-    void AddStored(const StoredShapes& stored, const Looks& looks, std::vector<Node>& nodes) {
+    void AddStored(const StoredShapes& stored, const json& features, const Looks& looks, std::vector<Node>& nodes) {
         const auto find = [&nodes](const std::string& id) {
             return std::find_if(nodes.begin(), nodes.end(), [&id](const Node& node) { return node.id == id; });
         };
@@ -222,7 +222,7 @@ private:
                     notShown_.push_back(node.name);
                     continue;
                 }
-                if (!looks.names.contains(body.id)) {
+                if (!looks.names.contains(body.id) && !IsNamedAfterPart(features, body.id, body.name)) {
                     node.name = NameOfCopy(nodes, *original);
                 }
                 MakeCopy(*original, body.place, node);

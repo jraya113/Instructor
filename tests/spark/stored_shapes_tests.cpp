@@ -168,4 +168,25 @@ TEST(StoredShapes, AreAllThereIsInAPart) {
     EXPECT_TRUE(model.value.notShown.empty());
 }
 
+/// Spark3D called copies after the mirror or pattern, and later after their part. The IDs are the same.
+TEST(StoredShapes, CopiesHaveTheNamesThatSpark3dGivesThem) {
+    const TestFolder folder;
+    Save(folder / "Shaft.SPARK", package::Kind::Part, PartWithFinishedBody());
+    json mirror{{"id", "feat_2"}, {"type", "Mirror"}, {"name", "Mirror1"}, {"outputBody", "feat_2"}, {"targetBody", "body_1"}, {"suppressed", false}};
+    json pattern{{"id", "feat_3"}, {"type", "PatternCircular"}, {"name", "Pattern1"}, {"outputBody", "feat_3"}, {"targetBody", "body_1"}, {"suppressed", false}};
+    const auto save = [&](const std::string& mirrored, const std::string& copy) {
+        SaveAssembly(folder / "Frame.SPARK", {Component("Shaft:1", "body_1", "Shaft.SPARK", {}), mirror, pattern},
+                     {{Body("feat_2_copy1", mirrored, "shapes/1.brep"), CopyOf("body_1", "feat_3_copy1", copy, 60)},
+                      {{"Shaft.SPARK", package::ContentAt(folder / "Shaft.SPARK")}},
+                      {},
+                      {{"shapes/1.brep", Box(10, 10, 50, {-30, 0, 0})}}});
+        const auto model = ReadSparkModel(folder / "Frame.SPARK");
+        EXPECT_TRUE(model) << model.error;
+        EXPECT_EQ(IdsOf(model.value), (std::vector<std::string>{"body_1", "feat_2_copy1", "feat_3_copy1"}));
+        return std::pair{FindNode(model.value, "feat_2_copy1")->name, FindNode(model.value, "feat_3_copy1")->name};
+    };
+    EXPECT_EQ(save("Mirror1", "Pattern1"), (std::pair<std::string, std::string>{"Shaft (mirrored)", "Shaft:2"}));
+    EXPECT_EQ(save("Shaft:2", "Shaft:3"), (std::pair<std::string, std::string>{"Shaft:2", "Shaft:3"}));
+}
+
 } // namespace

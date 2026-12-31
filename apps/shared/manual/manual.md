@@ -210,7 +210,7 @@ Another file name, a new revision or another part color is no change here, becau
 
 **The file is somewhere else now?** The status bar says that it is not where it was. The instruction works without it. Choose the file with **File > Choose the model file...**. This also gives a link to instructions from Trial 7 and before, which have none.
 
-**Good to know:** in STEP files, a part that got another name counts as one that is gone and one that is new. A model that an AI program fetched from Alibre or Inventor has no link, because it came in a temporary file. Choose the model file yourself there.
+**Good to know:** in STEP and mesh files, a part that got another name keeps its steps while it has the same shape in the same place. If its name and its shape or place change at once, it counts as one that is gone and one that is new. Mirrored parts and copies of a pattern from Spark3D, which get better names there, are found in most of these cases too. A model that an AI program fetched from Alibre or Inventor has no link, because it came in a temporary file. Choose the model file yourself there.
 
 **Spark Vault:** store the assembly and the instruction in the same vault, and keep them where they are to each other. Spark Vault itself does not show the link yet.
 

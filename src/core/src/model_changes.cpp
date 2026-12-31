@@ -129,6 +129,8 @@ bool IsDrawn(const Project& project, const Node& node) {
 
 bool HaveSameShape(const Shape& a, const Shape& b) { return Compare(a, b) != Difference::Shape; }
 
+bool IsSameInPlace(const Shape& a, const Shape& b) { return Compare(a, b) == Difference::None; }
+
 std::optional<Model> CopyForComparing(const Project& project) {
     Model copy = project.model;
     std::erase_if(copy.roots, [&project](const Node& node) { return IsDrawn(project, node); });

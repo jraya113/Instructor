@@ -30,4 +30,4 @@ A project is a ZIP file, so any ZIP program can look inside. It holds everything
 - `look` has the colors, the font and the text size of the instruction, as far as they differ from the standard. `look.md` has its format.
 - `nextStep` is the number for the ID of the next new step.
 
-The ID of a node is the name of its body for models from Spark3D, such as `body_3`, and the path of names for others, such as `Pump/Shaft`.
+The ID of a node is the name of its body for models from Spark3D, such as `body_3`, and the path of names for others, such as `Pump/Shaft`. A part keeps its ID when a newer version of the model is taken over in which it has another name, so an ID can have a name from before.

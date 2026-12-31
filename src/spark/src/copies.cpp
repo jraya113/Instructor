@@ -40,6 +40,13 @@ std::string NameOfCopy(const std::vector<Node>& nodes, const Node& original) {
     return name + ":" + std::to_string(highest + 1);
 }
 
+bool IsNamedAfterPart(const json& features, const std::string& id, const std::string& name) {
+    const auto feature = id.substr(0, id.rfind("_copy"));
+    return NameAndNumber(name).second > 0 && std::ranges::none_of(features, [&](const json& each) {
+        return each.value("id", std::string()) == feature && each.value("name", std::string()) == name;
+    });
+}
+
 void NameMirrored(const json& features, const std::map<std::string, std::string>& chosen, std::vector<Node>& nodes) {
     for (const auto& feature : features) {
         if (feature.value("type", std::string()) != "Mirror") {
@@ -52,7 +59,8 @@ void NameMirrored(const json& features, const std::map<std::string, std::string>
         }
         const auto name = NameAndNumber(original->name).first + " (mirrored)";
         for (auto& node : nodes) {
-            if (node.id.starts_with(feature.at("id").get<std::string>() + "_copy") && !chosen.contains(node.id)) {
+            if (node.id.starts_with(feature.at("id").get<std::string>() + "_copy") && !chosen.contains(node.id) &&
+                !IsNamedAfterPart(features, node.id, node.name)) {
                 const bool isFirst = std::ranges::find(nodes, name, &Node::name) == nodes.end();
                 node.name = isFirst ? name : NameOfCopy(nodes, {{}, name, {}, {}, {}});
             }

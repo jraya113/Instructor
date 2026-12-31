@@ -5,6 +5,8 @@ add_library(instructor_cad STATIC
     src/copy_names.hpp
     src/fbx_file.cpp
     src/fbx_file.hpp
+    src/kept_ids.cpp
+    src/kept_ids.hpp
     src/model_check.cpp
     src/native_file.cpp
     src/native_file.hpp

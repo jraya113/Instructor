@@ -27,7 +27,7 @@ instructor_add_tests(instructor_spark_tests
 )
 target_compile_definitions(instructor_spark_tests PRIVATE INSTRUCTOR_SPARK_FILES="${CMAKE_CURRENT_SOURCE_DIR}/files/spark")
 instructor_add_tests(instructor_cad_tests
-    SOURCES cad/fbx_file_tests.cpp cad/model_check_tests.cpp cad/native_file_tests.cpp cad/open_model_tests.cpp cad/sample_tests.cpp
+    SOURCES cad/fbx_file_tests.cpp cad/kept_ids_tests.cpp cad/model_check_tests.cpp cad/native_file_tests.cpp cad/open_model_tests.cpp cad/sample_tests.cpp
     LIBRARIES instructor::cad spark3d::io spark3d::kernel spark3d::package assimp::assimp nlohmann_json::nlohmann_json
 )
 target_include_directories(instructor_cad_tests PRIVATE spark)

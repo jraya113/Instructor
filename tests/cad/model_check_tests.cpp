@@ -184,4 +184,40 @@ TEST(ModelCheck, TheLayoutOpensWhenItIsChosen) {
     EXPECT_TRUE(layout.value.model.warnings.empty());
 }
 
+TEST(ModelCheck, AnAssemblyThatWasOnlySavedAgainIsTheSame) {
+    const TestFolder folder;
+    const auto examples = std::filesystem::path(INSTRUCTOR_TEST_FILES).parent_path() / "spark" / "review14";
+    for (const auto& each : std::filesystem::directory_iterator(examples)) {
+        std::filesystem::copy_file(each.path(), folder / each.path().filename().string());
+    }
+    const auto file = folder / "assembly_features.SPARK";
+    const auto project = Open(file);
+    std::string problem;
+    std::vector<package::Entry> entries;
+    {
+        const auto old = package::Reader::OpenFile(file, &problem);
+        ASSERT_TRUE(old) << problem;
+        for (const auto& name : old->Names()) {
+            if (name != package::kShapesEntry && name != "manifest.json") {
+                entries.push_back({name, *old->Read(name), name == package::kDocumentEntry ? 3 : 0});
+            }
+        }
+        json shapes = json::parse(*old->Read(package::kShapesEntry));
+        int number = 1;
+        for (auto& body : shapes["bodies"]) {
+            if (body["id"].get<std::string>().find("_copy") != std::string::npos) {
+                body["name"] = "Part:" + std::to_string(++number); // As Spark3D names them now
+            }
+        }
+        entries.push_back({std::string(package::kShapesEntry), shapes.dump(), 3});
+    }
+    Save(file, package::Kind::Assembly, entries);
+    const auto now = cad::OpenModel(file);
+    ASSERT_TRUE(now) << now.error;
+    EXPECT_EQ(FindNode(now.value, "feat_5_copy1")->name, "Part:2");
+    const auto check = cad::CheckModel(project.model);
+    EXPECT_NE(check.sha256, project.model.source->sha256);
+    EXPECT_EQ(check.state, ModelState::Same) << check.problem;
+}
+
 } // namespace
