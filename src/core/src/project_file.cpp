@@ -2,6 +2,7 @@
 
 #include "checklist_json.hpp"
 #include "flexible_json.hpp"
+#include "model_link_json.hpp"
 #include "spark3d/kernel/kernel_adapter.hpp"
 #include "spark3d/package/package.hpp"
 #include "spark3d/package/safe_file.hpp"
@@ -25,7 +26,6 @@ using spark3d::kernel::KernelAdapter;
 namespace package = spark3d::package;
 
 constexpr const char* kFormat = "Instructor project";
-constexpr std::string_view kProjectEntry = "project.json";
 constexpr std::string_view kMediaFolder = "media/";
 // What a project can need from version 2 on. A program that does not know a word would lose that when it saves.
 constexpr const char* kStations = "stations";
@@ -41,6 +41,8 @@ constexpr const char* kFixtures = "fixtures";  // An older program would lose wh
 constexpr std::array kKnownNeeds{kStations, kChecklists, kFlexible, kDrawnCables, kPlugs, kConnectors, kStretching, kNotShown, kFixtures};
 // Not among the needs: a program that does not know it shows the same steps in the standard look.
 constexpr const char* kLook = "look";
+// Not among the needs either: without the link, the instruction itself is still whole.
+constexpr const char* kSource = "source";
 
 // These names are in saved files. Add new ones, but never change one.
 constexpr std::array kNoteKinds{std::pair{NoteKind::Info, "info"}, std::pair{NoteKind::Caution, "caution"},
@@ -378,6 +380,9 @@ Result<bool> SaveProject(const Project& project, const std::filesystem::path& pa
         if (!project.model.fixtures.empty()) {
             j["model"][kFixtures] = project.model.fixtures;
         }
+        if (const json source = SourceToJson(project.model.source, path); !source.empty()) {
+            j["model"][kSource] = source;
+        }
         if (!project.stations.empty()) {
             j["stations"] = ToJson(project.stations);
         }
@@ -435,6 +440,7 @@ Result<Project> LoadProject(const std::filesystem::path& path) {
         project.model.roots = NodesFrom(model.at("nodes"), *file);
         project.model.notShown = model.value("notShown", std::vector<std::string>());
         project.model.fixtures = model.value(kFixtures, std::set<std::string>());
+        project.model.source = SourceFrom(model.value(kSource, json()), path);
         if (!project.model.notShown.empty()) {
             project.model.warnings = {NotShownText(project.model)};
         }

@@ -40,6 +40,7 @@ Done means that all tests pass on Windows and Linux.
 - **FBX files. Done** with files that the tests make, still to be tried with real models.
 - **Files from Spark Vault and shared folders. Done**
   - The vault's copies that are not checked out are read-only. Author marks such a file as read-only, offers only "Save as", and suggests a folder outside of the vault's copies.
+  - An instruction names the assembly that it was made from, and Author says when that has changed. **Built**, to be tried with a real vault. The vault's side is a change of Spark Vault. See `model_link.md`.
   - On Linux, saving does not replace a read-only file either.
   - Author notices when the file on the disk has changed since it was opened, and asks before it saves over it.
 

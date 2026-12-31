@@ -457,6 +457,9 @@ core::Result<core::Project> ReadSparkProject(const std::filesystem::path& path) 
         auto& model = project.model;
         model.name = Utf8(path.stem());
         model.file = path;
+        if (document.isPresentation && source.inside.empty()) {
+            model.source = core::ModelSource{source.file}; // The assembly, which the presentation only shows
+        }
         model.roots = reader.Read(source);
         model.warnings = reader.TakeWarnings();
         model.notShown = reader.TakeNotShown();

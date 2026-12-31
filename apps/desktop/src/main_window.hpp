@@ -15,6 +15,7 @@
 
 #include <functional>
 #include <map>
+#include <memory>
 #include <optional>
 #include <set>
 #include <string>
@@ -25,6 +26,10 @@ class QDockWidget;
 class QLabel;
 class QMenu;
 class QSlider;
+
+namespace instructor::cad {
+struct ModelCheck;
+}
 
 namespace instructor::desktop {
 
@@ -50,7 +55,8 @@ public:
     /// Reads a project or a model in the background, and then shows it or says why that is not possible.
     /// A model starts a new project.
     /// `tell` gets what went wrong, or nothing, in place of the user when something goes wrong.
-    void OpenFile(const QString& path, std::function<void(const QString& problem)> tell = {});
+    /// `isCopy` is for a model in a temporary file, which the instruction should not be linked to.
+    void OpenFile(const QString& path, std::function<void(const QString& problem)> tell = {}, bool isCopy = false);
     /// `file` is where the project is saved. Empty for a new one.
     void ShowProject(core::Project project, const QString& file);
     /// Gives what went wrong, or nothing.
@@ -59,8 +65,14 @@ public:
     [[nodiscard]] const core::Project& Project() const { return project_; }
     /// Where the project is saved. Empty for a new one
     [[nodiscard]] QString File() const { return file_; }
-    /// True when someone else has written the file since it was opened or saved here.
-    [[nodiscard]] bool HasChangedOnDisk() const;
+    /// True when someone else has written the file since it was opened or saved here. Another path to the model file does
+    /// not count, and is taken over.
+    [[nodiscard]] bool HasChangedOnDisk();
+    /// Reads the model file in the background, and offers the new model when its parts have changed. `wasAsked` also tells
+    /// the user when all is the same. See docs/model_link.md.
+    void CheckModelFile(bool wasAsked);
+    /// Links the instruction to another model file, and compares with it.
+    void LinkModelTo(const QString& path);
     /// The current step with its text, and the model as it is in that step. Empty without a step.
     [[nodiscard]] QImage StepPicture();
     /// The model as it is in each of these steps, from where the user looks at it. `andFinished` adds one more of the
@@ -118,6 +130,14 @@ private:
     bool TrySave(const QString& path); // Says what went wrong
     /// Asks what to do with changes that are not saved. False when the user wants to stay.
     bool MayDiscard();
+    void RememberFile(); // As it is on the disk now
+    // These are in model_file.cpp, and also CheckModelFile and LinkModelTo.
+    void MakeModelFileActions(QMenu& file);
+    void ShowModelFile(); // After another project or another link
+    void FinishCheck();
+    void TellModelChanges(cad::ModelCheck& check);
+    void TakeOver(core::Model now);
+    void ChooseModelFile();
     void SavePicture();
     void SaveStepPicture();
     void SaveImage(const QImage& picture, const QString& name); // Asks where
@@ -163,6 +183,7 @@ private:
     void ShowChangedSteps(std::size_t position);
 
     static constexpr QLatin1StringView kWarningsName{"notEverythingShown"};
+    static constexpr QLatin1StringView kModelFileName{"modelFile"};
 
     /// What an AI program changed, to take it back
     struct AssistantChange {
@@ -189,6 +210,8 @@ private:
     QAction* open_ = nullptr;
     QAction* save_ = nullptr;
     QAction* saveAs_ = nullptr;
+    QAction* checkModel_ = nullptr;
+    QAction* chooseModel_ = nullptr;
     QAction* picture_ = nullptr;
     QAction* stepPicture_ = nullptr;
     QAction* pdf_ = nullptr;
@@ -212,6 +235,14 @@ private:
     core::Project project_;
     QString file_;    // Of the project
     std::optional<core::FileState> fileState_; // As this window knows it
+    std::string fileMark_; // Of its content, as core::MarkOf
+    QLabel* modelChanged_ = nullptr; // In the status bar
+    QFutureWatcher<std::shared_ptr<cad::ModelCheck>> checking_;
+    int modelNumber_ = 0;   // Goes up with every other model or link
+    int checkedNumber_ = 0; // The one that is being compared
+    bool checkWasAsked_ = false;
+    std::optional<core::FileState> modelFileState_; // Of the model file, when it was last looked at
+    bool openingCopy_ = false; // As in OpenFile
     QString opening_; // The file that is being read
     std::optional<core::FileState> openingState_;
     std::set<std::string> hidden_; // Parts that the user hid

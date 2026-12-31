@@ -59,6 +59,7 @@ qt_add_library(instructor_desktop_ui STATIC
     src/media_file.hpp
     src/media_list.cpp
     src/media_list.hpp
+    src/model_file.cpp
     src/model_tree.cpp
     src/model_tree.hpp
     src/networks.cpp

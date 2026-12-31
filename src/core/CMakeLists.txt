@@ -3,6 +3,8 @@ add_library(instructor_core STATIC
     include/instructor/core/flexible.hpp
     include/instructor/core/look.hpp
     include/instructor/core/model.hpp
+    include/instructor/core/model_changes.hpp
+    include/instructor/core/model_link.hpp
     include/instructor/core/explode.hpp
     include/instructor/core/fasteners.hpp
     include/instructor/core/fixtures.hpp
@@ -18,6 +20,9 @@ add_library(instructor_core STATIC
     src/flexible_json.hpp
     src/look.cpp
     src/model.cpp
+    src/model_changes.cpp
+    src/model_link.cpp
+    src/model_link_json.hpp
     src/explode.cpp
     src/fasteners.cpp
     src/fixtures.cpp
@@ -38,5 +43,6 @@ target_link_libraries(instructor_core
         nlohmann_json::nlohmann_json
         spark3d::assembly
         spark3d::package
+        spark3d::process
 )
 target_compile_definitions(instructor_core PRIVATE INSTRUCTOR_VERSION="${PROJECT_VERSION}")

@@ -67,6 +67,8 @@ To look at a finished instruction first, open **Instructor sample** from the Sta
 
 ### What is new {#whats-new}
 
+New after Trial 7: an instruction knows its model file, and Author tells you when [the model has changed](#model-file).
+
 New in Trial 7:
 
 - **This manual,** in Author under **Help** and in Operator behind the button **Help**.
@@ -176,6 +178,25 @@ Nobody has tried the connection with Claude itself yet, only with test programs.
 - **"The file has changed":** someone else saved it while you had it open. **Save as...** keeps both versions. **Save over it** removes what the other person changed.
 
 Author has no undo yet. Save under a new name before you try something larger.
+
+### When the model changes {#model-file}
+
+An instruction has its own copy of the model, and remembers which file it came from. When you open the instruction, Author compares the two. If someone changed the assembly since, a window names the parts that are new, gone, have another shape, or are in another place.
+
+![The window after an assembly has changed](images/model-changed.png)
+
+- **Take over the new model** puts it into the instruction. Your steps, texts and pictures stay as they are. Go through the steps afterwards: new parts are in no step yet, and a step can have a part that is gone. Then save.
+- **Not now** leaves the instruction as it was. The status bar keeps saying **The model file has changed**.
+
+Another file name, a new revision or another part color is no change here, because nobody builds differently for it.
+
+**File > Compare with the model file** compares at any time, for example after you saved the assembly in your CAD program.
+
+**The file is somewhere else now?** The status bar says that it is not where it was. The instruction works without it. Choose the file with **File > Choose the model file...**. This also gives a link to instructions from Trial 7 and before, which have none.
+
+**Good to know:** in STEP files, a part that got another name counts as one that is gone and one that is new. A model that an AI program fetched from Alibre or Inventor has no link, because it came in a temporary file. Choose the model file yourself there.
+
+**Spark Vault:** store the assembly and the instruction in the same vault, and keep them where they are to each other. Spark Vault itself does not show the link yet.
 
 ### Plan the steps {#steps}
 
@@ -705,6 +726,7 @@ Look for what you see on the screen. If it is not here, search the manual in Aut
 | The model is 25.4 times too small | The mesh file is in inches, but does not say so. Export it in millimeters, or as STEP |
 | "This project needs a newer version of Instructor" or a similar message | Install the newest version on every device |
 | **Save** is gray | Nothing is open, or the file is read-only. Use **Save as...** |
+| "The model file ... is not where it was" | The instruction still works. Choose the file with **File > Choose the model file...**, see [when the model changes](#model-file) |
 | **Hide selected parts** is gray | Select a part first |
 
 ### Devices and the network {#problems-network}
@@ -749,7 +771,7 @@ The window also lists all open source software in Instructor with its version, i
 - Undo in Author, except for the last change of an AI program
 - Change the title of an instruction by hand
 - Open Inventor assemblies and DWG drawings directly
-- Take a new version of a model into an instruction that is already written
+- Say which steps a changed part is in, when it takes over a new version of the model
 - Tell other tablets which steps are finished
 - Fill in checklists in the browser, or print them in the PDF
 - Convert videos, or make a video of the assembly

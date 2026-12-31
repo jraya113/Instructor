@@ -35,10 +35,22 @@ A vault that does not know the link stores the file as before. The link stays in
 ## What Author does with it
 
 - **Making it.** Opening a model starts a new instruction with a link to that file. Each time the project is saved, `path` is made anew for the folder that it is saved in.
-- **Checking it.** After a project was opened, Author reads the model file again in the background and compares the parts by their IDs: which are new, gone, moved, or have another shape. A file with the same `sha256` is not read when its format has everything in one file. Assemblies are always read, because their parts can change in files of their own.
-- **Only real changes count.** Another name or folder, a number that the vault wrote into the file, a new revision or saving again changes no part, so Author says nothing.
-- **When the assembly has changed,** Author names the parts, and offers to take over the new model. The steps stay. Until the author does that, the instruction shows the model as it was.
-- **When the file is not there,** or parts of it are missing, the instruction works as before, and the link stays. The status bar says so. **File > Model file** lets the author choose the file.
+- **Checking it.** After a project was opened, and when the user comes back to the window after the model file has changed, Author reads the model file again in the background and compares the parts by their IDs: which are new, gone, moved, or have another shape. A file with the same `sha256` is not read when its format has everything in one file. Assemblies are always read, because their parts can change in files of their own. A change in such a file is found when the project is opened the next time.
+- **Only real changes count.** Another name or folder, a number that the vault wrote into the file, a new revision or saving again changes no part, so Author says nothing. **File > Compare with the model file** compares at any time, and also says when all is the same.
+- **Parts of STEP files** are known by their names, because these files have no lasting IDs. A renamed part shows up there as one that is gone and one that is new.
+- **When the assembly has changed,** Author names the parts, and offers to take over the new model. The steps, the fixtures and the cables that the author drew stay. A step keeps a part that is gone, because it can come back with another version. Until the author does that, the instruction shows the model as it was.
+- **When the file is not there,** or parts of it are missing, the instruction works as before, and the link stays. The status bar says so. **File > Choose the model file...** lets the author choose it. That also links an instruction that has no link.
 - **When only the path was changed** in a project that is open, Author takes over the new path. It does not count as a change by someone else.
 
 Operator and browsers do not use the link.
+
+## In the code
+
+| File | What it does |
+| --- | --- |
+| `src/core`, `model_link.hpp` | The path in the project file, the checksum, and whether a file changed in more than that path |
+| `src/core`, `model_changes.hpp` | Compares the parts of two models, and takes over the newer one |
+| `src/cad`, `model_check.hpp` | Reads the model file again, and says what is different |
+| `apps/desktop/src/model_file.cpp` | The two actions in the menu File, and the window that offers the new model |
+
+`core::Model::source` has the whole path while the project is open. Two shapes are the same when their data is. Otherwise volume, surface and moments of inertia decide, because the same shape can be computed in another way.

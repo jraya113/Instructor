@@ -38,6 +38,14 @@ struct Node {
     [[nodiscard]] bool IsAssembly() const noexcept { return !children.empty(); }
 };
 
+/// The file that a model was read from. docs/model_link.md describes the link.
+struct ModelSource {
+    std::filesystem::path file; // Where it is on this computer. It can be gone
+    std::string sha256{};       // Of its bytes when the model was read from it. Empty when nobody knows
+
+    friend bool operator==(const ModelSource&, const ModelSource&) = default;
+};
+
 /// A 3D model that is open. Lengths are in millimeters.
 struct Model {
     std::string name;
@@ -46,6 +54,7 @@ struct Model {
     std::vector<std::string> warnings; // Sentences for the user about what could not be shown
     std::vector<std::string> notShown; // The names of parts that the file places, but that have no shape here. Saved in projects
     std::set<std::string> fixtures{};  // The IDs of parts and assemblies that only hold the product. Saved in projects. See fixtures.hpp
+    std::optional<ModelSource> source{}; // Nothing without a link to a file. Saved in projects as a path from there
 };
 
 /// Tells everyone who builds from the model that parts are missing in it. Empty when none are.

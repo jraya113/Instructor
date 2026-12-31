@@ -92,6 +92,8 @@ Look at the exit code of the script, not at the last line of its output. The fir
 
 `docs/camera.md` describes taking pictures and videos in Author, with a camera or a phone.
 
+`docs/model_link.md` describes the link from an instruction to its assembly. Spark Vault reads it too, so its format in the project file stays as it is.
+
 `docs/fixtures.md` describes assembly fixtures. Ask `core::AddsPart` whether a step adds a part, because no step adds a fixture.
 
 `scripts/make_icons.py` draws the icons in `packaging/icons`: Instructor, Author, Operator and the picture in the installer. Change the script, not the files, and run it with `--all`. They share colors and sparks with the icons of Spark3D and Spark Vault.
