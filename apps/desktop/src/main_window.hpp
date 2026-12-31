@@ -19,10 +19,12 @@
 #include <string>
 
 class QAction;
+class QDockWidget;
 class QSlider;
 
 namespace instructor::desktop {
 
+class FlexiblePage;
 class ModelTree;
 class StepEditor;
 class ViewWidget;
@@ -105,10 +107,16 @@ private:
     void ShowToolsOf(std::optional<std::size_t> step); // On the screws that they fit
     void PlayStep(); // Shows how the parts of the step come to their places and change their shapes
     void ShowProgress(double progress); // From 0, where the step begins, to 1, where it is done
+    // These are in flexible_panel.cpp.
+    void MakeFlexiblePanel(QDockWidget* beside);
+    void ChooseFlexiblePart(); // The selected one, in the step that is shown
+    void ShowChosenShape();    // The one that the author edits, with its points
 
     ModelTree* tree_ = nullptr;
     ViewWidget* view_ = nullptr;
     StepEditor* steps_ = nullptr;
+    FlexiblePage* flexible_ = nullptr;
+    bool editsShapes_ = false; // The panel for flexible parts is in front.
     QSlider* explosion_ = nullptr;
     QAction* open_ = nullptr;
     QAction* save_ = nullptr;

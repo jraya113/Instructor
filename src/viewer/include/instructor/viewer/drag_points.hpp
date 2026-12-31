@@ -21,6 +21,10 @@ public:
     /// Shows these in place of the ones before. `chosen` gets another color. ModelView::SetModel removes them.
     void Show(const std::vector<core::Vec3>& points, double radius, std::optional<std::size_t> chosen = std::nullopt);
 
+    [[nodiscard]] bool IsEmpty() const { return points_.empty(); }
+    /// Hides them for a moment, for example for a picture.
+    void SetShown(bool shown);
+
     /// The one that is closest to this place, when it is within `reach` pixels. Also when a part hides it.
     [[nodiscard]] std::optional<std::size_t> At(double x, double y, double reach) const;
 

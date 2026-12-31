@@ -12,6 +12,7 @@ qt_add_library(instructor_desktop_ui STATIC
     src/flexible_page.cpp
     src/flexible_page.hpp
     src/flexible_page_layout.cpp
+    src/flexible_panel.cpp
     src/gage_table.cpp
     src/gage_table.hpp
     src/main_window.cpp

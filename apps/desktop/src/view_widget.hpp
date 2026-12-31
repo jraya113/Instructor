@@ -25,15 +25,17 @@ public:
     [[nodiscard]] viewer::DragPoints& Points() { return points_; }
     /// Draws again. Call it after each change to the view.
     void Redraw();
-    /// What the view shows now, in the pixels of the screen.
+    /// What the view shows now, in the pixels of the screen, without the points to drag.
     [[nodiscard]] QImage Picture();
 
 signals:
     /// Empty for a click beside the model.
     void partClicked(const QString& id);
-    /// The user drags a point to this place, or only chose it. `all` when the others should move along, with Shift.
+    /// The user pressed on a point, and may drag it next.
+    void pointPressed(std::size_t point);
+    /// The user drags a point to this place. `all` when the others should move along, with Shift.
     void pointDragged(std::size_t point, const instructor::core::Vec3& to, bool all);
-    void pointDropped();
+    void pointDropped(); // After it was dragged
 
 protected:
     void mousePressEvent(QMouseEvent* event) override;
@@ -45,7 +47,8 @@ private:
 
     viewer::ModelView view_;
     viewer::DragPoints points_{view_.Renderer()};
-    std::optional<std::size_t> dragged_;
+    std::optional<std::size_t> pressed_; // The point under the mouse button
+    bool isDragged_ = false;
     QPoint pressedAt_;
 };
 

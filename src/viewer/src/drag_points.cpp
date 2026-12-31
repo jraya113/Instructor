@@ -43,6 +43,12 @@ void DragPoints::Show(const std::vector<core::Vec3>& points, double radius, std:
     }
 }
 
+void DragPoints::SetShown(bool shown) {
+    for (const auto& ball : balls_) {
+        ball->SetVisibility(shown ? 1 : 0);
+    }
+}
+
 core::Vec3 DragPoints::InWindow(const core::Vec3& point) const {
     renderer_->SetWorldPoint(point.x, point.y, point.z, 1.0);
     renderer_->WorldToDisplay();

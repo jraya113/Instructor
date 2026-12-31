@@ -313,6 +313,13 @@ double FlexiblePage::PointSize() const {
     return 0.65 * thickness_;
 }
 
+void FlexiblePage::ChoosePoint(std::size_t point) {
+    if (const auto* shape = Selected(); shape && point < shape->points.size()) {
+        chosen_ = point;
+        ShowSelected();
+    }
+}
+
 void FlexiblePage::MovePoint(std::size_t point, const Vec3& to, bool all) {
     auto* shape = Selected();
     if (!shape || shape->installed || point >= shape->points.size()) {

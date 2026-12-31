@@ -48,6 +48,7 @@ public:
     [[nodiscard]] std::vector<core::Vec3> Points() const;
     [[nodiscard]] double PointSize() const; // The radius of a ball that sticks out of the part
     [[nodiscard]] std::optional<std::size_t> ChosenPoint() const { return chosen_; }
+    void ChoosePoint(std::size_t point); // For "Add point" and "Remove point"
     /// `all` moves the others along.
     void MovePoint(std::size_t point, const core::Vec3& to, bool all);
     void EndMove(); // Only now the project counts as edited, because that takes longer.

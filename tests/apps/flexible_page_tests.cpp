@@ -98,6 +98,8 @@ TEST(FlexiblePageTest, ACableGetsShapesThatCanBeDragged) {
     page.EndMove();
     EXPECT_EQ(edited.count(), 5);
 
+    page.ChoosePoint(last);
+    EXPECT_EQ(page.ChosenPoint(), last);
     Find<QPushButton>(page, "addPoint").click();
     EXPECT_EQ(page.Points().size(), before.size() + 1);
     Find<QPushButton>(page, "removePoint").click();

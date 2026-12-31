@@ -25,8 +25,14 @@ void ViewWidget::Redraw() {
 }
 
 QImage ViewWidget::Picture() {
+    points_.SetShown(false);
     Redraw();
-    return grabFramebuffer().convertToFormat(QImage::Format_RGB888); // Without the transparency of the frame
+    const QImage picture = grabFramebuffer().convertToFormat(QImage::Format_RGB888); // Without the transparency of the frame
+    if (!points_.IsEmpty()) {
+        points_.SetShown(true);
+        Redraw();
+    }
+    return picture;
 }
 
 QPointF ViewWidget::InPixels(const QMouseEvent& event) const {
@@ -40,8 +46,10 @@ void ViewWidget::mousePressEvent(QMouseEvent* event) {
     if (event->button() == Qt::LeftButton) {
         constexpr double kReach = 10.0;
         const QPointF at = InPixels(*event);
-        dragged_ = points_.At(at.x(), at.y(), kReach * devicePixelRatioF());
-        if (dragged_) {
+        pressed_ = points_.At(at.x(), at.y(), kReach * devicePixelRatioF());
+        isDragged_ = false;
+        if (pressed_) {
+            emit pointPressed(*pressed_);
             return; // The model must not turn.
         }
     }
@@ -49,18 +57,24 @@ void ViewWidget::mousePressEvent(QMouseEvent* event) {
 }
 
 void ViewWidget::mouseMoveEvent(QMouseEvent* event) {
-    if (dragged_) {
+    if (pressed_) {
+        isDragged_ = isDragged_ || (event->position().toPoint() - pressedAt_).manhattanLength() >= QApplication::startDragDistance();
+        if (!isDragged_) {
+            return;
+        }
         const QPointF at = InPixels(*event);
-        emit pointDragged(*dragged_, points_.Dragged(*dragged_, at.x(), at.y()), event->modifiers().testFlag(Qt::ShiftModifier));
+        emit pointDragged(*pressed_, points_.Dragged(*pressed_, at.x(), at.y()), event->modifiers().testFlag(Qt::ShiftModifier));
         return;
     }
     QVTKOpenGLNativeWidget::mouseMoveEvent(event);
 }
 
 void ViewWidget::mouseReleaseEvent(QMouseEvent* event) {
-    if (dragged_ && event->button() == Qt::LeftButton) {
-        dragged_.reset();
-        emit pointDropped();
+    if (pressed_ && event->button() == Qt::LeftButton) {
+        pressed_.reset();
+        if (isDragged_) {
+            emit pointDropped();
+        }
         return;
     }
     QVTKOpenGLNativeWidget::mouseReleaseEvent(event);

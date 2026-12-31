@@ -1,6 +1,6 @@
 # Flexible parts
 
-Cables, hoses, insulation, gaskets and seals change their shape while they are installed. This is the design for showing that. The project file has the shapes, and Author and Operator play them. Author has no page in its window to make them yet, and the PDF export shows only the last shape of a step. See [What was tried](#what-was-tried).
+Cables, hoses, insulation, gaskets and seals change their shape while they are installed. This is the design for showing that. The project file has the shapes, and Author and Operator play them. The PDF export shows only the last shape of a step. See [What was tried](#what-was-tried).
 
 ## What it has to do
 
@@ -78,7 +78,7 @@ Checklists and stations use version 2 too. So a file of version 2 has a list `ne
 
 ## In Author
 
-`FlexiblePage` in `apps/desktop` is written and tested, but the main window does not have it yet.
+The panel **Flexible parts** is a tab beside the steps.
 
 1. Select a part and choose how it bends. Author finds the line. For a sheet, it also finds the direction that stays straight, and the author can choose another one.
 2. Add shapes to the step from a list. All parts have **as in the model**, and the same with points **to change**. Those that are not a ring have **first half in place**. Cables have **straight** and **coiled**, sheets **flat** and **rolled**, and seals **not squeezed**. `ready_shapes.hpp` in `src/flexible` makes the points.
@@ -120,7 +120,7 @@ Spark3D needs no new feature for this. An export to a Spark3D presentation can c
 
 1. `src/flexible`, with tests. Then the project file. **Written**, see below.
 2. Operator and Author show and play the shapes. **Written.**
-3. Author: the page for flexible parts, with shapes from the list and dragging. **Written**, but not in the window yet.
+3. Author: the page for flexible parts, with shapes from the list and dragging. **Written.**
 4. The browser viewer. **Written**. Then the PDF export.
 5. Cables that are not in the model.
 
