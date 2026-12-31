@@ -1,8 +1,7 @@
 #include "instructor/core/checklist.hpp"
 
+#include "checklist_json.hpp"
 #include "spark3d/package/package.hpp"
-
-#include <nlohmann/json.hpp>
 
 #include <array>
 #include <stdexcept>
@@ -40,14 +39,17 @@ auto ValueFrom(const Names& names, const std::string& text) {
     throw std::runtime_error("Unknown name: " + text);
 }
 
+} // namespace
+
 json QuestionToJson(const Question& question) {
-    json j{{"id", question.id}, {"text", question.text}, {"kind", NameOf(kKinds, question.kind)}, {"stop", question.stop}};
+    json j{{"id", question.id}, {"kind", NameOf(kKinds, question.kind)}, {"stop", question.stop}};
     const auto add = [&j](const char* name, const std::string& text) {
         if (!text.empty()) {
             j[name] = text;
         }
     };
     add("heading", question.heading);
+    add("text", question.text);
     add("unit", question.unit);
     add("gage", question.gage);
     if (question.min) {
@@ -63,7 +65,7 @@ Question QuestionFrom(const json& j) {
     Question question;
     question.id = j.at("id").get<std::string>();
     question.heading = j.value("heading", std::string());
-    question.text = j.at("text").get<std::string>();
+    question.text = j.value("text", std::string());
     question.kind = ValueFrom(kKinds, j.at("kind").get<std::string>());
     if (const auto min = j.find("min"); min != j.end()) {
         question.min = min->get<double>();
@@ -77,43 +79,45 @@ Question QuestionFrom(const json& j) {
     return question;
 }
 
-} // namespace
-
 Question& Checklist::Add(Question question) {
     question.id = "q" + std::to_string(nextQuestion++);
     return questions.emplace_back(std::move(question));
 }
 
-std::string ToJson(const Checklist& checklist) {
+json ChecklistToJson(const Checklist& checklist) {
     json questions = json::array();
     for (const auto& question : checklist.questions) {
         questions.push_back(QuestionToJson(question));
     }
-    const json j{{"id", checklist.id},
-                 {"title", checklist.title},
-                 {"when", NameOf(kMoments, checklist.when)},
-                 {"standard", checklist.standard},
-                 {"stations", checklist.stations},
-                 {"questions", questions},
-                 {"nextQuestion", checklist.nextQuestion}};
-    return j.dump(1);
+    return {{"id", checklist.id},
+            {"title", checklist.title},
+            {"when", NameOf(kMoments, checklist.when)},
+            {"standard", checklist.standard},
+            {"stations", checklist.stations},
+            {"questions", questions},
+            {"nextQuestion", checklist.nextQuestion}};
 }
+
+Checklist ChecklistFrom(const json& j) {
+    Checklist checklist;
+    checklist.id = j.at("id").get<std::string>();
+    checklist.title = j.at("title").get<std::string>();
+    checklist.when = ValueFrom(kMoments, j.at("when").get<std::string>());
+    checklist.standard = j.value("standard", std::string());
+    checklist.stations = j.value("stations", std::vector<std::string>());
+    for (const auto& question : j.at("questions")) {
+        checklist.questions.push_back(QuestionFrom(question));
+    }
+    checklist.nextQuestion = j.at("nextQuestion").get<int>();
+    return checklist;
+}
+
+std::string ToJson(const Checklist& checklist) { return ChecklistToJson(checklist).dump(1); }
 
 Result<Checklist> ChecklistFromJson(std::string_view text) {
     using Out = Result<Checklist>;
     try {
-        const json j = spark3d::package::IsTooDeep(text) ? json() : json::parse(text);
-        Checklist checklist;
-        checklist.id = j.at("id").get<std::string>();
-        checklist.title = j.at("title").get<std::string>();
-        checklist.when = ValueFrom(kMoments, j.at("when").get<std::string>());
-        checklist.standard = j.value("standard", std::string());
-        checklist.stations = j.value("stations", std::vector<std::string>());
-        for (const auto& question : j.at("questions")) {
-            checklist.questions.push_back(QuestionFrom(question));
-        }
-        checklist.nextQuestion = j.at("nextQuestion").get<int>();
-        return Out::Success(std::move(checklist));
+        return Out::Success(ChecklistFrom(spark3d::package::IsTooDeep(text) ? json() : json::parse(text)));
     } catch (const std::exception&) {
         return Out::Failure("The checklist is damaged, or it was saved by a newer version of Instructor.");
     }

@@ -71,6 +71,9 @@ void Project::SetStations(std::vector<Station> wanted) {
             step.place.clear();
         }
     }
+    for (auto& checklist : checklists) {
+        std::erase_if(checklist.stations, [this](const auto& id) { return std::ranges::find(stations, id, &Station::id) == stations.end(); });
+    }
 }
 
 std::vector<std::size_t> Project::StepsAt(std::string_view station, std::string_view place) const {

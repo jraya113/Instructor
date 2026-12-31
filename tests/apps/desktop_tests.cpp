@@ -107,6 +107,23 @@ TEST(Desktop, StepsAreEditedSavedAndOpenedAgain) {
     EXPECT_FALSE(again.isWindowModified()) << "Showing a project is no change";
 }
 
+TEST(Desktop, KeepsTheMeasurementOfACheckWhoseTextChanges) {
+    auto project = TwoParts();
+    instructor::core::Question height;
+    height.id = "height";
+    height.kind = instructor::core::AnswerKind::Measure;
+    height.min = 4.9;
+    project.AddStep(0).notes = {{instructor::core::NoteKind::Info, "Look"}, {instructor::core::NoteKind::Check, "Height", height}};
+    MainWindow window;
+    window.ShowProject(project, {});
+    Find<QTableWidget>(window, "notes").item(1, 1)->setText(QStringLiteral("Height of the post"));
+    const auto& notes = window.Project().steps[0].notes;
+    ASSERT_EQ(notes.size(), 2U);
+    EXPECT_EQ(notes[0].question, std::nullopt);
+    EXPECT_EQ(notes[1].text, "Height of the post");
+    EXPECT_EQ(notes[1].question, height);
+}
+
 TEST(Desktop, ObeysSpokenCommands) {
     using instructor::voice::ParseSpeech;
     MainWindow window;

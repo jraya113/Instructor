@@ -183,6 +183,46 @@ TEST(ProjectFile, HasVersion2OnlyWhenTheWorkIsDivided) {
     EXPECT_NE(JsonOf(file).find("\"version\": 1"), std::string::npos) << "Older programs can read it again";
 }
 
+TEST(ProjectFile, HasVersion2ForChecklistsAndMeasurements) {
+    const TestFolder folder;
+    const auto file = folder / "pump.winst";
+    Question height;
+    height.id = RandomId();
+    height.kind = AnswerKind::Measure;
+    height.min = 4.9;
+    height.max = 5.1;
+    height.unit = "mm";
+    height.gage = "CAL-14";
+
+    auto measured = SmallProject();
+    measured.steps[0].notes.push_back({NoteKind::Check, "Height of the post", height});
+    ASSERT_TRUE(SaveProject(measured, file));
+    EXPECT_NE(JsonOf(file).find("\"checklists\""), std::string::npos) << "Among the needs";
+    auto loaded = LoadProject(file);
+    ASSERT_TRUE(loaded) << loaded.error;
+    EXPECT_EQ(loaded.value.steps, measured.steps);
+
+    auto inspected = SmallProject();
+    inspected.stations = {{"a", "Station A", {}}};
+    Checklist last;
+    last.id = "checklist";
+    last.title = "Final inspection";
+    last.stations = {"a", "b"};
+    height.text = "Height";
+    last.Add(height);
+    inspected.checklists = {last};
+    ASSERT_TRUE(SaveProject(inspected, file));
+    loaded = LoadProject(file);
+    ASSERT_TRUE(loaded) << loaded.error;
+    EXPECT_EQ(loaded.value.checklists, inspected.checklists);
+    inspected.SetStations(inspected.stations);
+    EXPECT_EQ(inspected.checklists[0].stations, (std::vector<std::string>{"a"}));
+
+    measured.steps[0].notes.back().kind = NoteKind::Info;
+    ASSERT_TRUE(SaveProject(measured, file));
+    EXPECT_NE(JsonOf(file).find("\"version\": 1"), std::string::npos) << "Only a check asks";
+}
+
 TEST(ProjectFile, RefusesWhatItWouldLose) {
     const TestFolder folder;
     const auto file = folder / "new.winst";
@@ -197,6 +237,9 @@ TEST(ProjectFile, RefusesWhatItWouldLose) {
     EXPECT_NE(loaded.error.find("newer version"), std::string::npos) << loaded.error;
     auto known = text;
     known.replace(known.find("something"), 9, "stations");
+    ASSERT_EQ(write(known), "");
+    EXPECT_TRUE(LoadProject(file));
+    known.replace(known.find("\"stations\""), 10, "\"checklists\"");
     ASSERT_EQ(write(known), "");
     EXPECT_TRUE(LoadProject(file));
 }

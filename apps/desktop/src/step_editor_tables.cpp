@@ -16,14 +16,17 @@
 #include <QSpinBox>
 #include <QTableWidget>
 #include <QTabWidget>
+#include <QVariant>
 
 #include <algorithm>
+#include <optional>
 
 namespace instructor::desktop {
 
 namespace {
 
 constexpr int kMediaRole = Qt::UserRole; // Of the name of a tool
+constexpr int kQuestionRole = Qt::UserRole; // Of the text of a note
 constexpr int kLargestCount = 999;
 constexpr auto kPictureFolderSetting = "lastPictureFolder";
 
@@ -177,7 +180,9 @@ void StepEditor::AddNoteRow(const core::Note& note) {
     kind->addItem(tr("Check"), static_cast<int>(core::NoteKind::Check));
     kind->setCurrentIndex(kind->findData(static_cast<int>(note.kind)));
     notes_->setCellWidget(row, 0, kind);
-    notes_->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(note.text)));
+    auto* text = new QTableWidgetItem(QString::fromStdString(note.text));
+    text->setData(kQuestionRole, QVariant::fromValue(note.question)); // The table does not show it, but must not lose it.
+    notes_->setItem(row, 1, text);
     connect(kind, &QComboBox::currentIndexChanged, this, &StepEditor::ReadNotes);
 }
 
@@ -190,7 +195,8 @@ void StepEditor::ReadNotes() {
     for (int row = 0; row < notes_->rowCount(); ++row) {
         const auto* kind = qobject_cast<const QComboBox*>(notes_->cellWidget(row, 0));
         step->notes.push_back({kind ? static_cast<core::NoteKind>(kind->currentData().toInt()) : core::NoteKind::Info,
-                               CellText(notes_, row, 1).toStdString()});
+                               CellText(notes_, row, 1).toStdString(),
+                               notes_->item(row, 1)->data(kQuestionRole).value<std::optional<core::Question>>()});
     }
     emit edited();
 }

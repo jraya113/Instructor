@@ -1,6 +1,6 @@
 # Checklists
 
-Status: `src/checklists` is built, with the types in `src/core/checklist.hpp`. The project file, Operator and Author do not use it yet.
+Status: `src/checklists` is built, with the types in `src/core/checklist.hpp`. Project files keep checklists and measurements. Operator and Author do not show them yet.
 
 Today a step can have checks that the operator ticks before going on. The ticks are gone when the project is closed. This design adds checklists for the shift, measurements and gages for quality, and records that stay.
 
@@ -68,9 +68,9 @@ Finishing a checklist writes a record, which the app never changes afterwards: t
 ```
 
 - `when` is `unit-start` or `unit-end` here. In the shop folder it is `shift-start` or `shift-end`.
-- A check in a step stays a note of the kind `check`. It can have an `id`, which is never used again in the project, and a `question` with the fields above, except `id`, `heading` and `text`. Without it, it is a tick as today.
+- A check in a step stays a note of the kind `check`. It can have a `question` with the fields above, except `heading` and `text`. Its `id` is random, as those of stations are. Without it, it is a tick as today.
 - `stations` are the IDs of the stations that the checklist is for. Empty means all.
-- `id` is never used again in the same checklist, because records and answers refer to it. Ticks have to go by ID too, since steps and notes can be moved.
+- `id` is never used again in the same checklist, because records and answers refer to it.
 - A project that has `checklists` or a `question` is saved as `version` 2, and all others as 1. An older Operator would skip an inspection without a word, so it has to refuse the file. Its list `needs` then has `"checklists"`. A program refuses a project that needs something it does not know. Flexible parts use the same rule with `"flexible"`, so the two can be released separately.
 
 **In the shop folder,** what belongs to a station. It is a folder on the network that Author and the Operators of a shop share:
