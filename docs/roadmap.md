@@ -32,6 +32,7 @@ Done means that all tests pass on Windows and Linux.
 - **Export of a whole step** as a picture. **Done**
 - **Video clips:** import into a step, play, and export again. **Done**
 - **Audio:** play, import, and export as WAV. **Done**
+- **Taking pictures and videos** in Author, with the camera of the computer or with a phone, see `camera.md`. Written, still to be tried with a real camera, an iPhone and an Android phone.
 - **Recording** with the microphone. Written, but only a person with a microphone can check it.
 - **Mesh files:** STL, 3MF, OBJ, PLY and glTF. **Done**
 - **Alibre** parts and assemblies, and **Inventor** parts. **Done** with test files, still to be tried with real models.

@@ -16,7 +16,7 @@ Versions come from the vcpkg baseline `2b79905aad2ce7189465c685f90636347f3ba767`
 | lib3mf | 2.5.0 | BSD-2-Clause | 3MF import | 1 |
 | libharu | 2.4.6 | Zlib | PDF export | 1 (needed by the copied `io` module) |
 | GoogleTest | 1.18.0 | BSD-3-Clause | Tests only | 1 |
-| Qt Multimedia | 6.12.0 | LGPL-3.0 | Microphone, playing audio and video | 2 |
+| Qt Multimedia | 6.12.0 | LGPL-3.0 | Microphone, camera, playing audio and video | 2 |
 | whisper.cpp, with ggml 1.0.0 | 1.8.6 | MIT | Speech recognition | 3 |
 | Whisper model `small.en` | small.en-q5_1 | MIT | Speech recognition, English | 3 |
 | cadmpeg, run as a separate program | 0.7.15 | Apache-2.0 | Reads files of Alibre and Inventor | 2 |
@@ -30,7 +30,7 @@ The modules `package`, `kernel`, `io`, `process`, `assembly` and `voice` of Spar
 | --- | --- | --- | --- | --- |
 | Signalsmith Stretch | 1.1.0 | MIT | Part of Qt Multimedia's FFmpeg support | Comes with Qt Multimedia |
 | FFmpeg, without its GPL parts | 9.1 | LGPL-2.1 or later | MP4 export, reading imported video and audio, audio export | Only for MP4 there |
-| OpenH264 | 2.7.0 | BSD-2-Clause | H.264 pictures in MP4 files | Only for MP4 there |
+| OpenH264 | 2.7.0 | BSD-2-Clause | H.264 pictures in MP4 files, also in videos taken with the camera | Only for MP4 there |
 | LAME (`mp3lame`) | 3.100 | LGPL-2.0 | MP3 export | No |
 | Assimp | 6.0.6 | BSD-3-Clause and similar | FBX import | Only for FBX there |
 | cpp-httplib | 0.69.0 | MIT | Sharing on the shop network | No |

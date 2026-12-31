@@ -91,6 +91,11 @@ QString ReadMediaFile(const QString& path, MediaFile& file, bool asDrawing) {
     if (file.kind == core::MediaKind::Picture && PictureFrom(file.bytes).isNull()) {
         return Tr("The picture %1 is damaged.").arg(info.fileName());
     }
+    if (media::IsHevc(file.bytes)) {
+        file.remark = Tr("%1 is an H.265 video. Operator plays it, but many web browsers do not. For new videos on an iPhone, choose Settings, Camera, "
+                         "Formats, Most Compatible.")
+                          .arg(info.fileName());
+    }
     QString ending = EndingOf(*type);
     if (ending == QLatin1String(".dxf")) {
         if (const QString problem = Convert(path, file); !problem.isEmpty()) {

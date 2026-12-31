@@ -235,8 +235,9 @@ core::Result<Published> PublishFile(const core::Project& project, const Pictures
 std::vector<std::string> ClipsForFewBrowsers(const core::Project& project) {
     std::vector<std::string> names;
     for (const auto& name : UsedMedia(project)) {
-        const auto* type = WebTypeOf(project.media.at(name));
-        if (!type || !type->isCommon) {
+        const auto& bytes = project.media.at(name);
+        const auto* type = WebTypeOf(bytes);
+        if (!type || !type->isCommon || media::IsHevc(bytes)) {
             names.push_back(name);
         }
     }
