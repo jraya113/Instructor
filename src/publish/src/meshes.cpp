@@ -2,6 +2,7 @@
 
 #include "bends.hpp"
 #include "bytes.hpp"
+#include "instructor/core/sharp_edges.hpp"
 #include "instructor/motion/arrival.hpp"
 #include "spark3d/io/io_pipeline.hpp"
 #include "spark3d/kernel/kernel_adapter.hpp"
@@ -49,6 +50,9 @@ std::optional<TriangleMesh> WebMeshOf(const core::Shape& shape) {
     auto mesh = IoPipeline::TessellateShape(shape, std::max(size * kFineness, kFinest));
     if (!mesh || mesh.value.Empty() || mesh.value.normals.size() != mesh.value.positions.size()) {
         return std::nullopt;
+    }
+    if (kernel::IsMesh(shape)) { // As in ModelView
+        core::SplitAtSharpEdges(mesh.value.positions, mesh.value.normals, mesh.value.triangles);
     }
     return std::move(mesh.value);
 }

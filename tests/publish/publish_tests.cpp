@@ -215,6 +215,16 @@ TEST(Publish, WritesTheNeckOfAPlug) {
     EXPECT_TRUE(bend["steps"][1].is_null()) << "Its arrival decides its shape";
 }
 
+TEST(Publish, KeepsTheEdgesOfMeshesSharp) {
+    const TestFolder folder;
+    auto project = TwoSteps();
+    project.model.roots.push_back({"box", "Box", instructor::test::AsMesh(Box(10, 10, 10)), {}, {}});
+    ASSERT_TRUE(PublishFolder(project, {}, Viewer(), folder / "Box"));
+    const auto mesh = ModelIn(Read(folder / "Box" / "model.js"))["meshes"][0];
+    EXPECT_EQ(mesh["points"], 24) << "Each of the six sides has four points of its own";
+    EXPECT_EQ(mesh["triangles"], 12);
+}
+
 TEST(Publish, SimplifiesLargeModels) {
     const TestFolder folder;
     const auto ball = spark3d::kernel::KernelAdapter::MakeSphere(50.0);
