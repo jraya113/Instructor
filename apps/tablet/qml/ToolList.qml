@@ -1,13 +1,14 @@
 import QtQuick
 
-// What the operator needs for this step: screws with their torque, and tools.
+// What the operator needs for this step: fixtures, screws with their torque, and tools.
 Column {
     id: list
     property var fasteners: []
     property var tools: []
+    property var fixtures: [] // Names
     signal pictureTapped(var picture)
     spacing: Theme.gap
-    visible: tools.length + fasteners.length > 0
+    visible: tools.length + fasteners.length + fixtures.length > 0
 
     component Line: Text {
         width: parent ? parent.width : 0
@@ -22,6 +23,19 @@ Column {
         return (count > 1 ? count + " x " : "") + parts.filter(part => part).join(", ")
     }
 
+    Line {
+        objectName: "fixtures"
+        visible: list.fixtures.length > 0
+        text: qsTr("Fixtures")
+        font.weight: Font.DemiBold
+    }
+    Repeater {
+        model: list.fixtures
+        Line {
+            required property string modelData
+            text: modelData
+        }
+    }
     Line {
         visible: list.tools.length > 0
         text: qsTr("Tools")

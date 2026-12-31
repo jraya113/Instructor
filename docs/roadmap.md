@@ -69,6 +69,7 @@ The owner asked for this after trying Trial 2.
 - **Own tools:** a user can add a model (STEP) or photo of a tool once, for all instructions. It stays with that user and is never part of Instructor.
 - **How parts move:** a part comes from a side where nothing is in its way, and the author can choose another side. **Done.** Open: ways with an angle or more than one move.
 - **In 3D:** a step shows its keys, bits, wrenches and sockets on the screw or nut. **Done** in Author and Operator, for parts whose hexagon has the size of the tool. Open: other kinds of recesses, a ratchet on its socket, and the browser viewer.
+- **Assembly fixtures:** the author marks parts and assemblies that hold the product. They stay in one piece and are in no step. See `fixtures.md`. **Built**, to be tried with a real model. Open: taking a fixture away after a step.
 - **List of steps:** Operator shows all steps at the left. Author moves a step by dragging. **Done.**
 - **Feedback:** operators send notes from a step to the author, with a marked picture of the screen, and see the answer. See `feedback.md`. **Built**, to be tried on a real tablet. Browsers can send notes too, when the author allows it, and show the answers to their own.
 - **Dividing the work:** steps belong to work stations and to places there, and several people work at the same time. **Done** without a network, in Author and Operator. The browser viewer has it too. Open: the PDF does not show it yet. Later, tablets tell each other which steps of a unit are finished.

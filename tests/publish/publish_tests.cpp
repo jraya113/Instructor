@@ -183,6 +183,24 @@ TEST(Publish, WritesThePartsWithTheirSteps) {
     EXPECT_EQ(model["arrivals"], nlohmann::json::parse("[[], [1, 2]]"));
 }
 
+TEST(Publish, FixturesAreThereFromTheStart) {
+    const TestFolder folder;
+    auto project = TwoSteps();
+    project.model.roots.resize(2);
+    project.model.roots[0] = {"jig", "Jig", Box(100, 50, 10), {}, {}};
+    project.model.roots[1] = {"pin", "Pin", Box(10, 10, 40, {0, 0, 10}), {}, {}};
+    project.steps[1].parts = {"jig", "pin"};
+    ASSERT_TRUE(PublishFolder(project, {}, Viewer(), folder / "without"));
+    EXPECT_FALSE(InstructionIn(Read(folder / "without" / "instruction.js")).contains("fixtures"));
+    project.model.fixtures = {"jig"};
+    ASSERT_TRUE(PublishFolder(project, {}, Viewer(), folder / "with"));
+    EXPECT_EQ(InstructionIn(Read(folder / "with" / "instruction.js"))["fixtures"], nlohmann::json({"Jig"}));
+    const auto model = ModelIn(Read(folder / "with" / "model.js"));
+    EXPECT_EQ(model["parts"][0]["from"], 0);
+    EXPECT_EQ(model["parts"][1]["from"], 1);
+    EXPECT_EQ(model["arrivals"], nlohmann::json::parse("[[], [1]]"));
+}
+
 TEST(Publish, WritesTheShapesOfFlexibleParts) {
     const TestFolder folder;
     auto project = TwoSteps();

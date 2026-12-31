@@ -1,6 +1,7 @@
 #include "pdf_export.hpp"
 
 #include "drawing_pages.hpp"
+#include "instructor/core/fixtures.hpp"
 #include "instructor/core/needed.hpp"
 #include "step_sheet.hpp"
 
@@ -120,6 +121,12 @@ QString Paragraph(const QString& html) {
 QString OverviewHtml(const core::Project& project) {
     const auto needed = core::NeededFor(project.steps);
     QString html = NotShownHtml(project);
+    if (const auto fixtures = core::FixtureNames(project.model); !fixtures.empty()) {
+        html += QStringLiteral("<p><b>%1</b></p>").arg(Tr("Fixtures"));
+        for (const auto& name : fixtures) {
+            html += Paragraph(QString::fromStdString(name).toHtmlEscaped());
+        }
+    }
     if (!needed.tools.empty()) {
         html += QStringLiteral("<p><b>%1</b></p>").arg(Tr("Tools"));
         for (const auto& tool : needed.tools) {

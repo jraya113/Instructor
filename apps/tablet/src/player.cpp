@@ -2,6 +2,7 @@
 
 #include "instructor/cad/open_model.hpp"
 #include "instructor/checklists/run.hpp"
+#include "instructor/core/fixtures.hpp"
 #include "drawing_pages.hpp"
 #include "media_images.hpp"
 
@@ -169,6 +170,16 @@ const core::Step* Player::Current() const {
 
 QString Player::Title() const {
     return project_ ? QString::fromStdString(project_->title) : QString();
+}
+
+QStringList Player::Fixtures() const {
+    QStringList names;
+    if (project_) {
+        for (const auto& name : core::FixtureNames(project_->model)) {
+            names << QString::fromStdString(name);
+        }
+    }
+    return names;
 }
 
 int Player::Count() const {
@@ -489,8 +500,15 @@ std::set<std::string> Player::MissingParts() const {
 }
 
 std::set<std::string> Player::NewParts() const {
-    const auto* step = Current();
-    return step ? std::set<std::string>(step->parts.begin(), step->parts.end()) : std::set<std::string>();
+    std::set<std::string> added;
+    if (const auto* step = Current()) {
+        for (const auto* part : PartsOf(project_->model)) {
+            if (core::AddsPart(project_->model, *step, part->id)) {
+                added.insert(part->id);
+            }
+        }
+    }
+    return added;
 }
 
 } // namespace instructor::tablet

@@ -31,6 +31,7 @@ class Player : public QObject {
     Q_PROPERTY(bool hasProject READ HasProject NOTIFY projectChanged)
     Q_PROPERTY(QString title READ Title NOTIFY projectChanged)
     Q_PROPERTY(QString notShown READ NotShown NOTIFY projectChanged)
+    Q_PROPERTY(QStringList fixtures READ Fixtures NOTIFY projectChanged)
     Q_PROPERTY(QString problem READ Problem NOTIFY problemChanged)
     Q_PROPERTY(int count READ Count NOTIFY projectChanged)
     Q_PROPERTY(QVariantList places READ Places NOTIFY projectChanged)
@@ -101,6 +102,7 @@ public:
     [[nodiscard]] QString Title() const;
     /// Which parts the model does not show. Empty when it shows all
     [[nodiscard]] QString NotShown() const { return project_ ? QString::fromStdString(core::NotShownText(project_->model)) : QString(); }
+    [[nodiscard]] QStringList Fixtures() const; // The names of those that hold the product
     [[nodiscard]] QString Problem() const { return problem_; }
     [[nodiscard]] int Count() const; // Of the steps for this place. All others here count these too
     [[nodiscard]] int Step() const;  // From 1, or 0 without steps
@@ -128,7 +130,7 @@ public:
     [[nodiscard]] std::shared_ptr<const core::Project> Project() const { return project_; }
     [[nodiscard]] std::size_t Position() const { return position_; } // From 0
     [[nodiscard]] std::set<std::string> MissingParts() const;
-    [[nodiscard]] std::set<std::string> NewParts() const;
+    [[nodiscard]] std::set<std::string> NewParts() const; // All that the step adds, without assemblies
 
 signals:
     void busyChanged();

@@ -1,6 +1,7 @@
 #include "bends.hpp"
 
 #include "bytes.hpp"
+#include "instructor/core/fixtures.hpp"
 #include "instructor/flexible/plug.hpp"
 
 #include <nlohmann/json.hpp>
@@ -47,7 +48,7 @@ void AppendLine(std::string& bytes, const flexible::Line& line) {
 Bends::Bends(const core::Project& project) {
     auto all = motion::BendableParts(project);
     for (const auto& [id, part] : all) {
-        const auto adds = [&id = id](const core::Step& step) { return std::ranges::any_of(step.parts, [&id](const auto& each) { return core::IsInNode(id, each); }); };
+        const auto adds = [&project, &id = id](const core::Step& step) { return core::AddsPart(project.model, step, id); };
         if (part.neck && std::ranges::any_of(project.steps, adds)) {
             parts_.emplace(id, part);
         }

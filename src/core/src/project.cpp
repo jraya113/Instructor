@@ -1,5 +1,7 @@
 #include "instructor/core/project.hpp"
 
+#include "instructor/core/fixtures.hpp"
+
 #include <algorithm>
 #include <cctype>
 #include <iterator>
@@ -25,6 +27,16 @@ std::string SafeName(std::string_view wanted) {
     }
     const auto start = name.find_first_not_of('.');
     return start == std::string::npos ? "file" : name.substr(start);
+}
+
+std::vector<const Node*> WithoutFixtures(const Model& model, const std::vector<Node>& nodes) {
+    std::vector<const Node*> others;
+    for (const auto& node : nodes) {
+        if (!IsFixture(model, node.id)) {
+            others.push_back(&node);
+        }
+    }
+    return others;
 }
 
 } // namespace
@@ -177,9 +189,7 @@ void Project::RemoveUnusedMedia() {
 std::set<std::string> Project::PartsStillMissing(std::size_t position) const {
     std::set<std::string> missing;
     for (const auto* part : PartsOf(model)) {
-        const auto adds = [part](const Step& step) {
-            return std::any_of(step.parts.begin(), step.parts.end(), [part](const auto& id) { return IsInNode(part->id, id); });
-        };
+        const auto adds = [&](const Step& step) { return AddsPart(model, step, part->id); };
         const auto first = std::find_if(steps.begin(), steps.end(), adds);
         if (first != steps.end() && static_cast<std::size_t>(std::distance(steps.begin(), first)) > position) {
             missing.insert(part->id);
@@ -189,16 +199,16 @@ std::set<std::string> Project::PartsStillMissing(std::size_t position) const {
 }
 
 std::vector<Step> PlaceholderSteps(const Model& model) {
-    const auto* nodes = &model.roots;
-    while (nodes->size() == 1 && nodes->front().IsAssembly()) {
-        nodes = &nodes->front().children; // One unit around everything is no step.
+    auto nodes = WithoutFixtures(model, model.roots);
+    while (nodes.size() == 1 && nodes.front()->IsAssembly()) {
+        nodes = WithoutFixtures(model, nodes.front()->children); // One unit around everything is no step.
     }
     std::vector<Step> steps;
-    for (const auto& node : *nodes) {
+    for (const auto* node : nodes) {
         Step step;
         step.id = "step-" + std::to_string(steps.size() + 1);
-        step.title = node.name;
-        step.parts = {node.id};
+        step.title = node->name;
+        step.parts = {node->id};
         steps.push_back(std::move(step));
     }
     return steps;

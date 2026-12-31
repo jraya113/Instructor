@@ -150,6 +150,7 @@ void RemoveCable(core::Project& project, const std::string& id) {
     }
     project.flexible.erase(part);
     std::erase_if(project.model.roots, [&id](const auto& node) { return node.id == id; });
+    project.model.fixtures.erase(id);
     for (auto& step : project.steps) {
         std::erase(step.parts, id);
         step.arrivals.erase(id);

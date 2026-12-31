@@ -661,6 +661,42 @@ TEST(Desktop, APartBelongsToOneStep) {
     EXPECT_EQ(window.Project().steps[0].parts.size(), 1U);
 }
 
+TEST(Desktop, TheAuthorMarksAFixture) {
+    MainWindow window;
+    window.ShowProject(TwoParts(), {});
+    auto& tree = *window.findChild<instructor::desktop::ModelTree*>();
+    auto& mark = Find<QAction>(window, "fixture");
+    EXPECT_FALSE(mark.isEnabled()) << "Nothing is selected";
+    auto* plate = tree.topLevelItem(0);
+    plate->setSelected(true);
+    Click(window, "addStep");
+    Click(window, "addParts");
+    ASSERT_EQ(window.Project().steps[0].parts.size(), 1U);
+    EXPECT_FALSE(mark.isChecked());
+
+    window.setWindowModified(false);
+    mark.trigger();
+    EXPECT_EQ(window.Project().model.fixtures, (std::set<std::string>{"Plate"}));
+    EXPECT_TRUE(window.Project().steps[0].parts.empty()) << "No step adds it any more";
+    EXPECT_TRUE(window.isWindowModified());
+    EXPECT_TRUE(mark.isChecked());
+    EXPECT_EQ(plate->text(0), QStringLiteral("Plate (fixture)"));
+    EXPECT_FALSE(Find<QPushButton>(window, "addParts").isEnabled());
+
+    tree.topLevelItem(1)->setSelected(true);
+    EXPECT_FALSE(mark.isChecked()) << "Only one of the two is a fixture";
+    Click(window, "addParts");
+    EXPECT_EQ(window.Project().steps[0].parts, std::vector<std::string>{"Post"});
+
+    const auto project = window.Project();
+    window.ShowProject(project, {});
+    EXPECT_EQ(tree.topLevelItem(0)->text(0), QStringLiteral("Plate (fixture)")) << "Also when it is opened again";
+    tree.topLevelItem(0)->setSelected(true);
+    mark.trigger();
+    EXPECT_TRUE(window.Project().model.fixtures.empty());
+    EXPECT_EQ(tree.topLevelItem(0)->text(0), QStringLiteral("Plate"));
+}
+
 TEST(Desktop, DraggingAStepChangesTheOrder) {
     MainWindow window;
     auto project = TwoParts();

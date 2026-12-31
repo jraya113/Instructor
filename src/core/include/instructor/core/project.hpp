@@ -159,12 +159,12 @@ struct Project {
     void RemoveUnusedMedia();
 
     /// The IDs of the parts that are not there yet in the step at `position`, because a later step adds
-    /// them. Parts that no step adds are there from the start.
+    /// them. Parts that no step adds are there from the start, and so are fixtures.
     [[nodiscard]] std::set<std::string> PartsStillMissing(std::size_t position) const;
 };
 
 /// Steps to look at a model that has no instruction yet: one for each part or unit at the top, in the order
-/// of the tree. They are only a stand-in, until someone plans the order.
+/// of the tree, without the fixtures. They are only a stand-in, until someone plans the order.
 [[nodiscard]] std::vector<Step> PlaceholderSteps(const Model& model);
 
 /// A new ID for a station or a place

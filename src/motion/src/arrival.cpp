@@ -1,6 +1,7 @@
 #include "instructor/motion/arrival.hpp"
 
 #include "instructor/core/explode.hpp"
+#include "instructor/core/fixtures.hpp"
 #include "spark3d/io/io_pipeline.hpp"
 #include "spark3d/kernel/kernel_adapter.hpp"
 
@@ -257,8 +258,7 @@ std::map<std::string, Vec3> SidesOfArrival(const core::Project& project, std::si
     const auto missing = project.PartsStillMissing(position);
     std::vector<const core::Node*> present;
     for (const auto* part : all) {
-        const auto id = std::ranges::find_if(step.parts, [part](const auto& each) { return core::IsInNode(part->id, each); });
-        if (id != step.parts.end()) {
+        if (const auto* id = core::AdderOf(project.model, step, part->id)) {
             groups[*id].push_back(part);
         } else if (!missing.contains(part->id)) {
             present.push_back(part);
@@ -295,13 +295,13 @@ bool GoesThroughItsHole(const core::Project& project, std::size_t position, cons
     if (position >= project.steps.size()) {
         return false;
     }
-    const auto& added = project.steps[position].parts;
-    const auto id = std::ranges::find_if(added, [&plug](const auto& each) { return core::IsInNode(plug, each); });
-    if (id == added.end()) {
+    const auto& step = project.steps[position];
+    const auto* id = core::AdderOf(project.model, step, plug);
+    if (!id) {
         return false;
     }
     std::vector<const core::Node*> group;
-    std::ranges::copy_if(PartsOf(project.model), std::back_inserter(group), [&id](const auto* part) { return core::IsInNode(part->id, *id); });
+    std::ranges::copy_if(PartsOf(project.model), std::back_inserter(group), [&](const auto* part) { return core::AdderOf(project.model, step, part->id) == id; });
     return SideOfPlugs(project, group).has_value();
 }
 
