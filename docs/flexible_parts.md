@@ -167,7 +167,7 @@ Spark3D needs no new feature for this. An export to a Spark3D presentation can c
 4. The browser viewer. Then the PDF export. **Written.**
 5. Cables that are not in the model. **Written.**
 6. Plugs of rubber or silicone, which get narrow while they pass their hole and wide again behind it. **Written.**
-7. Stretching, and stiff connectors that follow the end of their cable. **Written**, not tried in the apps yet.
+7. Stretching, and stiff connectors that follow the end of their cable. **Written.**
 
 ## What was tried
 

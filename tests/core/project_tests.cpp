@@ -280,7 +280,7 @@ TEST(ProjectFile, HasVersion2ForFlexibleParts) {
     auto project = SmallProject();
     project.flexible["Lid"] = {FlexibleKind::Sheet, {{0, 5, 6.5}, {10, 5, 6.5}}, Point{0, 1, 0}, std::nullopt, false, 12.5};
     project.flexible["Unit/Post"] = {FlexibleKind::Seal, {{0, 0, 1}, {0, 0, 6}, {0, 0, 1}}, std::nullopt, Point{1, 0, 0}, true, 0.0};
-    project.steps[1].shapes["Lid"] = {{"Rolled", false, {{0, 0, 9}, {1, 0, 9}, {2, 0, 8}}, Point{0, 0, 1}, 1.3, 0.5}, {"", true, {}, std::nullopt, 1.0, 0.0}};
+    project.steps[1].shapes["Lid"] = {{.name = "Rolled", .points = {{0, 0, 9}, {1, 0, 9}, {2, 0, 8}}, .up = Point{0, 0, 1}, .squeeze = 1.3, .held = 0.5}, {.installed = true}};
     ASSERT_TRUE(SaveProject(project, file));
     EXPECT_NE(JsonOf(file).find("\"version\": 2"), std::string::npos);
     const auto loaded = LoadProject(file);
