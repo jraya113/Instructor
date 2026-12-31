@@ -52,7 +52,12 @@ Planned for tests of the browser viewer, not used yet: Playwright 1.66.1 (Apache
 - Qt PDF comes from the package `qtwebengine`. Only its feature `pdf` is on, so no web browser is built or shipped. PDFium brings libraries of its own. The license file of the package leaves them out, so their texts are in `packaging/licenses/pdfium.txt`. Collect them again from the source of Qt when its version changes.
 - `cmake/ports/ggml` is a copy of Spark3D's small wrapper around the vcpkg port. It turns on the AVX2 instructions of the processor and changes no source code.
 - cadmpeg contains many Rust libraries. The list of their licenses has to come with the app. It is `packaging/licenses/cadmpeg_libraries.txt`, copied from Spark3D.
-- H.264 is covered by patents in some countries. Check the terms before the app is sold.
+- H.264 is covered by patents in some countries, which the license of the code does not settle. Read on 31 December 2026, and no legal advice:
+  - Cisco pays the patent fees only for the OpenH264 file that Cisco itself hands out, and not for a copy that others build ([questions and answers](https://www.openh264.org/faq.html)). We build it, so they do not cover us.
+  - [Their terms](https://www.openh264.org/BINARY_LICENSE.txt) ask that the device of the user downloads that file separately, that the user can switch it off, and that the app names Cisco. So it may not be part of our package.
+  - The [fees of the patent pool](https://www.via-la.com/licensing-programs/avc-h-264/) are 0 for the first 100,000 units in a year, then 0.20 US dollars each. An encoder, a decoder or both together count as one unit. The page does not say how an app like ours counts. Only the agreement itself is binding.
+  - FFmpeg also has a decoder for H.264, on Windows and on Linux. So the question is not only about OpenH264.
+  - Before a Linux package with OpenH264 goes out, and before the app is sold, the owner decides about this.
 
 ## Left out on purpose
 
