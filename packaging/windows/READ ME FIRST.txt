@@ -1,0 +1,54 @@
+INSTRUCTOR, TRIAL 3 FOR WINDOWS (64-BIT)
+
+This is an early test version. There is nothing to install.
+
+HOW TO START
+1. Unpack the whole ZIP file first (right-click it, "Extract All").
+   The programs do not start from inside the ZIP file.
+2. Open InstructorAuthor.exe to write instructions, or
+   InstructorOperator.exe to follow them on a tablet.
+3. Open the sample: samples\shaft_support.winst
+
+Windows may say "Windows protected your PC", because the programs are not
+signed yet. Choose "More info", then "Run anyway".
+
+PLEASE KEEP A COPY of your .winst files from Trial 2. Trial 3 opens them, but
+Trial 2 cannot open files from Trial 3 that use stations, checklists or parts
+that bend.
+
+NEW SINCE TRIAL 2
+- A library of 577 tools in metric and inch sizes, with sockets up to 2 inch.
+  Keys, bits, wrenches and sockets show on the screw in the 3D view.
+- Parts arrive from a side where nothing is in the way, or from the side that
+  you choose.
+- Operator lists all steps on the left, with the current one highlighted.
+- In Author, drag steps to put them in another order.
+- "Stations..." divides the work between workstations and people.
+- Checklists before and after each unit and shift, measurements with limits,
+  and a list of gages with the dates of their calibration. The records of a
+  shop go to a folder that you choose. All checklists are optional.
+- Cables, hoses, sheets and seals can bend during a step.
+- Voice commands and dictation. The sound never leaves the computer.
+- Drawings as PDF or pictures beside the 3D model, and export to PDF.
+- The 3D model turns in the browser, and "Share on the network" gives phones,
+  tablets and TVs an address and a QR code to open the instruction.
+
+PLEASE TRY
+- Your own Alibre and Inventor parts. They were only tested with public
+  sample files. Colors from Alibre do not come through yet.
+- Voice commands with a real microphone. So far only recorded and made voices
+  were tested.
+
+NOT IN THIS VERSION
+- Inventor assemblies. Save them as STEP in Inventor first.
+- Tablets that tell each other which steps are finished
+- Checklists in the browser and in the PDF
+- An app for Android. Phones and Android tablets use the browser.
+
+LICENSES
+The folder "licenses" has the licenses of all libraries. Qt, Open CASCADE and
+FFmpeg are used under the LGPL, as separate DLL files that you may replace.
+Their source code: https://download.qt.io/official_releases/qt/6.12/,
+https://github.com/Open-Cascade-SAS/OCCT and https://ffmpeg.org/releases/.
+The exact versions and build settings are in
+https://github.com/jraya113/Instructor (vcpkg.json).

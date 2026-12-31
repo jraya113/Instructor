@@ -41,15 +41,17 @@ The modules `package`, `kernel`, `io`, `process`, `assembly` and `voice` of Spar
 
 Planned for tests of the browser viewer, not used yet: Playwright 1.66.1 (Apache-2.0). Spark3D does not need it.
 
+`scripts/pack_windows.ps1` puts the license texts of all libraries into the folder `licenses` of the package.
+
 ## Rules for these
 
 - LGPL libraries are linked dynamically, and their license texts come with the app.
 - FFmpeg is built with vcpkg features that keep it under the LGPL. Never turn on `gpl`, `nonfree`, `x264`, `x265` or a feature that needs them. The test `FFmpeg.IsUnderTheLgpl` checks the license that the built library reports.
 - On Linux, Qt Multimedia plays sound through the client library of PulseAudio 17.0 (LGPL-2.1), which uses libsndfile (LGPL-2.1) and its formats. vcpkg also builds FFTW, JACK and the tools of gettext for it, which are under the GPL. The app must not load or ship them. The test `ClipPlayer.LoadsNoGplLibraries` checks what is loaded.
 - Assimp brings small libraries of its own, such as poly2tri, kubazip, minizip, Clipper, pugixml, RapidJSON, stb and utfcpp. Their license texts come with the app too.
-- Qt PDF comes from the package `qtwebengine`. Only its feature `pdf` is on, so no web browser is built or shipped. PDFium brings libraries of its own, whose license texts come with the app.
+- Qt PDF comes from the package `qtwebengine`. Only its feature `pdf` is on, so no web browser is built or shipped. PDFium brings libraries of its own. The license file of the package leaves them out, so their texts are in `packaging/licenses/pdfium.txt`. Collect them again from the source of Qt when its version changes.
 - `cmake/ports/ggml` is a copy of Spark3D's small wrapper around the vcpkg port. It turns on the AVX2 instructions of the processor and changes no source code.
-- cadmpeg contains many Rust libraries. The list of their licenses has to come with the app, as in Spark3D (`packaging/cadmpeg/THIRD_PARTY_LICENSES.txt` there).
+- cadmpeg contains many Rust libraries. The list of their licenses has to come with the app. It is `packaging/licenses/cadmpeg_libraries.txt`, copied from Spark3D.
 - H.264 is covered by patents in some countries. Check the terms before the app is sold.
 
 ## Left out on purpose
