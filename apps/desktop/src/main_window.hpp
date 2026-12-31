@@ -20,6 +20,7 @@
 
 class QAction;
 class QDockWidget;
+class QLabel;
 class QMenu;
 class QSlider;
 
@@ -135,7 +136,9 @@ private:
     FlexiblePage* flexible_ = nullptr;
     CablePage* cables_ = nullptr;
     FeedbackPage* feedback_ = nullptr;
-    int openNotes_ = 0; // Of operators, about this instruction
+    int openNotes_ = 0;    // Of operators, about this instruction
+    QString notesMessage_; // In the status bar about them, the last one
+    QLabel* notShown_ = nullptr; // In the status bar: how many parts are missing in the model
     bool editsShapes_ = false; // The panel for flexible parts is in front.
     bool editsCables_ = false; // The panel for cables is in front.
     QSlider* explosion_ = nullptr;

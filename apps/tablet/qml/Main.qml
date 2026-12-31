@@ -415,6 +415,8 @@ Window {
 
     PictureView {
         id: pictureView
+        objectName: "pictureView"
+        roomAbove: reportAbove.height + 2 * Theme.gap
         anchors.fill: parent
     }
 
@@ -424,11 +426,14 @@ Window {
         sourceComponent: VideoView {
             player: player
             clip: window.shownVideo
+            roomAbove: reportAbove.height + 2 * Theme.gap
             onClosed: window.shownVideo = null
         }
     }
 
     PanelButton { // Over a picture or a video, which cover the other one
+        id: reportAbove
+        objectName: "reportAboveButton"
         anchors { right: parent.right; top: parent.top; margins: Theme.gap }
         isLarge: true
         visible: pictureView.visible || window.shownVideo !== null

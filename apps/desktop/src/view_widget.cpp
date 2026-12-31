@@ -9,6 +9,9 @@
 #include <vtkRenderWindowInteractor.h>
 #include <vtkRenderer.h>
 
+#include <algorithm>
+#include <utility>
+
 namespace instructor::desktop {
 
 ViewWidget::ViewWidget(QWidget* parent) : QVTKOpenGLNativeWidget(parent) {
@@ -102,6 +105,19 @@ bool ViewWidget::MovesPoint(const QMouseEvent& event) {
         }
     }
     return true; // Another button must not turn the model meanwhile.
+}
+
+void ViewWidget::resizeEvent(QResizeEvent* event) {
+    QVTKOpenGLNativeWidget::resizeEvent(event);
+    if (width() <= 0 || height() <= 0) {
+        return;
+    }
+    // VTK keeps the height of what is seen. In a view that is higher than wide, a panel beside it would cut off the sides
+    // of the model. So the camera goes back as far as the view gets narrower, and comes back afterwards.
+    const double before = std::exchange(narrowness_, std::min(1.0, static_cast<double>(width()) / height()));
+    if (before != narrowness_) {
+        view_.Zoom(narrowness_ / before);
+    }
 }
 
 void ViewWidget::mousePressEvent(QMouseEvent* event) {

@@ -3,9 +3,11 @@
 #include "feedback_page.hpp"
 #include "shop_place.hpp"
 
+#include <QBuffer>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QCoreApplication>
+#include <QImage>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
@@ -38,7 +40,7 @@ protected:
     }
     ~Feedback() override { shared::SetShopFolder(before_); }
 
-    void Write(const std::string& id, const std::string& instruction, std::size_t step) {
+    void Write(const std::string& id, const std::string& instruction, std::size_t step, bool hasPicture = false) {
         feedback::Note note;
         note.id = id;
         note.kind = feedback::Kind::Tool;
@@ -48,8 +50,17 @@ protected:
         note.stepTitle = project_.steps[step].title;
         note.stepNumber = static_cast<int>(step) + 1;
         note.written = shared::Now();
-        const auto saved = feedback::SaveNote(note, "", Folder());
+        const auto saved = feedback::SaveNote(note, hasPicture ? Picture() : std::string(), Folder());
         ASSERT_TRUE(saved) << saved.error;
+    }
+    static std::string Picture() {
+        QImage image(1600, 1000, QImage::Format_RGB32);
+        image.fill(Qt::red);
+        QByteArray bytes;
+        QBuffer buffer(&bytes);
+        buffer.open(QIODevice::WriteOnly);
+        image.save(&buffer, "JPG");
+        return bytes.toStdString();
     }
     [[nodiscard]] std::filesystem::path Folder() const { return feedback::FeedbackIn(shared::ShopFolder()); }
     static void Read(FeedbackPage& page) {
@@ -117,6 +128,23 @@ TEST_F(Feedback, TheAuthorAnswers) {
     list.setCurrentItem(list.topLevelItem(0));
     EXPECT_FALSE(Find<QPushButton>(page, "feedbackReopen").isHidden());
     EXPECT_TRUE(Find<QPushButton>(page, "feedbackDone").isHidden());
+}
+
+TEST_F(Feedback, AChosenNoteDoesNotWidenThePanel) {
+    Write("a", "Stand", 1, true);
+    FeedbackPage page;
+    page.SetProject(&project_);
+    Read(page);
+    page.resize(280, 700);
+    page.show();
+    const int before = page.minimumSizeHint().width();
+    auto& list = Find<QTreeWidget>(page, "feedbackList");
+    list.setCurrentItem(list.topLevelItem(0));
+    QCoreApplication::processEvents();
+    const auto& picture = Find<QPushButton>(page, "feedbackPicture");
+    ASSERT_TRUE(picture.isVisible());
+    EXPECT_LE(page.minimumSizeHint().width(), before);
+    EXPECT_LE(picture.iconSize().width(), page.width());
 }
 
 TEST_F(Feedback, SaysWhenTheShopFolderIsAway) {

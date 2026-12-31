@@ -39,6 +39,9 @@ public:
     /// Answers the selected note, with the text and the name that are typed. Gives what went wrong, or nothing.
     QString GiveAnswer(feedback::State state);
 
+protected:
+    void resizeEvent(QResizeEvent* event) override;
+
 signals:
     /// The selected note is about the step at this place.
     void stepWanted(std::size_t step);
@@ -50,6 +53,7 @@ private:
     void Take(feedback::Found found);
     void ShowList();
     void ShowNote();
+    void SizePicture(); // As wide as there is room
     void ShowWhole(); // The picture in a window of its own
     void Answer(feedback::State state);
     [[nodiscard]] const feedback::Message* Selected() const;
