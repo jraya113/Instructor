@@ -30,9 +30,11 @@ Nothing changes in the CAD program. A CAD program that was started as administra
 | `get_model_from_cad`, `open_model`, `save_instruction` | Files. None is replaced unless the person said so, and an instruction with changes that are not saved is never closed |
 | `list_parts`, `find_neighbors`, `look` | The model: names, sizes, what touches what, pictures from all sides, apart or as in a step |
 | `get_instruction`, `check_instruction`, `list_tools`, `show_step` | The steps, and what is missing in them |
-| `add_steps`, `change_step`, `remove_steps`, `move_step`, `set_title`, `take_back` | Writing |
+| `add_steps`, `change_step`, `remove_steps`, `move_step`, `set_title`, `mark_fixtures`, `take_back` | Writing |
 
 The server tells AI programs not to make up torques, adhesives and other values that the model does not show, and to name them at the end. `check_instruction` lists fasteners without a torque. The author still has to check everything.
+
+AI programs see which parts are marked as assembly fixtures (`fixtures.md`). No step can add one. When the name of another part has "fixture" or "jig" in it, `check_instruction` tells the AI program to ask the author before it marks the part.
 
 ## How it is built
 
@@ -51,4 +53,3 @@ Claude  --lines of JSON-->  instructor-connect  --HTTP on 127.0.0.1-->  Author
 ## Still to do
 
 - Try Alibre and Inventor with the real programs.
-- Leave out parts that are marked as fixtures, once Author has that mark.

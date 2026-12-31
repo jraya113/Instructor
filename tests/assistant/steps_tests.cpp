@@ -1,6 +1,7 @@
 #include "instructor/assistant/instruction_check.hpp"
 #include "instructor/assistant/model_report.hpp"
 #include "instructor/assistant/step_changes.hpp"
+#include "instructor/core/fixtures.hpp"
 #include "test_files.hpp"
 
 namespace {
@@ -183,6 +184,20 @@ TEST(InstructionCheck, FindsWhatIsMissing) {
     EXPECT_EQ(problems[0]["parts"], json({"Screw M4 x 10:2"}));
     EXPECT_EQ(problems[1]["steps"], json({project.steps[1].id})); // No text
     EXPECT_EQ(problems[2]["steps"], json({project.steps[1].id})); // No torque
+}
+
+TEST(InstructionCheck, FixturesBelongToNoStep) {
+    auto project = Stand();
+    project.model.roots.back().name = "Welding_Jig 2"; // Was the lamp. Its ID stays.
+    EXPECT_EQ(CheckInstruction(project)[0]["parts"], json({"Lamp"}));
+    MarkAsFixture(project, "Lamp");
+    const auto problems = CheckInstruction(project);
+    ASSERT_EQ(problems.size(), 1U);
+    EXPECT_EQ(problems[0]["count"], 4); // No step adds these, and the fixture is not among them.
+    const auto entry = Entry(DescribeParts(project, {}, PartBoxes(project.model)).value["contains"], "Welding_Jig 2");
+    EXPECT_EQ(entry["fixture"], true);
+    EXPECT_FALSE(entry.contains("contains")); // In one piece
+    EXPECT_NE(AddSteps(project, {{{"title", "A"}, {"parts", {"Lamp/Bulb"}}}}, "", {}).error.find("fixture"), std::string::npos);
 }
 
 } // namespace

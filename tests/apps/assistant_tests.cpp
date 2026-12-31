@@ -90,6 +90,17 @@ TEST_F(Assistant, DraftsStepsThatThePersonCanTakeBack) {
     EXPECT_NE(window->TakeBackAssistant(), QString());
 }
 
+TEST_F(Assistant, MarksFixtures) {
+    window->ShowProject(TwoParts(), {});
+    ASSERT_EQ(Call("add_steps", {{"steps", {{{"title", "Both"}, {"parts", {"Plate", "Post"}}}}}})["isError"], false);
+    EXPECT_EQ(Call("mark_fixtures", {{"parts", {"Pump"}}})["isError"], true);
+    EXPECT_EQ(Call("mark_fixtures", {{"parts", {"Plate"}}})["isError"], false);
+    EXPECT_EQ(window->Project().steps[0].parts, std::vector<std::string>{"Post"});
+    EXPECT_EQ(Call("take_back")["isError"], true);
+    EXPECT_EQ(Call("mark_fixtures", {{"parts", {"Plate"}}, {"are_fixtures", false}})["isError"], false);
+    EXPECT_TRUE(window->Project().model.fixtures.empty());
+}
+
 TEST_F(Assistant, SeesPictures) {
     window->ShowProject(TwoParts(), {});
     ASSERT_EQ(Call("add_steps", {{"steps", {{{"title", "Plate"}, {"parts", {"Plate"}}}, {{"title", "Post"}, {"parts", {"Post"}}}}}})["isError"], false);

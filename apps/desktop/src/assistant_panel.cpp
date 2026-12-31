@@ -96,7 +96,7 @@ void MainWindow::ShowChangedSteps(std::size_t position) {
 }
 
 core::Result<std::size_t> MainWindow::ChangeSteps(const std::function<core::Result<std::size_t>(core::Project&)>& change) {
-    AssistantChange undo{project_.title, project_.steps, {}, {}, {}};
+    AssistantChange undo{project_.title, project_.steps, {}, {}, {}, project_.model.fixtures};
     auto first = change(project_);
     if (!first) {
         project_.RemoveUnusedMedia();
@@ -121,7 +121,7 @@ QString MainWindow::TakeBackAssistant() {
         return tr("There is no change to take back.");
     }
     auto& last = assistantChanges_.back();
-    if (last.stepsAfter != project_.steps || last.titleAfter != project_.title) {
+    if (last.stepsAfter != project_.steps || last.titleAfter != project_.title || last.fixtures != project_.model.fixtures) {
         return tr("The steps were changed by hand since, so this change can no longer be taken back.");
     }
     const auto same = std::ranges::mismatch(last.steps, project_.steps).in1 - last.steps.begin();
