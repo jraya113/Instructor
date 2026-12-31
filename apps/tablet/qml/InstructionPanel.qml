@@ -7,6 +7,7 @@ Panel {
     property string notShown: "" // Which parts the model does not show
     property var notes: []
     property var tools: []
+    property var fixtures: [] // The names of those that the work begins with
     property var fasteners: []
     property var pictures: []
     property var clips: []
@@ -154,6 +155,7 @@ Panel {
     ToolList {
         width: parent.width
         tools: panel.tools
+        fixtures: panel.fixtures
         fasteners: panel.fasteners
         onPictureTapped: (picture) => panel.pictureTapped(picture)
     }

@@ -1,16 +1,22 @@
 #include "model_tree.hpp"
 
+#include "instructor/core/project.hpp"
+
 #include <QSignalBlocker>
 #include <QTreeWidgetItemIterator>
+
+#include <algorithm>
 
 namespace instructor::desktop {
 
 namespace {
 
 constexpr int kIdRole = Qt::UserRole;
+constexpr int kNameRole = Qt::UserRole + 1;
 
 QTreeWidgetItem* MakeItem(const core::Node& node) {
     auto* item = new QTreeWidgetItem({QString::fromStdString(node.name)});
+    item->setData(0, kNameRole, item->text(0));
     item->setData(0, kIdRole, QString::fromStdString(node.id));
     item->setToolTip(0, item->text(0));
     for (const auto& child : node.children) {
@@ -42,13 +48,35 @@ void ModelTree::SetModel(const core::Model& model) {
         addTopLevelItem(MakeItem(root));
     }
     expandToDepth(1);
+    ShowFixtures(model);
+}
+
+void ModelTree::ShowFixtures(const core::Model& model) {
+    const QSignalBlocker quiet(this); // Otherwise Qt would report each name as a change.
+    fixtures_ = model.fixtures;
+    for (QTreeWidgetItemIterator it(this); *it; ++it) {
+        Label(**it);
+    }
+}
+
+void ModelTree::Label(QTreeWidgetItem& item) const {
+    const auto id = item.data(0, kIdRole).toString().toStdString();
+    const auto name = item.data(0, kNameRole).toString();
+    const bool isInFixture = std::ranges::any_of(fixtures_, [&id](const auto& fixture) { return core::IsInNode(id, fixture); });
+    item.setText(0, fixtures_.contains(id) ? tr("%1 (fixture)").arg(name) : name);
+    item.setToolTip(0, isInFixture ? tr("%1, an assembly fixture and no part of the product").arg(name) : name);
+    auto font = item.font(0);
+    if (font.italic() != isInFixture) {
+        font.setItalic(isInFixture);
+        item.setFont(0, font);
+    }
 }
 
 void ModelTree::SetPart(const core::Node& part) {
     const QSignalBlocker quiet(this);
     if (auto* item = ItemOf(QString::fromStdString(part.id))) {
-        item->setText(0, QString::fromStdString(part.name));
-        item->setToolTip(0, item->text(0));
+        item->setData(0, kNameRole, QString::fromStdString(part.name));
+        Label(*item);
     } else {
         addTopLevelItem(MakeItem(part));
     }

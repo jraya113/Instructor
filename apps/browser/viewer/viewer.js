@@ -239,6 +239,9 @@ import { ModelView } from "./model_view.js";
         if (now.text) {
             parts.push(make("p", "", now.text));
         }
+        if (own[0] === position && instruction.fixtures) { // They have to be there before the work begins.
+            parts.push(make("h3", "", "Fixtures"), ...instruction.fixtures.map((name) => make("p", "", name)));
+        }
         if (now.tools.length > 0) {
             parts.push(make("h3", "", "Tools"), ...now.tools.map(toolElement));
         }

@@ -37,6 +37,7 @@ qt_add_library(instructor_desktop_ui STATIC
     src/feedback_page.cpp
     src/feedback_page.hpp
     src/feedback_panel.cpp
+    src/fixtures_menu.cpp
     src/flexible_page.cpp
     src/flexible_page.hpp
     src/flexible_page_connectors.cpp

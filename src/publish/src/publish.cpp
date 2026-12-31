@@ -1,5 +1,6 @@
 #include "instructor/publish/publish.hpp"
 
+#include "instructor/core/fixtures.hpp"
 #include "instructor/core/project_file.hpp"
 #include "instructor/media/media_type.hpp"
 #include "meshes.hpp"
@@ -103,6 +104,9 @@ std::string InstructionScript(const core::Project& project, const Pictures& pict
     }
     if (const auto notShown = core::NotShownText(project.model); !notShown.empty()) {
         out["notShown"] = notShown;
+    }
+    if (const auto fixtures = core::FixtureNames(project.model); !fixtures.empty()) {
+        out["fixtures"] = fixtures;
     }
     for (const auto& station : project.stations) { // Only there when the work is divided
         json places = json::array();

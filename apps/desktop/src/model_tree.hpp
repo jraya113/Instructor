@@ -11,7 +11,7 @@
 
 namespace instructor::desktop {
 
-/// The assembly tree. The box beside a name shows or hides the part.
+/// The assembly tree. The box beside a name shows or hides the part. Fixtures are in italics.
 class ModelTree final : public QTreeWidget {
     Q_OBJECT
 
@@ -21,6 +21,8 @@ public:
     void SetModel(const core::Model& model);
     /// Adds a part at the top, or gives it another name when it is there. The other boxes stay as they are.
     void SetPart(const core::Node& part);
+    /// Shows which parts are assembly fixtures. SetModel does this too.
+    void ShowFixtures(const core::Model& model);
     void RemovePart(const QString& id); // One at the top
     [[nodiscard]] QStringList TopIds() const;
     [[nodiscard]] std::set<std::string> SelectedIds() const;
@@ -35,6 +37,9 @@ signals:
 
 private:
     [[nodiscard]] QTreeWidgetItem* ItemOf(const QString& id) const;
+    void Label(QTreeWidgetItem& item) const; // With its name, and what it is
+
+    std::set<std::string> fixtures_;
 };
 
 } // namespace instructor::desktop

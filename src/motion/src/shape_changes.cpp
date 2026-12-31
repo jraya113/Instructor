@@ -1,5 +1,6 @@
 #include "instructor/motion/shape_changes.hpp"
 
+#include "instructor/core/fixtures.hpp"
 #include "instructor/flexible/line.hpp"
 #include "instructor/motion/arrival.hpp"
 
@@ -63,10 +64,6 @@ std::optional<flexible::Line> LineOf(const PartShape& shape, const core::Flexibl
     return flexible::WithFrames(std::move(points), options);
 }
 
-bool Adds(const core::Step& step, const std::string& part) {
-    return std::ranges::any_of(step.parts, [&part](const auto& id) { return core::IsInNode(part, id); });
-}
-
 /// The shapes that a step gives a part. Null when it gives none.
 const std::vector<PartShape>* ShapesIn(const core::Step& step, const std::string& part) {
     const auto found = step.shapes.find(part);
@@ -77,7 +74,8 @@ const std::vector<PartShape>* ShapesIn(const core::Step& step, const std::string
 ///
 /// It is the last one of the steps before. A part that has been there from the start without one already has the shape
 /// with which its first change begins. A part that a step adds without a shape comes as in the model.
-const PartShape* ShapeBefore(const std::vector<core::Step>& steps, std::size_t position, const std::string& part) {
+const PartShape* ShapeBefore(const core::Project& project, std::size_t position, const std::string& part) {
+    const auto& steps = project.steps;
     const PartShape* shape = nullptr;
     bool isKnown = false;
     for (std::size_t i = 0; i < position; ++i) {
@@ -85,11 +83,11 @@ const PartShape* ShapeBefore(const std::vector<core::Step>& steps, std::size_t p
             shape = &shapes->back();
             isKnown = true;
         } else {
-            isKnown = isKnown || Adds(steps[i], part);
+            isKnown = isKnown || AddsPart(project.model, steps[i], part);
         }
     }
     for (std::size_t i = position; i < steps.size() && !isKnown; ++i) {
-        if (Adds(steps[i], part)) {
+        if (AddsPart(project.model, steps[i], part)) {
             break; // It is not there yet.
         }
         if (const auto* shapes = ShapesIn(steps[i], part)) {
@@ -101,12 +99,12 @@ const PartShape* ShapeBefore(const std::vector<core::Step>& steps, std::size_t p
 
 /// The first step that adds the part, counted from 1. 0 when it is there from the start.
 std::size_t FirstStepWith(const core::Project& project, const std::string& part) {
-    const auto step = std::ranges::find_if(project.steps, [&part](const auto& each) { return Adds(each, part); });
+    const auto step = std::ranges::find_if(project.steps, [&](const auto& each) { return AddsPart(project.model, each, part); });
     return step == project.steps.end() ? 0 : static_cast<std::size_t>(step - project.steps.begin()) + 1;
 }
 
 /// The parts that move with this cable. An assembly stands for all of its parts. A part that is there before its cable
-/// stays in its place, because then the cable is plugged into it.
+/// stays in its place, because then the cable is plugged into it. So does a fixture.
 std::map<std::string, double> CarriedParts(const core::Project& project, const std::string& cable, const core::FlexiblePart& part) {
     std::map<std::string, double> carried;
     if (part.carries.empty()) {
@@ -115,7 +113,7 @@ std::map<std::string, double> CarriedParts(const core::Project& project, const s
     const auto start = FirstStepWith(project, cable);
     for (const auto* node : PartsOf(project.model)) {
         const auto by = std::ranges::find_if(part.carries, [node](const auto& entry) { return core::IsInNode(node->id, entry.first); });
-        if (by != part.carries.end() && FirstStepWith(project, node->id) >= start) {
+        if (by != part.carries.end() && !IsFixture(project.model, node->id) && FirstStepWith(project, node->id) >= start) {
             carried.emplace(node->id, by->second);
         }
     }
@@ -159,13 +157,13 @@ ShapeChanges::ShapeChanges(const core::Project& project, std::size_t position) {
         const auto& part = project.flexible.at(id);
         if (part.kind == core::FlexibleKind::Plug) {
             // The 3D view makes it narrow while it arrives, unless it has a shape here.
-            if (Adds(step, id) && !GoesThroughItsHole(project, position, id)) {
+            if (AddsPart(project.model, step, id) && !GoesThroughItsHole(project, position, id)) {
                 parts_.emplace(id, PartChanges{{{{rest.line}}}, false, {}});
             }
             continue;
         }
         std::vector<PartShape> wanted;
-        const auto* before = ShapeBefore(project.steps, position, id);
+        const auto* before = ShapeBefore(project, position, id);
         const auto* shapes = ShapesIn(step, id);
         const bool isInModelShape = !before && !shapes;
         if (isInModelShape) {
@@ -173,7 +171,7 @@ ShapeChanges::ShapeChanges(const core::Project& project, std::size_t position) {
         }
         if (before) {
             wanted.push_back(*before);
-        } else if (!Adds(step, id)) {
+        } else if (!AddsPart(project.model, step, id)) {
             wanted.push_back({.installed = true});
         }
         if (shapes) {
