@@ -5,7 +5,8 @@
 #endif
 #include <windows.h>
 
-#include <oaidl.h>
+#include <objbase.h>
+#include <oleauto.h>
 
 #include <filesystem>
 #include <initializer_list>

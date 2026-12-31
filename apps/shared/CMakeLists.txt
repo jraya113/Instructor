@@ -76,3 +76,20 @@ qt_add_resources(instructor_about "about"
     BASE "${PROJECT_SOURCE_DIR}/docs"
     FILES "${PROJECT_SOURCE_DIR}/docs/THIRD_PARTY.md"
 )
+
+# The icon that the windows and the taskbar show
+qt_add_library(instructor_program_icon STATIC
+    src/program_icon.cpp
+    src/program_icon.hpp
+)
+target_include_directories(instructor_program_icon PUBLIC src)
+target_link_libraries(instructor_program_icon PUBLIC instructor_compile_options Qt6::Gui PRIVATE Qt6::Svg)
+set(_icons "${PROJECT_SOURCE_DIR}/packaging/icons")
+qt_add_resources(instructor_program_icon "program_icons"
+    PREFIX "/icons"
+    BASE "${_icons}"
+    FILES
+        "${_icons}/author.svg" "${_icons}/author-small.svg"
+        "${_icons}/instructor.svg" "${_icons}/instructor-small.svg"
+        "${_icons}/operator.svg" "${_icons}/operator-small.svg"
+)

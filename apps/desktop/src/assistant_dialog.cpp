@@ -105,7 +105,7 @@ AssistantDialog::AssistantDialog(AssistantConnection& connection, QWidget* paren
     rows->addWidget(second);
 
     auto* third = new QGroupBox(tr("3. Ask it, for example"), this);
-    auto* example = Text(tr("\"Get the model from Inventor into Instructor and write the first steps.\""), third);
+    auto* example = Text(tr("\"Get the model from Spark3D into Instructor and write the first steps.\""), third);
     example->setTextInteractionFlags(Qt::TextSelectableByMouse);
     (new QVBoxLayout(third))->addWidget(example);
     rows->addWidget(third);

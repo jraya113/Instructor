@@ -2,6 +2,7 @@
 #include "graphics_check.hpp"
 #include "instructor/core/version.hpp"
 #include "main_window.hpp"
+#include "program_icon.hpp"
 
 #include <QApplication>
 #include <QMessageBox>
@@ -22,6 +23,7 @@ int main(int argc, char* argv[]) {
     QApplication::setOrganizationName(QStringLiteral("Instructor"));
     QApplication::setApplicationName(QStringLiteral("Instructor Author"));
     QApplication::setApplicationVersion(QString::fromUtf8(version.data(), static_cast<qsizetype>(version.size())));
+    QApplication::setWindowIcon(instructor::shared::ProgramIcon(QStringLiteral("author")));
     QApplication::setStyle(QStyleFactory::create(QStringLiteral("Fusion"))); // Looks the same on every system
 
     const auto applyLook = [] { instructor::desktop::Apply(instructor::desktop::LoadAppLook()); };

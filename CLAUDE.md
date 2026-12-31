@@ -92,6 +92,8 @@ Look at the exit code of the script, not at the last line of its output. The fir
 
 `docs/camera.md` describes taking pictures and videos in Author, with a camera or a phone.
 
+`scripts/make_icons.py` draws the icons in `packaging/icons`: Instructor, Author, Operator and the picture in the installer. Change the script, not the files, and run it with `--all`. They share colors and sparks with the icons of Spark3D and Spark Vault.
+
 `docs/look.md` says where colors and fonts come from. Screens take them from there and have none of their own.
 
 `docs/architecture.md` explains how the parts fit together. `src/spark`, `src/cad`, `src/viewer`, `src/media`, `src/drawings`, `src/tools`, `src/assistant`, `src/motion`, `src/checklists`, `src/feedback`, `src/flexible`, `src/voice`, `src/publish`, `src/share` and `src/core` exist, and `apps/browser` has the viewer for web browsers. The other folders of the layout come with later phases.

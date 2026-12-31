@@ -1,4 +1,4 @@
-INSTRUCTOR, TRIAL 5 FOR WINDOWS (64-BIT)
+INSTRUCTOR, TRIAL 6 FOR WINDOWS (64-BIT)
 
 This is an early test version.
 
@@ -18,10 +18,25 @@ HOW TO START FROM THE ZIP FILE
 Windows may say "Windows protected your PC", because the programs are not
 signed yet. Choose "More info", then "Run anyway".
 
-PLEASE KEEP A COPY of your .winst files. Trial 5 opens files from the earlier
+PLEASE KEEP A COPY of your .winst files. Trial 6 opens files from the earlier
 trials. Trial 3 cannot open files that use drawn cables, plugs, connectors or
 stretched parts. If it saves a file, your colors and fonts are lost. Trial 2
 also cannot open files with stations, checklists or parts that bend.
+
+NEW SINCE TRIAL 5
+- An AI program such as Claude can take the model that is open in Spark3D and
+  write the first draft of the steps, which you check and correct. In Author,
+  choose AI > Connect an AI program, "Turn on", and once "Add to the Claude
+  desktop app". In Spark3D, save the model and turn on Manage > AI Assistant.
+  Then ask Claude: "Get the model from Spark3D into Instructor and write the
+  first steps." Names of parts and pictures of the model go to its maker.
+  Alibre and Inventor are built in too, but nobody has tried them yet. For
+  them and all others, a STEP file works.
+- Instructor reads the files that Spark3D saves since v0.8.0-review.14, with
+  parts in several versions and shapes that an assembly makes itself.
+- "About" shows the version, all open source software and its licenses. It is
+  in the menu "Help" of Author and on the start screen of Operator.
+- The programs, the installer and .winst files have their own icons.
 
 NEW SINCE TRIAL 3
 - Draw cables and hoses that the model leaves out, on the page "Cables".

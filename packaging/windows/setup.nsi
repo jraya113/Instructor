@@ -35,6 +35,9 @@ VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "FileDescription" "${APP} Setup"
 VIAddVersionKey "LegalCopyright" ""
 
+!define MUI_ICON "${ICONS}\instructor.ico"
+!define MUI_UNICON "${ICONS}\instructor.ico"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "${ICONS}\setup-side.bmp"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Install ${APP} ${VERSION}"
 !define MUI_WELCOMEPAGE_TEXT "Instructor Author writes assembly work instructions. Instructor Operator shows them where the work is done.$\r$\n$\r$\nThis is an early test version. An earlier version that was installed with a setup is replaced. Your own files and settings stay.$\r$\n$\r$\nClose both programs before you go on."
@@ -130,11 +133,12 @@ Section "Instructor" SectionPrograms
 
     CreateShortCut "$SMPROGRAMS\Instructor Author.lnk" "$INSTDIR\InstructorAuthor.exe"
     CreateShortCut "$SMPROGRAMS\Instructor Operator.lnk" "$INSTDIR\InstructorOperator.exe"
-    CreateShortCut "$SMPROGRAMS\Instructor sample.lnk" "$INSTDIR\InstructorAuthor.exe" '"$INSTDIR\samples\shaft_support.winst"'
+    CreateShortCut "$SMPROGRAMS\Instructor sample.lnk" "$INSTDIR\InstructorAuthor.exe" '"$INSTDIR\samples\shaft_support.winst"' "$INSTDIR\InstructorAuthor.exe" 1
 
+    ; Icon 0 of both programs is their own, icon 1 is the one of Instructor as a whole.
     ; A double-click on an instruction opens it in Author. A right-click offers Operator.
     WriteRegStr HKCU "${CLASSES}\${FILE_CLASS}" "" "Instructor work instruction"
-    WriteRegStr HKCU "${CLASSES}\${FILE_CLASS}\DefaultIcon" "" "$INSTDIR\InstructorAuthor.exe,0"
+    WriteRegStr HKCU "${CLASSES}\${FILE_CLASS}\DefaultIcon" "" "$INSTDIR\InstructorAuthor.exe,1"
     WriteRegStr HKCU "${CLASSES}\${FILE_CLASS}\shell\open\command" "" '"$INSTDIR\InstructorAuthor.exe" "%1"'
     WriteRegStr HKCU "${CLASSES}\${FILE_CLASS}\shell\operator" "" "Open in Instructor Operator"
     WriteRegStr HKCU "${CLASSES}\${FILE_CLASS}\shell\operator\command" "" '"$INSTDIR\InstructorOperator.exe" "%1"'
@@ -153,7 +157,7 @@ Section "Instructor" SectionPrograms
     ; "Installed apps" in the Windows settings
     WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "${APP}"
     WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${VERSION}"
-    WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\InstructorAuthor.exe,0"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\InstructorAuthor.exe,1"
     WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "Instructor"
     WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
     WriteRegStr HKCU "${UNINSTALL_KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'

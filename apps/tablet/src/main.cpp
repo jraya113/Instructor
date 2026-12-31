@@ -1,6 +1,7 @@
 #include "graphics_check.hpp"
 #include "instructor/core/version.hpp"
 #include "player.hpp"
+#include "program_icon.hpp"
 
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
@@ -17,6 +18,7 @@ int main(int argc, char* argv[]) {
     QGuiApplication::setOrganizationName(QStringLiteral("Instructor"));
     QGuiApplication::setApplicationName(QStringLiteral("Instructor Operator"));
     QGuiApplication::setApplicationVersion(QString::fromUtf8(version.data(), static_cast<qsizetype>(version.size())));
+    QGuiApplication::setWindowIcon(instructor::shared::ProgramIcon(QStringLiteral("operator")));
     QQuickStyle::setStyle(QStringLiteral("Basic")); // Looks the same on every system
 
     // InstructorOperator [--self-test] [--picture=file.png] [--step=2] [--panel=drawing] [project or model]

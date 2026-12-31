@@ -43,9 +43,19 @@ Rectangle {
             onClicked: view.visible = false
         }
     }
+    Image {
+        id: icon
+        objectName: "aboutIcon"
+        anchors { left: parent.left; verticalCenter: heading.verticalCenter; leftMargin: 2 * Theme.gap }
+        visible: view.license === ""
+        width: visible ? Theme.touch : 0
+        height: Theme.touch
+        sourceSize: Qt.size(2 * Theme.touch, 2 * Theme.touch)
+        source: "qrc:/icons/operator.svg"
+    }
     Words {
         id: heading
-        anchors { left: parent.left; right: buttons.left; top: parent.top; margins: 2 * Theme.gap }
+        anchors { left: icon.visible ? icon.right : parent.left; right: buttons.left; top: parent.top; margins: 2 * Theme.gap }
         width: undefined
         text: view.license !== "" ? view.license : qsTr("Instructor Operator")
         font.pixelSize: Theme.px(28)
