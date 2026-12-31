@@ -85,7 +85,7 @@ TEST(FeedbackInTheWindow, KnowsThePartThatTheOperatorCircles) {
     };
     EXPECT_FALSE(placeOf("reportAboveButton").isEmpty());
     EXPECT_FALSE(placeOf("reportAboveButton").intersects(placeOf("largePicture")));
-    large->setProperty("picture", QVariant::fromValue(nullptr));
+    large->setProperty("picture", QVariant(QMetaType(QMetaType::Nullptr)));
 
     click("reportButton");
     ASSERT_TRUE(box.IsOpen());

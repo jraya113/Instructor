@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <fstream>
+#include <iterator>
 
 namespace {
 
@@ -61,15 +62,24 @@ INSTANTIATE_TEST_SUITE_P(OpenModel, StepEnding, ::testing::Values(".step", ".stp
 
 TEST(OpenModel, NamesThePartsWithoutAShape) {
     const TestFolder folder;
-    auto document = SmallAssembly();
-    document.roots[0].children.push_back(Part("Seal", {}));
-    ASSERT_TRUE(io::IoPipeline::ExportStep(document, folder / "bracket.step"));
+    ASSERT_TRUE(io::IoPipeline::ExportStep(SmallAssembly(), folder / "bracket.step"));
+    std::ifstream in(folder / "bracket.step", std::ios::binary);
+    std::string text{std::istreambuf_iterator<char>(in), {}};
+    in.close();
+    // Takes the solid out of the last part, and leaves its axes. Other programs write empty parts this way.
+    const std::string solid = "ADVANCED_BREP_SHAPE_REPRESENTATION(";
+    const auto at = text.rfind(solid);
+    ASSERT_NE(at, std::string::npos);
+    const auto second = text.find(',', text.find("(#", at + solid.size()));
+    text.erase(second, text.find(')', second) - second);
+    text.replace(at, solid.size(), "SHAPE_REPRESENTATION(");
+    std::ofstream(folder / "bracket.step", std::ios::binary) << text;
     const auto opened = OpenModel(folder / "bracket.step");
     ASSERT_TRUE(opened) << opened.error;
-    EXPECT_EQ(PartsOf(opened.value).size(), 2U);
-    EXPECT_EQ(opened.value.notShown, std::vector<std::string>{"Seal"});
+    EXPECT_EQ(PartsOf(opened.value).size(), 1U);
+    EXPECT_EQ(opened.value.notShown, std::vector<std::string>{"Post"});
     ASSERT_EQ(opened.value.warnings.size(), 1U);
-    EXPECT_NE(opened.value.warnings[0].find("Seal"), std::string::npos) << opened.value.warnings[0];
+    EXPECT_NE(opened.value.warnings[0].find("Post"), std::string::npos) << opened.value.warnings[0];
 }
 
 class IgesEnding : public ::testing::TestWithParam<const char*> {};
