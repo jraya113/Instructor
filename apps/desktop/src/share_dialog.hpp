@@ -10,6 +10,7 @@
 
 #include <functional>
 
+class QCheckBox;
 class QComboBox;
 class QLabel;
 class QPushButton;
@@ -32,7 +33,11 @@ public:
     /// `publish` writes the instruction to a folder that does not exist yet, and gives what went wrong, or nothing.
     using Publish = std::function<QString(const QString& folder)>;
 
-    ShareDialog(Publish publish, const QList<Network>& networks, QWidget* parent);
+    /// Gives who takes the notes that operators send from their browsers, about the instruction as it is now. Gives nothing
+    /// when there is no shop folder. It is called right after `Publish`, and only when the author allows notes.
+    using NotesFrom = std::function<share::TakeNote()>;
+
+    ShareDialog(Publish publish, NotesFrom notesFrom, const QList<Network>& networks, QWidget* parent);
 
     /// The address that is shared, or empty.
     [[nodiscard]] const QString& Address() const { return address_; }
@@ -40,15 +45,21 @@ public:
     void Start();
     void Stop();
 
+signals:
+    /// An operator has sent a note. Comes from a thread of the server.
+    void noteArrived();
+
 private:
     void Show(const QString& state);
 
     Publish publish_;
+    NotesFrom notesFrom_;
     QTemporaryDir folder_; // Before the server, which stops first
     int times_ = 0;        // How often it was started. Each time has a folder of its own.
     share::Server server_;
     QString address_;
     QComboBox* networks_;
+    QCheckBox* takesNotes_;
     QPushButton* button_;
     QPushButton* copy_;
     QLabel* state_;

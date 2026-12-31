@@ -2,9 +2,12 @@
 
 #include "main_window.hpp"
 
+#include "browser_notes.hpp"
 #include "drawing_pages.hpp"
+#include "feedback_page.hpp"
 #include "pdf_export.hpp"
 #include "share_dialog.hpp"
+#include "shop_place.hpp"
 #include "window_files.hpp"
 
 #include <QBuffer>
@@ -152,7 +155,12 @@ void MainWindow::Share() {
                 const auto done = PublishTo(folder, false);
                 return done ? QString() : QString::fromStdString(done.error);
             },
+            [this] {
+                const auto shop = shared::ShopFolder();
+                return shop.empty() ? share::TakeNote() : share::TakeNote(BrowserNotes(project_, feedback::FeedbackIn(shop)));
+            },
             PrivateNetworks(), this);
+        connect(dialog, &ShareDialog::noteArrived, feedback_, &FeedbackPage::Refresh);
         dialog->setAttribute(Qt::WA_DeleteOnClose);
     }
     dialog->show(); // The user can go on working beside it.

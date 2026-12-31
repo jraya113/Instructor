@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; media-src 'self' file: data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; media-src 'self' file: data:; connect-src 'self'">
 <title>Work instruction</title>
 <link rel="stylesheet" href="viewer.css">
 </head>
@@ -11,6 +11,7 @@
 <header>
 <h1 id="product"></h1>
 <button id="place" hidden></button>
+<button class="report" hidden>Report a problem</button>
 <button id="list" aria-pressed="false" aria-controls="steps">Steps</button>
 <button id="large" aria-pressed="false">Large text</button>
 <button id="full">Full screen</button>
@@ -29,8 +30,20 @@
 <div id="where" aria-live="polite"><h2 id="title"></h2><p id="number"></p></div>
 <button id="next" class="main">Next</button>
 </footer>
-<dialog id="enlarged"><img id="enlargedPicture" alt=""><p id="enlargedCaption"></p><div id="pages" hidden><button id="previousPage">Previous page</button><span id="page"></span><button id="nextPage">Next page</button></div><button id="closer">Zoom</button><button id="close">Close</button></dialog>
+<dialog id="enlarged"><img id="enlargedPicture" alt=""><p id="enlargedCaption"></p><div id="pages" hidden><button id="previousPage">Previous page</button><span id="page"></span><button id="nextPage">Next page</button></div><button class="report" hidden>Report a problem</button><button id="closer">Zoom</button><button id="close">Close</button></dialog>
 <dialog id="places" aria-labelledby="question"><h2 id="question">Where do you work?</h2><div id="placeButtons"></div></dialog>
+<dialog id="report" aria-label="Report a problem">
+<div id="reportPicture"><p>Circle it with your finger, or tap on it.</p><button id="undoMark">Take back</button><div><canvas id="marks" role="img" aria-label="The screen, to mark what you mean"></canvas></div></div>
+<div id="reportForm">
+<h2>What is the matter?</h2>
+<div id="kinds" class="choices"></div>
+<h2><label for="reportText">What needs to be changed?</label></h2>
+<textarea id="reportText" rows="3" maxlength="2000"></textarea>
+<div id="aboutWhat"><h2>What is it about?</h2><div id="things" class="choices"></div></div>
+<input id="reportName" maxlength="100" autocomplete="off" aria-label="Your name" placeholder="Your name, if you want an answer">
+</div>
+<div id="reportFoot"><button id="cancelReport">Cancel</button><p id="reportProblem" role="alert"></p><button id="sendReport" class="main">Send</button></div>
+</dialog>
 <noscript>This page needs JavaScript.</noscript>
 <script src="instruction.js"></script>
 <script src="model.js"></script>

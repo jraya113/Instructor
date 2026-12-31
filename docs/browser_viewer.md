@@ -2,7 +2,7 @@
 
 A small viewer that shows a work instruction in a web browser, so that nothing has to be installed on the device. This is the design. Steps, texts, media, the turning 3D model and sharing on the network work. What is still open is under [Order of work](#order-of-work).
 
-Author stays the program that writes instructions, and Operator the app for tablets. The browser viewer only shows.
+Author stays the program that writes instructions, and Operator the app for tablets. The browser viewer only shows, and can send notes to the author.
 
 ## What it has to do
 
@@ -133,7 +133,7 @@ Many browsers cannot show a PDF file inside a page, above all on Android. So Aut
 - **Private addresses only:** the server listens on the network that the user picks, and refuses requests from outside of it. It opens nothing in the router, and uses no cloud service.
 - **Windows firewall:** a rule for private networks only. Windows asks the user for it.
 - **An access code** that is new each time. It is part of the address and of the QR code, so that scanning is enough.
-- **Read only:** the server gives out only the instruction as it was when sharing began, has no list of files, and takes no uploads. Taking pictures with the author's phone is a server of its own, see [camera.md](camera.md).
+- **Read only:** the server gives out only the instruction as it was when sharing began, has no list of files, and takes no uploads. The one exception is a note of an operator, when the author allows them, see [feedback.md](feedback.md). Taking pictures with the author's phone is a server of its own, see [camera.md](camera.md).
 - **While the window is open:** closing it ends the sharing.
 - **The page itself may not contact other addresses.** A content security policy in the page makes the browser enforce it.
 - **What this does not do:** with a plain `http` address, someone on the same network who records its traffic can read the instructions and the code. Whoever needs more puts the folder on the company's own `https` server, which works without changes.

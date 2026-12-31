@@ -1,5 +1,7 @@
 // Shows an instruction that src/publish wrote. cmake/BrowserViewer.cmake makes one ordinary script of this file and what it
 // imports, because browsers do not load modules from a disk. All texts go in as text and never as HTML.
+import { Feedback } from "./feedback.js";
+import { applyLook } from "./look.js";
 import { ModelView } from "./model_view.js";
 
 /* global instruction, instructionModel */
@@ -39,6 +41,12 @@ import { ModelView } from "./model_view.js";
     }
 
     const step = () => instruction.steps[position];
+    const feedback = new Feedback({
+        step,
+        place: () => place,
+        newParts: () => (typeof instructionModel === "undefined" ? [] : (instructionModel?.arrivals[position] ?? []).map((i) => instructionModel.parts[i].name)),
+        modelView: () => modelView,
+    });
     const number = () => own.indexOf(position); // Among the steps for this place, from 0
 
     /// Such as "Station 1, Left side"
@@ -238,7 +246,7 @@ import { ModelView } from "./model_view.js";
             parts.push(make("h3", "", "Fasteners"));
             parts.push(...now.fasteners.map((each) => make("p", "", counted(each.count, [each.name, each.size, each.torque]))));
         }
-        parts.push(...now.attachments.map(attachmentElement).filter((each) => each));
+        parts.push(...now.attachments.map(attachmentElement).filter((each) => each), ...feedback.sentElements(now));
         panel.replaceChildren(...parts);
         panel.scrollTop = 0;
     }
@@ -392,7 +400,7 @@ import { ModelView } from "./model_view.js";
 
     function onKey(event) {
         const at = event.target;
-        if (event.ctrlKey || event.altKey || event.metaKey || enlarged.open || get("places").open || own.length === 0 || at instanceof HTMLMediaElement) {
+        if (event.ctrlKey || event.altKey || event.metaKey || document.querySelector("dialog[open]") || own.length === 0 || at instanceof HTMLMediaElement) {
             return;
         }
         const actions = {
@@ -446,18 +454,6 @@ import { ModelView } from "./model_view.js";
         get("next").disabled = true;
     }
 
-    /// The colors, the font and the text size that the author chose. Without them, the style has the standard look.
-    function applyLook({ font, textPercent, colors }) {
-        const style = document.documentElement.style;
-        for (const [name, color] of Object.entries(colors)) {
-            style.setProperty("--" + name, color);
-        }
-        style.setProperty("--text", textPercent / 100);
-        if (font) {
-            style.setProperty("--font", '"' + CSS.escape(font) + '"');
-        }
-    }
-
     function start() {
         get("large").addEventListener("click", () => {
             get("large").setAttribute("aria-pressed", document.documentElement.classList.toggle("large"));
@@ -496,6 +492,7 @@ import { ModelView } from "./model_view.js";
         showStep();
         startPlaces();
         start3D();
+        feedback.start();
     }
 
     start();

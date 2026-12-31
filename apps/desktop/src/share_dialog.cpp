@@ -2,6 +2,7 @@
 
 #include <qrcodegen.hpp>
 
+#include <QCheckBox>
 #include <QClipboard>
 #include <QComboBox>
 #include <QGuiApplication>
@@ -58,15 +59,19 @@ QList<Network> PrivateNetworks() {
     return networks;
 }
 
-ShareDialog::ShareDialog(Publish publish, const QList<Network>& networks, QWidget* parent)
-    : QDialog(parent), publish_(std::move(publish)), networks_(new QComboBox(this)), button_(new QPushButton(this)),
+ShareDialog::ShareDialog(Publish publish, NotesFrom notesFrom, const QList<Network>& networks, QWidget* parent)
+    : QDialog(parent), publish_(std::move(publish)), notesFrom_(std::move(notesFrom)), networks_(new QComboBox(this)),
+      takesNotes_(new QCheckBox(tr("Operators can report problems from their browsers"), this)), button_(new QPushButton(this)),
       copy_(new QPushButton(tr("Copy address"), this)), state_(new QLabel(this)), code_(new QLabel(this)) {
     setWindowTitle(tr("Share on the network"));
     for (const auto& network : networks) {
         networks_->addItem(tr("%1 (%2)").arg(network.name, network.address), network.address);
     }
     networks_->setObjectName(QStringLiteral("networks"));
+    takesNotes_->setObjectName(QStringLiteral("takesNotes"));
+    takesNotes_->setToolTip(tr("Their notes go to the shop folder, and you see them in Feedback. They cannot change the instruction."));
     button_->setObjectName(QStringLiteral("share"));
+    state_->setObjectName(QStringLiteral("state"));
     state_->setWordWrap(true);
     state_->setTextInteractionFlags(Qt::TextSelectableByMouse);
     code_->setAlignment(Qt::AlignCenter);
@@ -80,6 +85,7 @@ ShareDialog::ShareDialog(Publish publish, const QList<Network>& networks, QWidge
     bottom->addStretch();
     auto* all = new QVBoxLayout(this);
     all->addLayout(top);
+    all->addWidget(takesNotes_);
     all->addWidget(state_);
     all->addWidget(code_, 1);
     all->addLayout(bottom);
@@ -100,7 +106,22 @@ void ShareDialog::Start() {
         Show(problem);
         return;
     }
-    const auto started = server_.Start(networks_->currentData().toString().toStdString(), std::filesystem::path(folder.toStdU16String()));
+    share::TakeNote takeNote;
+    if (takesNotes_->isChecked()) {
+        const auto take = notesFrom_();
+        if (!take) {
+            Show(tr("Notes of operators go to the shop folder, and this computer has none yet. Choose it in Feedback at the left, or share without notes."));
+            return;
+        }
+        takeNote = [this, take](const share::BrowserNote& note) {
+            const auto problem = take(note);
+            if (problem.empty()) {
+                emit noteArrived();
+            }
+            return problem;
+        };
+    }
+    const auto started = server_.Start(networks_->currentData().toString().toStdString(), std::filesystem::path(folder.toStdU16String()), takeNote);
     if (!started) {
         Show(QString::fromStdString(started.error));
         return;
@@ -109,7 +130,8 @@ void ShareDialog::Start() {
     Show(tr("Shared at %1\n\nScan the code with a tablet, or type the address into a browser on the same network. Everyone who has it can "
             "read this instruction. It is shared as it is now, and until you stop or close this window. Windows may ask whether the app may "
             "use the network. Allow private networks only.")
-             .arg(address_));
+             .arg(address_) +
+         (takeNote ? tr("\n\nThey can also send you notes. You see these in Feedback.") : QString()));
 }
 
 void ShareDialog::Stop() {
@@ -128,6 +150,7 @@ void ShareDialog::Show(const QString& state) {
     button_->setEnabled(networks_->count() > 0);
     copy_->setEnabled(isShared);
     networks_->setEnabled(!isShared);
+    takesNotes_->setEnabled(!isShared);
 }
 
 } // namespace instructor::desktop

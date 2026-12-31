@@ -12,8 +12,6 @@
 #include <QtConcurrentRun>
 
 #include <algorithm>
-#include <array>
-#include <optional>
 #include <utility>
 
 namespace instructor::tablet {
@@ -29,19 +27,9 @@ constexpr int kWidest = 1600;             // Pixels of the picture
 constexpr int kQuality = 85;              // Of the JPEG file
 constexpr std::chrono::days kAnswered{7}; // How long an answered note stays on its step
 
-// FeedbackView.qml and OperatorNotes.qml use these names.
-constexpr std::array kKinds{std::pair{Kind::Wrong, "wrong"},       std::pair{Kind::Order, "order"}, std::pair{Kind::Tool, "tool"},
-                            std::pair{Kind::Fastener, "fastener"}, std::pair{Kind::Part, "part"},   std::pair{Kind::Unclear, "unclear"},
-                            std::pair{Kind::Idea, "idea"}};
-
 QString NameOf(Kind kind) {
-    const auto found = std::ranges::find(kKinds, kind, &decltype(kKinds)::value_type::first);
-    return found == kKinds.end() ? QString() : QString::fromLatin1(found->second);
-}
-
-std::optional<Kind> KindOf(const QString& name) {
-    const auto found = std::ranges::find_if(kKinds, [&name](const auto& each) { return name == QLatin1String(each.second); });
-    return found == kKinds.end() ? std::nullopt : std::optional(found->first);
+    const auto name = feedback::NameOfKind(kind);
+    return QString::fromUtf8(name.data(), static_cast<qsizetype>(name.size()));
 }
 
 QString NameOf(State state) {
@@ -191,7 +179,7 @@ bool FeedbackBox::send(const QString& kind, const QString& text, const QStringLi
     if (!isOpen_ || !player_ || !player_->Project() || player_->Position() >= player_->Project()->steps.size()) {
         return false;
     }
-    const auto chosen = KindOf(kind);
+    const auto chosen = feedback::KindNamed(kind.toStdString());
     if (!chosen) {
         SetProblem(tr("Choose first what is the matter."));
         return false;

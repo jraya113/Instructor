@@ -1,6 +1,9 @@
 add_library(instructor_share STATIC
+    include/instructor/share/browser_note.hpp
     include/instructor/share/phone_inbox.hpp
     include/instructor/share/server.hpp
+    src/note_slot.cpp
+    src/note_slot.hpp
     src/phone_inbox.cpp
     src/private_server.cpp
     src/private_server.hpp
