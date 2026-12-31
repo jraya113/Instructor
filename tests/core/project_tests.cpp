@@ -4,6 +4,7 @@
 #include "spark3d/package/safe_file.hpp"
 #include "test_files.hpp"
 
+#include <array>
 #include <fstream>
 #include <iterator>
 
@@ -116,6 +117,33 @@ TEST(Project, EachPlaceHasItsSteps) {
     EXPECT_EQ(project.StepsBefore(3), (Positions{1, 2}));
     project.RemoveStep(1);
     EXPECT_EQ(project.StepsBefore(2), (Positions{1}));
+}
+
+TEST(Project, StepsOfDifferentPeopleMayRunTogether) {
+    Project project;
+    for (int i = 0; i < 5; ++i) {
+        project.AddStep(project.steps.size());
+    }
+    auto& steps = project.steps;
+    EXPECT_FALSE(project.MayRunTogether(0, 4)) << "One person does all of them";
+    const std::array places{"l", "r", "l", "r", ""};
+    for (std::size_t i = 0; i < steps.size(); ++i) {
+        steps[i].station = "a";
+        steps[i].place = places[i];
+    }
+    EXPECT_TRUE(project.MayRunTogether(0, 1));
+    EXPECT_TRUE(project.MayRunTogether(3, 0));
+    EXPECT_FALSE(project.MayRunTogether(0, 2)) << "The same person";
+    EXPECT_FALSE(project.MayRunTogether(1, 4)) << "The last step is for both";
+    EXPECT_FALSE(project.MayRunTogether(1, 1));
+    EXPECT_FALSE(project.MayRunTogether(1, 9));
+    steps[3].after = {steps[2].id};
+    EXPECT_FALSE(project.MayRunTogether(0, 3)) << "It waits for a step that comes after the first one";
+    EXPECT_TRUE(project.MayRunTogether(1, 2));
+    steps[1].station = "b";
+    EXPECT_TRUE(project.MayRunTogether(1, 4)) << "Someone at another station";
+    steps[2].station.clear();
+    EXPECT_FALSE(project.MayRunTogether(1, 4)) << "The step between them is for everyone";
 }
 
 TEST(Project, StepsOfARemovedStationAreForEveryone) {

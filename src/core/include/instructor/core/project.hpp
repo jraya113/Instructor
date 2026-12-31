@@ -135,6 +135,9 @@ struct Project {
     [[nodiscard]] std::vector<std::size_t> StepsAt(std::string_view station, std::string_view place) const;
     /// The positions of the steps that have to be finished before this one, and that `after` names.
     [[nodiscard]] std::vector<std::size_t> StepsBefore(std::size_t position) const;
+    /// Whether different people may do these two steps at the same time: nobody does both, and neither has to wait for
+    /// the other, also not through steps between them.
+    [[nodiscard]] bool MayRunTogether(std::size_t one, std::size_t other) const;
     /// Such as "Station 1, Left side". Empty for a step for everyone.
     [[nodiscard]] std::string WhereOf(const Step& step) const;
 

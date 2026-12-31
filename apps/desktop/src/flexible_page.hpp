@@ -51,6 +51,8 @@ public:
     void ChoosePoint(std::size_t point); // For "Add point" and "Remove point"
     /// `all` moves the others along.
     void MovePoint(std::size_t point, const core::Vec3& to, bool all);
+    /// Checks the selected shape and the step again. Call it when someone else has changed the steps.
+    void ShowProblem();
     void EndMove(); // Only now the project counts as edited, because that takes longer.
 
 signals:
@@ -71,7 +73,8 @@ private:
     void FillMenu();   // The shapes that fit the kind of the part
     void FillShapes(int current);
     void ShowSelected();
-    void ShowProblem(); // Of the selected shape, such as a bend that is too tight
+    [[nodiscard]] QString ProblemOfShape() const; // Such as a bend that is too tight
+    [[nodiscard]] QString ProblemOfStep() const;  // Someone else bends the part at the same time.
     void AddShape(core::PartShape shape);
     void AddPoints(const QString& name, const std::vector<core::Vec3>& points);
     void RemoveShape();

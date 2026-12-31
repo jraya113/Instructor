@@ -99,6 +99,29 @@ std::vector<std::size_t> Project::StepsBefore(std::size_t position) const {
     return found;
 }
 
+bool Project::MayRunTogether(std::size_t one, std::size_t other) const {
+    const std::size_t first = std::min(one, other);
+    const std::size_t last = std::max(one, other);
+    if (first == last || last >= steps.size()) {
+        return false;
+    }
+    // A step without a station or a place is for everyone there.
+    const auto isForBoth = [](const std::string& a, const std::string& b) { return a.empty() || b.empty() || a == b; };
+    const auto haveSamePerson = [&](const Step& a, const Step& b) {
+        return a.station.empty() || b.station.empty() || (a.station == b.station && isForBoth(a.place, b.place));
+    };
+    std::vector<std::size_t> waiting{first}; // The steps that cannot begin before `first` is finished
+    for (std::size_t i = first + 1; i <= last; ++i) {
+        const bool waits = std::ranges::any_of(waiting, [&](std::size_t before) {
+            return haveSamePerson(steps[before], steps[i]) || std::ranges::find(steps[i].after, steps[before].id) != steps[i].after.end();
+        });
+        if (waits) {
+            waiting.push_back(i);
+        }
+    }
+    return waiting.back() != last;
+}
+
 std::string Project::WhereOf(const Step& step) const {
     const auto station = std::ranges::find(stations, step.station, &Station::id);
     if (step.station.empty() || station == stations.end()) {

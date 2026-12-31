@@ -144,6 +144,28 @@ TEST(FlexiblePageTest, ASealIsSqueezed) {
     EXPECT_TRUE(project.steps[0].shapes.empty());
 }
 
+TEST(FlexiblePageTest, SaysWhenSomeoneElseBendsThePartAtTheSameTime) {
+    auto project = FlexibleProject();
+    project.AddStep(1);
+    FlexiblePage page(MeshOfPart);
+    page.SetProject(&project);
+    for (const std::size_t step : {0U, 1U}) {
+        page.ShowPart("Cable", step);
+        if (step == 0) {
+            ASSERT_EQ(page.LetBend(FlexibleKind::Cable), QString());
+        }
+        Add(page, "As in the model");
+    }
+    EXPECT_EQ(Problem(page), QString()) << "One person does both steps";
+    project.steps[0].station = "a";
+    project.steps[1].station = "b";
+    page.ShowProblem();
+    EXPECT_TRUE(Problem(page).contains("Step 1")) << Problem(page).toStdString();
+    project.steps[1].after = {project.steps[0].id};
+    page.ShowProblem();
+    EXPECT_EQ(Problem(page), QString());
+}
+
 TEST(FlexiblePageTest, APartThatCannotBendStaysAsItIs) {
     auto project = FlexibleProject();
     FlexiblePage page(MeshOfPart);

@@ -73,7 +73,7 @@ Checklists and stations use version 2 too. So a file of version 2 has a list `ne
 - **The shape at the start of a step** is the last one that an earlier step gave the part. When there is none, and no step adds the part, it is the first one that any later step lists. Otherwise it is the one in the model. It is worked out by going through the steps in order, like `Project::PartsStillMissing`, and never saved in later steps. So steps can be moved.
 - **When a step adds the part**, it first arrives in the first shape of the list, or as in the model without a list, by `arrivals` or a later `paths`, and then goes through the others. When the part was already there, it only changes its shape.
 - **One value from 0 to 1** runs the whole step, for arrivals, paths and shapes. New parts arrive together, and then the shapes change. Each of these movements gets the same share of it, and takes 1.5 seconds.
-- **Work in parallel:** when the work is divided between stations or people, two steps that may run at the same time must not change the shape of the same part. Author warns about it.
+- **Work in parallel:** when the work is divided between stations or people, two steps that may run at the same time must not change the shape of the same part. Author warns about it, see `Project::MayRunTogether`.
 - **After a new version of the model**, the line is found again. The shapes stay, and Author marks those that no longer fit in length.
 
 ## In Author

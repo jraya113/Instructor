@@ -223,16 +223,25 @@ void FlexiblePage::ShowSelected() {
 }
 
 void FlexiblePage::ShowProblem() {
+    QStringList problems;
+    if (const auto problem = ProblemOfShape(); !problem.isEmpty()) {
+        problems << problem;
+    }
+    if (const auto problem = ProblemOfStep(); !problem.isEmpty()) {
+        problems << problem;
+    }
+    problem_->setText(problems.join(QLatin1Char('\n')));
+}
+
+QString FlexiblePage::ProblemOfShape() const {
     const auto* part = Flexible();
     const auto shown = Shown();
     if (!part || !shown) {
-        problem_->clear();
-        return;
+        return {};
     }
-    QString problem;
     constexpr double kDoubt = 0.9; // See TightestBend
     if (const double radius = flexible::TightestBend(shown->line.points); radius < kDoubt * part->smallestRadius) {
-        problem = tr("This shape has a bend of %1 mm. At least %2 mm are allowed.").arg(radius, 0, 'f', 0).arg(part->smallestRadius, 0, 'f', 0);
+        return tr("This shape has a bend of %1 mm. At least %2 mm are allowed.").arg(radius, 0, 'f', 0).arg(part->smallestRadius, 0, 'f', 0);
     }
     if (part->closed) {
         std::vector<Vec3> rest;
@@ -240,10 +249,22 @@ void FlexiblePage::ShowProblem() {
         const double change = flexible::LengthOf(shown->line.points) / flexible::LengthOf(rest) - 1.0;
         if (constexpr double kMuch = 0.03; std::abs(change) > kMuch) {
             const auto percent = QString::number(std::lround(std::abs(change) * 100.0));
-            problem = change > 0.0 ? tr("The ring is %1 % longer here than in the model.").arg(percent) : tr("The ring is %1 % shorter here than in the model.").arg(percent);
+            return change > 0.0 ? tr("The ring is %1 % longer here than in the model.").arg(percent) : tr("The ring is %1 % shorter here than in the model.").arg(percent);
         }
     }
-    problem_->setText(problem);
+    return {};
+}
+
+QString FlexiblePage::ProblemOfStep() const {
+    if (!Shapes() || !Flexible()) {
+        return {};
+    }
+    for (std::size_t i = 0; i < project_->steps.size(); ++i) {
+        if (project_->steps[i].shapes.contains(part_) && project_->MayRunTogether(*step_, i)) {
+            return tr("Step %1 also bends this part, and someone else may do it at the same time. Let one of the steps wait for the other.").arg(i + 1);
+        }
+    }
+    return {};
 }
 
 void FlexiblePage::AddPoints(const QString& name, const std::vector<Vec3>& points) {

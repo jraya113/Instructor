@@ -96,6 +96,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), voice_(shared::Ma
     connect(steps_, &StepEditor::arrivalChosen, this, &MainWindow::PlayStep);
     connect(steps_, &StepEditor::edited, this, [this] {
         SetEdited(true);
+        flexible_->ShowProblem(); // Another person may do the step now.
         UpdateShownParts();
     });
     connect(&voice_, &shared::VoiceControl::commanded, this, [this](const voice::Command& command) {
