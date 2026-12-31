@@ -34,6 +34,7 @@ qt_add_library(instructor_desktop_ui STATIC
     src/step_editor_stations.cpp
     src/step_editor_tables.cpp
     src/spoken_commands.cpp
+    src/step_movement.cpp
     src/step_sheet.cpp
     src/step_sheet.hpp
     src/tool_dialog.cpp
@@ -54,6 +55,7 @@ target_link_libraries(instructor_desktop_ui
         instructor_compile_options
         instructor::checklists
         instructor::core
+        instructor::motion
         instructor::publish
         instructor::share
         instructor::tools
@@ -67,7 +69,6 @@ target_link_libraries(instructor_desktop_ui
         instructor::cad
         instructor::drawings
         instructor::media
-        instructor::motion
         Qt6::Concurrent
         Qt6::MultimediaWidgets
         Qt6::Network

@@ -1,6 +1,7 @@
 #include "model_item.hpp"
 
 #include "instructor/motion/arrival.hpp"
+#include "instructor/motion/shape_changes.hpp"
 #include "instructor/motion/tool_places.hpp"
 #include "instructor/viewer/model_view.hpp"
 
@@ -8,6 +9,8 @@
 #include <vtkObjectFactory.h>
 #include <vtkRenderWindow.h>
 
+#include <algorithm>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -20,13 +23,27 @@ public:
     vtkTypeMacro(ViewHolder, vtkObject)
     viewer::ModelView view;
     std::map<std::string, core::Vec3> sides; // From where the parts of the step arrive
+    std::optional<motion::ShapeChanges> changes; // Of the flexible parts in the step
 };
 vtkStandardNewMacro(ViewHolder);
 
 namespace {
 
+void ShowProjectIn(ViewHolder& holder, const core::Project& project) {
+    holder.view.SetModel(project.model);
+    holder.view.SetFlexible(motion::BendableParts(project));
+}
+
+/// `progress` goes from 0, where the step begins, to 1, where it is done.
+void ShowProgressIn(ViewHolder& holder, double progress) {
+    if (holder.changes) {
+        holder.view.SetArrival(holder.sides, holder.changes->ArrivalAt(progress));
+        holder.view.SetShapes(holder.changes->ShapesAt(progress));
+    }
+}
+
 void ShowStepIn(ViewHolder& holder, const core::Project& project, std::size_t step, const std::set<std::string>& missing,
-                const std::set<std::string>& added, double arrival) {
+                const std::set<std::string>& added, double progress) {
     for (const auto* part : PartsOf(project.model)) {
         holder.view.SetHidden(part->id, missing.contains(part->id));
     }
@@ -37,7 +54,8 @@ void ShowStepIn(ViewHolder& holder, const core::Project& project, std::size_t st
         tools.push_back({std::move(tool.model), std::move(tool.part), tool.side});
     }
     holder.view.SetTools(tools);
-    holder.view.SetArrival(holder.sides, arrival);
+    holder.changes.emplace(project, step);
+    ShowProgressIn(holder, progress);
 }
 
 } // namespace
@@ -71,7 +89,7 @@ QQuickVTKItem::vtkUserData ModelItem::initializeVTK(vtkRenderWindow* window) {
     auto holder = vtkSmartPointer<ViewHolder>::New();
     window->AddRenderer(holder->view.Renderer());
     if (player_ && player_->Project()) {
-        holder->view.SetModel(player_->Project()->model);
+        ShowProjectIn(*holder, *player_->Project());
         ShowStepIn(*holder, *player_->Project(), player_->Position(), player_->MissingParts(), player_->NewParts(), arrival_);
     }
     return holder;
@@ -88,7 +106,7 @@ void ModelItem::Change(std::function<void(ViewHolder&)> change) {
 
 void ModelItem::ShowProject() {
     if (const auto project = player_->Project()) {
-        Change([project](ViewHolder& holder) { holder.view.SetModel(project->model); });
+        Change([project](ViewHolder& holder) { ShowProjectIn(holder, *project); });
         ShowStep();
     }
 }
@@ -107,9 +125,14 @@ void ModelItem::SetArrival(double arrival) {
     }
     arrival_ = arrival;
     if (player_ && player_->Project()) {
-        Change([arrival](ViewHolder& holder) { holder.view.SetArrival(holder.sides, arrival); });
+        Change([arrival](ViewHolder& holder) { ShowProgressIn(holder, arrival); });
     }
     emit arrivalChanged();
+}
+
+int ModelItem::legs() const {
+    const auto project = player_ ? player_->Project() : nullptr;
+    return project ? std::max(1, motion::ShapeChanges(*project, player_->Position()).Legs()) : 1;
 }
 
 void ModelItem::turn(double dx, double dy) {

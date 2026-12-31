@@ -1,6 +1,7 @@
 #include "instructor/core/project_file.hpp"
 
 #include "checklist_json.hpp"
+#include "flexible_json.hpp"
 #include "spark3d/kernel/kernel_adapter.hpp"
 #include "spark3d/package/package.hpp"
 #include "spark3d/package/safe_file.hpp"
@@ -28,7 +29,8 @@ constexpr std::string_view kMediaFolder = "media/";
 // What a project can need from version 2 on. A program that does not know a word would lose that when it saves.
 constexpr const char* kStations = "stations";
 constexpr const char* kChecklists = "checklists";
-constexpr std::array kKnownNeeds{kStations, kChecklists};
+constexpr const char* kFlexible = "flexible";
+constexpr std::array kKnownNeeds{kStations, kChecklists, kFlexible};
 
 // These names are in saved files. Add new ones, but never change one.
 constexpr std::array kNoteKinds{std::pair{NoteKind::Info, "info"}, std::pair{NoteKind::Caution, "caution"},
@@ -146,6 +148,12 @@ json ToJson(const Step& step) {
     for (const auto& [part, side] : step.arrivals) {
         out["arrivals"][part] = {side.x, side.y, side.z};
     }
+    for (const auto& [part, shapes] : step.shapes) {
+        auto& list = out["shapes"][part] = json::array();
+        for (const auto& shape : shapes) {
+            list.push_back(PartShapeToJson(shape));
+        }
+    }
     if (!step.station.empty()) {
         out["station"] = step.station;
     }
@@ -193,6 +201,9 @@ std::vector<std::string> NeedsOf(const Project& project) {
     if (!project.checklists.empty() || std::ranges::any_of(project.steps, asksForMore)) {
         needs.emplace_back(kChecklists);
     }
+    if (!project.flexible.empty() || std::ranges::any_of(project.steps, [](const Step& step) { return !step.shapes.empty(); })) {
+        needs.emplace_back(kFlexible);
+    }
     return needs;
 }
 
@@ -229,6 +240,13 @@ Step StepFrom(const json& j) {
     const json arrivals = j.value("arrivals", json::object()); // Not in the first files
     for (const auto& [part, side] : arrivals.items()) {
         step.arrivals[part] = {side.at(0).get<double>(), side.at(1).get<double>(), side.at(2).get<double>()};
+    }
+    const json shapes = j.value("shapes", json::object());
+    for (const auto& [part, list] : shapes.items()) {
+        auto& all = step.shapes[part];
+        for (const auto& shape : list) {
+            all.push_back(PartShapeFrom(shape));
+        }
     }
     step.station = j.value("station", std::string());
     step.place = j.value("place", std::string());
@@ -291,6 +309,9 @@ Result<bool> SaveProject(const Project& project, const std::filesystem::path& pa
         if (!project.stations.empty()) {
             j["stations"] = ToJson(project.stations);
         }
+        for (const auto& [part, flexible] : project.flexible) {
+            j["flexible"][part] = FlexiblePartToJson(flexible);
+        }
         for (const auto& checklist : project.checklists) {
             j["checklists"].push_back(ChecklistToJson(checklist));
         }
@@ -338,6 +359,10 @@ Result<Project> LoadProject(const std::filesystem::path& path) {
             project.steps.push_back(StepFrom(step));
         }
         project.stations = StationsFrom(j.value("stations", json::array()));
+        const json flexible = j.value("flexible", json::object());
+        for (const auto& [part, value] : flexible.items()) {
+            project.flexible.emplace(part, FlexiblePartFrom(value));
+        }
         for (const auto& checklist : j.value("checklists", json::array())) {
             project.checklists.push_back(ChecklistFrom(checklist));
         }

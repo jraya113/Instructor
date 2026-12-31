@@ -1,6 +1,7 @@
 #pragma once
 
 #include "instructor/core/checklist.hpp"
+#include "instructor/core/flexible.hpp"
 #include "instructor/core/model.hpp"
 
 #include <cstddef>
@@ -100,6 +101,9 @@ struct Step {
     /// From which side a part comes to its place, by its ID in `parts`. (0, 0, 0) is for a part that does not
     /// move. The program chooses for the parts that are not here.
     std::map<std::string, Direction> arrivals{};
+    /// The shapes that flexible parts go through in this step, first to last, by the ID of the part. A part keeps the
+    /// last one until a later step changes it. See motion::ShapeChanges.
+    std::map<std::string, std::vector<PartShape>> shapes{};
     std::string station{};            // The ID of the station that does the step. Empty for all of them
     std::string place{};              // The ID of the place there. Empty for all places of the station
     std::vector<std::string> after{}; // IDs of steps of other people that have to be finished first
@@ -114,6 +118,7 @@ struct Project {
     std::vector<Step> steps;
     std::vector<Station> stations; // Empty when the work is not divided
     std::vector<Checklist> checklists; // Before and after each unit. Those for shifts belong to the shop
+    std::map<std::string, FlexiblePart> flexible; // The parts that can bend, by their IDs
     std::map<std::string, std::string> media; // The bytes of each file, by its name
     int nextStep = 1;                         // The number in the ID of the next new step
 

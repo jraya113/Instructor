@@ -48,8 +48,13 @@ instructor_add_tests(instructor_drawings_tests
 )
 
 instructor_add_tests(instructor_motion_tests
-    SOURCES motion/arrival_tests.cpp motion/tool_places_tests.cpp
+    SOURCES motion/arrival_tests.cpp motion/shape_changes_tests.cpp motion/tool_places_tests.cpp
     LIBRARIES instructor::motion spark3d::kernel
+)
+
+instructor_add_tests(instructor_flexible_tests
+    SOURCES flexible/flexible_tests.cpp flexible/ready_shapes_tests.cpp
+    LIBRARIES instructor::flexible
 )
 
 instructor_add_tests(instructor_tools_tests
@@ -134,7 +139,8 @@ gtest_discover_tests(instructor_desktop_tests
 add_executable(instructor_tablet_tests apps/checklist_runner_tests.cpp apps/tablet_tests.cpp)
 target_include_directories(instructor_tablet_tests PRIVATE support)
 target_link_libraries(instructor_tablet_tests PRIVATE instructor_tablet_ui Qt6::Test GTest::gtest)
-gtest_discover_tests(instructor_tablet_tests DISCOVERY_MODE PRE_TEST PROPERTIES TIMEOUT 60)
+# One after the other, because the tests of the checklists share their settings and their folder.
+gtest_discover_tests(instructor_tablet_tests DISCOVERY_MODE PRE_TEST PROPERTIES TIMEOUT 60 RESOURCE_LOCK tablet_settings)
 
 # Both apps start, show their window and end. "offscreen" needs no screen, but it cannot draw 3D.
 # So the sample opens in a real window, and on Linux on a virtual screen when there is one.

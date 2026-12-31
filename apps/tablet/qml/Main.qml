@@ -22,6 +22,12 @@ Window {
     property bool showSteps: isWide // On a narrow screen the list would cover the model.
     readonly property real stepsWidth: 260
 
+    // Shows how the parts of the step come to their places and change their shapes, one movement after the other.
+    function playMovement() {
+        arriving.duration = 1500 * model.legs()
+        arriving.restart()
+    }
+
     // Going on needs all checks of the step, also when a voice asks for it.
     function goTo(step) {
         if (checklists.open) {
@@ -53,7 +59,7 @@ Window {
         onNextWanted: if (player.step < player.count) window.goTo(player.step + 1)
         onPreviousWanted: if (player.step > 1) window.goTo(player.step - 1)
         onStepWanted: (step) => window.goTo(step)
-        onPlayWanted: arriving.restart()
+        onPlayWanted: window.playMovement()
         onStopWanted: {
             window.playing = false
             window.shownVideo = null
@@ -92,7 +98,7 @@ Window {
         onStepChanged: {
             // Parts fly in on the way forward. Going back shows the step at once.
             if (step > window.shownStep) {
-                arriving.restart()
+                window.playMovement()
             } else {
                 arriving.stop()
                 model.arrival = 1
@@ -122,7 +128,6 @@ Window {
         property: "arrival"
         from: 0
         to: 1
-        duration: 1500
     }
     Timer {
         running: window.playing && !arriving.running && player.playingClip === "" && window.shownVideo === null
@@ -191,7 +196,7 @@ Window {
             onClicked: {
                 window.playing = !window.playing
                 if (window.playing) {
-                    arriving.restart()
+                    window.playMovement()
                 }
             }
         }

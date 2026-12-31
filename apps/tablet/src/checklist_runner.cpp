@@ -86,6 +86,9 @@ ChecklistRunner::ChecklistRunner(QObject* parent) : QObject(parent), shopFolder_
     });
     connect(&sending_, &QFutureWatcherBase::finished, this, [this] {
         SetProblem(problemSending_, QString::fromStdString(sending_.result().error));
+        if (sendAgain_) {
+            SendRecords();
+        }
     });
     ReadShopFolder();
 }
@@ -153,7 +156,8 @@ void ChecklistRunner::ReadShopFolder() {
 }
 
 void ChecklistRunner::SendRecords() {
-    if (HasShop() && !sending_.isRunning()) {
+    sendAgain_ = sending_.isRunning(); // It may have looked for records before the newest one was there.
+    if (HasShop() && !sendAgain_) {
         sending_.setFuture(QtConcurrent::run([shop = shopFolder_, device = checklists::RecordsIn(DeviceFolder())] {
             std::error_code problem;
             // Without the network, the records wait on the device. The problem with the folder is shown already.

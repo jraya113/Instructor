@@ -235,6 +235,25 @@ TEST(Desktop, PlayingAStepEndsWithThePartsInPlace) {
     EXPECT_NEAR(scene->ComputeVisiblePropBounds()[5], inPlace, 1e-6);
 }
 
+TEST(Desktop, AFlexiblePartArrivesAndThenChangesItsShape) {
+    auto project = TwoParts();
+    // The post lies down along x at the end of the step, where it is beside the plate.
+    project.flexible["Post"].line = {{22.5, 22.5, 5}, {22.5, 22.5, 15}, {22.5, 22.5, 25}, {22.5, 22.5, 35}};
+    auto& step = project.AddStep(0);
+    step.parts = {"Plate", "Post"};
+    step.shapes["Post"] = {{.installed = true}, {.points = {{22.5, 22.5, 7.5}, {52.5, 22.5, 7.5}}}};
+    MainWindow window;
+    window.ShowProject(std::move(project), {});
+    auto* scene = window.findChild<ViewWidget*>()->View().Renderer();
+    EXPECT_NEAR(scene->ComputeVisiblePropBounds()[5], 35.0, 0.1) << "The whole model is as designed";
+    Find<QAction>(window, "followSteps").trigger();
+    EXPECT_NEAR(scene->ComputeVisiblePropBounds()[1], 52.5, 0.1) << "The step shows its last shape";
+    EXPECT_NEAR(scene->ComputeVisiblePropBounds()[5], 10.0, 0.1);
+    Find<QAction>(window, "playStep").trigger();
+    EXPECT_GT(scene->ComputeVisiblePropBounds()[5], 34.9) << "The post arrives upright";
+    EXPECT_TRUE(QTest::qWaitFor([&] { return scene->ComputeVisiblePropBounds()[5] < 10.1; }, 6000));
+}
+
 TEST(Desktop, TheAuthorChoosesFromWhereAPartComes) {
     MainWindow window;
     window.ShowProject(TwoParts(), {});

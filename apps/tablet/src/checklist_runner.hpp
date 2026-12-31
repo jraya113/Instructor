@@ -128,6 +128,7 @@ private:
     QString problemSending_; // Records to it
     QFutureWatcher<FromShop> reading_;
     QFutureWatcher<core::Result<int>> sending_;
+    bool sendAgain_ = false; // A record was finished meanwhile
 };
 
 } // namespace instructor::tablet

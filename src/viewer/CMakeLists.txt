@@ -1,6 +1,8 @@
 add_library(instructor_viewer STATIC
     include/instructor/viewer/model_picture.hpp
     include/instructor/viewer/model_view.hpp
+    src/bent_part.cpp
+    src/bent_part.hpp
     src/model_picture.cpp
     src/model_view.cpp
 )
@@ -10,11 +12,12 @@ target_include_directories(instructor_viewer PUBLIC include)
 target_link_libraries(instructor_viewer
     PUBLIC
         instructor::core
+        instructor::flexible
         VTK::CommonCore
+        VTK::CommonDataModel
         VTK::RenderingCore
     PRIVATE
         spark3d::io
-        VTK::CommonDataModel
         VTK::IOImage
         VTK::InteractionStyle
         VTK::RenderingOpenGL2

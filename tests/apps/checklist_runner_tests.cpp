@@ -185,7 +185,7 @@ TEST_F(Checklists, OfAShiftUseTheShopFolder) {
     ASSERT_TRUE(QTest::qWaitFor([this] { return runner_->IsOpen(); }));
     EXPECT_EQ(runner_->Title(), "Start of shift");
     EXPECT_EQ(runner_->Handover(), "Oil is empty");
-    EXPECT_EQ(Records().size(), 2U) << "In the shop folder";
+    EXPECT_TRUE(QTest::qWaitFor([this] { return Records().size() == 2; })) << "In the shop folder";
 }
 
 TEST_F(Checklists, OfAnotherFileTakeThePlaceOfTheOpenOne) {

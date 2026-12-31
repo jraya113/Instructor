@@ -1,0 +1,135 @@
+# Flexible parts
+
+Cables, hoses, insulation, gaskets and seals change their shape while they are installed. This is the design for showing that. The project file has the shapes, and Author and Operator play them. Author cannot make them yet, and the browser viewer and the PDF export do not show them. See [What was tried](#what-was-tried).
+
+## What it has to do
+
+- The model has a flexible part in one shape only, usually the installed one. The author adds the shapes before that: a coiled cable, a flat sheet of insulation, a seal that is not squeezed yet.
+- One step can take a part through several shapes. A part can also stay half installed over several steps: one plug now, the clips two steps later, the other plug at the end.
+- Author, Operator and the browser viewer show the same movement.
+- A cable keeps its length. Author says when it is bent more tightly than it may be.
+
+## How it works
+
+All flexible parts work the same way: a **line** runs through the part, and the part follows the line.
+
+| Kind | The line | What can change |
+| --- | --- | --- |
+| `cable`: cables, wires, hoses, tubes | Along its middle | The way of the line. The length stays |
+| `sheet`: insulation, foam, film, mats | Across the sheet, in the direction in which it is rolled or bent | Flat, bent, rolled or wrapped around something. The size stays |
+| `seal`: gaskets, O-rings, edge seals, cords | Along the cord, closed for a ring | The way of the line, and how much it is squeezed |
+
+A flat gasket that only gets thinner is a `sheet` that is squeezed.
+
+1. **Find the line.** Instructor walks over the triangles of the part from one end to the other, and then takes the middle of cuts at right angles. This needs no history from the CAD program, so it works for STEP and mesh files too. For a sheet, the author says in which direction it bends. The author can correct the line.
+2. **Tie the triangles to the line.** Long triangles are split first, because a flat triangle cannot bend.
+3. **Move the line.** A shape is stored as points. Between two shapes, Instructor mixes the bends and not the places of the points. That is why the length stays, and why a wrapped sheet unrolls instead of shrinking.
+
+This shows a movement that the author planned. It does not calculate forces: no gravity, no stiffness, and no check whether the part touches others on its way. If a cable crosses something, the author adds a shape between.
+
+## In the project file
+
+Both values are optional. A project that has one of them is saved as `version` 2, and all others stay at 1. Otherwise an older Author would drop the shapes without a word when it saves.
+
+Checklists and stations use version 2 too. So a file of version 2 has a list `needs` with the names of the features that it uses, such as `["flexible"]`. A program refuses the file when it does not know one of them, and says that the project needs a newer version of Instructor. Author writes the list from what the project uses each time it saves. Without any of these features, the file goes back to version 1 and has no `needs`.
+
+`flexible` in `project.json` says which parts can bend, by the ID of the part:
+
+| Value | Type | Meaning |
+| --- | --- | --- |
+| `kind` | Text | `cable`, `sheet` or `seal` |
+| `line` | List of `[x, y, z]` | The line in the shape that the model has, in millimeters. Saved, so that every program bends the part in the same way |
+| `across` | `[x, y, z]` | Only for a sheet: the direction that stays straight |
+| `up` | `[x, y, z]` | For a seal: the direction in which it is squeezed. Can be missing |
+| `closed` | Boolean | `true` for a ring. Can be missing |
+| `smallestRadius` | Number | The tightest bend that is allowed, in millimeters. Can be missing |
+
+`shapes` in a step has a list for the ID of each part that changes its shape there, first to last:
+
+| Value | Type | Meaning |
+| --- | --- | --- |
+| `name` | Text | "First plug in". Can be empty |
+| `installed` | Boolean | `true`: the shape in the model. Then the other values are missing |
+| `points` | List of `[x, y, z]` | A smooth curve goes through them. It gives the places in the model. The part keeps its own length: it goes on straight when the curve is too short, and ends early when it is too long. Only a ring takes the length of its curve, because its ends have to meet |
+| `up` | `[x, y, z]` | Which side of the part is up at its start. Can be missing |
+| `squeeze` | Number | The height compared with the model. 1.3 is a seal that is still 30% higher. The lowest side stays where it is. More than 0, and 1 when it is missing |
+| `held` | Number from 0 to 1 | The place along the line that leads the movement: 0 for the start, 0.5 for the middle of a sheet. 0 when it is missing |
+
+```json
+"flexible": {
+ "Pump/Cable": {"kind": "cable", "line": [[0, 0, 0], [40, 0, 0], [80, 25, 0]], "smallestRadius": 25}
+},
+"steps": [
+ {"id": "step-4", "parts": ["Pump/Cable"], "shapes": {"Pump/Cable": [
+  {"name": "Coiled", "points": [[0, 90, 40], [30, 120, 40], [60, 90, 42]]},
+  {"name": "First plug in", "points": [[0, 0, 0], [40, 0, 0], [60, -30, 20]]}
+ ]}},
+ {"id": "step-6", "parts": [], "shapes": {"Pump/Cable": [{"name": "Second plug in", "installed": true}]}}
+]
+```
+
+### Rules
+
+- **The shape at the start of a step** is the last one that an earlier step gave the part. When there is none, and no step adds the part, it is the first one that any later step lists. Otherwise it is the one in the model. It is worked out by going through the steps in order, like `Project::PartsStillMissing`, and never saved in later steps. So steps can be moved.
+- **When a step adds the part**, it first arrives in the first shape of the list, or as in the model without a list, by `arrivals` or a later `paths`, and then goes through the others. When the part was already there, it only changes its shape.
+- **One value from 0 to 1** runs the whole step, for arrivals, paths and shapes. New parts arrive together, and then the shapes change. Each of these movements gets the same share of it, and takes 1.5 seconds.
+- **Work in parallel:** when the work is divided between stations or people, two steps that may run at the same time must not change the shape of the same part. Author warns about it.
+- **After a new version of the model**, the line is found again. The shapes stay, and Author marks those that no longer fit in length.
+
+## In Author
+
+1. Select a part in a step and choose **Flexible**. Author suggests the kind, and shows the line that it found.
+2. Add shapes from a list: **straight**, **coiled**, **first end only**, **flat**, **rolled**, **not squeezed**, or **as in the model**. `ready_shapes.hpp` in `src/flexible` makes the first five.
+3. Drag the points of a shape in the 3D view. The part follows at once.
+4. Play the step.
+
+## Cables that are not in the model
+
+Many CAD models leave out cables. Author can make one from a line that the author draws: thickness, color and points. It becomes an ordinary part of the project, made with `SweepTube`, which is in the copied Spark3D code. All of the above then works for it.
+
+## What it cannot do at first
+
+- **Cables with branches in one body.** Those with one body for each branch work, each as a part of its own.
+- **Bending in two directions at once**, such as a mat over a ball, or a sheet that is folded crosswise.
+- **Stretching**, such as an O-ring that is pulled over a shaft. A `stretch` value beside `squeeze` can come later.
+- For such parts, a second model of the part in its other shape can come later. Instructor would then fade from one to the other.
+
+## Where the code goes
+
+| Where | What |
+| --- | --- |
+| `src/core`: `project.hpp`, `project_file.cpp` | The two values, and the word `flexible` in `needs` |
+| `src/flexible`, new, without Qt | Finding the line, tying the triangles, and the line at each moment |
+| `src/motion`: `shape_changes.*` | Which shapes a step goes through, and the shape at each moment |
+| `src/viewer`: `model_view.*` | Moving the points of a flexible part. VTK does this without new software |
+| `src/publish`, `apps/browser` | `meshes.cpp` writes the ties and some lines for each change, worked out in C++. `model_view.js` only moves the points, so the maths is written once |
+| `apps/desktop` | The page for flexible parts, and dragging of points |
+| PDF export | The last shape of the step, with the first one pale behind it |
+
+No new libraries are needed.
+
+## Spark3D
+
+Spark3D needs no new feature for this. An export to a Spark3D presentation can carry `shapes` in the steps and `flexible` beside them, because Spark3D will keep values that it does not know (changes 3 and 4 in `spark3d_changes.md`). One detail there must be clear: a presentation with a value in a step that Spark3D does not know has to stay at version 3 when Spark3D saves it. Otherwise an older Spark3D could open it and drop the shapes.
+
+## Order of work
+
+1. `src/flexible`, with tests. Then the project file. **Written**, see below.
+2. Operator and Author show and play the shapes. **Written.**
+3. Author: the page for flexible parts, first with shapes from the list, then with dragging.
+4. The browser viewer and the PDF export.
+5. Cables that are not in the model.
+
+## What was tried
+
+**In C++:** `src/flexible` with its tests bends a round and a flat cable, a sheet around a pipe, and a ring with round corners. All lines are found from the triangles alone. On 31 December 2026 the tests of this library passed on Linux, with GCC and Clang. The test of the 3D view passed on Linux too, with boxes in place of Open CASCADE. So did those of the project file and of the shapes in a step. A build of all of Instructor, and one on Windows, have not been run with any of this yet.
+
+**In a browser:** `tools/flexible_demo` shows a cable, insulation and a seal in motion. Its script was the first trial of the maths. Run `node --test flexible.test.mjs` there to test it.
+
+| | Line found | Length found |
+| --- | --- | --- |
+| Round and flat cable, 344 mm | Within 0.1 mm of the true one | Within 0.5% |
+| Sheet, 8 mm thick, around a pipe | Within 0.3 mm | Within 1% |
+| Ring with a section of 5 x 4 mm | Within 0.2 mm | Within 1% |
+
+These are the limits that the tests check. Between a straight and a coiled shape, the length of the cable changes by less than 0.1% and its volume by less than 1%. All shapes were made for the tests. No part from a real CAD file has been tried yet.
