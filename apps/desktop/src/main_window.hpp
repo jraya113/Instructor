@@ -216,6 +216,8 @@ private:
         std::string titleAfter;
         std::vector<core::Step> stepsAfter;
         std::set<std::string> fixtures; // Marked at that time. The steps from before could have one that is marked since.
+        std::vector<core::Phase> phases;
+        std::vector<core::Phase> phasesAfter;
     };
 
     ModelTree* tree_ = nullptr;

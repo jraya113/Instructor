@@ -3,6 +3,7 @@
 #include "checklist_json.hpp"
 #include "flexible_json.hpp"
 #include "model_link_json.hpp"
+#include "phase_json.hpp"
 #include "spark3d/kernel/kernel_adapter.hpp"
 #include "spark3d/package/package.hpp"
 #include "spark3d/package/safe_file.hpp"
@@ -39,7 +40,8 @@ constexpr const char* kConnectors = "connectors";
 constexpr const char* kStretching = "stretching";
 constexpr const char* kNotShown = "not-shown"; // An older program would show the model as if it were whole.
 constexpr const char* kFixtures = "fixtures";  // An older program would lose which parts are no part of the product.
-constexpr std::array kKnownNeeds{kStations, kChecklists, kFlexible, kDrawnCables, kPlugs, kConnectors, kStretching, kNotShown, kFixtures};
+constexpr const char* kPhases = "phases";
+constexpr std::array kKnownNeeds{kStations, kChecklists, kFlexible, kDrawnCables, kPlugs, kConnectors, kStretching, kNotShown, kFixtures, kPhases};
 // Not among the needs: a program that does not know it shows the same steps in the standard look.
 constexpr const char* kLook = "look";
 // Not among the needs either: without the link, the instruction itself is still whole.
@@ -178,6 +180,9 @@ json ToJson(const Step& step) {
     if (!step.after.empty()) {
         out["after"] = step.after;
     }
+    if (!step.phase.empty()) {
+        out["phase"] = step.phase;
+    }
     return out;
 }
 
@@ -275,6 +280,9 @@ std::vector<std::string> NeedsOf(const Project& project) {
     if (!project.model.fixtures.empty()) {
         needs.emplace_back(kFixtures);
     }
+    if (!project.phases.empty()) {
+        needs.emplace_back(kPhases);
+    }
     return needs;
 }
 
@@ -322,6 +330,7 @@ Step StepFrom(const json& j) {
     step.station = j.value("station", std::string());
     step.place = j.value("place", std::string());
     step.after = j.value("after", std::vector<std::string>());
+    step.phase = j.value("phase", std::string());
     return step;
 }
 
@@ -395,6 +404,9 @@ Result<bool> SaveProject(const Project& project, const std::filesystem::path& pa
         if (!project.stations.empty()) {
             j["stations"] = ToJson(project.stations);
         }
+        if (!project.phases.empty()) {
+            j[kPhases] = PhasesToJson(project.phases);
+        }
         for (const auto& [part, flexible] : project.flexible) {
             j["flexible"][part] = FlexiblePartToJson(flexible);
         }
@@ -461,6 +473,8 @@ Result<Project> LoadProject(const std::filesystem::path& path) {
             project.steps.push_back(StepFrom(step));
         }
         project.stations = StationsFrom(j.value("stations", json::array()));
+        project.phases = PhasesFrom(j.value(kPhases, json::array()));
+        project.OrderByPhases();
         const json flexible = j.value("flexible", json::object());
         for (const auto& [part, value] : flexible.items()) {
             project.flexible.emplace(part, FlexiblePartFrom(value));

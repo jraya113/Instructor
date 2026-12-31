@@ -4,6 +4,7 @@ import QtQuick
 Rectangle {
     id: panel
     property var titles: []
+    property var phaseStarts: [] // For each step, the name of the phase that begins with it, or nothing
     property int step: 0 // Counted from 1
     property var doneSteps: [] // Counted from 1
     signal stepTapped(int step)
@@ -51,40 +52,63 @@ Rectangle {
         highlightRangeMode: ListView.ApplyRange // Keeps the current step in view, with some around it
         preferredHighlightBegin: height * 0.25
         preferredHighlightEnd: height * 0.75
-        delegate: Rectangle {
-            id: row
+        delegate: Column {
+            id: entry
             required property int index
             required property string modelData
+            readonly property string phase: panel.phaseStarts[index] ?? ""
             readonly property bool isCurrent: index === panel.step - 1
             readonly property bool isDone: panel.doneSteps.includes(index + 1)
             width: list.width
-            height: Math.max(Theme.touch, label.implicitHeight + Theme.gap)
-            radius: 8
-            color: isCurrent ? Theme.accent : "transparent"
             Text {
-                id: mark
-                anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
-                width: Theme.px(30)
-                horizontalAlignment: Text.AlignHCenter
-                text: row.isDone && !row.isCurrent ? "\u2713" : row.index + 1
-                color: row.isCurrent ? Theme.accentInk : row.isDone ? Theme.emphasis : Theme.quiet
-                font.family: Theme.family
-                font.pixelSize: Theme.px(18)
-                font.weight: Font.DemiBold
-            }
-            Text {
-                id: label
-                anchors { left: mark.right; right: parent.right; margins: 8; verticalCenter: parent.verticalCenter }
-                text: row.modelData
+                objectName: "phase" + entry.index
+                width: parent.width
+                visible: entry.phase !== ""
+                topPadding: entry.index > 0 ? Theme.gap : 0
+                bottomPadding: 4
+                leftPadding: 8
+                text: entry.phase
                 textFormat: Text.PlainText
                 wrapMode: Text.Wrap
                 maximumLineCount: 2
                 elide: Text.ElideRight
-                color: row.isCurrent ? Theme.accentInk : row.isDone ? Theme.quiet : Theme.ink
+                color: Theme.emphasis
                 font.family: Theme.family
                 font.pixelSize: Theme.px(17)
+                font.weight: Font.DemiBold
+                Accessible.role: Accessible.Heading
+                Accessible.name: text
             }
-            TapHandler { onTapped: panel.stepTapped(row.index + 1) }
+            Rectangle {
+                width: parent.width
+                height: Math.max(Theme.touch, label.implicitHeight + Theme.gap)
+                radius: 8
+                color: entry.isCurrent ? Theme.accent : "transparent"
+                Text {
+                    id: mark
+                    anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
+                    width: Theme.px(30)
+                    horizontalAlignment: Text.AlignHCenter
+                    text: entry.isDone && !entry.isCurrent ? "\u2713" : entry.index + 1
+                    color: entry.isCurrent ? Theme.accentInk : entry.isDone ? Theme.emphasis : Theme.quiet
+                    font.family: Theme.family
+                    font.pixelSize: Theme.px(18)
+                    font.weight: Font.DemiBold
+                }
+                Text {
+                    id: label
+                    anchors { left: mark.right; right: parent.right; margins: 8; verticalCenter: parent.verticalCenter }
+                    text: entry.modelData
+                    textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 2
+                    elide: Text.ElideRight
+                    color: entry.isCurrent ? Theme.accentInk : entry.isDone ? Theme.quiet : Theme.ink
+                    font.family: Theme.family
+                    font.pixelSize: Theme.px(17)
+                }
+                TapHandler { onTapped: panel.stepTapped(entry.index + 1) }
+            }
         }
     }
 }

@@ -232,6 +232,26 @@ TEST(Player, ShowsTheStepsOfOnePlace) {
     EXPECT_EQ(player.Count(), 2);
 }
 
+TEST(Player, NamesThePhasesOfItsSteps) {
+    auto project = TwoSteps();
+    project.AddStep(2).title = "Lid";
+    Player player;
+    player.ShowProject(project);
+    EXPECT_EQ(player.PhaseStarts(), (QStringList{"", "", ""}));
+    EXPECT_EQ(player.Phase(), "");
+    project.StartPhase(1, "Finish");
+    project.StartPhase(9, "Without steps");
+    project.stations = {{"a", "Station A", {}}, {"b", "Station B", {}}};
+    project.steps[1].station = "a";
+    project.steps[2].station = "b";
+    player.ShowProject(project);
+    EXPECT_EQ(player.PhaseStarts(), (QStringList{"", "Finish", ""}));
+    player.choosePlace("b", "");
+    EXPECT_EQ(player.PhaseStarts(), (QStringList{"", "Finish"})) << "The step that it begins with is at another station";
+    player.next();
+    EXPECT_EQ(player.Phase(), "Finish");
+}
+
 TEST(VoiceInput, GivesASignalForEachCommand) {
     using instructor::voice::ParseSpeech;
     instructor::tablet::VoiceInput voice;

@@ -22,8 +22,8 @@ QString StepEditor::LabelOf(std::size_t position) const {
 }
 
 void StepEditor::NameSteps() {
-    for (int i = 0; i < steps_->count(); ++i) {
-        steps_->item(i)->setText(LabelOf(static_cast<std::size_t>(i)));
+    for (std::size_t i = 0; i < project_->steps.size(); ++i) {
+        steps_->item(RowOf(i))->setText(LabelOf(i));
     }
 }
 

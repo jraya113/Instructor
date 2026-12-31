@@ -29,6 +29,9 @@ add_library(instructor_core STATIC
     src/fasteners.cpp
     src/fixtures.cpp
     src/needed.cpp
+    src/phase_json.cpp
+    src/phase_json.hpp
+    src/phases.cpp
     src/project.cpp
     src/project_file.cpp
     src/sharp_edges.cpp

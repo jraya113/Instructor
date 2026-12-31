@@ -40,6 +40,8 @@ class Player : public QObject {
     Q_PROPERTY(QStringList waitsFor READ WaitsFor NOTIFY stepChanged)
     Q_PROPERTY(int step READ Step NOTIFY stepChanged)
     Q_PROPERTY(QStringList stepTitles READ StepTitles NOTIFY projectChanged)
+    Q_PROPERTY(QStringList phaseStarts READ PhaseStarts NOTIFY projectChanged)
+    Q_PROPERTY(QString phase READ Phase NOTIFY stepChanged)
     Q_PROPERTY(QList<int> doneSteps READ DoneSteps NOTIFY stepChanged)
     Q_PROPERTY(QString stepTitle READ StepTitle NOTIFY stepChanged)
     Q_PROPERTY(QString text READ Text NOTIFY stepChanged)
@@ -114,6 +116,8 @@ public:
     [[nodiscard]] bool NeedsPlace() const { return project_ && !project_->stations.empty() && !hasPlace_; }
     [[nodiscard]] QStringList WaitsFor() const; // Steps of others that have to be finished before this one
     [[nodiscard]] QStringList StepTitles() const; // Of all steps
+    [[nodiscard]] QStringList PhaseStarts() const; // For each of these, the name of the phase that begins there. Mostly empty
+    [[nodiscard]] QString Phase() const;           // That this step is in. Empty without one
     [[nodiscard]] QList<int> DoneSteps() const;   // Counted from 1. See doneSteps_
     [[nodiscard]] QString StepTitle() const;
     [[nodiscard]] QString Text() const;

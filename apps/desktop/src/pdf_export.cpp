@@ -141,7 +141,11 @@ QString OverviewHtml(const core::Project& project) {
         }
     }
     html += QStringLiteral("<p><b>%1</b></p>").arg(Tr("Steps"));
-    for (std::size_t i = 0; i < project.steps.size(); ++i) {
+    const auto all = project.StepsAt({}, {});
+    for (const auto i : all) {
+        if (const auto phase = project.PhaseStartingAt(all, i); !phase.empty()) {
+            html += QStringLiteral("<p><b>%1</b></p>").arg(QString::fromStdString(phase).toHtmlEscaped());
+        }
         html += Paragraph(QStringLiteral("%1. %2").arg(i + 1).arg(QString::fromStdString(project.steps[i].title).toHtmlEscaped()));
     }
     return html;
@@ -199,7 +203,9 @@ bool WriteAll(Book& book, const core::Project& project, const std::vector<QImage
         StyleSheetText(text, book.Look());
         WriteStepText(project, project.steps[i], text);
         const QString name = QStringLiteral("%1. %2").arg(i + 1).arg(QString::fromStdString(project.steps[i].title));
-        const QString under = Tr("Step %1 of %2").arg(i + 1).arg(project.steps.size());
+        const QString number = Tr("Step %1 of %2").arg(i + 1).arg(project.steps.size());
+        const auto* phase = project.PhaseOf(project.steps[i]);
+        const QString under = phase ? Tr("%1, step %2 of %3").arg(QString::fromStdString(phase->name)).arg(i + 1).arg(project.steps.size()) : number;
         if (!WritePages(book, name, under, i < views.size() ? views[i] : QImage(), text)) {
             return false;
         }

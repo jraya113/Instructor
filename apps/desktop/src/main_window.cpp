@@ -72,8 +72,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), voice_(shared::Ma
         arriving_.stop();
         progress_ = 1.0;
         play_->setEnabled(steps_->CurrentStep().has_value());
-        for (auto* action : {previewAction_, stepPicture_, pdf_, publishFolder_, publishFile_, share_}) {
+        for (auto* action : {previewAction_, stepPicture_}) {
             action->setEnabled(steps_->CurrentStep().has_value());
+        }
+        for (auto* action : {pdf_, publishFolder_, publishFile_, share_}) {
+            action->setEnabled(!project_.steps.empty());
         }
         UpdateShownParts();
         flexible_->ShowPart(flexible_->Part(), steps_->CurrentStep());
@@ -189,6 +192,7 @@ void MainWindow::MakeActions() {
     stepPicture_ = make(tr("Save step as p&icture..."), {}, [this] { SaveStepPicture(); });
     stepPicture_->setEnabled(false);
     pdf_ = make(tr("&Export as PDF..."), {}, [this] { ExportAsPdf(); });
+    pdf_->setObjectName(QStringLiteral("exportPdf"));
     pdf_->setEnabled(false);
     publishFolder_ = make(tr("As a &folder..."), {}, [this] { Publish(false); });
     publishFile_ = make(tr("As &one file, for Android tablets..."), {}, [this] { Publish(true); });

@@ -31,4 +31,11 @@ using ToolPictures = std::function<std::string(const tools::ToolChoice& tool)>;
 /// `after` is as for AddSteps.
 [[nodiscard]] core::Result<std::size_t> MoveStep(core::Project& project, const std::string& id, const std::string& after);
 
+
+/// The JSON schema of the phases in SetPhases
+[[nodiscard]] nlohmann::json PhasesSchema();
+/// Replaces all phases by these, each with a name and its first step. The steps stay in their order. A phase that keeps its
+/// name keeps its ID.
+[[nodiscard]] core::Result<std::size_t> SetPhases(core::Project& project, const nlohmann::json& phases);
+
 } // namespace instructor::assistant

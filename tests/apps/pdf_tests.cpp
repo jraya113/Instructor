@@ -11,6 +11,7 @@
 #include <QSettings>
 #include <QTextDocument>
 
+#include <array>
 #include <fstream>
 
 namespace {
@@ -68,6 +69,27 @@ TEST(Pdf, HasTheChosenPaperAndTheNameOfTheInstruction) {
         }
         EXPECT_NE(bytes.find(std::string("\0G\0u\0i\0d\0e", 10)), std::string::npos) << "The title of the file";
     }
+}
+
+TEST(Pdf, ShowsThePhases) {
+    const TestFolder folder;
+    auto project = Battery();
+    project.AddStep(1).title = "Cover";
+    const auto path = folder / "out.pdf";
+    const auto sheets = [&] {
+        EXPECT_EQ(instructor::desktop::ExportPdf(project, {}, QString::fromStdU16String(path.u16string()), {QStringLiteral("Guide"), QPageSize::A4}), QString());
+        std::ifstream file(path, std::ios::binary);
+        const std::string bytes(std::istreambuf_iterator<char>(file), {});
+        const instructor::shared::DrawingPages pages(bytes);
+        EXPECT_EQ(pages.Count(), 3);
+        return std::array{pages.Render(1, 1000), pages.Render(2, 1000), pages.Render(3, 1000)};
+    };
+    const auto without = sheets();
+    project.StartPhase(1, "Finish");
+    const auto with = sheets();
+    EXPECT_NE(with[0], without[0]) << "The list of the steps";
+    EXPECT_EQ(with[1], without[1]) << "This step has no phase";
+    EXPECT_NE(with[2], without[2]);
 }
 
 TEST(Pdf, TheWindowNamesTheInstructionAfterItsFile) {

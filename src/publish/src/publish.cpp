@@ -115,6 +115,9 @@ std::string InstructionScript(const core::Project& project, const Pictures& pict
         }
         out["stations"].push_back({{"id", station.id}, {"name", station.name}, {"places", places}});
     }
+    for (const auto& phase : project.phases) { // Only there when the steps are grouped
+        out["phases"].push_back({{"id", phase.id}, {"name", phase.name}});
+    }
     const auto& views = pictures.views;
     for (std::size_t i = 0; i < project.steps.size() && i < views.size(); ++i) {
         if (!views[i].empty()) {
