@@ -160,7 +160,7 @@ ShapeChanges::ShapeChanges(const core::Project& project, std::size_t position) {
         if (part.kind == core::FlexibleKind::Plug) {
             // The 3D view makes it narrow while it arrives, unless it has a shape here.
             if (Adds(step, id) && !GoesThroughItsHole(project, position, id)) {
-                parts_.emplace(id, PartChanges{{{{rest.line}}}, false});
+                parts_.emplace(id, PartChanges{{{{rest.line}}}, false, {}});
             }
             continue;
         }
@@ -183,6 +183,7 @@ ShapeChanges::ShapeChanges(const core::Project& project, std::size_t position) {
         }
         PartChanges changes;
         changes.closed = part.closed;
+        changes.carries = rest.carries;
         for (const auto& shape : wanted) {
             if (auto bent = BentShapeOf(shape, part, rest)) {
                 changes.stages.push_back({std::move(*bent), shape.held});
@@ -198,6 +199,19 @@ ShapeChanges::ShapeChanges(const core::Project& project, std::size_t position) {
 bool ShapeChanges::Changes(const std::string& part) const {
     const auto found = parts_.find(part);
     return found != parts_.end() && found->second.stages.size() > 1;
+}
+
+std::set<std::string> ShapeChanges::Moving() const {
+    std::set<std::string> moving;
+    for (const auto& [id, part] : parts_) {
+        if (Changes(id)) {
+            moving.insert(id);
+            for (const auto& [carried, place] : part.carries) {
+                moving.insert(carried);
+            }
+        }
+    }
+    return moving;
 }
 
 double ShapeChanges::ArrivalAt(double progress) const {

@@ -4,9 +4,13 @@
 
 #include <vtkActorCollection.h>
 #include <vtkCamera.h>
+#include <vtkCubeSource.h>
 #include <vtkNew.h>
+#include <vtkPolyDataMapper.h>
+#include <vtkProperty.h>
 #include <vtkRenderWindow.h>
 #include <vtkRenderer.h>
+#include <vtkUnsignedCharArray.h>
 
 namespace {
 
@@ -45,6 +49,28 @@ TEST_F(DragPointsTest, FindsTheClosestPointAndDragsItAcrossTheView) {
     points.Show({}, 3);
     EXPECT_EQ(renderer_->GetActors()->GetNumberOfItems(), 0);
     EXPECT_FALSE(points.At(200, 200, 10));
+}
+
+TEST_F(DragPointsTest, NoPartHidesThem) {
+    const vtkNew<vtkCubeSource> cube; // Around the point, and in front of it
+    cube->SetBounds(-40, 40, -300, 40, -40, 40);
+    const vtkNew<vtkPolyDataMapper> mapper;
+    mapper->SetInputConnection(cube->GetOutputPort());
+    const vtkNew<vtkActor> part;
+    part->SetMapper(mapper);
+    part->GetProperty()->SetColor(0, 0, 1);
+    renderer_->AddActor(part);
+    window_->SetOffScreenRendering(1);
+    const auto redInTheMiddle = [this] {
+        window_->Render();
+        const vtkNew<vtkUnsignedCharArray> pixel;
+        window_->GetPixelData(200, 200, 200, 200, 0, pixel);
+        return static_cast<int>(pixel->GetValue(0));
+    };
+    EXPECT_LT(redInTheMiddle(), 50);
+    DragPoints points(renderer_);
+    points.Show({{0, 0, 0}}, 5);
+    EXPECT_GT(redInTheMiddle(), 100);
 }
 
 } // namespace

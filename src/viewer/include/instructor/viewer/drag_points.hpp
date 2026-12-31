@@ -18,7 +18,8 @@ class DragPoints {
 public:
     explicit DragPoints(vtkRenderer* renderer);
 
-    /// Shows these in place of the ones before. `chosen` gets another color. ModelView::SetModel removes them.
+    /// Shows these in place of the ones before. `chosen` gets another color. No part hides them. ModelView::SetModel
+    /// removes them.
     void Show(const std::vector<core::Vec3>& points, double radius, std::optional<std::size_t> chosen = std::nullopt);
 
     [[nodiscard]] bool IsEmpty() const { return points_.empty(); }

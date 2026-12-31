@@ -6,6 +6,7 @@
 
 #include <cmath>
 #include <map>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -170,6 +171,9 @@ TEST(ShapeChanges, ACableCarriesAllPartsOfAConnector) {
     EXPECT_TRUE(carriedBy(kCable).empty()) << "The connector is there first, so the cable is plugged into it";
     project.steps[1].parts = {kCable, "Plug"};
     EXPECT_EQ(carriedBy(kCable).size(), 2U);
+    project.steps[1].shapes[kCable] = {kUp, kInstalled};
+    EXPECT_EQ(ShapeChanges(project, 1).Moving(), (std::set<std::string>{kCable, "Plug/Pin", "Plug/Shell"}));
+    EXPECT_TRUE(ShapeChanges(project, 2).Moving().empty());
     project.steps[1].parts = {kCable};
     project.steps[2].parts = {"Plug"};
     EXPECT_EQ(carriedBy(kCable).size(), 2U) << "It is put on the cable later";

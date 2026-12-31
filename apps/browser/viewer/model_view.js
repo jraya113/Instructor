@@ -178,12 +178,15 @@ export class ModelView {
         this.requestDraw();
     }
 
-    /// Shows the parts that are there in this step. Its new ones, and those that change their shape, are blue.
+    /// Shows the parts that are there in this step. Its new ones, those that change their shape, and the connectors on
+    /// them are blue.
     showStep(position) {
         const added = new Set(this.arrivals[position]);
+        const changing = this.parts.filter((part) => part.shapes?.changesIn(position));
+        const carried = new Set(changing.flatMap((part) => part.shapes.carried().map((each) => this.parts[each.part])));
         this.parts.forEach((part, i) => {
             part.mesh.visible = part.from <= position;
-            const isBusy = added.has(i) || part.shapes?.changesIn(position);
+            const isBusy = added.has(i) || changing.includes(part) || carried.has(part);
             part.mesh.material.color.copy(isBusy ? this.selected : part.color);
         });
         this.arriving = [...added].map((i) => this.parts[i]);
