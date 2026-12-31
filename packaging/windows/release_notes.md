@@ -1,11 +1,26 @@
 An early test version of both apps for 64-bit Windows. There is nothing to install, and you can skip the earlier trials.
 
-1. Download `Instructor-trial-3-windows-x64.zip` below.
+1. Download `Instructor-trial-4-windows-x64.zip` below.
 2. Right-click it, choose **Extract All**, and open the new folder. The programs do not start from inside the ZIP file.
 3. Start `InstructorAuthor.exe` to write instructions, or `InstructorOperator.exe` to follow them.
 4. Open the sample `samples\shaft_support.winst`.
 
 Windows may show "Windows protected your PC", because the programs are not signed yet. Choose **More info**, then **Run anyway**.
+
+**New since Trial 3**
+
+- **Cables and hoses** that the model leaves out: draw them in Author on the page **Cables**.
+- **Plugs and grommets** get narrow while they pass their hole. **Rings** and other soft parts can stretch.
+- **Connectors** move with the end of their cable.
+- **Colors, fonts and text sizes** for each instruction, and for the apps themselves.
+
+**Corrected since Trial 3**
+
+- Dragging a point of a cable also turned the 3D view.
+- The note for the next shift was hidden above its list.
+- The first page of a PDF showed a pale shape of a bending part.
+- Flat faces of STL, 3MF and other mesh models looked round.
+- Empty check boxes in Author looked ticked when Windows is dark.
 
 **New since Trial 2**
 
@@ -19,14 +34,13 @@ Windows may show "Windows protected your PC", because the programs are not signe
 - **Drawings and PDF:** drawings beside the 3D model, and export of the instruction to PDF.
 - **Browser:** the 3D model turns, and **File > Publish for browsers > Share on the network** gives phones, tablets and TVs an address and a QR code.
 
-**Keep a copy of your files.** Trial 3 opens files from Trial 2. Trial 2 cannot open files from Trial 3 that use stations, checklists or bending parts.
+**Keep a copy of your files.** Trial 4 opens files from Trials 2 and 3. Trial 3 cannot open files that use drawn cables, plugs, connectors or stretched parts, and if it saves a file, its colors and fonts are lost. Trial 2 also cannot open files that use stations, checklists or bending parts.
 
 **Not in this version:** Inventor assemblies (save them as STEP first), tablets that tell each other which steps are finished, checklists in the browser and in the PDF, an app for Android.
 
 **Not checked yet**
 
-- On the screen: dragging the points of a cable, the end of a shift in Operator, and the mouse wheel over a checklist. The automatic tests that open windows have not run on this exact version either. All 243 tests that need no window passed.
-- Linux: the tests have not run on this version. This download is for Windows only.
+- The automatic tests pass on Windows and Linux, but nobody has built a real product with these instructions yet. This download is for Windows only.
 - Alibre, Inventor and FBX files: only public samples were tried.
 - Voice commands: nobody has tried them with a real microphone yet.
 

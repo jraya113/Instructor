@@ -1,4 +1,4 @@
-INSTRUCTOR, TRIAL 3 FOR WINDOWS (64-BIT)
+INSTRUCTOR, TRIAL 4 FOR WINDOWS (64-BIT)
 
 This is an early test version. There is nothing to install.
 
@@ -12,9 +12,24 @@ HOW TO START
 Windows may say "Windows protected your PC", because the programs are not
 signed yet. Choose "More info", then "Run anyway".
 
-PLEASE KEEP A COPY of your .winst files from Trial 2. Trial 3 opens them, but
-Trial 2 cannot open files from Trial 3 that use stations, checklists or parts
-that bend.
+PLEASE KEEP A COPY of your .winst files. Trial 4 opens files from Trials 2 and
+3. Trial 3 cannot open files that use drawn cables, plugs, connectors or
+stretched parts. If it saves a file, your colors and fonts are lost. Trial 2
+also cannot open files with stations, checklists or parts that bend.
+
+NEW SINCE TRIAL 3
+- Draw cables and hoses that the model leaves out, on the page "Cables".
+- Plugs and grommets get narrow while they pass their hole.
+- Rings and other soft parts can stretch.
+- A connector moves with the end of its cable.
+- Choose colors, fonts and text sizes for an instruction and for the apps.
+
+CORRECTED SINCE TRIAL 3
+- Dragging a point of a cable also turned the 3D view.
+- The note for the next shift was hidden above its list.
+- The first page of a PDF showed a pale shape of a bending part.
+- Flat faces of STL, 3MF and other mesh models looked round.
+- Empty check boxes in Author looked ticked when Windows is dark.
 
 NEW SINCE TRIAL 2
 - A library of 577 tools in metric and inch sizes, with sockets up to 2 inch.
