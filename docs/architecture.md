@@ -93,6 +93,6 @@ graph TD
 
 ## Known limits
 
-- Patterns, mirrors and cuts that were made in a Spark3D assembly are not shown.
+- Mirrored parts and cuts that were made in a Spark3D assembly are not shown when the file was saved before v0.8.0-review.14. Patterns are, unless they leave copies out. Copies get the name of their part, not of the pattern.
 - Of a Spark3D presentation, the steps and the model are read. Its animation, arrows and texts are not.
 - An assembly with presentations in its own file opens with the steps of the first one that has steps. The others are named in a warning.

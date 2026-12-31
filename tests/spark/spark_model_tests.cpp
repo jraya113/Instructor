@@ -164,6 +164,53 @@ TEST(SparkModel, SaysWhenAnAssemblyMakesShapesItself) {
     EXPECT_EQ(model.value.notShown, std::vector<std::string>{"Frame (1 feature)"});
 }
 
+/// As files have it that Spark3D saved before it kept finished shapes
+json PatternOf(const std::string& body, const json& frames) {
+    json pattern = Feature("PatternCircular", "Circular Pattern1", "");
+    pattern["id"] = "feat_9";
+    pattern["targetBody"] = body;
+    pattern["frames"] = frames;
+    return pattern;
+}
+
+TEST(SparkModel, PlacesTheCopiesOfAPattern) {
+    const TestFolder folder;
+    const json origin{0.0, 0.0, 0.0};
+    const json up{0.0, 0.0, 1.0};
+    const auto pattern = PatternOf("body_1", json::array({json::array({origin, up, json{0.0, 1.0, 0.0}}), json::array({origin, up, json{-1.0, 0.0, 0.0}})}));
+    const auto bolt = Component("Bolt:1", "body_1", "library:iso-4014?size=M10&length=50", {40, 0, 0});
+    const auto other = Component("Bolt:2", "body_2", "library:iso-4014?size=M10&length=50", {80, 0, 0});
+    Save(folder / "Coupling.SPARK", package::Kind::Assembly, {DocumentEntry(DocumentWith({bolt, pattern, other}))});
+    const auto model = ReadSparkModel(folder / "Coupling.SPARK");
+    ASSERT_TRUE(model) << model.error;
+    EXPECT_TRUE(model.value.warnings.empty());
+    EXPECT_TRUE(model.value.notShown.empty());
+    ASSERT_EQ(model.value.roots.size(), 4U);
+    const auto* quarter = FindNode(model.value, "feat_9_copy1");
+    const auto* half = FindNode(model.value, "feat_9_copy2");
+    ASSERT_TRUE(quarter && half);
+    EXPECT_EQ(quarter->name, "Bolt:3");
+    EXPECT_EQ(half->name, "Bolt:4");
+    const auto middle = [](const auto& box) { return std::pair((box.min.x + box.max.x) / 2.0, (box.min.y + box.max.y) / 2.0); };
+    EXPECT_NEAR(middle(BoundsOf(quarter->shape)).first, 0.0, 1e-3);
+    EXPECT_NEAR(middle(BoundsOf(quarter->shape)).second, 40.0, 1e-3);
+    EXPECT_NEAR(middle(BoundsOf(half->shape)).first, -40.0, 1e-3);
+}
+
+TEST(SparkModel, SaysWhenItCannotPlaceTheCopiesOfAPattern) {
+    const TestFolder folder;
+    const json place = json::array({json{5.0, 0.0, 0.0}, json{0.0, 0.0, 1.0}, json{1.0, 0.0, 0.0}});
+    auto withoutSome = PatternOf("body_1", json::array({place}));
+    withoutSome["skippedCopies"] = {1};
+    const auto ofNothing = PatternOf("body_7", json::array({place}));
+    Save(folder / "Frame.SPARK", package::Kind::Assembly,
+         {DocumentEntry(DocumentWith({Imported("Housing", "body_1", Box(9, 9, 9)), withoutSome, ofNothing}))});
+    const auto model = ReadSparkModel(folder / "Frame.SPARK");
+    ASSERT_TRUE(model) << model.error;
+    EXPECT_EQ(model.value.roots.size(), 1U);
+    EXPECT_EQ(model.value.notShown, std::vector<std::string>{"Frame (2 features)"});
+}
+
 TEST(SparkModel, UsesTheCopyOfALinkedPart) {
     const TestFolder folder;
     Save(folder / "Shaft.SPARK", package::Kind::Part, PartWithFinishedBody());

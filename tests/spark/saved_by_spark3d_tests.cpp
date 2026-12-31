@@ -1,4 +1,5 @@
 // Files that Spark3D saved itself. The other tests make their files from its description of the format.
+#include "instructor/core/fasteners.hpp"
 #include "instructor/spark/spark_model.hpp"
 
 #include "spark_files.hpp"
@@ -117,7 +118,9 @@ void ExpectBodies(const instructor::core::Model& model, const json& bodies) {
         const auto* node = FindNode(model, id);
         ASSERT_NE(node, nullptr);
         ASSERT_FALSE(node->shape.IsNull());
-        EXPECT_EQ(node->name, body.at("name").get<std::string>());
+        if (id.find("_copy") == std::string::npos) { // Copies are called as their part. See CopiesAreCalledAsTheirPart.
+            EXPECT_EQ(node->name, body.at("name").get<std::string>());
+        }
         EXPECT_NEAR(VolumeOf(node->shape), body.at("volume").get<double>(), 0.01);
         const auto box = BoundsOf(node->shape);
         const auto min = body.at("min").get<std::array<double, 3>>();
@@ -153,6 +156,16 @@ TEST(SavedBySpark3d, ShapesOfAnAssemblyNeedNoFilesOfTheParts) {
     const auto model = ReadSparkModel(folder / "assembly_features.SPARK");
     ASSERT_TRUE(model) << model.error;
     ExpectBodies(model.value, Expected("assembly_features").at(1).at("bodies"));
+}
+
+TEST(SavedBySpark3d, CopiesAreCalledAsTheirPart) {
+    const auto model = ReadSparkModel(kFiles / "review14" / "assembly_features.SPARK");
+    ASSERT_TRUE(model) << model.error;
+    for (int i = 1; i <= 7; ++i) {
+        const auto* screw = FindNode(model.value, "feat_15_copy" + std::to_string(i));
+        ASSERT_NE(screw, nullptr);
+        EXPECT_TRUE(instructor::core::IsFastenerName(screw->name)) << screw->name;
+    }
 }
 
 /// The finished program changed and saved them. The parts of the assembly are the changed ones.

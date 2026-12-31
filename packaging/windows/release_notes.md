@@ -16,6 +16,10 @@ A double-click on a `.winst` file opens it in Author. To remove the programs, op
 - **About:** the version, all open source software and its licenses, in the menu **Help** of Author and on the start screen of Operator.
 - **Icons** for both programs, the installer and `.winst` files.
 
+**Corrected since Trial 5**
+
+- Bolts and other parts that a pattern repeats in a Spark3D assembly were missing in files that Spark3D saved before v0.8.0-review.14. They are shown now, except when the pattern leaves some copies out. Copies in newer files were named after the pattern. Now they have the name of the part, so they count as bolts.
+
 **New since Trial 3**
 
 - **Cables and hoses** that the model leaves out: draw them in Author on the page **Cables**.
@@ -55,7 +59,7 @@ A double-click on a `.winst` file opens it in Author. To remove the programs, op
 
 **Not checked yet**
 
-- The AI connection fetched an open assembly from Spark3D v0.8.0-review.14, showed pictures of it and wrote steps. That was with the Linux version of both programs. On Windows it was only tested with a stand-in for Spark3D. Nobody has tried it with Claude itself yet. The connections to Alibre and Inventor were not tested at all.
+- The AI connection fetched an open assembly from Spark3D v0.8.0-review.14, showed pictures of it and wrote steps. That was with the Linux version of both programs. On Windows it opened an assembly file from Spark3D, showed pictures of it and wrote steps. Taking the open model from a running Spark3D was only tested with a stand-in there. Nobody has tried it with Claude itself yet. The connections to Alibre and Inventor were not tested at all.
 - Trial 6 came out early for the connection to CAD programs. Only the tests for that, for Spark3D files, for starting both programs and for installing were run, and nobody has looked at its new windows on a real screen yet. The full tests follow after the release. Trial 5 passed them.
 - Nobody has built a real product with these instructions yet. This download is for Windows only.
 - Alibre, Inventor and FBX files: only public samples were tried.

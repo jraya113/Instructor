@@ -1,5 +1,6 @@
 #include "instructor/spark/spark_model.hpp"
 
+#include "copies.hpp"
 #include "documents.hpp"
 #include "presentation_steps.hpp"
 #include "spark3d/generators/library.hpp"
@@ -127,6 +128,7 @@ private:
         }
         const bool counts = stored && stored->parts && HasTheParts(document, *stored->parts);
         int notShown = 0;
+        std::vector<const json*> patterns;
         for (const auto& feature : *features) {
             const auto type = feature.at("type").get<std::string>();
             if (!IsActive(feature) || MakesNoBody(type)) {
@@ -140,9 +142,14 @@ private:
                 AddComponent(document, feature, looks, nodes);
             } else if (type == "ImportedBody" && feature.contains("brep")) {
                 AddImported(feature, looks, nodes);
+            } else if (!counts && PlacesCopies(feature)) {
+                patterns.push_back(&feature); // After all parts, because the copies get the numbers after theirs
             } else {
                 ++notShown;
             }
+        }
+        for (const auto* pattern : patterns) {
+            notShown += AddCopies(*pattern, looks, nodes) ? 0 : 1;
         }
         if (counts) {
             AddStored(*stored, looks, nodes);
@@ -214,6 +221,9 @@ private:
                     notShown_.push_back(node.name);
                     continue;
                 }
+                if (!looks.names.contains(body.id)) {
+                    node.name = NameOfCopy(nodes, *original);
+                }
                 MakeCopy(*original, body.place, node);
             }
             if (const auto place = find(body.id); place != nodes.end()) {
@@ -224,6 +234,24 @@ private:
             }
         }
         std::erase_if(nodes, IsEmpty);
+    }
+
+    /// Places the copies of a pattern, with the IDs that Spark3D gives them. False when the repeated part is not shown.
+    static bool AddCopies(const json& pattern, const Looks& looks, std::vector<Node>& nodes) {
+        const auto target = pattern.at("targetBody").get<std::string>();
+        const auto found = std::find_if(nodes.begin(), nodes.end(), [&target](const Node& node) { return node.id == target; });
+        if (found == nodes.end()) {
+            return false;
+        }
+        const Node original = *found; // The list grows below.
+        const auto& frames = pattern.at("frames");
+        for (std::size_t i = 0; i < frames.size(); ++i) {
+            const auto id = pattern.at("id").get<std::string>() + "_copy" + std::to_string(i + 1);
+            Node copy = MakeNode(id, NameOfCopy(nodes, original), {}, looks);
+            MakeCopy(original, PlaceFrom({{"origin", frames[i].at(0)}, {"normal", frames[i].at(1)}, {"xDir", frames[i].at(2)}}), copy);
+            nodes.push_back(std::move(copy));
+        }
+        return true;
     }
 
     static bool IsEmpty(const Node& node) { return node.shape.IsNull() && !node.IsAssembly(); }
