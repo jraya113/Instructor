@@ -3,8 +3,10 @@
 #include "bent_part.hpp"
 #include "instructor/core/explode.hpp"
 #include "instructor/core/project.hpp"
+#include "instructor/core/sharp_edges.hpp"
 #include "spark3d/io/io_pipeline.hpp"
 #include "spark3d/kernel/kernel_adapter.hpp"
+#include "spark3d/kernel/mesh_shape.hpp"
 
 #include <vtkActor.h>
 #include <vtkBoundingBox.h>
@@ -43,9 +45,12 @@ vtkSmartPointer<vtkPolyData> PolygonsOf(const core::Shape& shape) {
         return nullptr;
     }
     const double size = std::max({box.value.SizeX(), box.value.SizeY(), box.value.SizeZ()});
-    const auto mesh = spark3d::io::IoPipeline::TessellateShape(shape, std::max(size * kFineness, kFinest));
+    auto mesh = spark3d::io::IoPipeline::TessellateShape(shape, std::max(size * kFineness, kFinest));
     if (!mesh || mesh.value.Empty()) {
         return nullptr;
+    }
+    if (spark3d::kernel::IsMesh(shape)) { // The faces of other shapes have points of their own already.
+        core::SplitAtSharpEdges(mesh.value.positions, mesh.value.normals, mesh.value.triangles);
     }
     const vtkNew<vtkPoints> points;
     for (const auto& p : mesh.value.positions) {
