@@ -55,7 +55,7 @@ function Write-UninstallList($file) {
     [IO.File]::WriteAllLines($file, $lines)
 }
 
-function New-Installer($output, $more = @()) {
+function New-Installer($output, [string[]]$more = @()) {
     $list = "$pack\uninstall-list.nsh"
     Write-UninstallList $list
     $number = $Name.Split('-')[1]

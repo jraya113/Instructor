@@ -173,6 +173,10 @@ gtest_discover_tests(instructor_desktop_tests
     PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 60
 )
 
+# Author without a window, to try the connection for AI programs with a real model. No test starts it.
+add_executable(instructor_assistant_host apps/assistant_host.cpp)
+target_link_libraries(instructor_assistant_host PRIVATE instructor_desktop_ui)
+
 # An operator reports a problem from a browser, to a server that takes notes as Author does.
 if(INSTRUCTOR_NODE AND INSTRUCTOR_CHROME)
     add_executable(instructor_share_notes apps/share_notes.cpp)
