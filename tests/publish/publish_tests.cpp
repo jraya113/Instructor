@@ -304,6 +304,8 @@ TEST(Publish, KeepsTheEdgesOfMeshesSharp) {
     const auto mesh = ModelIn(Read(folder / "Box" / "model.js"))["meshes"][0];
     EXPECT_EQ(mesh["points"], 24) << "Each of the six sides has four points of its own";
     EXPECT_EQ(mesh["triangles"], 12);
+    EXPECT_EQ(mesh["edges"], 12) << "The viewer draws them as lines";
+    EXPECT_FALSE(mesh.contains("isOpen"));
 }
 
 TEST(Publish, SimplifiesLargeModels) {

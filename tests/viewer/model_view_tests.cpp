@@ -12,6 +12,7 @@
 #include <vtkProperty.h>
 #include <vtkRenderWindow.h>
 #include <vtkRenderer.h>
+#include <vtkUnsignedCharArray.h>
 
 #include <algorithm>
 #include <cmath>
@@ -34,12 +35,17 @@ Model SmallModel() {
     return model;
 }
 
-/// The actors of the surfaces, without those of the edges, which take no light
+/// Whether this draws the outline of round faces. That is the back of the part.
+bool IsOutline(vtkActor& actor) {
+    return actor.GetProperty()->GetFrontfaceCulling() != 0;
+}
+
+/// The actors of the surfaces, without those of the edges, which take no light, and of the outlines
 std::vector<vtkActor*> Surfaces(const ModelView& view) {
     std::vector<vtkActor*> found;
     auto* actors = view.Renderer()->GetActors();
     for (int i = 0; i < actors->GetNumberOfItems(); ++i) {
-        if (auto* actor = vtkActor::SafeDownCast(actors->GetItemAsObject(i)); actor->GetProperty()->GetLighting()) {
+        if (auto* actor = vtkActor::SafeDownCast(actors->GetItemAsObject(i)); actor->GetProperty()->GetLighting() && !IsOutline(*actor)) {
             found.push_back(actor);
         }
     }
@@ -53,6 +59,17 @@ int EdgesShown(const ModelView& view) {
     for (int i = 0; i < actors->GetNumberOfItems(); ++i) {
         auto* actor = vtkActor::SafeDownCast(actors->GetItemAsObject(i));
         count += !actor->GetProperty()->GetLighting() && actor->GetVisibility() ? 1 : 0;
+    }
+    return count;
+}
+
+/// How many parts show the outline of their round faces now
+int OutlinesShown(const ModelView& view) {
+    int count = 0;
+    auto* actors = view.Renderer()->GetActors();
+    for (int i = 0; i < actors->GetNumberOfItems(); ++i) {
+        auto* actor = vtkActor::SafeDownCast(actors->GetItemAsObject(i));
+        count += IsOutline(*actor) && actor->GetVisibility() ? 1 : 0;
     }
     return count;
 }
@@ -98,6 +115,54 @@ TEST(ModelView, PartsHaveTheirEdges) {
     EXPECT_EQ(EdgesShown(view), 4) << "A mesh has edges where its faces meet";
     view.RemovePart("box");
     EXPECT_EQ(EdgesShown(view), 3);
+}
+
+TEST(ModelView, RoundPartsHaveAnOutline) {
+    const auto pin = spark3d::kernel::KernelAdapter::MakeCylinder(10.0, 50.0);
+    ASSERT_TRUE(pin) << pin.error;
+    ModelView view;
+    view.SetModel(SmallModel());
+    EXPECT_EQ(OutlinesShown(view), 0) << "The edges of a box are all there is to see";
+    view.SetPart({"pin", "Pin", pin.value, std::nullopt, {}});
+    EXPECT_EQ(OutlinesShown(view), 1);
+    EXPECT_EQ(EdgesShown(view), 4);
+    view.SetSeeThrough({"pin"});
+    EXPECT_EQ(OutlinesShown(view), 0) << "It would shine through";
+    EXPECT_EQ(EdgesShown(view), 4);
+    view.SetSeeThrough({});
+    EXPECT_EQ(OutlinesShown(view), 1);
+    view.SetHidden("pin", true);
+    view.Select({"pin"});
+    EXPECT_EQ(OutlinesShown(view), 0) << "A new color does not bring it back";
+}
+
+TEST(ModelView, TheOutlineIsBesideThePart) {
+    const auto pin = spark3d::kernel::KernelAdapter::MakeCylinder(10.0, 50.0);
+    ASSERT_TRUE(pin) << pin.error;
+    constexpr int kSize = 200;
+    ModelView view;
+    view.SetPart({"pin", "Pin", pin.value, instructor::core::Color{1.0, 1.0, 1.0}, {}});
+    view.LookFromFront();
+    const vtkNew<vtkRenderWindow> window;
+    window->SetOffScreenRendering(1);
+    window->SetSize(kSize, kSize);
+    window->AddRenderer(view.Renderer());
+    /// How many dark pixels are left of the pin, at half of its height
+    const auto darkPixels = [&](double ratio) {
+        view.SetPixelRatio(ratio);
+        window->Render();
+        const vtkNew<vtkUnsignedCharArray> row;
+        window->GetPixelData(0, kSize / 2, kSize / 2, kSize / 2, 0, row);
+        int count = 0;
+        for (vtkIdType i = 0; i < row->GetNumberOfTuples(); ++i) {
+            count += row->GetComponent(i, 0) < 100 ? 1 : 0;
+        }
+        return count;
+    };
+    const int normal = darkPixels(1.0);
+    EXPECT_GE(normal, 1);
+    EXPECT_GT(darkPixels(4.0), normal + 2) << "Wider on a screen with small pixels";
+    window->RemoveRenderer(view.Renderer());
 }
 
 TEST(ModelView, LooksFromTheFrontAgain) {
@@ -262,6 +327,7 @@ TEST(ModelView, BendsAFlexiblePart) {
     view.SetShapes({{"Bar", {upright}}});
     EXPECT_NEAR(top(), 100.0, 0.01);
     EXPECT_LT(right(), 10.1);
+    EXPECT_EQ(EdgesShown(view), 2) << "The edges bend too. Otherwise they would reach further to the right.";
     view.SetShapes({{"Bar", {Between(straight, upright, 0.5)}}});
     EXPECT_GT(top(), 40.0);
     EXPECT_GT(right(), 40.0);

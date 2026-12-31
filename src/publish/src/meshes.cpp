@@ -77,9 +77,11 @@ TriangleMesh Simplified(TriangleMesh mesh, std::size_t wanted) {
     return mesh;
 }
 
-/// The mesh in a box of 65535 units, with the place and size of that box.
+/// The mesh and its edges in a box of 65535 units, with the place and size of that box.
 struct Packed {
     std::string bytes;
+    std::size_t edges = 0;
+    bool isClosed = true;
     std::array<double, 3> place{};
     double unit = 1.0;
 };
@@ -112,15 +114,23 @@ Packed Pack(const TriangleMesh& mesh) {
         Append(packed.bytes, std::int8_t{0});
     }
     const bool isSmall = mesh.positions.size() <= std::numeric_limits<std::uint16_t>::max();
-    for (const auto& triangle : mesh.triangles) {
-        for (const auto corner : triangle) {
-            if (isSmall) {
-                Append(packed.bytes, static_cast<std::uint16_t>(corner));
-            } else {
-                Append(packed.bytes, static_cast<std::uint32_t>(corner));
-            }
+    const auto appendPoint = [&packed, isSmall](std::uint32_t point) {
+        if (isSmall) {
+            Append(packed.bytes, static_cast<std::uint16_t>(point));
+        } else {
+            Append(packed.bytes, point);
         }
+    };
+    for (const auto& triangle : mesh.triangles) {
+        std::ranges::for_each(triangle, appendPoint);
     }
+    const auto edges = core::SharpEdgesOf(mesh.positions, mesh.triangles);
+    for (const auto& [from, to] : edges.lines) {
+        appendPoint(from);
+        appendPoint(to);
+    }
+    packed.edges = edges.lines.size();
+    packed.isClosed = edges.isClosed;
     packed.bytes.resize((packed.bytes.size() + 3) / 4 * 4); // The next mesh starts at a multiple of 4.
     return packed;
 }
@@ -216,7 +226,10 @@ WebModel MeshesOf(const core::Project& project, std::size_t mostTriangles) {
         auto packed = Pack(part.mesh);
         const auto [mesh, isNew] = known.try_emplace(std::move(packed.bytes), meshes.size());
         if (isNew) {
-            meshes.push_back({{"start", bytes.size()}, {"points", part.mesh.positions.size()}, {"triangles", part.mesh.triangles.size()}});
+            meshes.push_back({{"start", bytes.size()}, {"points", part.mesh.positions.size()}, {"triangles", part.mesh.triangles.size()}, {"edges", packed.edges}});
+            if (!packed.isClosed) {
+                meshes.back()["isOpen"] = true;
+            }
             bytes += mesh->first;
         }
         const auto side = sides.contains(part.node->id) ? sides.at(part.node->id) : core::Vec3{};

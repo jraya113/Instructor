@@ -48,7 +48,11 @@ signals:
     void arrivalChanged();
     void partFound(const QString& name);
 
+protected:
+    void itemChange(ItemChange change, const ItemChangeData& data) override;
+
 private:
+    [[nodiscard]] double PixelRatio() const; // Pixels of the screen for one point
     void Change(std::function<void(ViewHolder&)> change);
     void ShowProject();
     void ShowStep();

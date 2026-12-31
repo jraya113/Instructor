@@ -22,6 +22,8 @@ import {
     BufferGeometry,
     Color,
     DirectionalLight,
+    DoubleSide,
+    FrontSide,
     Mesh,
     MeshPhongMaterial,
     PerspectiveCamera,
@@ -36,10 +38,11 @@ import {
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Bend } from "./bending.js";
+import { LineShapes, PartLines, sizeOfLines } from "./part_lines.js";
 
 const kVersion = 3; // The newest version of model.js that this viewer knows
 const kSelected = [0.12, 0.44, 0.9]; // These numbers are those of src/viewer/src/model_view.cpp.
-const kSeeThrough = 0.25; // More than in Author, because there are no edges
+const kSeeThrough = 0.2;
 const kArrivalLength = 0.6;
 const kLegTime = 1500; // Milliseconds for the arrival, and for each change of shape, as on the tablet
 const kViewAngle = 30; // Degrees
@@ -51,7 +54,8 @@ async function unpack(text) {
     return new Response(stream).arrayBuffer();
 }
 
-function geometryFrom({ start, points, triangles }, bytes) {
+/// The triangles of a mesh, and its edges as two numbers of points for each. Older pages have no edges.
+function meshFrom({ start, points, triangles, edges, isOpen }, bytes) {
     const geometry = new BufferGeometry();
     const normals = start + points * 8;
     const corners = normals + points * 4;
@@ -59,7 +63,8 @@ function geometryFrom({ start, points, triangles }, bytes) {
     geometry.setAttribute("normal", new BufferAttribute(new Int8Array(bytes, normals, points * 4), 4, true));
     const Index = points <= 65535 ? Uint16Array : Uint32Array;
     geometry.setIndex(new BufferAttribute(new Index(bytes, corners, triangles * 3), 1));
-    return geometry;
+    const lines = corners + triangles * 3 * Index.BYTES_PER_ELEMENT;
+    return { geometry, isOpen: Boolean(isOpen), ends: edges === undefined ? undefined : new Index(bytes, lines, edges * 2) };
 }
 
 /// A flexible part has a mesh of its own, in millimeters, because its points move.
@@ -111,19 +116,26 @@ export class ModelView {
             this.camera.add(light, light.target);
         }
 
-        const geometries = model.meshes.map((mesh) => geometryFrom(mesh, bytes));
+        this.lineSize = { value: sizeOfLines(1, 1) };
+        const meshes = model.meshes.map((mesh) => meshFrom(mesh, bytes));
+        const shared = meshes.map(({ geometry, ends, isOpen }) => new LineShapes(geometry, ends, isOpen));
         this.parts = model.parts.map((part) => {
             const material = new MeshPhongMaterial({ specular: 0x222222, shininess: 20 });
-            const bent = part.bend && flexibleGeometry(geometries[part.mesh], part, bytes);
-            const mesh = new Mesh(bent?.own ?? geometries[part.mesh], material);
+            material.polygonOffset = true; // A little further away than the lines on them
+            material.polygonOffsetFactor = material.polygonOffsetUnits = 2;
+            const { geometry, ends, isOpen } = meshes[part.mesh];
+            material.side = isOpen ? DoubleSide : FrontSide; // A thin sheet is also seen from its back.
+            const bent = part.bend && flexibleGeometry(geometry, part, bytes);
+            const mesh = new Mesh(bent?.own ?? geometry, material);
             const place = new Vector3(...(bent ? [0, 0, 0] : part.place));
             mesh.scale.setScalar(bent ? 1 : part.unit);
             mesh.position.copy(place);
             mesh.frustumCulled = !bent; // The box of the mesh is not worked out again when it bends.
             this.scene.add(mesh);
+            const lines = new PartLines(mesh, bent ? new LineShapes(bent.own, ends, isOpen) : shared[part.mesh], this.lineSize);
             const color = new Color().setRGB(...part.color, SRGBColorSpace);
             // `home` is where the part belongs at this moment. It is not `place` when a cable has taken the part along.
-            return { name: part.name, mesh, color, from: part.from, place, home: place.clone(), side: new Vector3(...part.side), shapes: bent?.shapes };
+            return { name: part.name, mesh, lines, color, from: part.from, place, home: place.clone(), side: new Vector3(...part.side), shapes: bent?.shapes };
         });
         this.selected = new Color().setRGB(...kSelected, SRGBColorSpace);
         this.scene.updateMatrixWorld(true);
@@ -154,6 +166,7 @@ export class ModelView {
         if (clientWidth > 0 && clientHeight > 0) {
             this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); // More cannot be seen, and is slow.
             this.renderer.setSize(clientWidth, clientHeight, false);
+            sizeOfLines(clientWidth, clientHeight, this.lineSize.value);
             this.camera.aspect = clientWidth / clientHeight;
             this.camera.updateProjectionMatrix();
             if (this.isWhole) {
@@ -202,6 +215,7 @@ export class ModelView {
             part.mesh.material.depthWrite = !part.isSeeThrough; // Otherwise it could cover what is in it.
             const isBusy = added.has(i) || changing.includes(part) || carried.has(part);
             part.mesh.material.color.copy(isBusy ? this.selected : part.color);
+            part.lines.paint(part.mesh.material.color, part.isSeeThrough);
         });
         this.arriving = [...added].map((i) => this.parts[i]);
         this.position = position;
@@ -215,10 +229,11 @@ export class ModelView {
 
     /// Gives the flexible parts their shapes at this moment of the step, from 0 to 1.
     bend(progress, parts) {
-        for (const { mesh, shapes } of parts) {
+        for (const { mesh, lines, shapes } of parts) {
             const { position, normal } = mesh.geometry.attributes;
             shapes.show(this.position, progress, position.array, normal.array);
             position.needsUpdate = normal.needsUpdate = true;
+            lines.shapes.follow();
             for (const { part, turn, shift } of shapes.carried()) {
                 const { mesh: stiff, place, home } = this.parts[part];
                 stiff.quaternion.set(...turn);
@@ -255,6 +270,7 @@ export class ModelView {
                     const { position } = part.mesh.geometry.attributes;
                     part.shapes.showOnTheWay(part.side.toArray().map((each) => each * way * ahead ** 3), position.array);
                     position.needsUpdate = true;
+                    part.lines.shapes.follow();
                 }
             }
             this.requestDraw();

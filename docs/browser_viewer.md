@@ -93,13 +93,13 @@ The limit is 1 million triangles. A "light" version for TVs and older tablets, w
 | --- | --- |
 | `version` | 1, or 2 when a part changes its shape, or 3 when a step hides parts or makes them see-through |
 | `data` | All meshes, compressed with zlib, as base64 |
-| `meshes` | For each mesh `start`, its first byte in the unpacked data, and the numbers of `points` and `triangles` |
+| `meshes` | For each mesh `start`, its first byte in the unpacked data, and the numbers of `points`, `triangles` and `edges`. `isOpen` is there when the surface ends somewhere, as that of a thin sheet does |
 | `parts` | For each part its `name`, `color`, number of its `mesh`, `place` and `unit`, the `side` that it arrives from, and `from`, the first step that has it (counted from 0) |
 | `arrivals` | For each step, the numbers of the parts that it adds |
 | `hidden`, `seeThrough` | Only in version 3. For each step, the numbers of the parts that it hides, and of those that it makes see-through |
 | `legs` | Only when a part changes its shape. For each step, how many movements it has, one after the other. The first is the arrival, when the step adds parts |
 
-A mesh has its points, then its normals, then the corners of its triangles. A point is four 16-bit numbers without sign, of which the last is not used. Times `unit`, plus `place`, they are millimeters. A normal is four 8-bit numbers with sign. Corners have 16 bits, or 32 when there are more than 65,535 points. The lowest byte comes first. glTF would need more code on both sides, and nothing else reads this file.
+A mesh has its points, then its normals, then the corners of its triangles, and then the two ends of each edge. A point is four 16-bit numbers without sign, of which the last is not used. Times `unit`, plus `place`, they are millimeters. A normal is four 8-bit numbers with sign. Corners and ends are numbers of points. They have 16 bits, or 32 when there are more than 65,535 points. The lowest byte comes first. glTF would need more code on both sides, and nothing else reads this file.
 
 A part that changes its shape has a `bend`. Its mesh follows a line, see [flexible_parts.md](flexible_parts.md). Author works out the line for 30 moments of each movement, and `bending.js` moves the points of the mesh along:
 
@@ -115,6 +115,8 @@ A part that changes its shape has a `bend`. Its mesh follows a line, see [flexib
 | `carries` | Only for a cable with connectors: for each part that goes with it, its number in `parts`, and the number of the point of the line that it follows |
 
 A line has seven 32-bit floating-point numbers for each point: its place in millimeters, and its frame as a quaternion with `w` last. A step with one line does not change the shape.
+
+The viewer draws dark lines along the edges, and around round faces, see [edges.md](edges.md). Pages from before Trial 9 have no `edges`, and older viewers leave them out.
 
 **No CAD data leave Author:** the folder has meshes and names of parts, but no exact shapes and no features.
 

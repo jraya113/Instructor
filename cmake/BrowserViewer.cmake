@@ -39,7 +39,7 @@ add_custom_command(
         --log-level=warning "--alias:three=${_three_folder}/build/three.module.js"
         "--alias:three/addons=${_three_folder}/examples/jsm" "--outfile=${INSTRUCTOR_VIEWER_FOLDER}/viewer.js"
     DEPENDS "${_from}/viewer.js" "${_from}/bending.js" "${_from}/feedback.js" "${_from}/look.js" "${_from}/model_view.js"
-        "${_from}/screen_picture.js" "${CMAKE_CURRENT_LIST_FILE}"
+        "${_from}/part_lines.js" "${_from}/screen_picture.js" "${CMAKE_CURRENT_LIST_FILE}"
     COMMENT "Packing the viewer for browsers"
     VERBATIM
 )

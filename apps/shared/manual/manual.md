@@ -75,7 +75,8 @@ New since Trial 8:
 - **Hidden and see-through parts:** a step can [hide parts, or let operators look through them](#step-sight), such as a housing with the work inside.
 - **Phases:** [group the steps](#phases) of a long instruction under names such as "Build the frame".
 - **Names of parts:** mirrored parts and copies of a pattern are named after their part, and you can [rename every part](#rename).
-- **Author:** parts have dark edges, so that pale ones stand out. **Home view** goes back to the first view, and a triple click selects the whole instruction of a step.
+- **Clear models:** parts are shaded with dark edges and outlines, in Author, Operator, browsers and the PDF. So pale parts stand out from the background, and parts of one color from each other. Publish an instruction again to have them in its browser page.
+- **Author:** **Home view** goes back to the first view, and a triple click selects the whole instruction of a step.
 - **Operator:** warnings and cautions have a color and a heading, a drawing no longer takes the instruction away, and **Finish unit** says [where the record is](#records).
 
 New in Trial 8:
