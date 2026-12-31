@@ -1,4 +1,4 @@
-INSTRUCTOR, TRIAL 9 FOR WINDOWS
+INSTRUCTOR, TRIAL 10 FOR WINDOWS
 
 For Windows 10 (version 1809 or later) and Windows 11, 64-bit, with an Intel
 or AMD processor. It does not run on Linux.
@@ -21,7 +21,7 @@ HOW TO START FROM THE ZIP FILE
 Windows may say "Windows protected your PC", because the programs are not
 signed yet. Choose "More info", then "Run anyway".
 
-PLEASE KEEP A COPY of your .winst files. Trial 9 opens files from the earlier
+PLEASE KEEP A COPY of your .winst files. Trial 10 opens files from the earlier
 trials. Trial 8 and older cannot open files with phases, or with parts that a
 step hides. Trial 7 loses the link to the assembly when it saves a file. Trial 6
 and older cannot open files with fixtures. Trial 3 cannot open files that use
@@ -36,6 +36,8 @@ NEW SINCE TRIAL 8
 - Phases group the steps of a long instruction.
 - Give the instruction a title of its own, and rename parts.
 - PDF: choose A4 or Letter, and the view. New parts are blue and listed.
+- Models are shaded with dark edges, so parts stand out from each other.
+- A part that got another name in a STEP or 3MF file keeps its steps.
 - "Home view" in both programs goes back to the first view.
 
 CORRECTED SINCE TRIAL 8

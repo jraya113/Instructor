@@ -67,12 +67,7 @@ To look at a finished instruction first, open **Instructor sample** from the Sta
 
 ### What is new {#whats-new}
 
-New in Trial 10:
-
-- **Clearer models:** the dark edges of the parts are stronger, and round and bending parts have an outline too, in Author, Operator, browsers and the PDF. So parts of one color stand out from each other. Publish an instruction again to have the edges in its browser page.
-- **Newer models:** in STEP and mesh files, a part that got another name [keeps its steps](#model-file) while its shape and place are the same.
-
-New in Trial 9:
+New since Trial 8:
 
 - **Undo and Redo:** Author can [take back every change](#undo) of the instruction, also a step that was removed by mistake.
 - **Title:** give the instruction a [title of its own](#save). Operator, browsers and the PDF show it.
@@ -80,7 +75,9 @@ New in Trial 9:
 - **Hidden and see-through parts:** a step can [hide parts, or let operators look through them](#step-sight), such as a housing with the work inside.
 - **Phases:** [group the steps](#phases) of a long instruction under names such as "Build the frame".
 - **Names of parts:** mirrored parts and copies of a pattern are named after their part, and you can [rename every part](#rename).
-- **Author:** parts have dark edges, so that pale ones stand out. **Home view** goes back to the first view, and a triple click selects the whole instruction of a step.
+- **Renamed parts:** in STEP and mesh files, a part that got another name [keeps its steps](#model-file) while its shape and place are the same.
+- **Clear models:** parts are shaded with dark edges, and round and bending parts have an outline too, in Author, Operator, browsers and the PDF. So pale parts stand out from the background, and parts of one color from each other. Publish an instruction again to have the edges in its browser page.
+- **Author:** **Home view** goes back to the first view, and a triple click selects the whole instruction of a step.
 - **Operator:** warnings and cautions have a color and a heading, a drawing no longer takes the instruction away, and **Finish unit** says [where the record is](#records).
 
 New in Trial 8:

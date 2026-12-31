@@ -2,13 +2,13 @@
 
 This is an early test version of both apps. You can skip the earlier trials.
 
-1. Download the Windows installer `Instructor-trial-9-windows-x64-setup.exe` below and start it. It needs no administrator rights.
+1. Download the Windows installer `Instructor-trial-10-windows-x64-setup.exe` below and start it. It needs no administrator rights.
 2. Windows may show "Windows protected your PC", because the programs are not signed yet. Choose **More info**, then **Run anyway**.
 3. Open the Start menu and type `Instructor`. **Instructor Author** writes instructions, **Instructor Operator** follows them, and **Instructor sample** opens a sample.
 
 A double-click on a `.winst` file opens it in Author. To remove the programs, open **Installed apps** in the Windows settings. Your own files and settings stay.
 
-**Without installing:** download the ZIP file for Windows, `Instructor-trial-9-windows-x64.zip`, instead, right-click it and choose **Extract All**. Start `InstructorAuthor.exe` or `InstructorOperator.exe` in the new folder. Both downloads have the same programs.
+**Without installing:** download the ZIP file for Windows, `Instructor-trial-10-windows-x64.zip`, instead, right-click it and choose **Extract All**. Start `InstructorAuthor.exe` or `InstructorOperator.exe` in the new folder. Both downloads have the same programs.
 
 **New since Trial 8**
 
@@ -18,6 +18,8 @@ A double-click on a `.winst` file opens it in Author. To remove the programs, op
 - **Title:** give the instruction a title of its own. Operator, browsers and the PDF show it.
 - **Names of parts:** you can rename every part.
 - **PDF:** choose A4 or Letter, and the view. New parts are blue and listed, and checks show their limits.
+- **Clear models:** parts are shaded with dark edges, and round and bending parts have an outline too, in Author, Operator, browsers and the PDF. Publish an instruction again to have the edges in its browser page.
+- **Newer models:** in STEP, 3MF and other mesh files, a part that got another name keeps its steps while its shape and place are the same. Mirrored parts and copies of a pattern get better names in a coming version of Spark3D, and most of them keep their steps too.
 - **Home view** in both programs goes back to the first view.
 
 **Corrected since Trial 8.** An operator test on a real screen found these faults:
@@ -25,7 +27,7 @@ A double-click on a `.winst` file opens it in Author. To remove the programs, op
 - A Spark3D file with several models opened only the first one. Author now asks which one you mean. Operator and AI programs open the assembly first, and name the others.
 - Mirrored parts and copies of a pattern had names such as "Mirror1". They now have the name of their part.
 - When the 3D view was turned by accident, the pictures in the PDF and for browsers showed it that way.
-- Pale parts were hard to see. Parts have dark edges now.
+- Pale parts were hard to see, and parts of one color ran together.
 - Warnings and cautions looked like any other text. They have a color, a border and a heading now.
 - A drawing in Operator took the instruction away.
 - After **Finish unit**, Operator did not say whether a record was saved, and where.
@@ -86,14 +88,14 @@ A double-click on a `.winst` file opens it in Author. To remove the programs, op
 - **Drawings and PDF:** drawings beside the 3D model, and export of the instruction to PDF.
 - **Browser:** the 3D model turns, and **File > Publish for browsers > Share on the network** gives phones, tablets and TVs an address and a QR code.
 
-**Keep a copy of your files.** Trial 9 opens files from the earlier trials. Trial 8 and older cannot open files with phases, with parts that a step hides or makes see-through, or with a model that is not the main one of its Spark3D file. In other files they lose the names that you gave to parts when a newer model is taken over later. Trial 7 and older also lose the link to the assembly when they save. Trial 6 and older cannot open files with fixtures. Trial 3 cannot open files that use drawn cables, plugs, connectors or stretched parts, or that have parts left out, and if it saves a file, its colors and fonts are lost. Trial 2 also cannot open files that use stations, checklists or bending parts.
+**Keep a copy of your files.** Trial 10 opens files from the earlier trials. Trial 8 and older cannot open files with phases, with parts that a step hides or makes see-through, or with a model that is not the main one of its Spark3D file. In other files they lose the names that you gave to parts when a newer model is taken over later. Trial 7 and older also lose the link to the assembly when they save. Trial 6 and older cannot open files with fixtures. Trial 3 cannot open files that use drawn cables, plugs, connectors or stretched parts, or that have parts left out, and if it saves a file, its colors and fonts are lost. Trial 2 also cannot open files that use stations, checklists or bending parts.
 
 **Not in this version:** Inventor assemblies (save them as STEP first), tablets that tell each other which steps are finished, checklists in the browser and in the PDF, an app for Android.
 
 **Not checked yet**
 
 - The AI connection fetched an open assembly from Spark3D v0.8.0-review.14, showed pictures of it and wrote steps. That was with the Linux version of both programs. On Windows it opened an assembly file from Spark3D, showed pictures of it and wrote steps. Taking the open model from a running Spark3D was only tested with a stand-in there. Nobody has tried it with Claude itself yet. The connections to Alibre and Inventor were not tested at all.
-- Nobody has looked at these on a real screen yet: what is new or corrected in Trial 9, the preview and the messages about a changed assembly from Trial 8, and the user manual and the assembly fixtures from Trial 7.
+- Nobody has looked at these on a real screen yet: what is new or corrected since Trial 8, the preview and the messages about a changed assembly from Trial 8, and the user manual and the assembly fixtures from Trial 7.
 - The link to the assembly was tried with copies of a real Spark3D assembly that a script changed, not yet with Spark Vault or with changes made in Spark3D itself.
 - Nobody has built a real product with these instructions yet. This download is for Windows only.
 - Alibre, Inventor and FBX files: only public samples were tried.
