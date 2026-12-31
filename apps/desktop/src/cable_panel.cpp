@@ -76,6 +76,11 @@ void MainWindow::MakeCablePanel(QDockWidget* beside) {
 }
 
 void MainWindow::ShowCableList() {
+    ListCables();
+    steps_->ShowAgain(); // It lists the parts by their names.
+}
+
+void MainWindow::ListCables() {
     for (const auto& id : tree_->TopIds()) {
         if (!core::FindNode(project_.model, id.toStdString())) {
             hidden_.erase(id.toStdString());
@@ -87,7 +92,6 @@ void MainWindow::ShowCableList() {
         tree_->SetPart(node);
     }
     ShowPartCount();
-    steps_->ShowAgain(); // It lists the parts by their names.
 }
 
 void MainWindow::ShowPartCount() {

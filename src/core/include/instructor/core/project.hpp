@@ -130,6 +130,7 @@ struct Project {
     ShiftChecklists shiftChecklists;
     std::map<std::string, FlexiblePart> flexible; // The parts that can bend, by their IDs
     std::map<std::string, std::string> media; // The bytes of each file, by its name
+    std::map<std::string, std::string> removedMedia{}; // Files that nothing uses any more, kept for History. Not saved
     Look look{};                              // Colors and font, wherever the instruction is shown
     int nextStep = 1;                         // The number in the ID of the next new step
 
@@ -153,15 +154,21 @@ struct Project {
     [[nodiscard]] std::string WhereOf(const Step& step) const;
 
     /// Keeps the bytes of a file, and gives the name to use in Attachment::media. The name is `wanted` as far
-    /// as that is free and safe. The same bytes are kept only once.
+    /// as that is free and safe. The same bytes are kept only once. No other file ever gets the name of a removed one.
     std::string AddMedia(std::string_view wanted, std::string bytes);
-    /// Drops the files that no step and no tool uses.
+    /// Moves the files that no step and no tool uses to `removedMedia`.
     void RemoveUnusedMedia();
 
     /// The IDs of the parts that are not there yet in the step at `position`, because a later step adds
     /// them. Parts that no step adds are there from the start, and so are fixtures.
     [[nodiscard]] std::set<std::string> PartsStillMissing(std::size_t position) const;
+
+    /// History finds changes with it, so every new field belongs in it.
+    friend bool operator==(const Project&, const Project&) = default;
 };
+
+/// The names of the files that these steps and their tools use
+[[nodiscard]] std::set<std::string> MediaOf(const std::vector<Step>& steps);
 
 /// Steps to look at a model that has no instruction yet: one for each part or unit at the top, in the order
 /// of the tree, without the fixtures. They are only a stand-in, until someone plans the order.

@@ -69,6 +69,7 @@ To look at a finished instruction first, open **Instructor sample** from the Sta
 
 New since Trial 8:
 
+- **Undo and Redo:** Author can [take back every change](#undo) of the instruction, also a step that was removed by mistake.
 - **Title:** give the instruction a [title of its own](#save). Operator, browsers and the PDF show it.
 - **Files with several models:** Author asks [which one you mean](#open-models), with the assembly first.
 - **Names of parts:** mirrored parts and copies of a pattern are named after their part, and you can [rename every part](#rename).
@@ -104,7 +105,7 @@ This chapter goes through Author in the order in which you need it: open a model
 
 | Area | What it is for |
 | --- | --- |
-| Menus and bar at the top | Open, save, change the view, turn on the voice |
+| Menus and bar at the top | Open, save, [undo](#undo), change the view, turn on the voice |
 | **AI** (menu) | [Let an AI program write the first draft](#ai) |
 | **Parts** (left) | All parts of the model as a tree. The tick shows or hides a part |
 | **Feedback** (left, second tab) | [Notes from operators](#feedback). The number is how many are open |
@@ -179,7 +180,7 @@ Nobody has tried the connection with Claude itself yet, only with test programs.
 **Check everything it wrote.** An AI program can be wrong. It is told not to make up a torque, an adhesive or another value that the model does not show, and to name what is missing. But only you know how the product is really built. Look above all at the order of the steps, the torques, the tools and the warnings.
 
 - It sees which parts are [assembly fixtures](#fixtures), and cannot put them into a step. If the name of another part has "fixture" or "jig" in it, it is told to ask you, and to mark the part only after your yes.
-- **Take back its last change** undoes one change. It no longer works after you have changed the steps by hand.
+- **Take back its last change** undoes one change. It no longer works after you have changed the instruction by hand. [Undo](#undo) still works then, and goes back through your changes first.
 - **Only look, change nothing** lets it read the instruction and see the model, but not write.
 - It never closes an instruction with changes that are not saved, and it replaces a file only when you said so.
 - The status bar shows **AI connection on** while it is on. Only programs on this computer can use it.
@@ -193,7 +194,17 @@ Nobody has tried the connection with Claude itself yet, only with test programs.
 
 **The title:** write the name of the instruction in **Title of the instruction**, above the steps. Everyone sees it: the operators, the browsers, the PDF and the title of the window. While the field is empty, the instruction has the name of its file.
 
-Author has no undo yet. Save under a new name before you try something larger.
+### Undo and redo {#undo}
+
+**Ctrl+Z** takes back the last change, and **Ctrl+Y** or **Ctrl+Shift+Z** brings it back. Both are also in the bar and in the menu **Edit**, which says what comes next, such as **Undo: removed step 3**. Author goes to the step where the change was.
+
+- It covers everything that is saved in the instruction: steps, texts, parts, tools, checks, pictures, checklists, stations, colors, fixtures, names of parts, cables and bending. It also covers a [newer model](#model-file) that you took over, and what an AI program changed.
+- You can go back 200 changes. What you type without a pause counts as one.
+- It still works after you save. The list begins again when you open an instruction.
+- While you write in a cell of a table, such as the name of a tool, **Ctrl+Z** first takes back what you typed there. The same goes for an answer to an operator.
+- After you undo something and then change something else, you can no longer redo.
+
+Not covered: the checklists for shifts, gages and records of the shop, answers to operators, and which parts are hidden in the view.
 
 ### When the model changes {#model-file}
 
@@ -754,6 +765,8 @@ In Author:
 | **F1** | Open this manual |
 | **Ctrl+O** | Open a model or a project |
 | **Ctrl+S** | Save |
+| **Ctrl+Z** | [Undo](#undo) the last change |
+| **Ctrl+Y** or **Ctrl+Shift+Z** | Redo it |
 | **Ctrl+H** | Hide the selected parts |
 | **Ctrl+Shift+H** | Show all parts |
 | **Ctrl+0** | Fit the view |
@@ -822,7 +835,6 @@ The window also lists all open source software in Instructor with its version, i
 ## What Instructor cannot do yet {#not-yet}
 
 - Take a fixture away after a certain step
-- Undo in Author, except for the last change of an AI program
 - Open Inventor assemblies and DWG drawings directly
 - Say which steps a changed part is in, when it takes over a new version of the model
 - Tell other tablets which steps are finished

@@ -124,6 +124,15 @@ TEST(ModelFile, AChangedModelIsTakenOverWithTheSteps) {
     ASSERT_EQ(window.Project().steps.size(), 2U);
     EXPECT_EQ(window.Project().steps[1].parts, std::vector<std::string>{"Stand/Post"});
     EXPECT_EQ(window.findChild<instructor::desktop::StepEditor*>()->CurrentStep(), 1U);
+
+    window.Undo();
+    EXPECT_NEAR(height(), 35.0, 1e-3) << "The older model is back";
+    EXPECT_FALSE(window.isWindowModified());
+    EXPECT_TRUE(SaysChanged(window)) << "The file is still newer";
+    window.Redo();
+    EXPECT_NEAR(height(), 45.0, 1e-3);
+    EXPECT_FALSE(SaysChanged(window));
+    EXPECT_TRUE(window.isWindowModified());
     ASSERT_EQ(window.SaveTo(PathOf(folder / "stand.winst")), QString());
 
     MainWindow again;

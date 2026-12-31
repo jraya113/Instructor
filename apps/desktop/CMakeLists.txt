@@ -97,6 +97,7 @@ qt_add_library(instructor_desktop_ui STATIC
     src/step_sheet.hpp
     src/tool_dialog.cpp
     src/tool_dialog.hpp
+    src/undoing.cpp
     src/view_widget.cpp
     src/view_widget.hpp
     src/voice_bar.cpp

@@ -227,7 +227,7 @@ void MainWindow::MakeActions() {
 
     auto* tools = addToolBar(tr("Tools"));
     tools->setObjectName(QStringLiteral("toolBar"));
-    tools->addActions({open_, save_});
+    tools->addActions({open_, save_, undo_, redo_});
     tools->addSeparator();
     tools->addActions({hide_, showAll, fit, home, followSteps_, play_, previewAction_});
     voiceBar_ = new VoiceBar(voice_, this);
@@ -250,14 +250,21 @@ void MainWindow::ChooseFile() {
 }
 
 void MainWindow::ShowProject(core::Project project, const QString& file) {
+    Display(std::move(project));
+    history_.Start(project_);
+    file_ = file;
+    RememberFile();
+    ShowFileState();
+    SetEdited(false);
+}
+
+void MainWindow::Display(core::Project project) {
     arriving_.stop();
     steps_->SetProject(nullptr); // They still point into the old one.
     flexible_->SetProject(nullptr);
     cables_->SetProject(nullptr);
     project_ = std::move(project);
-    file_ = file;
     hidden_.clear();
-    assistantChanges_.clear();
     toolsOf_.reset();
     view_->View().SetModel(project_.model);
     view_->View().SetFlexible(motion::BendableParts(project_));
@@ -276,10 +283,7 @@ void MainWindow::ShowProject(core::Project project, const QString& file) {
     picture_->setEnabled(true);
     SelectionChanged();
     UpdateShownParts();
-    RememberFile();
     ShowModelFile();
-    ShowFileState();
-    SetEdited(false);
     ShowPartCount();
     ShowWarnings();
 }
@@ -355,7 +359,9 @@ bool MainWindow::HasChangedOnDisk() {
     // A vault corrected the path to the model, because one of the two files has another name or folder now.
     fileState_ = now;
     if (auto& source = project_.model.source; source && mark->source && !core::StateOf(source->file)) {
+        const auto before = *source;
         source->file = mark->source->file;
+        history_.UpdateSource(before, *source);
         modelFileState_ = core::StateOf(source->file);
     }
     return false;
@@ -415,7 +421,12 @@ void MainWindow::closeEvent(QCloseEvent* event) {
 }
 
 void MainWindow::SetEdited(bool edited) {
+    history_.Record(project_);
+    if (!edited) {
+        history_.MarkSaved();
+    }
     setWindowModified(edited);
+    ShowUndoChoices();
 }
 
 void MainWindow::SelectionChanged() {

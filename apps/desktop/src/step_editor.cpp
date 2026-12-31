@@ -244,6 +244,36 @@ void StepEditor::SetProject(core::Project* project) {
     FillSteps(0);
 }
 
+void StepEditor::ShowAgain(std::size_t step) {
+    const QString before = text_->toPlainText();
+    int cursor = text_->textCursor().position();
+    const bool isSameStep = steps_->currentRow() == static_cast<int>(step);
+    FillSteps(static_cast<int>(step));
+    if (!isSameStep) {
+        return;
+    }
+    if (const QString now = text_->toPlainText(); now != before) {
+        const auto same = std::ranges::mismatch(before, now).in2 - now.begin();
+        const auto rest = std::min(before.size(), now.size()) - same;
+        qsizetype end = 0; // How much is the same behind the difference
+        while (end < rest && before[before.size() - 1 - end] == now[now.size() - 1 - end]) {
+            ++end;
+        }
+        cursor = static_cast<int>(now.size() - end);
+    }
+    auto place = text_->textCursor();
+    place.setPosition(cursor);
+    text_->setTextCursor(place);
+}
+
+void StepEditor::ShowTabOf(core::ChangeKind kind) {
+    using core::ChangeKind;
+    constexpr std::array kTabs{ChangeKind::StepParts, ChangeKind::StepFasteners, ChangeKind::StepTools, ChangeKind::StepNotes, ChangeKind::StepMedia};
+    if (const auto tab = std::ranges::find(kTabs, kind); tab != kTabs.end()) {
+        tabs_->setCurrentIndex(static_cast<int>(tab - kTabs.begin()));
+    }
+}
+
 void StepEditor::SetSelectedParts(const std::set<std::string>& ids) {
     selected_ = ids;
     UpdateButtons();

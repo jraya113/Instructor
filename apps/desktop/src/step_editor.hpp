@@ -1,5 +1,6 @@
 #pragma once
 
+#include "instructor/core/history.hpp"
 #include "instructor/core/project.hpp"
 
 #include <QSize>
@@ -38,6 +39,11 @@ public:
     void SetProject(core::Project* project);
     /// Shows the step again, after something else changed it or the names of the parts.
     void ShowAgain() { ShowCurrent(); }
+    /// Shows all steps again and goes to this one, after undo or redo changed the project. The cursor goes to where the text
+    /// is different.
+    void ShowAgain(std::size_t step);
+    /// The tab with what such a change is about. It stays for the others.
+    void ShowTabOf(core::ChangeKind kind);
     /// The parts that "Add selected parts" takes.
     void SetSelectedParts(const std::set<std::string>& ids);
     [[nodiscard]] MediaList& Media() { return *media_; }

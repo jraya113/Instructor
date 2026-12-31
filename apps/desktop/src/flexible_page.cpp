@@ -209,6 +209,16 @@ void FlexiblePage::FillShapes(int current) {
     ShowSelected();
 }
 
+int FlexiblePage::ChosenShape() const {
+    return shapes_->currentRow();
+}
+
+void FlexiblePage::ChooseShape(int shape) {
+    if (shape >= 0 && shapes_->count() > 0) {
+        shapes_->setCurrentRow(std::min(shape, shapes_->count() - 1));
+    }
+}
+
 void FlexiblePage::ShowSelected() {
     const auto* shape = Selected();
     const int row = shapes_->currentRow();

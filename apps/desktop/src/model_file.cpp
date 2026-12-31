@@ -5,6 +5,7 @@
 #include "instructor/cad/model_check.hpp"
 #include "instructor/cad/open_model.hpp"
 #include "instructor/core/model_link.hpp"
+#include "media_list.hpp"
 #include "step_editor.hpp"
 #include "window_files.hpp"
 
@@ -147,7 +148,10 @@ void MainWindow::FinishCheck() {
     };
     switch (check->state) {
     case cad::ModelState::Same:
-        source.sha256 = check->sha256; // A vault finds the version by it. That is no change worth asking for.
+        if (const auto before = source; source.sha256 != check->sha256) {
+            source.sha256 = check->sha256; // A vault finds the version by it. That is no change worth asking for.
+            history_.UpdateSource(before, source);
+        }
         if (wasAsked) {
             tell(QMessageBox::Information, tr("The parts are the same as in %1.").arg(NameOf(source.file)));
         }
@@ -197,14 +201,12 @@ void MainWindow::TellModelChanges(cad::ModelCheck& check) {
 }
 
 void MainWindow::TakeOver(core::Model now) {
+    steps_->Media().EndRecording();
     const auto step = steps_->CurrentStep();
     auto project = project_;
     core::TakeOverModel(project, std::move(now));
-    const auto fileState = fileState_;
-    const auto fileMark = fileMark_;
-    ShowProject(std::move(project), file_);
-    fileState_ = fileState; // Only the model is new. Someone else can have changed the file of the project meanwhile.
-    fileMark_ = fileMark;
+    Display(std::move(project));
+    ShowFileState(); // The title can be the name of the model.
     if (step) {
         steps_->GoTo(*step);
     }

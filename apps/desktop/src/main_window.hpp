@@ -1,5 +1,6 @@
 #pragma once
 
+#include "instructor/core/history.hpp"
 #include "instructor/core/project.hpp"
 #include "instructor/core/project_file.hpp"
 #include "instructor/core/result.hpp"
@@ -107,6 +108,10 @@ public:
     /// Shows the user manual in a window of its own, at this topic or where it was.
     void OpenManual(const QString& topic = {});
 
+    /// Undoes the last change in the field that has the focus, when it has changes of its own, or else in the instruction.
+    void Undo();
+    void Redo();
+
     /// Does what someone said. Gives what to tell them, which is often nothing.
     QString Obey(const voice::Command& command);
 
@@ -117,7 +122,7 @@ public:
     /// Changes the title or the steps so that TakeBackAssistant can undo it, and shows the step at the position that
     /// `change` gives. A change that fails must leave the project as it was.
     core::Result<std::size_t> ChangeSteps(const std::function<core::Result<std::size_t>(core::Project&)>& change);
-    /// Undoes the last of these changes. Gives why that is not possible, or nothing.
+    /// Undoes the last change when it is one of these. Gives why that is not possible, or nothing.
     QString TakeBackAssistant();
     /// Goes to a step and plays it.
     void ShowStep(std::size_t position);
@@ -127,6 +132,7 @@ signals:
     void opened(const QString& problem);
 
 protected:
+    bool eventFilter(QObject* watched, QEvent* event) override;
     void changeEvent(QEvent* event) override;
     void closeEvent(QCloseEvent* event) override;
 
@@ -154,7 +160,10 @@ private:
     void SavePicture();
     void SaveStepPicture();
     void SaveImage(const QImage& picture, const QString& name); // Asks where
+    /// Shows whether there is something to save. Call it with `true` once after each change of the project, when all of it is
+    /// done, because undo goes back from one call to the one before.
     void SetEdited(bool edited);
+    void Display(core::Project project); // In place of the one before. Its file and the changes to undo stay
     /// Shows whether the file is read-only. That can change at any time, for example when a vault checks it out.
     void ShowFileState();
     [[nodiscard]] bool IsFileReadOnly() const;
@@ -168,6 +177,15 @@ private:
     void AddEditMenu();
     void AskForPartName(); // Of the selected one
     [[nodiscard]] bool IsDrawnCable(const std::string& id) const;
+    // These are in undoing.cpp, and also Undo and Redo.
+    void AddUndoActions(QMenu& edit);
+    void ShowUndoChoices(); // In the menu and the bar
+    [[nodiscard]] bool HasOwnUndo(const QWidget* widget) const;
+    void GoInHistory(bool back);
+    void ShowOtherState(const core::Change& change, const core::Model& before);
+    [[nodiscard]] std::size_t StepToShow(const core::Change& change) const;
+    void ShowOtherModel();                            // With other parts from the model file
+    void ShowChangedParts(const core::Model& before); // Names and cables
     // These are in instruction_title.cpp, and also SetTitle.
     QWidget* MakeTitleField(QWidget* steps); // Above the steps
     void ShowTitle();
@@ -198,6 +216,7 @@ private:
     void MakeCablePanel(QDockWidget* beside);
     void ShowPartCount();
     void ShowCableList();   // In the tree and the steps, after cables were added, removed or renamed
+    void ListCables();      // Without the steps
     void ShowChosenCable(); // The one that the author draws, with its points
     void MakeFeedbackPanel(QDockWidget* beside); // In feedback_panel.cpp
     // These are in assistant_panel.cpp.
@@ -207,16 +226,6 @@ private:
 
     static constexpr QLatin1StringView kWarningsName{"notEverythingShown"};
     static constexpr QLatin1StringView kModelFileName{"modelFile"};
-
-    /// What an AI program changed, to take it back
-    struct AssistantChange {
-        std::string title;
-        std::vector<core::Step> steps;
-        std::map<std::string, std::string> media; // The files that nothing uses since
-        std::string titleAfter;
-        std::vector<core::Step> stepsAfter;
-        std::set<std::string> fixtures; // Marked at that time. The steps from before could have one that is marked since.
-    };
 
     ModelTree* tree_ = nullptr;
     ViewWidget* view_ = nullptr;
@@ -246,6 +255,8 @@ private:
     QAction* hide_ = nullptr;
     QAction* fixture_ = nullptr;
     QAction* rename_ = nullptr;
+    QAction* undo_ = nullptr;
+    QAction* redo_ = nullptr;
     QLineEdit* titleField_ = nullptr; // Empty while nobody has chosen a title
     QAction* play_ = nullptr;
     QAction* previewAction_ = nullptr;
@@ -260,6 +271,7 @@ private:
     double progress_ = 1.0; // Of the movement in that step
     std::optional<core::Step> toolsOf_; // The step whose tools the view shows, as it was then
     core::Project project_;
+    core::History history_; // Of the project
     QString file_;    // Of the project
     std::optional<core::FileState> fileState_; // As this window knows it
     std::string fileMark_; // Of its content, as core::MarkOf
@@ -278,7 +290,6 @@ private:
     std::function<void(const QString&)> tellOpened_; // Who waits for the end of the reading
     AssistantConnection* assistant_ = nullptr;
     AssistantDialog* assistantDialog_ = nullptr;
-    std::vector<AssistantChange> assistantChanges_;
 };
 
 } // namespace instructor::desktop
