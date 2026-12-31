@@ -1,6 +1,6 @@
 # Flexible parts
 
-Cables, hoses, insulation, gaskets and seals change their shape while they are installed. This is the design for showing that. `src/flexible` has the maths. The project file and the apps do not have it yet. See [What was tried](#what-was-tried).
+Cables, hoses, insulation, gaskets and seals change their shape while they are installed. This is the design for showing that. `src/flexible` has the maths, and `ModelView` in `src/viewer` can draw a part in other shapes. The project file and the apps do not use it yet. See [What was tried](#what-was-tried).
 
 ## What it has to do
 
@@ -120,7 +120,7 @@ Spark3D needs no new feature for this. An export to a Spark3D presentation can c
 
 ## What was tried
 
-**In C++:** `src/flexible` with its tests bends a round and a flat cable, a sheet around a pipe, and a ring with round corners. All lines are found from the triangles alone. On 31 December 2026 the tests of this library passed on Linux, with GCC and Clang. A build of all of Instructor, and one on Windows, have not been run with it yet.
+**In C++:** `src/flexible` with its tests bends a round and a flat cable, a sheet around a pipe, and a ring with round corners. All lines are found from the triangles alone. On 31 December 2026 the tests of this library passed on Linux, with GCC and Clang. The test of the 3D view passed on Linux too, with boxes in place of Open CASCADE. A build of all of Instructor, and one on Windows, have not been run with either yet.
 
 **In a browser:** `tools/flexible_demo` shows a cable, insulation and a seal in motion. Its script was the first trial of the maths. Run `node --test flexible.test.mjs` there to test it.
 

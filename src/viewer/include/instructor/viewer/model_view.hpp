@@ -1,17 +1,23 @@
 #pragma once
 
 #include "instructor/core/model.hpp"
+#include "instructor/flexible/bending.hpp"
 
 #include <vtkActor.h>
+#include <vtkPolyData.h>
 #include <vtkRenderer.h>
 #include <vtkSmartPointer.h>
 
 #include <map>
+#include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
 
 namespace instructor::viewer {
+
+class BentPart;
 
 /// Draws a model with VTK. It knows no window: both apps put its renderer into theirs, and draw again
 /// after a change.
@@ -52,6 +58,23 @@ public:
     /// Shows these tools in place of the ones before. SetModel removes them.
     void SetTools(const std::vector<Tool>& tools);
 
+    /// A part that can bend: the line through it in the shape that the model has, and for a sheet the direction that
+    /// stays straight. See flexible::FindMiddleLine.
+    struct Flexible {
+        flexible::Line line;
+        std::optional<core::Vec3> across{};
+    };
+    /// Lets these parts bend, by their IDs, and no others. SetModel ends it.
+    void SetFlexible(const std::map<std::string, Flexible>& parts);
+
+    /// The shape of a part. Its line has as many points as the one in Flexible.
+    struct BentShape {
+        flexible::Line line;
+        flexible::Squeeze squeeze{};
+    };
+    /// Shows flexible parts in these shapes, by their IDs. Those that are not here have the shape of the model.
+    void SetShapes(const std::map<std::string, BentShape>& shapes);
+
     /// The part at this place of the window, counted in pixels from its lower left corner. Empty beside the model.
     [[nodiscard]] std::string PartAt(double x, double y) const;
 
@@ -71,6 +94,8 @@ private:
         core::Vec3 move{};       // When fully apart
         core::Vec3 start{};      // From where it arrives, seen from its place. The length is 1 or 0.
         double missing = 0.0;    // The way that is still ahead
+        vtkSmartPointer<vtkPolyData> triangles; // In the shape of the model
+        std::shared_ptr<BentPart> bent{};       // Only for a part that can bend
     };
 
     struct ShownTool {

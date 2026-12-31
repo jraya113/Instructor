@@ -1,5 +1,6 @@
 #include "instructor/viewer/model_view.hpp"
 
+#include "bent_part.hpp"
 #include "instructor/core/explode.hpp"
 #include "instructor/core/project.hpp"
 #include "spark3d/io/io_pipeline.hpp"
@@ -67,12 +68,7 @@ vtkSmartPointer<vtkPolyData> PolygonsOf(const core::Shape& shape) {
     return data;
 }
 
-/// Null for a shape that cannot be drawn
-vtkSmartPointer<vtkActor> ActorOf(const core::Shape& shape, const core::Color& color) {
-    const auto triangles = PolygonsOf(shape);
-    if (!triangles) {
-        return nullptr;
-    }
+vtkSmartPointer<vtkActor> ActorOf(vtkPolyData* triangles, const core::Color& color) {
     const vtkNew<vtkPolyDataMapper> mapper;
     mapper->SetInputData(triangles);
     auto actor = vtkSmartPointer<vtkActor>::New();
@@ -110,11 +106,12 @@ void ModelView::SetModel(const core::Model& model) {
     const auto moves = core::FullyExploded(model);
     for (const auto* node : PartsOf(model)) {
         Part part;
-        part.color = node->color.value_or(kPlain);
-        part.actor = ActorOf(node->shape, part.color);
-        if (!part.actor) {
+        part.triangles = PolygonsOf(node->shape);
+        if (!part.triangles) {
             continue;
         }
+        part.color = node->color.value_or(kPlain);
+        part.actor = ActorOf(part.triangles, part.color);
         if (const auto move = moves.find(node->id); move != moves.end()) {
             part.move = move->second;
         }
@@ -186,7 +183,8 @@ void ModelView::SetTools(const std::vector<Tool>& tools) {
     for (const auto& tool : tools) {
         ShownTool shown{{}, tool.part, tool.side};
         for (const auto* piece : PartsOf(tool.model)) {
-            if (const auto actor = ActorOf(piece->shape, piece->color.value_or(kPlain))) {
+            if (const auto triangles = PolygonsOf(piece->shape)) {
+                const auto actor = ActorOf(triangles, piece->color.value_or(kPlain));
                 actor->PickableOff(); // A tap goes to the part behind it.
                 renderer_->AddActor(actor);
                 shown.actors.push_back(actor);
@@ -209,6 +207,32 @@ void ModelView::PlaceParts() {
         for (const auto& actor : tool.actors) {
             actor->SetPosition(move.x * explosion_ + tool.side.x * missing, move.y * explosion_ + tool.side.y * missing,
                                move.z * explosion_ + tool.side.z * missing);
+        }
+    }
+}
+
+void ModelView::SetFlexible(const std::map<std::string, Flexible>& parts) {
+    for (auto& [id, part] : parts_) {
+        const auto found = parts.find(id);
+        const bool canBend = found != parts.end() && found->second.line.points.size() > 1;
+        if (!canBend && !part.bent) {
+            continue;
+        }
+        part.bent = canBend ? std::make_shared<BentPart>(*part.triangles, found->second.line, found->second.across) : nullptr;
+        vtkPolyDataMapper::SafeDownCast(part.actor->GetMapper())->SetInputData(canBend ? part.bent->Triangles() : part.triangles.Get());
+    }
+}
+
+void ModelView::SetShapes(const std::map<std::string, BentShape>& shapes) {
+    for (auto& [id, part] : parts_) {
+        if (!part.bent) {
+            continue;
+        }
+        const auto shape = shapes.find(id);
+        if (shape != shapes.end() && shape->second.line.points.size() == part.bent->AtRest().points.size()) {
+            part.bent->Show(shape->second.line, shape->second.squeeze);
+        } else {
+            part.bent->Show(part.bent->AtRest(), {});
         }
     }
 }
