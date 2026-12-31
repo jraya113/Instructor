@@ -1,6 +1,6 @@
 # Puts both apps with everything they need into one ZIP file, and checks a copy of it. It publishes nothing.
 #
-#   powershell -ExecutionPolicy Bypass -File scripts\pack_windows.ps1 -Name trial-3
+#   powershell -ExecutionPolicy Bypass -File scripts\pack_windows.ps1 -Name trial-4
 #
 # Build and test first with build_and_test.ps1, from a clean checkout. The libraries come from a folder of their own,
 # build\pack\libs, because those that were built by hand can contain the names of private folders.
