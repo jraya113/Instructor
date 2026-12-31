@@ -1,12 +1,18 @@
 An early test version of both apps for 64-bit Windows 10 and 11. You can skip the earlier trials.
 
-1. Download `Instructor-trial-5-windows-x64-setup.exe` below and start it. It needs no administrator rights.
+1. Download `Instructor-trial-6-windows-x64-setup.exe` below and start it. It needs no administrator rights.
 2. Windows may show "Windows protected your PC", because the programs are not signed yet. Choose **More info**, then **Run anyway**.
 3. Open the Start menu and type `Instructor`. **Instructor Author** writes instructions, **Instructor Operator** follows them, and **Instructor sample** opens a sample.
 
 A double-click on a `.winst` file opens it in Author. To remove the programs, open **Installed apps** in the Windows settings. Your own files and settings stay.
 
-**Without installing:** download `Instructor-trial-5-windows-x64.zip` instead, right-click it and choose **Extract All**. Start `InstructorAuthor.exe` or `InstructorOperator.exe` in the new folder. Both downloads have the same programs.
+**Without installing:** download `Instructor-trial-6-windows-x64.zip` instead, right-click it and choose **Extract All**. Start `InstructorAuthor.exe` or `InstructorOperator.exe` in the new folder. Both downloads have the same programs.
+
+**New since Trial 5**
+
+- **Spark3D:** Instructor reads the files that Spark3D saves since v0.8.0-review.14, with parts in several versions, shapes that an assembly makes itself, unfolded sheet metal, and texts of drawings.
+- **About:** the version, all open source software and its licenses, in the menu **Help** of Author and on the start screen of Operator.
+- **Icons** for both programs, the installer and `.winst` files.
 
 **New since Trial 3**
 
@@ -19,7 +25,7 @@ A double-click on a `.winst` file opens it in Author. To remove the programs, op
 
 **Corrected since Trial 3**
 
-- A part that a Spark3D assembly places in another version, such as 80 mm instead of 50 mm, was shown in the wrong version. Spark3D files do not have that shape yet, so the part is now left out. Author, Operator, the browser page and the PDF say so. Open older projects from such assemblies again from the Spark3D file.
+- A part that a Spark3D assembly places in another version, such as 80 mm instead of 50 mm, was shown in the wrong version. Files that Spark3D saves since v0.8.0-review.14 have the right shape. In older files the part is left out, and Author, Operator, the browser page and the PDF say so. Open older projects from such assemblies again from the Spark3D file.
 - Parts that cannot be shown are now named to operators too, such as parts of an Alibre assembly whose files are missing, or parts without a shape in a STEP file.
 - Videos did not play in Operator. The screen stayed black.
 - Drawings in Operator always opened on page 1, also when the author had chosen another page.
@@ -41,13 +47,14 @@ A double-click on a `.winst` file opens it in Author. To remove the programs, op
 - **Drawings and PDF:** drawings beside the 3D model, and export of the instruction to PDF.
 - **Browser:** the 3D model turns, and **File > Publish for browsers > Share on the network** gives phones, tablets and TVs an address and a QR code.
 
-**Keep a copy of your files.** Trial 5 opens files from the earlier trials. Trial 3 cannot open files that use drawn cables, plugs, connectors or stretched parts, or that have parts left out, and if it saves a file, its colors and fonts are lost. Trial 2 also cannot open files that use stations, checklists or bending parts.
+**Keep a copy of your files.** Trial 6 opens files from the earlier trials. Trial 3 cannot open files that use drawn cables, plugs, connectors or stretched parts, or that have parts left out, and if it saves a file, its colors and fonts are lost. Trial 2 also cannot open files that use stations, checklists or bending parts.
 
 **Not in this version:** Inventor assemblies (save them as STEP first), tablets that tell each other which steps are finished, checklists in the browser and in the PDF, an app for Android.
 
 **Not checked yet**
 
-- The automatic tests pass on Windows and Linux, but nobody has built a real product with these instructions yet. This download is for Windows only.
+- Trial 6 came out early for the connection to CAD programs. Only the tests for that, for Spark3D files, for starting both programs and for installing were run. The full tests follow after the release. Trial 5 passed them.
+- Nobody has built a real product with these instructions yet. This download is for Windows only.
 - Alibre, Inventor and FBX files: only public samples were tried.
 - Voice commands: nobody has tried them with a real microphone yet.
 - Pictures and videos from a camera or a phone: only tested with made-up pictures, not with a real camera or phone.
