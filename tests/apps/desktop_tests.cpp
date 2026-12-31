@@ -244,8 +244,9 @@ TEST(Desktop, AFlexiblePartArrivesAndThenChangesItsShape) {
     step.shapes["Post"] = {{.installed = true}, {.points = {{22.5, 22.5, 7.5}, {52.5, 22.5, 7.5}}}};
     MainWindow window;
     window.ShowProject(std::move(project), {});
-    Find<QListWidget>(window, "steps").setCurrentRow(0);
     auto* scene = window.findChild<ViewWidget*>()->View().Renderer();
+    EXPECT_NEAR(scene->ComputeVisiblePropBounds()[5], 35.0, 0.1) << "The whole model is as designed";
+    Find<QAction>(window, "followSteps").trigger();
     EXPECT_NEAR(scene->ComputeVisiblePropBounds()[1], 52.5, 0.1) << "The step shows its last shape";
     EXPECT_NEAR(scene->ComputeVisiblePropBounds()[5], 10.0, 0.1);
     Find<QAction>(window, "playStep").trigger();
