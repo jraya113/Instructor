@@ -1,4 +1,4 @@
-INSTRUCTOR, TRIAL 7 FOR WINDOWS
+INSTRUCTOR, TRIAL 8 FOR WINDOWS
 
 For Windows 10 (version 1809 or later) and Windows 11, 64-bit, with an Intel
 or AMD processor. It does not run on Linux.
@@ -21,10 +21,20 @@ HOW TO START FROM THE ZIP FILE
 Windows may say "Windows protected your PC", because the programs are not
 signed yet. Choose "More info", then "Run anyway".
 
-PLEASE KEEP A COPY of your .winst files. Trial 7 opens files from the earlier
-trials. Trial 3 cannot open files that use drawn cables, plugs, connectors or
-stretched parts. If it saves a file, your colors and fonts are lost. Trial 2
-also cannot open files with stations, checklists or parts that bend.
+PLEASE KEEP A COPY of your .winst files. Trial 8 opens files from the earlier
+trials. Trial 7 loses the link to the assembly when it saves a file. Trial 6
+and older cannot open files with fixtures. Trial 3 cannot open files that use
+drawn cables, plugs, connectors or stretched parts. If it saves a file, your
+colors and fonts are lost. Trial 2 also cannot open files with stations,
+checklists or parts that bend.
+
+NEW SINCE TRIAL 7
+- Press F6 in Author to preview the current step as the operator will see it,
+  with changes that are not saved. Nothing is recorded in the preview.
+- An instruction knows the model file that it was made from. Author tells you
+  when the assembly has changed, names the parts, and can take over the new
+  model. Your steps stay. For an instruction from an earlier trial, choose the
+  file once with File > Choose the model file.
 
 NEW SINCE TRIAL 6
 - A user manual with pictures is in both programs: press F1 in Author, or tap

@@ -8,7 +8,7 @@ project(
 )
 
 # The name that the apps show. The next package has the same one.
-set(INSTRUCTOR_RELEASE "Trial 7")
+set(INSTRUCTOR_RELEASE "Trial 8")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

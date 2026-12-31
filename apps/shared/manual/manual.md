@@ -10,7 +10,7 @@ It has three parts:
 | [Instructor Operator](#operator) | The person who builds, on a tablet or a computer at the bench | Follow the steps, answer checklists, report problems |
 | [The browser page](#browser) | Anyone with a phone, tablet, computer or TV | Follow the steps without installing anything |
 
-This manual is for Trial 7. See [what is new](#whats-new) in it. Trials are early test versions, so keep a copy of your files.
+This manual is for Trial 8. See [what is new](#whats-new) in it. Trials are early test versions, so keep a copy of your files.
 
 New here? Go through [your first instruction](#first-instruction). If you build with an instruction that someone else wrote, go to [Follow an instruction in Operator](#operator).
 
@@ -67,7 +67,7 @@ To look at a finished instruction first, open **Instructor sample** from the Sta
 
 ### What is new {#whats-new}
 
-New after Trial 7:
+New in Trial 8:
 
 - **Preview:** press **F6** in Author to see the step [as the operator will](#preview), without saving first.
 - **Model file:** an instruction knows its model file, and Author tells you when [the model has changed](#model-file).
@@ -86,7 +86,7 @@ New in Trial 6:
 
 New in Trial 5: [cables that you draw](#cables), [plugs, stretching and connectors](#flexible), [colors and fonts](#look), [notes from operators](#feedback), and [pictures from a camera or a phone](#camera).
 
-**Older versions:** Trial 7 opens the files of all earlier trials. An earlier trial refuses files with features that it does not know, and says so. Trial 3 opens a file with colors and fonts of its own, but loses them when it saves.
+**Older versions:** Trial 8 opens the files of all earlier trials. An earlier trial refuses files with features that it does not know, and says so. Trial 7 and older lose the [link to the model file](#model-file) when they save, and Trial 3 also loses the colors and fonts of an instruction.
 
 ## Write instructions in Author {#author}
 

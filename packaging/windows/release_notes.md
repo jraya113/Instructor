@@ -2,13 +2,18 @@
 
 This is an early test version of both apps. You can skip the earlier trials.
 
-1. Download the Windows installer `Instructor-trial-7-windows-x64-setup.exe` below and start it. It needs no administrator rights.
+1. Download the Windows installer `Instructor-trial-8-windows-x64-setup.exe` below and start it. It needs no administrator rights.
 2. Windows may show "Windows protected your PC", because the programs are not signed yet. Choose **More info**, then **Run anyway**.
 3. Open the Start menu and type `Instructor`. **Instructor Author** writes instructions, **Instructor Operator** follows them, and **Instructor sample** opens a sample.
 
 A double-click on a `.winst` file opens it in Author. To remove the programs, open **Installed apps** in the Windows settings. Your own files and settings stay.
 
-**Without installing:** download the ZIP file for Windows, `Instructor-trial-7-windows-x64.zip`, instead, right-click it and choose **Extract All**. Start `InstructorAuthor.exe` or `InstructorOperator.exe` in the new folder. Both downloads have the same programs.
+**Without installing:** download the ZIP file for Windows, `Instructor-trial-8-windows-x64.zip`, instead, right-click it and choose **Extract All**. Start `InstructorAuthor.exe` or `InstructorOperator.exe` in the new folder. Both downloads have the same programs.
+
+**New since Trial 7**
+
+- **Preview:** press F6 in Author, or click **Preview**. Operator opens in a window of its own at the current step, with changes that you have not saved. Nothing is recorded there. After a change, press F6 again.
+- **Link to the assembly:** an instruction knows the model file that it was made from. When you open the instruction and the assembly has changed, Author names the parts that are new, gone, moved or have another shape, and offers to take over the new model. Your steps stay. You can also compare with **File > Compare with the model file**. For an instruction from an earlier trial, choose the file once with **File > Choose the model file**. Spark Vault does not show the link yet.
 
 **New since Trial 6**
 
@@ -60,14 +65,15 @@ A double-click on a `.winst` file opens it in Author. To remove the programs, op
 - **Drawings and PDF:** drawings beside the 3D model, and export of the instruction to PDF.
 - **Browser:** the 3D model turns, and **File > Publish for browsers > Share on the network** gives phones, tablets and TVs an address and a QR code.
 
-**Keep a copy of your files.** Trial 7 opens files from the earlier trials. Trial 6 and older cannot open files with fixtures. Trial 3 cannot open files that use drawn cables, plugs, connectors or stretched parts, or that have parts left out, and if it saves a file, its colors and fonts are lost. Trial 2 also cannot open files that use stations, checklists or bending parts.
+**Keep a copy of your files.** Trial 8 opens files from the earlier trials. Trial 7 opens its files too, but loses the link to the assembly when it saves. Trial 6 and older cannot open files with fixtures. Trial 3 cannot open files that use drawn cables, plugs, connectors or stretched parts, or that have parts left out, and if it saves a file, its colors and fonts are lost. Trial 2 also cannot open files that use stations, checklists or bending parts.
 
 **Not in this version:** Inventor assemblies (save them as STEP first), tablets that tell each other which steps are finished, checklists in the browser and in the PDF, an app for Android.
 
 **Not checked yet**
 
 - The AI connection fetched an open assembly from Spark3D v0.8.0-review.14, showed pictures of it and wrote steps. That was with the Linux version of both programs. On Windows it opened an assembly file from Spark3D, showed pictures of it and wrote steps. Taking the open model from a running Spark3D was only tested with a stand-in there. Nobody has tried it with Claude itself yet. The connections to Alibre and Inventor were not tested at all.
-- Nobody has looked at the windows that are new since Trial 5 on a real screen yet.
+- Nobody has looked at the windows that are new since Trial 5 on a real screen yet. That includes the preview.
+- The link to the assembly was tried with copies of a real Spark3D assembly that a script changed, not yet with Spark Vault or with changes made in Spark3D itself.
 - Nobody has built a real product with these instructions yet. This download is for Windows only.
 - Alibre, Inventor and FBX files: only public samples were tried.
 - Voice commands: nobody has tried them with a real microphone yet.
