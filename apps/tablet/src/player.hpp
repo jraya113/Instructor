@@ -73,6 +73,9 @@ public:
     /// Ticks the first check that has no tick yet.
     Q_INVOKABLE void tickNextCheck();
 
+    /// Takes back all ticks and goes to the first step.
+    Q_INVOKABLE void startNextUnit();
+
     /// Shows only the steps that someone at this place does. The IDs are from `places`.
     Q_INVOKABLE void choosePlace(const QString& station, const QString& place);
     /// Asks for the place again.
@@ -81,6 +84,15 @@ public:
     Q_INVOKABLE void confirmFinished();
 
     void ShowProject(core::Project project);
+    /// The checks of this step that need more than a tick, as one checklist
+    [[nodiscard]] core::Checklist QuestionsOfTheStep() const;
+    /// Ticks those, once they are answered.
+    void TickQuestions();
+    /// The last step counts as done when its checks are. Gives the titles of the steps here that are not done.
+    QStringList LeaveLastStep();
+    [[nodiscard]] std::vector<core::Step> StepsHere() const;
+    [[nodiscard]] QStringList OtherPlaces() const; // Such as "Station 1, Left side", when they have steps of their own
+    [[nodiscard]] QString Station() const { return QString::fromStdString(station_); } // The ID. Empty for all
 
     [[nodiscard]] bool IsBusy() const { return reading_.isRunning(); }
     [[nodiscard]] bool HasProject() const { return project_ != nullptr; }
@@ -98,7 +110,7 @@ public:
     [[nodiscard]] QString Text() const;
     [[nodiscard]] QVariantList Fasteners() const; // Each with name, size, torque and count
     [[nodiscard]] QVariantList Tools() const; // Each with name, setting, count, and the source of its picture
-    [[nodiscard]] QVariantList Notes() const; // Each with kind and text
+    [[nodiscard]] QVariantList Notes() const; // Each with kind, text, limits, and asks: whether it needs more than a tick
     [[nodiscard]] QVariantList Pictures() const; // Each with source and caption
     [[nodiscard]] QVariantList Drawings() const; // Each with source, to which a page is added, caption, page and pages
     [[nodiscard]] QVariantList Clips() const;    // Videos and sounds, each with isVideo, name and caption
@@ -121,6 +133,7 @@ signals:
     void problemChanged();
     void clipChanged();
     void checksChanged();
+    void unitChanged(); // The work begins anew, before stepChanged or projectChanged
 
 private:
     [[nodiscard]] const core::Step* Current() const;

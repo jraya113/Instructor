@@ -8,6 +8,7 @@ Rectangle {
     property int count: 0
     signal previous()
     signal next()
+    signal finished() // On the last step
 
     height: Theme.largeTouch + 2 * Theme.gap
     radius: Theme.radius
@@ -19,7 +20,7 @@ Rectangle {
         yAxis.enabled: false
         onActiveChanged: {
             if (!active && Math.abs(activeTranslation.x) > 60) {
-                if (activeTranslation.x < 0 && nextButton.enabled) {
+                if (activeTranslation.x < 0 && bar.step < bar.count) {
                     bar.next()
                 } else if (activeTranslation.x > 0 && previousButton.enabled) {
                     bar.previous()
@@ -64,8 +65,8 @@ Rectangle {
         id: nextButton
         objectName: "nextButton"
         anchors { right: parent.right; rightMargin: Theme.gap; verticalCenter: parent.verticalCenter }
-        text: qsTr("Next")
-        enabled: bar.step < bar.count
-        onClicked: bar.next()
+        text: bar.count > 0 && bar.step === bar.count ? qsTr("Finish unit") : qsTr("Next")
+        enabled: bar.count > 0
+        onClicked: bar.step < bar.count ? bar.next() : bar.finished()
     }
 }

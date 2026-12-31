@@ -22,6 +22,7 @@ constexpr Day kToday = 2026y / 12 / 31;
 
 GageList Gages() {
     GageList list;
+    list.state = ListState::Read;
     list.gages = {{"CAL-14", "Caliper", 2027y / 4 / 30, true},
                   {"PG-21", "Plug gage", 2026y / 12 / 30, true},
                   {"TW-03", "Torque wrench", kToday, true},
@@ -176,10 +177,13 @@ TEST(Answers, HaveToBeInsideTheLimits) {
         EXPECT_EQ(First(run).verdict, Verdict::Bad) << bad;
     }
     EXPECT_EQ(First(run).why, "Outside the limits: 19.8 to 20.2 mm.");
-    for (const auto* unclear : {"", " ", "20 mm", "1,234.5", "nan", "inf", "2e1", "+-20"}) {
+    for (const auto* unclear : {"", " ", "20 mm", "1,234.5", "20,125", "nan", "inf", "2e1", "+-20"}) {
         run.SetValue("q1", unclear);
         EXPECT_EQ(First(run).verdict, Verdict::Open) << unclear;
     }
+    auto small = RunOf(Ask(AnswerKind::Measure));
+    small.SetValue("q1", "-0,125");
+    EXPECT_EQ(First(small).verdict, Verdict::Good);
     auto oneLimit = Length();
     oneLimit.max.reset();
     auto least = RunOf(oneLimit);
@@ -211,6 +215,18 @@ TEST(Answers, DoNotCountWithAGageThatIsOverdue) {
     auto soon = RunOf(gage);
     soon.SetValue("q1", std::string(kOk));
     EXPECT_EQ(First(soon), (Judgement{Verdict::Good, "The calibration of TW-03 is due on 2026-12-31."}));
+}
+
+TEST(Answers, SayWhenNobodyCouldLookAtTheGageList) {
+    auto none = RunOf(Length(), kToday, {});
+    none.SetValue("q1", "20");
+    EXPECT_EQ(First(none).verdict, Verdict::Good);
+    EXPECT_NE(First(none).why.find("label of CAL-14"), std::string::npos);
+    GageList missing;
+    missing.state = ListState::Missing;
+    auto unknown = RunOf(Length(), kToday, missing);
+    unknown.SetValue("q1", "20");
+    EXPECT_EQ(First(unknown).verdict, Verdict::Bad);
 }
 
 TEST(Answers, DoNotTrustAClockThatIsBehind) {

@@ -44,7 +44,7 @@ graph TD
 | `src/media` | Tells pictures, videos, sounds and drawings by their first bytes, and writes WAV files | `media_type.hpp`, `wav.hpp` |
 | `src/drawings` | Turns the lines of a DXF file into an SVG picture | `dxf_drawing.hpp` |
 | `src/motion` | Finds from which side each part of a step can come without moving through others, and how flexible parts change their shape | `arrival.hpp`, `shape_changes.hpp` |
-| `src/checklists` | Judges the answers of a checklist, knows which gages are due for calibration, and keeps records. The apps do not use it yet | `run.hpp`, `records.hpp` |
+| `src/checklists` | Judges the answers of a checklist, knows which gages are due for calibration, and keeps records. Operator uses it through `ChecklistRunner` | `run.hpp`, `records.hpp`, `shop.hpp` |
 | `src/flexible` | Bends cables, sheets and seals to other shapes. See `flexible_parts.md`. The 3D view draws them | `middle_line.hpp`, `line.hpp`, `bending.hpp` |
 | `src/tools` | Makes 3D models of common hand tools, which are our own designs. See `tools.md` | `tool_library.hpp` |
 | `src/voice` | Turns spoken words into commands or dictated text, see `voice.md` | `commands.hpp`, `conversation.hpp` |

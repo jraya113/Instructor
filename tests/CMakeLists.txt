@@ -14,7 +14,7 @@ instructor_add_tests(instructor_core_tests
     LIBRARIES instructor::core spark3d::package
 )
 instructor_add_tests(instructor_checklists_tests
-    SOURCES checklists/checklists_tests.cpp checklists/records_tests.cpp
+    SOURCES checklists/checklists_tests.cpp checklists/records_tests.cpp checklists/shop_tests.cpp
     LIBRARIES instructor::checklists
 )
 instructor_add_tests(instructor_spark_tests
@@ -136,10 +136,11 @@ gtest_discover_tests(instructor_desktop_tests
     PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 60
 )
 
-add_executable(instructor_tablet_tests apps/tablet_tests.cpp)
+add_executable(instructor_tablet_tests apps/checklist_runner_tests.cpp apps/tablet_tests.cpp)
 target_include_directories(instructor_tablet_tests PRIVATE support)
 target_link_libraries(instructor_tablet_tests PRIVATE instructor_tablet_ui Qt6::Test GTest::gtest)
-gtest_discover_tests(instructor_tablet_tests DISCOVERY_MODE PRE_TEST PROPERTIES TIMEOUT 60)
+# One after the other, because the tests of the checklists share their settings and their folder.
+gtest_discover_tests(instructor_tablet_tests DISCOVERY_MODE PRE_TEST PROPERTIES TIMEOUT 60 RESOURCE_LOCK tablet_settings)
 
 # Both apps start, show their window and end. "offscreen" needs no screen, but it cannot draw 3D.
 # So the sample opens in a real window, and on Linux on a virtual screen when there is one.

@@ -17,7 +17,8 @@ using nlohmann::json;
 constexpr std::array kKinds{std::pair{AnswerKind::Ok, "ok"}, std::pair{AnswerKind::Measure, "measure"}, std::pair{AnswerKind::Text, "text"},
                             std::pair{AnswerKind::Gage, "gage"}, std::pair{AnswerKind::Tools, "tools"}};
 constexpr std::array kMoments{std::pair{When::UnitStart, "unit-start"}, std::pair{When::UnitEnd, "unit-end"},
-                              std::pair{When::ShiftStart, "shift-start"}, std::pair{When::ShiftEnd, "shift-end"}};
+                              std::pair{When::ShiftStart, "shift-start"}, std::pair{When::ShiftEnd, "shift-end"},
+                              std::pair{When::Step, "step"}};
 
 template <typename Names, typename Value>
 const char* NameOf(const Names& names, Value value) {

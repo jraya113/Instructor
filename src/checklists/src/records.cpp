@@ -1,6 +1,7 @@
 #include "instructor/checklists/records.hpp"
 
 #include "csv.hpp"
+#include "files.hpp"
 #include "spark3d/package/package.hpp"
 #include "spark3d/package/safe_file.hpp"
 
@@ -8,8 +9,6 @@
 
 #include <algorithm>
 #include <array>
-#include <fstream>
-#include <iterator>
 #include <optional>
 #include <random>
 #include <stdexcept>
@@ -81,17 +80,6 @@ core::Checklist ChecklistOf(const Record& record) {
         checklist.questions.push_back(line.question);
     }
     return checklist;
-}
-
-std::optional<std::string> ReadFile(const fs::path& path) {
-    std::ifstream file(path, std::ios::binary);
-    std::string bytes{std::istreambuf_iterator<char>(file), {}};
-    return file.good() || file.eof() ? std::optional(std::move(bytes)) : std::nullopt;
-}
-
-std::string NameOf(const fs::path& path) {
-    const auto name = path.filename().u8string();
-    return {name.begin(), name.end()};
 }
 
 /// The files of records, also in the folders of the months. `problem` says why the folder cannot be read.

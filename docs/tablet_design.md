@@ -27,6 +27,7 @@ The tablet app takes the tablet mode of Spark3D v0.8.0-review.13 as its model, s
 - **Work stations:** when the work is divided, Operator first asks where the operator works, and then shows only the steps for that place. A step that has to wait for others says for which, and goes on when the operator confirms that they are finished.
 - **Tools and instruction are always visible together**, in one panel beside the model that is open from the start. Nobody should have to switch between what to do and what to do it with. **Drawing** has a button of its own when the step has one, and opens it beside the model on half of the screen. Warnings show by themselves when a step opens.
 - **A tool** can have a picture. A tap on it shows it large.
-- **Checks** have a box to tick. While one is open, Next opens the instruction and marks what is missing. The ticks are kept until the project is opened again, and are not saved. Autoplay does not wait for them.
+- **Checks** have a box to tick. While one is open, Next opens the instruction and marks what is missing. The ticks are kept until the project is opened again, and are not saved. Autoplay does not wait for them. A check that asks for a measurement or an answer opens its question instead of taking a tick.
+- **Checklists** cover the screen, because the work waits for them. On the last step, Next becomes **Finish unit**. **Shop folder** chooses the folder for the checklists of a shift, and **End shift** takes its place while a shift runs. See `checklists.md`.
 - **Microphone:** one tap starts listening, and the screen shows what was understood. See `voice.md`.
 - **Viewing is the normal state.** Editing is switched on, so that nobody changes an instruction by accident.

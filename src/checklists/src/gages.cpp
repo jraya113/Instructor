@@ -52,6 +52,7 @@ core::Result<GageList> GagesFromCsv(std::string_view csv) {
     const auto name = column("name"), status = column("status");
 
     GageList list;
+    list.state = ListState::Read;
     for (std::size_t i = 1; i < rows.size(); ++i) {
         const auto cell = [&row = rows[i]](std::optional<std::size_t> at) { return at && *at < row.size() ? row[*at] : std::string(); };
         const auto wrong = [&](const std::string& what) {

@@ -8,8 +8,8 @@
 
 namespace instructor::checklists {
 
-/// Reads a number as people type it, with a point or a comma before the decimals. "1,234.5" is not clear, so it is
-/// none. The language of the system plays no part.
+/// Reads a number as people type it, with a point or a comma before the decimals. "1,234.5" and "1,234"
+/// are not clear, because the comma can also stand between thousands, so they are none. "0,125" is clear. The language of the system plays no part.
 [[nodiscard]] inline std::optional<double> NumberFrom(std::string_view typed) {
     const auto first = typed.find_first_not_of(' ');
     if (first == std::string_view::npos) {
@@ -20,6 +20,10 @@ namespace instructor::checklists {
         text.erase(0, 1);
     }
     if (const auto comma = text.find(','); comma != std::string::npos) {
+        const bool startsWithZero = text.starts_with('0') || text.starts_with("-0");
+        if (text.size() - comma == 4 && !startsWithZero) {
+            return std::nullopt;
+        }
         text[comma] = '.';
     }
     double number = 0.0;

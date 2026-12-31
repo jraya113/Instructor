@@ -33,7 +33,13 @@ struct Question {
 };
 
 /// The moment that a checklist is for
-enum class When { UnitStart, UnitEnd, ShiftStart, ShiftEnd };
+enum class When {
+    UnitStart,
+    UnitEnd,
+    ShiftStart,
+    ShiftEnd,
+    Step, // The measurements of one step, which Operator puts together for its record
+};
 
 struct Checklist {
     std::string id;

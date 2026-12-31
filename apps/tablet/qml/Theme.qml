@@ -12,6 +12,7 @@ QtObject {
     readonly property color accentPressed: "#1a5fc4"
     readonly property color warning: "#fbd5d2"
     readonly property color caution: "#fdeebf"
+    readonly property color good: "#d5efdc"
     readonly property int touch: 46 // The smallest size that a finger hits reliably
     readonly property int largeTouch: 64 // For what operators use with gloves
     readonly property int gap: 12

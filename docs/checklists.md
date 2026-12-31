@@ -1,6 +1,6 @@
 # Checklists
 
-Status: `src/checklists` is built, with the types in `src/core/checklist.hpp`. Project files keep checklists and measurements. Operator and Author do not show them yet.
+Status: `src/checklists` is built, with the types in `src/core/checklist.hpp`. Project files keep checklists and measurements. Operator shows them at their moments, asks for measurements in the steps, and keeps the records. Author cannot edit them yet.
 
 Today a step can have checks that the operator ticks before going on. The ticks are gone when the project is closed. This design adds checklists for the shift, measurements and gages for quality, and records that stay.
 
@@ -16,7 +16,7 @@ Today a step can have checks that the operator ticks before going on. The ticks 
 
 A shop can add its own to any of these moments.
 
-**Standard and custom.** Instructor comes with one standard checklist for each moment. They cannot be changed, so that an update can improve them. "Copy and customize" makes a copy that belongs to the shop. A copy never changes by itself.
+**Standard and custom.** Instructor comes with one standard checklist for each moment. They cannot be changed, so that an update can improve them. "Copy and customize" makes a copy that belongs to the shop. A copy never changes by itself. Until a shop has its own for the start or the end of a shift, Operator uses the standard one. A shop that does not want one saves it without questions.
 
 ## Questions
 
@@ -42,6 +42,7 @@ The shop keeps one list of its gages and torque wrenches: ID, name, date of the 
 - A gage may be used up to and including the day that it is due. The app warns from 7 days before. The shop can change the number.
 - An overdue gage, one that is out of use, and one that is not in the list are not OK. The operator can use another gage and types its ID, or a lead releases it.
 - A measurement in a step or an inspection looks at the same list.
+- A shop without any gage list can still use gages: the answer of the operator counts, and the app asks to look at the calibration label. A list that was there and cannot be read is not OK.
 - Records name the gage of each measurement. When a gage turns out to be wrong, the shop can find all units that were measured with it.
 - The date comes from the clock of the tablet. A clock that is wrong gives wrong answers, so the app refuses to judge gages when its clock is before the day on which the file was last changed.
 
@@ -49,6 +50,8 @@ The shop keeps one list of its gages and torque wrenches: ID, name, date of the 
 
 Finishing a checklist writes a record, which the app never changes afterwards: the checklist and its questions as they were, all answers, gages, notes and releases, the name of the operator, station, unit, instruction, and the time with its time zone. A correction is a new record that names the old one.
 
+- The serial number of a unit is the answer to the first question of the kind `text` in a checklist before or after the unit. Nobody types it twice.
+- A number with one comma and exactly three digits after it, such as `1,234`, is not accepted, because it can mean two values. The operator types it again.
 - Names are typed, without a password. A record shows who said they did the check, but does not prove it. Customers with rules for electronic signatures need more than this.
 - Records can be shown in Author by date, station, unit and gage, and exported as CSV and PDF.
 - Names of people are in the records, so they stay in the shop folder and are never part of a project or of published instructions.
@@ -67,7 +70,7 @@ Finishing a checklist writes a record, which the app never changes afterwards: t
 ]
 ```
 
-- `when` is `unit-start` or `unit-end` here. In the shop folder it is `shift-start` or `shift-end`.
+- `when` is `unit-start` or `unit-end` here. In the shop folder it is `shift-start` or `shift-end`. Records of measurements in a step have `step`.
 - A check in a step stays a note of the kind `check`. It can have a `question` with the fields above, except `heading` and `text`. Its `id` is random, as those of stations are. Without it, it is a tick as today.
 - `stations` are the IDs of the stations that the checklist is for. Empty means all.
 - `id` is never used again in the same checklist, because records and answers refer to it.
@@ -81,16 +84,18 @@ Finishing a checklist writes a record, which the app never changes afterwards: t
 | `gages.csv` | `id,name,due,status`. `due` is a date such as `2027-04-30`. `4/30/2027` works too, because Excel in the USA writes it that way, and always means the month first. A row with a mistake makes the app refuse the list and name the row |
 | `records/2026-12/<UTC time>_<station>_<random>.json` | One record each, in the folder of its local month. No file is ever written by two devices, so nothing has to be locked |
 
-Stations, shifts and their times come from the design for dividing work between stations. This design needs only an ID for each station and the start of the current shift. Until that exists, an Operator has one station name in its settings, and a shift begins when someone chooses "Start shift".
+Stations, shifts and their times come from the design for dividing work between stations. A shift begins when its first checklist is finished at a station, and ends with "End shift". If nobody ends it, it is over after 16 hours.
 
 **A unit that passes several stations:** without a network between them, a device cannot know what the others have finished. So a `unit-end` checklist opens at its own station after the last step there, and begins with the question whether the other stations, which it names, have finished the unit.
 
-**Without a network** a tablet uses its last copy of the checklists and the gage list, and says how old it is. It keeps new records and copies them when the folder is back. It deletes its own copy only after it has read the copied one back. The records do this already, the copies of the lists are open.
+When several people work at different places of a station, each of them sees the final inspection of the unit.
+
+**Without a network** a tablet uses its last copy of the checklists and the gage list, and says how old it is. It keeps new records and copies them when the folder is back. It deletes its own copy only after it has read the copied one back.
 
 ## On the screens
 
 - **Operator:** large OK and Not OK buttons (64 points), one line for each question, and a count of what is open. "Finish" marks open lines, as Next does today. A note for the next shift is part of the end of shift, and the next start of shift shows it.
-- **Voice:** "check done" answers the next open question with OK. New: "not OK", and a number for a measurement, which the screen repeats and the operator confirms.
+- **Voice:** "check done" answers the next open question with OK. Later: "not OK", and a number for a measurement, which the screen repeats and the operator confirms.
 - **Author:** a page for the checklists of the instruction, and a window for those of the shop and the gage list.
 - **Browser viewer:** shows the checklists and takes answers, but cannot keep records at first, because sharing is read only. The page has to say so. A checklist that must leave a record needs Operator.
 - **PDF export:** prints the checklists with empty boxes, for use on paper.
@@ -101,7 +106,7 @@ Stations, shifts and their times come from the design for dividing work between 
 | --- | --- |
 | `src/checklists` (new, no Qt) | Questions, judging answers, the gage list, records, the standard checklists, and the shop folder |
 | `src/core` | `Project::checklists`, the `question` of a note, and `version` 2 |
-| `apps/tablet` | `ChecklistRunner` beside `Player`, and `ChecklistPanel.qml` |
+| `apps/tablet` | `ChecklistRunner` beside `Player`, and `ChecklistView.qml` |
 | `apps/desktop` | Checklist editor, gage list, and records |
 
 `src/core` has the types of a checklist, because projects contain them. `src/checklists` uses `src/core`, not the other way round.
