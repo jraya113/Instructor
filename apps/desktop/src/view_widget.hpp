@@ -44,11 +44,13 @@ signals:
     void pointDropped(); // After it was dragged
 
 protected:
+    bool event(QEvent* event) override;
     void mousePressEvent(QMouseEvent* event) override;
-    void mouseMoveEvent(QMouseEvent* event) override;
     void mouseReleaseEvent(QMouseEvent* event) override;
 
 private:
+    /// Handles the mouse while a point is under its button. False when the event is for the model.
+    [[nodiscard]] bool MovesPoint(const QMouseEvent& event);
     [[nodiscard]] QPointF InPixels(const QMouseEvent& event) const; // Of the screen, from the bottom up, as VTK does
 
     void Click(const QPointF& pixels); // At a place that InPixels gave

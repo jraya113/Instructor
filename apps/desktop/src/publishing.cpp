@@ -89,7 +89,7 @@ void MainWindow::ExportAsPdf() {
 QString MainWindow::ExportPdfTo(const QString& path) {
     std::vector<std::size_t> steps(project_.steps.size());
     std::iota(steps.begin(), steps.end(), std::size_t{0});
-    return ExportPdf(project_, ModelIn(steps), path);
+    return ExportPdf(project_, ModelIn(steps, true), path);
 }
 
 void MainWindow::Publish(bool asOneFile) {

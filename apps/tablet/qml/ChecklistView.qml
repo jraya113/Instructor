@@ -68,10 +68,12 @@ Rectangle {
             }
             header: Column {
                 width: ListView.view.width
+                onHeightChanged: Qt.callLater(list.positionViewAtBeginning) // A list would grow upwards, out of view.
                 Rectangle {
+                    readonly property bool hasNote: !!view.runner && view.runner.handover !== ""
                     width: parent.width
-                    visible: !!view.runner && view.runner.handover !== ""
-                    height: visible ? last.implicitHeight + 2 * Theme.gap : 0
+                    visible: hasNote
+                    height: hasNote ? last.implicitHeight + 2 * Theme.gap : 0
                     radius: Theme.radius
                     color: Theme.caution
                     Text {
@@ -113,6 +115,16 @@ Rectangle {
                     onReleased: (lead, reason) => view.runner.release(entry.index, lead, reason)
                 }
             }
+        }
+        Rectangle { // Shows that more questions follow, also when the list ends exactly between two.
+            readonly property var area: list.visibleArea
+            visible: area.heightRatio < 1
+            x: list.width + 4
+            y: list.y + area.yPosition * list.height
+            width: 5
+            height: area.heightRatio * list.height
+            radius: width / 2
+            color: Theme.quiet
         }
         Column {
             id: foot
