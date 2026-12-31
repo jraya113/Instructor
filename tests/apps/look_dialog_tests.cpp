@@ -10,8 +10,11 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QLabel>
+#include <QPalette>
 #include <QSettings>
 #include <QSpinBox>
+
+#include <cmath>
 
 namespace {
 
@@ -105,6 +108,20 @@ TEST(LookDialog, ASheetHasTheColorsAndTheSize) {
     EXPECT_TRUE(hasRed(large)) << "The title has the main color";
     EXPECT_FALSE(hasRed(usual));
     EXPECT_EQ(large.pixelColor(2, 2), QColor(Qt::white));
+}
+
+TEST(AppLook, AnEmptyCheckBoxIsNotFilledWithTheMainColor) {
+    const OwnSettings settings;
+    // As the platform does on a dark Windows
+    QPalette filled = QApplication::palette();
+    filled.setColor(QPalette::Base, filled.color(QPalette::Accent));
+    QApplication::setPalette(filled, "QCheckBox");
+    for (const char* scheme : {"", "light", "dark", "contrast"}) {
+        instructor::desktop::Apply({QString::fromLatin1(scheme), {}, {}, 0});
+        const QPalette palette = QCheckBox().palette();
+        EXPECT_GT(std::abs(palette.color(QPalette::Base).lightnessF() - palette.color(QPalette::Text).lightnessF()), 0.5F) << scheme << ": the tick can be seen";
+        EXPECT_NE(palette.color(QPalette::Base), palette.color(QPalette::Accent)) << scheme;
+    }
 }
 
 TEST(AppLook, ShowsAtOnceAndCancelTakesItBack) {

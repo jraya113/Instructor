@@ -16,7 +16,7 @@ void MainWindow::AddLookActions(QMenu& menu) {
     look_ = menu.addAction(tr("&Look of this instruction..."), this, &MainWindow::EditLook);
     look_->setObjectName(QStringLiteral("look"));
     look_->setEnabled(false);
-    menu.addAction(tr("Look of &Author..."), this, &MainWindow::EditAppLook)->setObjectName(QStringLiteral("appLook"));
+    menu.addAction(tr("Look &of Author..."), this, &MainWindow::EditAppLook)->setObjectName(QStringLiteral("appLook"));
 }
 
 void MainWindow::EditLook() {

@@ -59,6 +59,14 @@ QPalette PaletteOf(const core::Colors& colors) {
     return palette;
 }
 
+/// When Windows is dark, Qt fills check boxes with the main color, ticked or not. Here only the tick makes the difference.
+/// The style hardly draws an edge around them, so their color differs a little from the window.
+void ShowEmptyBoxesEmpty() {
+    QPalette palette = QApplication::palette();
+    palette.setColor(QPalette::Base, Between(palette.color(QPalette::Base), palette.color(QPalette::Text), 0.2F));
+    QApplication::setPalette(palette, "QCheckBox");
+}
+
 } // namespace
 
 int SystemPoints() {
@@ -112,6 +120,7 @@ void Apply(const AppLook& look) {
         SetMain(palette, core::ColorsOf(colors));
     }
     QApplication::setPalette(palette);
+    ShowEmptyBoxesEmpty();
 }
 
 } // namespace instructor::desktop
