@@ -8,6 +8,7 @@
 
 #include <QCoreApplication>
 #include <QGuiApplication>
+#include <QImage>
 #include <QJSValue>
 #include <QQmlApplicationEngine>
 #include <QQuickItem>
@@ -69,6 +70,23 @@ TEST(FeedbackInTheWindow, KnowsThePartThatTheOperatorCircles) {
         ASSERT_NE(item, nullptr) << name;
         QTest::mouseClick(&window, Qt::LeftButton, {}, item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint());
     };
+    // The button over a large picture covers nothing of it.
+    auto* large = FindItem(window.contentItem(), QStringLiteral("pictureView"));
+    ASSERT_NE(large, nullptr);
+    QImage wide(1600, 900, QImage::Format_RGB32);
+    wide.fill(Qt::darkCyan);
+    ASSERT_TRUE(wide.save(shop.filePath(QStringLiteral("wide.png"))));
+    large->setProperty("picture", QVariantMap{{QStringLiteral("source"), QUrl::fromLocalFile(shop.filePath(QStringLiteral("wide.png")))}, {QStringLiteral("caption"), QStringLiteral("Wide")}});
+    QTest::qWait(300);
+    Keep(window, "picture.png");
+    const auto placeOf = [&](const char* name) {
+        auto* item = FindItem(window.contentItem(), QString::fromLatin1(name));
+        return item ? item->mapRectToScene(item->boundingRect()) : QRectF();
+    };
+    EXPECT_FALSE(placeOf("reportAboveButton").isEmpty());
+    EXPECT_FALSE(placeOf("reportAboveButton").intersects(placeOf("largePicture")));
+    large->setProperty("picture", QVariant::fromValue(nullptr));
+
     click("reportButton");
     ASSERT_TRUE(box.IsOpen());
     QTest::qWait(200);

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "instructor/share/server.hpp"
+#include "networks.hpp"
 
 #include <QDialog>
 #include <QImage>
@@ -16,14 +17,6 @@ class QLabel;
 class QPushButton;
 
 namespace instructor::desktop {
-
-struct Network {
-    QString name;
-    QString address; // Of this computer in it
-};
-
-/// The private networks that this computer is connected to
-[[nodiscard]] QList<Network> PrivateNetworks();
 
 /// Shares the instruction on the shop network while this window is open. Nothing is shared before someone presses the button.
 class ShareDialog : public QDialog {

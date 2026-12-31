@@ -20,6 +20,7 @@
 #include <QScreen>
 #include <QSettings>
 #include <QSignalBlocker>
+#include <QStyle>
 #include <QTreeWidget>
 #include <QVBoxLayout>
 #include <QtConcurrentRun>
@@ -130,6 +131,7 @@ FeedbackPage::FeedbackPage(QWidget* parent) : QWidget(parent) {
     picture_ = new QPushButton(details_);
     picture_->setObjectName(QStringLiteral("feedbackPicture"));
     picture_->setFlat(true);
+    picture_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed); // A chosen note must not make the panel wider.
     picture_->setIconSize(kPreview);
     picture_->setToolTip(tr("Show it large"));
     picture_->setAccessibleName(tr("The screen of the operator, with their marks"));
@@ -315,6 +317,16 @@ void FeedbackPage::ShowNote() {
     done_->setVisible(isOpen);
     decline_->setVisible(isOpen);
     reopen_->setVisible(!isOpen);
+}
+
+void FeedbackPage::SizePicture() {
+    const int width = std::clamp(contentsRect().width() - 2 * style()->pixelMetric(QStyle::PM_LayoutLeftMargin), 1, kPreview.width());
+    picture_->setIconSize(kPreview.scaled(width, kPreview.height(), Qt::KeepAspectRatio));
+}
+
+void FeedbackPage::resizeEvent(QResizeEvent* event) {
+    QWidget::resizeEvent(event);
+    SizePicture();
 }
 
 void FeedbackPage::ShowWhole() {

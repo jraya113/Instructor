@@ -57,6 +57,19 @@ protected:
     bool all_ = false;
 };
 
+TEST_F(View, ShowsTheWholeModelAlsoWhenItGetsNarrow) {
+    const auto distance = [this] { return Camera().GetDistance(); };
+    view_.resize(400, 400);
+    QCoreApplication::processEvents();
+    const double before = distance();
+    view_.resize(200, 400);
+    QCoreApplication::processEvents();
+    EXPECT_NEAR(distance(), 2 * before, 0.01 * before) << "Half as wide, so twice as far away";
+    view_.resize(600, 400);
+    QCoreApplication::processEvents();
+    EXPECT_NEAR(distance(), before, 0.01 * before) << "There is room again";
+}
+
 TEST_F(View, StandsStillWhileAPointIsDragged) {
     const QSignalSpy dragged(&view_, &ViewWidget::pointDragged);
     const QSignalSpy dropped(&view_, &ViewWidget::pointDropped);

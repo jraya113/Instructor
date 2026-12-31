@@ -4,6 +4,7 @@ import QtQuick
 Rectangle {
     id: view
     property var picture: null // With source and caption
+    property real roomAbove: 0 // For what lies over it at the top
 
     visible: picture !== null
     color: "#e6101418"
@@ -14,7 +15,8 @@ Rectangle {
         onWheel: (wheel) => wheel.accepted = true
     }
     Image {
-        anchors { fill: parent; margins: 40; bottomMargin: 90 }
+        objectName: "largePicture"
+        anchors { fill: parent; margins: 40; topMargin: Math.max(40, view.roomAbove); bottomMargin: 90 }
         source: view.picture ? view.picture.source : ""
         fillMode: Image.PreserveAspectFit
         asynchronous: true

@@ -6,6 +6,7 @@ Rectangle {
     id: view
     required property Player player
     required property var clip // With name and caption
+    property real roomAbove: 0 // For what lies over it at the top
     signal closed
 
     color: "#101418"
@@ -19,7 +20,7 @@ Rectangle {
     }
     VideoOutput {
         id: screen
-        anchors { fill: parent; margins: 40; bottomMargin: 90 }
+        anchors { fill: parent; margins: 40; topMargin: Math.max(40, view.roomAbove); bottomMargin: 90 }
     }
     Text {
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 24 }

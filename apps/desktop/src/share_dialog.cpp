@@ -8,7 +8,6 @@
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QNetworkInterface>
 #include <QPixmap>
 #include <QPushButton>
 #include <QVBoxLayout>
@@ -40,23 +39,6 @@ QImage QrCode(const QString& text, int pixelsPerSquare) {
     } catch (const qrcodegen::data_too_long&) {
         return {};
     }
-}
-
-QList<Network> PrivateNetworks() {
-    QList<Network> networks;
-    for (const auto& network : QNetworkInterface::allInterfaces()) {
-        const auto flags = network.flags();
-        if (!flags.testFlag(QNetworkInterface::IsRunning) || flags.testFlag(QNetworkInterface::IsLoopBack)) {
-            continue;
-        }
-        for (const auto& entry : network.addressEntries()) {
-            const QString address = entry.ip().toString();
-            if (share::IsPrivateAddress(address.toStdString())) {
-                networks.push_back({network.humanReadableName(), address});
-            }
-        }
-    }
-    return networks;
 }
 
 ShareDialog::ShareDialog(Publish publish, NotesFrom notesFrom, const QList<Network>& networks, QWidget* parent)

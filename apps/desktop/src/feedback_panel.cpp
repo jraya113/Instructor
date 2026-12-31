@@ -21,11 +21,16 @@ void MainWindow::MakeFeedbackPanel(QDockWidget* beside) {
     connect(feedback_, &FeedbackPage::stepWanted, this, [this](std::size_t step) { steps_->GoTo(step); });
     connect(feedback_, &FeedbackPage::counted, this, [this, panel](int open) {
         const bool isNew = open > openNotes_;
+        const bool isShown = !notesMessage_.isEmpty() && statusBar()->currentMessage() == notesMessage_;
+        const bool isChanged = open != openNotes_;
         openNotes_ = open;
         panel->setWindowTitle(open > 0 ? tr("Feedback (%1)").arg(open) : tr("Feedback"));
-        if (isNew) {
-            statusBar()->showMessage(open == 1 ? tr("An operator has written a note about this instruction. See Feedback at the left.")
-                                               : tr("Operators have written %1 notes about this instruction. See Feedback at the left.").arg(open));
+        if (isShown && open == 0) {
+            ShowPartCount();
+        } else if (isNew || (isShown && isChanged)) {
+            notesMessage_ = open == 1 ? tr("1 note of an operator about this instruction is open. See Feedback at the left.")
+                                      : tr("%1 notes of operators about this instruction are open. See Feedback at the left.").arg(open);
+            statusBar()->showMessage(notesMessage_);
         }
     });
 }

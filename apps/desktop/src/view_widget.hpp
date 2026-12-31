@@ -45,6 +45,7 @@ signals:
 
 protected:
     bool event(QEvent* event) override;
+    void resizeEvent(QResizeEvent* event) override;
     void mousePressEvent(QMouseEvent* event) override;
     void mouseReleaseEvent(QMouseEvent* event) override;
 
@@ -62,6 +63,7 @@ private:
     std::optional<std::size_t> pressed_; // The point under the mouse button
     bool isDragged_ = false;
     QPoint pressedAt_;
+    double narrowness_ = 1.0; // Width by height of the view, or 1 when it is wider than high
 };
 
 } // namespace instructor::desktop

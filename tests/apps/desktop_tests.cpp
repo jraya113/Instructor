@@ -1,6 +1,7 @@
 #include "main_window.hpp"
 #include "cable_page.hpp"
 #include "drawing_pages.hpp"
+#include "feedback_page.hpp"
 #include "instructor/core/project_file.hpp"
 #include "instructor/media/wav.hpp"
 #include "flexible_page.hpp"
@@ -22,6 +23,7 @@
 #include <QDir>
 #include <QDockWidget>
 #include <QLineEdit>
+#include <QLabel>
 #include <QListWidget>
 #include <QMenu>
 #include <QPushButton>
@@ -530,6 +532,25 @@ TEST(Share, IsOffUntilTheButtonAndStopsWithTheWindow) {
     EXPECT_TRUE(dialog.Address().isEmpty());
 }
 
+TEST(Share, NetworksOfTheShopComeFirst) {
+    using instructor::desktop::Adapter;
+    using instructor::desktop::IsForDevicesNearby;
+    const Adapter card{"Ethernet", "192.168.1.20", QNetworkInterface::Ethernet, "3C:7C:3F:12:34:56", false, 24};
+    EXPECT_TRUE(IsForDevicesNearby(card));
+    const auto with = [&card](auto change) {
+        auto other = card;
+        change(other);
+        return IsForDevicesNearby(other);
+    };
+    EXPECT_TRUE(with([](auto& each) { each.type = QNetworkInterface::Wifi; }));
+    EXPECT_FALSE(with([](auto& each) { each.type = QNetworkInterface::Virtual; }));
+    EXPECT_FALSE(with([](auto& each) { each.name = "vEthernet (Default Switch)"; }));
+    EXPECT_FALSE(with([](auto& each) { each.hardware = "00:ff:12:34:56:78"; })) << "Of OpenVPN, which Windows shows as Ethernet";
+    EXPECT_FALSE(with([](auto& each) { each.isPointToPoint = true; }));
+    EXPECT_FALSE(with([](auto& each) { each.prefixLength = 32; }));
+    EXPECT_FALSE(with([](auto& each) { each.address = "169.254.3.4"; })) << "Nobody gave it an address";
+}
+
 TEST(Share, QrCodesHaveABorder) {
     const QImage code = instructor::desktop::QrCode(QStringLiteral("http://192.168.1.20:50123/k7m2abcdefgh/"), 2);
     ASSERT_FALSE(code.isNull());
@@ -554,7 +575,24 @@ TEST(StepSheet, SaysWhichPartsTheModelDoesNotShow) {
     EXPECT_FALSE(instructor::desktop::NotShownHtml(project).isEmpty());
     MainWindow window;
     window.ShowProject(project, {});
-    EXPECT_TRUE(window.statusBar()->currentMessage().contains(QStringLiteral("1 not shown")));
+    window.show();
+    const auto& missing = Find<QLabel>(window, "notShown");
+    EXPECT_EQ(missing.text(), QStringLiteral("1 part is not shown"));
+    auto& notes = *window.findChild<instructor::desktop::FeedbackPage*>();
+    const auto message = [&window] { return window.statusBar()->currentMessage(); };
+    emit notes.counted(2);
+    EXPECT_TRUE(message().startsWith("2 notes"));
+    EXPECT_TRUE(missing.isVisible()) << "No message may hide it";
+    emit notes.counted(1);
+    EXPECT_TRUE(message().startsWith("1 note ")) << "One was answered";
+    emit notes.counted(0);
+    EXPECT_EQ(message(), QStringLiteral("2 parts"));
+    window.statusBar()->showMessage("Saved");
+    emit notes.counted(0);
+    EXPECT_EQ(message(), QStringLiteral("Saved"));
+    project.model.notShown.clear();
+    window.ShowProject(project, {});
+    EXPECT_FALSE(missing.isVisible());
 }
 
 TEST(StepSheet, ShowsTheModelAndGrowsWithTheText) {

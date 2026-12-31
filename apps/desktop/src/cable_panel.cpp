@@ -6,9 +6,11 @@
 #include "flexible_page.hpp"
 #include "model_tree.hpp"
 #include "step_editor.hpp"
+#include "step_sheet.hpp"
 #include "view_widget.hpp"
 
 #include <QDockWidget>
+#include <QLabel>
 #include <QSlider>
 #include <QStatusBar>
 
@@ -93,7 +95,16 @@ void MainWindow::ShowPartCount() {
     explosion_->setEnabled(parts > 1);
     const auto missing = project_.model.notShown.size();
     const QString count = parts == 1 ? tr("1 part") : tr("%1 parts").arg(parts);
-    statusBar()->showMessage(missing == 0 ? count : tr("%1, and %2 not shown").arg(count).arg(missing));
+    statusBar()->showMessage(count);
+    // Other messages take the place of the count, but never of this.
+    if (!notShown_) {
+        notShown_ = new QLabel(this);
+        notShown_->setObjectName(QStringLiteral("notShown"));
+        statusBar()->addPermanentWidget(notShown_);
+    }
+    notShown_->setText(missing == 1 ? tr("1 part is not shown") : tr("%1 parts are not shown").arg(missing));
+    notShown_->setToolTip(NotShownHtml(project_));
+    notShown_->setVisible(missing > 0);
 }
 
 void MainWindow::ShowChosenCable() {
