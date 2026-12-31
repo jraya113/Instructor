@@ -18,7 +18,7 @@ class ModelItem : public QQuickVTKItem {
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(instructor::tablet::Player* player READ GetPlayer WRITE SetPlayer NOTIFY playerChanged)
-    /// How far the parts of the step are on their way, from 0 to 1, where they are in place
+    /// How far the movement of the step has come, from 0 to 1, where all parts are in place and in shape
     Q_PROPERTY(double arrival READ Arrival WRITE SetArrival NOTIFY arrivalChanged)
 
 public:
@@ -28,6 +28,9 @@ public:
     void SetPlayer(Player* player);
     [[nodiscard]] double Arrival() const { return arrival_; }
     void SetArrival(double arrival);
+
+    /// How many movements the step has, one after the other. At least 1. Each should take the same time.
+    Q_INVOKABLE int legs() const;
 
     // Lengths are in points of the screen.
     Q_INVOKABLE void turn(double dx, double dy);

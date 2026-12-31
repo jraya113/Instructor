@@ -1,0 +1,28 @@
+#pragma once
+
+#include "instructor/flexible/bending.hpp"
+
+#include <vtkPolyData.h>
+#include <vtkSmartPointer.h>
+
+namespace instructor::viewer {
+
+/// The triangles of a part that can bend, as VTK draws them.
+class BentPart {
+public:
+    /// `triangles` is the part in the shape that the model has, as in `rest`.
+    BentPart(vtkPolyData& triangles, const flexible::Bendable& rest);
+
+    /// What to draw. It changes with each Show.
+    [[nodiscard]] vtkPolyData* Triangles() const { return drawn_; }
+
+    [[nodiscard]] const flexible::Line& AtRest() const { return mesh_.AtRest(); }
+
+    void Show(const flexible::BentShape& shape);
+
+private:
+    flexible::BendingMesh mesh_;
+    vtkSmartPointer<vtkPolyData> drawn_;
+};
+
+} // namespace instructor::viewer

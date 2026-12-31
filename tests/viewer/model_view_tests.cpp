@@ -1,4 +1,5 @@
 #include "instructor/core/explode.hpp"
+#include "instructor/flexible/line.hpp"
 #include "instructor/viewer/model_view.hpp"
 #include "test_files.hpp"
 
@@ -95,6 +96,38 @@ TEST(ModelView, ExplosionStaysInItsRangeAndStartsAgainWithEachModel) {
     view.SetExplosion(1.0);
     view.SetModel(SmallModel());
     EXPECT_DOUBLE_EQ(view.Explosion(), 0.0);
+}
+
+TEST(ModelView, BendsAFlexiblePart) {
+    using namespace instructor::flexible;
+    Model model;
+    model.roots = {{"", "Bar", Box(100, 6, 6, {0, -3, -3}), std::nullopt, {}}, {"", "Plate", Box(10, 10, 10, {0, -5, -20}), std::nullopt, {}}};
+    AssignIdsFromNames(model);
+    ModelView view;
+    view.SetModel(model);
+    const auto top = [&view] { return view.Renderer()->ComputeVisiblePropBounds()[5]; };
+    const auto right = [&view] { return view.Renderer()->ComputeVisiblePropBounds()[1]; };
+    ASSERT_NEAR(top(), 3.0, 0.01);
+
+    const auto straight = WithFrames(Evenly({{0, 0, 0}, {100, 0, 0}}, 40, 100));
+    const auto upright = WithFrames(Evenly({{0, 0, 0}, {0, 0, 100}}, 40, 100), {.up = {-1, 0, 0}});
+    view.SetShapes({{"Bar", {upright}}});
+    EXPECT_NEAR(top(), 3.0, 0.01) << "It cannot bend yet";
+    view.SetFlexible({{"Bar", {straight}}});
+    EXPECT_NEAR(right(), 100.0, 0.01) << "It keeps its shape at first";
+    view.SetShapes({{"Bar", {upright}}});
+    EXPECT_NEAR(top(), 100.0, 0.01);
+    EXPECT_LT(right(), 10.1);
+    view.SetShapes({{"Bar", {Between(straight, upright, 0.5)}}});
+    EXPECT_GT(top(), 40.0);
+    EXPECT_GT(right(), 40.0);
+    view.SetShapes({{"Bar", {straight, 1.5}}});
+    EXPECT_NEAR(top(), 6.0, 0.01) << "6 high, and a half more from its lower side up";
+    view.SetShapes({});
+    EXPECT_NEAR(top(), 3.0, 0.01);
+    view.SetShapes({{"Bar", {upright}}});
+    view.SetFlexible({});
+    EXPECT_NEAR(top(), 3.0, 0.01) << "The shape of the model is back";
 }
 
 } // namespace

@@ -1,0 +1,175 @@
+#include "instructor/motion/shape_changes.hpp"
+
+#include "instructor/flexible/line.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <optional>
+#include <utility>
+
+namespace instructor::motion {
+
+namespace {
+
+using core::PartShape;
+using core::Vec3;
+
+Vec3 ToVec3(const core::Point& p) {
+    return {p[0], p[1], p[2]};
+}
+
+std::vector<Vec3> ToVec3(const std::vector<core::Point>& points) {
+    std::vector<Vec3> out;
+    out.reserve(points.size());
+    for (const auto& p : points) {
+        out.push_back(ToVec3(p));
+    }
+    return out;
+}
+
+flexible::FrameOptions FramesOf(const core::FlexiblePart& part) {
+    flexible::FrameOptions options;
+    if (part.kind == core::FlexibleKind::Sheet && part.across) {
+        options.across = ToVec3(*part.across);
+    }
+    if (part.up) {
+        options.up = ToVec3(*part.up);
+    }
+    options.closed = part.closed;
+    return options;
+}
+
+/// Nothing when no line goes through the points
+std::optional<flexible::Line> LineOf(const PartShape& shape, const core::FlexiblePart& part, const flexible::Line& rest) {
+    if (shape.installed) {
+        return rest;
+    }
+    const auto curve = flexible::Smooth(ToVec3(shape.points), part.closed);
+    // The ends of a ring have to meet, so it is as long as its curve. All others keep their length.
+    const double length = flexible::LengthOf(part.closed ? curve : rest.points);
+    auto points = flexible::Evenly(curve, static_cast<int>(rest.points.size()) - 1, length);
+    if (points.empty()) {
+        return std::nullopt;
+    }
+    if (part.closed) {
+        points.back() = points.front();
+    }
+    auto options = FramesOf(part);
+    if (shape.up) {
+        options.up = ToVec3(*shape.up);
+    }
+    return flexible::WithFrames(std::move(points), options);
+}
+
+bool Adds(const core::Step& step, const std::string& part) {
+    return std::ranges::any_of(step.parts, [&part](const auto& id) { return core::IsInNode(part, id); });
+}
+
+/// The shapes that a step gives a part. Null when it gives none.
+const std::vector<PartShape>* ShapesIn(const core::Step& step, const std::string& part) {
+    const auto found = step.shapes.find(part);
+    return found == step.shapes.end() || found->second.empty() ? nullptr : &found->second;
+}
+
+/// The shape that the part has when the step begins. Null for the shape of the model.
+///
+/// It is the last one of the steps before. A part that has been there from the start without one already has the shape
+/// with which its first change begins. A part that a step adds without a shape comes as in the model.
+const PartShape* ShapeBefore(const std::vector<core::Step>& steps, std::size_t position, const std::string& part) {
+    const PartShape* shape = nullptr;
+    bool isKnown = false;
+    for (std::size_t i = 0; i < position; ++i) {
+        if (const auto* shapes = ShapesIn(steps[i], part)) {
+            shape = &shapes->back();
+            isKnown = true;
+        } else {
+            isKnown = isKnown || Adds(steps[i], part);
+        }
+    }
+    for (std::size_t i = position; i < steps.size() && !isKnown; ++i) {
+        if (const auto* shapes = ShapesIn(steps[i], part)) {
+            return &shapes->front();
+        }
+        isKnown = Adds(steps[i], part);
+    }
+    return shape;
+}
+
+} // namespace
+
+std::map<std::string, flexible::Bendable> BendableParts(const core::Project& project) {
+    std::map<std::string, flexible::Bendable> parts;
+    for (const auto& [id, part] : project.flexible) {
+        const bool lacksDirection = part.kind == core::FlexibleKind::Sheet && !part.across;
+        if (part.line.size() > 1 && !lacksDirection) {
+            const auto options = FramesOf(part);
+            parts.emplace(id, flexible::Bendable{flexible::WithFrames(ToVec3(part.line), options), options.across});
+        }
+    }
+    return parts;
+}
+
+ShapeChanges::ShapeChanges(const core::Project& project, std::size_t position) {
+    if (position >= project.steps.size()) {
+        return;
+    }
+    const auto& step = project.steps[position];
+    hasArrivals_ = !step.parts.empty();
+    legs_ = hasArrivals_ ? 1 : 0;
+    for (const auto& [id, rest] : BendableParts(project)) {
+        const auto& part = project.flexible.at(id);
+        std::vector<PartShape> wanted;
+        const auto* before = ShapeBefore(project.steps, position, id);
+        const auto* shapes = ShapesIn(step, id);
+        const bool isInModelShape = !before && !shapes;
+        if (isInModelShape) {
+            continue;
+        }
+        if (before) {
+            wanted.push_back(*before);
+        } else if (!Adds(step, id)) {
+            wanted.push_back({.installed = true});
+        }
+        if (shapes) {
+            // The first one can be the shape that the part has already.
+            const bool isThere = !wanted.empty() && wanted.back() == shapes->front();
+            wanted.insert(wanted.end(), shapes->begin() + (isThere ? 1 : 0), shapes->end());
+        }
+        Changes changes;
+        changes.closed = part.closed;
+        for (const auto& shape : wanted) {
+            if (auto line = LineOf(shape, part, rest.line)) {
+                changes.stages.push_back({{std::move(*line), shape.squeeze}, shape.held});
+            }
+        }
+        if (!changes.stages.empty()) {
+            legs_ = std::max(legs_, (hasArrivals_ ? 1 : 0) + static_cast<int>(changes.stages.size()) - 1);
+            parts_.emplace(id, std::move(changes));
+        }
+    }
+}
+
+double ShapeChanges::ArrivalAt(double progress) const {
+    return hasArrivals_ ? std::clamp(progress * legs_, 0.0, 1.0) : 1.0;
+}
+
+std::map<std::string, flexible::BentShape> ShapeChanges::ShapesAt(double progress) const {
+    std::map<std::string, flexible::BentShape> shapes;
+    const double way = std::max(0.0, std::clamp(progress, 0.0, 1.0) * legs_ - (hasArrivals_ ? 1.0 : 0.0));
+    for (const auto& [id, part] : parts_) {
+        const auto from = static_cast<std::size_t>(way);
+        if (from + 1 >= part.stages.size()) {
+            shapes.emplace(id, part.stages.back().shape);
+            continue;
+        }
+        const double share = way - static_cast<double>(from);
+        const double eased = share * share * (3.0 - 2.0 * share); // Slow at both ends
+        const auto& a = part.stages[from].shape;
+        const auto& b = part.stages[from + 1];
+        shapes.emplace(id, flexible::BentShape{flexible::Between(a.line, b.shape.line, eased, {b.held, part.closed}),
+                                               std::lerp(a.squeeze, b.shape.squeeze, eased)});
+    }
+    return shapes;
+}
+
+} // namespace instructor::motion

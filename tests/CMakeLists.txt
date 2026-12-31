@@ -48,8 +48,13 @@ instructor_add_tests(instructor_drawings_tests
 )
 
 instructor_add_tests(instructor_motion_tests
-    SOURCES motion/arrival_tests.cpp motion/tool_places_tests.cpp
+    SOURCES motion/arrival_tests.cpp motion/shape_changes_tests.cpp motion/tool_places_tests.cpp
     LIBRARIES instructor::motion spark3d::kernel
+)
+
+instructor_add_tests(instructor_flexible_tests
+    SOURCES flexible/flexible_tests.cpp
+    LIBRARIES instructor::flexible
 )
 
 instructor_add_tests(instructor_tools_tests
