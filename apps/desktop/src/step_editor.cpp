@@ -29,6 +29,7 @@ namespace instructor::desktop {
 namespace {
 
 constexpr int kIdRole = Qt::UserRole;
+constexpr int kRoomAroundText = 24; // In a narrow button
 
 /// From where a part can come. The names fit the view that a model opens with.
 struct Side {
@@ -81,21 +82,29 @@ StepEditor::StepEditor(QWidget* parent) : QWidget(parent) {
     steps_ = new QListWidget(this);
     steps_->setObjectName(QStringLiteral("steps"));
     steps_->setDragDropMode(QAbstractItemView::InternalMove);
-    steps_->setToolTip(tr("Drag a step to move it."));
+    steps_->setToolTip(tr("Drag a step to move it. Double-click the name of a phase to change it."));
     rows->addWidget(steps_, 1);
 
     auto* add = new QPushButton(tr("Add step"), this);
     add->setObjectName(QStringLiteral("addStep"));
     removeStep_ = new QPushButton(tr("Remove"), this);
+    removeStep_->setObjectName(QStringLiteral("removeStep"));
     moveUp_ = new QPushButton(tr("Up"), this);
     moveUp_->setObjectName(QStringLiteral("moveUp"));
     moveDown_ = new QPushButton(tr("Down"), this);
+    moveDown_->setObjectName(QStringLiteral("moveDown"));
     auto* stepButtons = new QHBoxLayout();
     auto* stations = new QPushButton(tr("Stations..."), this);
     stations->setObjectName(QStringLiteral("stations"));
     stations->setToolTip(tr("Divides the work between stations and people"));
-    for (auto* button : {add, removeStep_, moveUp_, moveDown_, stations}) {
+    addPhase_ = new QPushButton(tr("Add phase"), this);
+    addPhase_->setObjectName(QStringLiteral("addPhase"));
+    addPhase_->setToolTip(tr("Groups the steps: begins a phase with this step"));
+    for (auto* button : {add, removeStep_, moveUp_, moveDown_, addPhase_, stations}) {
         stepButtons->addWidget(button);
+    }
+    for (auto* button : {moveUp_, moveDown_}) { // Short words. The 3D view needs the room more.
+        button->setFixedWidth(button->fontMetrics().horizontalAdvance(button->text()) + kRoomAroundText);
     }
     rows->addLayout(stepButtons);
 
@@ -179,8 +188,10 @@ StepEditor::StepEditor(QWidget* parent) : QWidget(parent) {
     connect(moveUp_, &QPushButton::clicked, this, [this] { MoveStep(-1); });
     connect(moveDown_, &QPushButton::clicked, this, [this] { MoveStep(1); });
     connect(steps_->model(), &QAbstractItemModel::rowsMoved, this, [this](const QModelIndex&, int from, int, const QModelIndex&, int before) {
-        StepDragged(from, before > from ? before - 1 : before);
+        RowDragged(from, before > from ? before - 1 : before);
     });
+    connect(steps_, &QListWidget::itemChanged, this, [this](const QListWidgetItem* item) { PhaseNamed(*item); });
+    connect(addPhase_, &QPushButton::clicked, this, &StepEditor::AddPhase);
     connect(steps_, &QListWidget::currentRowChanged, this, [this] {
         ShowCurrent();
         emit currentStepChanged();
@@ -244,6 +255,36 @@ void StepEditor::SetProject(core::Project* project) {
     FillSteps(0);
 }
 
+void StepEditor::ShowAgain(std::size_t step) {
+    const QString before = text_->toPlainText();
+    int cursor = text_->textCursor().position();
+    const bool isSameStep = CurrentStep() == step;
+    FillSteps(static_cast<int>(step));
+    if (!isSameStep) {
+        return;
+    }
+    if (const QString now = text_->toPlainText(); now != before) {
+        const auto same = std::ranges::mismatch(before, now).in2 - now.begin();
+        const auto rest = std::min(before.size(), now.size()) - same;
+        qsizetype end = 0; // How much is the same behind the difference
+        while (end < rest && before[before.size() - 1 - end] == now[now.size() - 1 - end]) {
+            ++end;
+        }
+        cursor = static_cast<int>(now.size() - end);
+    }
+    auto place = text_->textCursor();
+    place.setPosition(cursor);
+    text_->setTextCursor(place);
+}
+
+void StepEditor::ShowTabOf(core::ChangeKind kind) {
+    using core::ChangeKind;
+    constexpr std::array kTabs{ChangeKind::StepParts, ChangeKind::StepFasteners, ChangeKind::StepTools, ChangeKind::StepNotes, ChangeKind::StepMedia};
+    if (const auto tab = std::ranges::find(kTabs, kind); tab != kTabs.end()) {
+        tabs_->setCurrentIndex(static_cast<int>(tab - kTabs.begin()));
+    }
+}
+
 void StepEditor::SetSelectedParts(const std::set<std::string>& ids) {
     selected_ = ids;
     UpdateButtons();
@@ -251,10 +292,11 @@ void StepEditor::SetSelectedParts(const std::set<std::string>& ids) {
 
 std::optional<std::size_t> StepEditor::CurrentStep() const {
     const int row = steps_->currentRow();
-    if (!project_ || row < 0 || static_cast<std::size_t>(row) >= project_->steps.size()) {
+    if (!project_ || row < 0 || PhaseIn(row)) {
         return std::nullopt;
     }
-    return static_cast<std::size_t>(row);
+    const std::size_t step = StepsAbove(row);
+    return step < project_->steps.size() ? std::optional(step) : std::nullopt;
 }
 
 core::Step* StepEditor::Current() {
@@ -266,10 +308,9 @@ void StepEditor::FillSteps(int current) {
     {
         const QSignalBlocker quiet(steps_);
         steps_->clear();
-        for (std::size_t i = 0; project_ && i < project_->steps.size(); ++i) {
-            steps_->addItem(LabelOf(i));
-        }
-        steps_->setCurrentRow(std::min(current, steps_->count() - 1));
+        AddRows();
+        const int count = project_ ? static_cast<int>(project_->steps.size()) : 0;
+        steps_->setCurrentRow(count == 0 ? 0 : RowOf(static_cast<std::size_t>(std::clamp(current, 0, count - 1))));
     }
     ShowCurrent();
     emit currentStepChanged();
@@ -350,7 +391,7 @@ void StepEditor::ChooseArrival() {
 
 void StepEditor::GoTo(std::size_t step) {
     if (project_ && step < project_->steps.size()) {
-        steps_->setCurrentRow(static_cast<int>(step));
+        steps_->setCurrentRow(RowOf(step));
     }
 }
 
@@ -381,42 +422,14 @@ void StepEditor::AddStep(const QString& title) {
         return;
     }
     const auto current = CurrentStep();
-    const std::size_t position = current ? *current + 1 : 0;
+    const auto phase = PhaseIn(steps_->currentRow());
+    const std::size_t position = current ? *current + 1 : phase ? StepsAbove(steps_->currentRow()) : 0;
     project_->AddStep(position).title = title.toStdString();
+    if (phase) {
+        project_->steps[position].phase = *phase; // Right below its name
+    }
     FillSteps(static_cast<int>(position));
     title_->setFocus();
-    emit edited();
-}
-
-void StepEditor::RemoveStep() {
-    if (const auto position = CurrentStep()) {
-        project_->RemoveStep(*position);
-        project_->RemoveUnusedMedia();
-        FillSteps(static_cast<int>(*position));
-        emit edited();
-    }
-}
-
-void StepEditor::MoveStep(int by) {
-    const int from = steps_->currentRow();
-    const int to = from + by;
-    if (CurrentStep() && to >= 0 && to < steps_->count()) {
-        project_->MoveStep(static_cast<std::size_t>(from), static_cast<std::size_t>(to));
-        DropLaterWaits();
-        FillSteps(to);
-        emit edited();
-    }
-}
-
-void StepEditor::StepDragged(int from, int to) {
-    if (!project_ || from == to) {
-        return;
-    }
-    project_->MoveStep(static_cast<std::size_t>(from), static_cast<std::size_t>(to));
-    DropLaterWaits();
-    NameSteps();
-    ShowCurrent();
-    emit currentStepChanged();
     emit edited();
 }
 
@@ -466,9 +479,10 @@ void StepEditor::UpdateTabNames() {
 void StepEditor::UpdateButtons() {
     const int row = steps_->currentRow();
     const bool hasStep = CurrentStep().has_value();
-    removeStep_->setEnabled(hasStep);
-    moveUp_->setEnabled(hasStep && row > 0);
-    moveDown_->setEnabled(hasStep && row + 1 < steps_->count());
+    const auto phase = PhaseIn(row);
+    removeStep_->setEnabled(hasStep || phase);
+    moveUp_->setEnabled(phase ? *phase != project_->phases.front().id : hasStep && row > 0);
+    moveDown_->setEnabled(phase ? *phase != project_->phases.back().id : hasStep && row + 1 < steps_->count());
     const auto isProduct = [this](const auto& id) { return !core::IsFixture(project_->model, id); };
     addParts_->setEnabled(hasStep && std::ranges::any_of(selected_, isProduct));
 }

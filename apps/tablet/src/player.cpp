@@ -4,6 +4,7 @@
 #include "instructor/checklists/run.hpp"
 #include "instructor/core/fixtures.hpp"
 #include "instructor/core/instruction_name.hpp"
+#include "instructor/core/step_sight.hpp"
 #include "drawing_pages.hpp"
 #include "media_images.hpp"
 
@@ -265,6 +266,10 @@ QString Player::Text() const {
     return step ? QString::fromStdString(step->text) : QString();
 }
 
+QString Player::HiddenParts() const {
+    return Current() ? QString::fromStdString(core::HiddenText(*project_, position_)) : QString();
+}
+
 QVariantList Player::Fasteners() const {
     QVariantList all;
     if (const auto* step = Current()) {
@@ -490,6 +495,20 @@ QStringList Player::StepTitles() const {
         titles << QString::fromStdString(project_->steps[position].title);
     }
     return titles;
+}
+
+QStringList Player::PhaseStarts() const {
+    QStringList names;
+    for (const auto position : own_) {
+        names << QString::fromStdString(project_->PhaseStartingAt(own_, position));
+    }
+    return names;
+}
+
+QString Player::Phase() const {
+    const auto* step = Current();
+    const auto* phase = step ? project_->PhaseOf(*step) : nullptr;
+    return phase ? QString::fromStdString(phase->name) : QString();
 }
 
 QList<int> Player::DoneSteps() const {

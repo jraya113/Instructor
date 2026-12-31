@@ -170,6 +170,35 @@ TEST(ModelView, FindsTheSpotUnderTheMouse) {
     EXPECT_FALSE(view.SpotAt(2, 2));
 }
 
+TEST(ModelView, LooksThroughParts) {
+    ModelView view;
+    const vtkNew<vtkRenderWindow> window;
+    window->SetOffScreenRendering(1);
+    window->SetSize(400, 400);
+    window->AddRenderer(view.Renderer());
+    Model model;
+    model.roots = {{"housing", "Housing", Box(100, 100, 100, {-50, -50, -50}), std::nullopt, {}}, {"gear", "Gear", Box(20, 20, 20, {-10, -10, -10}), std::nullopt, {}}};
+    view.SetModel(model);
+    auto* camera = view.Renderer()->GetActiveCamera();
+    camera->SetFocalPoint(0, 0, 0);
+    camera->SetPosition(0, 0, 500);
+    camera->SetViewUp(0, 1, 0);
+    camera->SetClippingRange(1, 1000);
+    window->Render(); // As in the apps. PartAt asks the graphics card, and Windows ends the program without a picture.
+    EXPECT_EQ(view.PartAt(200, 200), "housing");
+    view.SetSeeThrough({"housing"});
+    EXPECT_LT(Surfaces(view)[0]->GetProperty()->GetOpacity(), 0.5);
+    EXPECT_DOUBLE_EQ(Surfaces(view)[1]->GetProperty()->GetOpacity(), 1.0);
+    EXPECT_EQ(view.PartAt(200, 200), "gear") << "The user sees it, so a click means it";
+    ASSERT_TRUE(view.SpotAt(200, 200));
+    EXPECT_EQ(view.SpotAt(200, 200)->part, "gear");
+    EXPECT_EQ(view.PartAt(230, 230), "housing") << "Nothing is behind it there";
+    view.Select({"housing"});
+    EXPECT_LT(Surfaces(view)[0]->GetProperty()->GetOpacity(), 0.5) << "Also when it is selected";
+    view.SetSeeThrough({});
+    EXPECT_EQ(view.PartAt(200, 200), "housing");
+}
+
 TEST(ModelView, PartsArriveFromOutside) {
     ModelView view;
     view.SetModel(SmallModel());

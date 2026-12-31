@@ -105,6 +105,20 @@ TEST(ModelReport, FindsWhatAScrewHolds) {
     EXPECT_FALSE(DescribeNeighbors(project, {"Pump"}, 0.2, boxes));
 }
 
+TEST(StepChanges, HidesPartsInOneStep) {
+    auto project = Stand();
+    ASSERT_TRUE(AddSteps(project, {{{"title", "Post"}, {"parts", {"Post"}}, {"hidden", {"Lamp"}}, {"see_through", {"Plate"}}}}, "", {}));
+    EXPECT_EQ(project.steps[0].hidden, (std::set<std::string>{"Lamp"}));
+    EXPECT_EQ(project.steps[0].seeThrough, (std::set<std::string>{"Plate"}));
+    const auto step = DescribeInstruction(project)["steps"][0];
+    EXPECT_EQ(step["hidden"], json({"Lamp"}));
+    EXPECT_EQ(step["see_through"], json({"Plate"}));
+    EXPECT_FALSE(ChangeStep(project, project.steps[0].id, {{"hidden", {"Pump"}}}, {})) << "There is no such part";
+    ASSERT_TRUE(ChangeStep(project, project.steps[0].id, {{"hidden", json::array()}}, {}));
+    EXPECT_TRUE(project.steps[0].hidden.empty());
+    EXPECT_EQ(project.steps[0].seeThrough.size(), 1U) << "Only what is named changes";
+}
+
 TEST(StepChanges, AddStepsWithAllTheirFields) {
     auto project = Stand();
     const json steps{{{"title", "Place the plate"}, {"text", "Lay it flat."}, {"parts", {"Plate"}}, {"comes_from", {{{"part", "Plate"}, {"side", "below"}}}}},
@@ -198,6 +212,36 @@ TEST(InstructionCheck, FixturesBelongToNoStep) {
     EXPECT_EQ(entry["fixture"], true);
     EXPECT_FALSE(entry.contains("contains")); // In one piece
     EXPECT_NE(AddSteps(project, {{{"title", "A"}, {"parts", {"Lamp/Bulb"}}}}, "", {}).error.find("fixture"), std::string::npos);
+}
+
+TEST(StepChanges, GroupsTheStepsIntoPhases) {
+    using instructor::assistant::SetPhases;
+    auto project = Stand();
+    ASSERT_TRUE(AddSteps(project, {{{"title", "A"}}, {{"title", "B"}}, {{"title", "C"}}}, "", {}));
+    const auto id = [&](std::size_t i) { return project.steps[i].id; };
+    const auto first = SetPhases(project, {{{"name", "Frame"}, {"first_step", id(1)}}, {{"name", "Finish"}, {"first_step", id(2)}}});
+    ASSERT_TRUE(first) << first.error;
+    EXPECT_EQ(first.value, 1U);
+    const auto told = DescribeInstruction(project);
+    EXPECT_EQ(told["phases"], json({"Frame", "Finish"}));
+    EXPECT_FALSE(told["steps"][0].contains("phase"));
+    EXPECT_EQ(told["steps"][1]["phase"], "Frame");
+
+    const auto before = project;
+    EXPECT_FALSE(SetPhases(project, {{{"name", "Late"}, {"first_step", id(2)}}, {{"name", "Early"}, {"first_step", id(0)}}}));
+    EXPECT_FALSE(SetPhases(project, {{{"name", "One"}, {"first_step", id(0)}}, {{"name", "Two"}, {"first_step", id(0)}}}));
+    EXPECT_FALSE(SetPhases(project, {{{"name", "Same"}, {"first_step", id(0)}}, {{"name", "Same"}, {"first_step", id(1)}}}));
+    EXPECT_FALSE(SetPhases(project, {{{"name", ""}, {"first_step", id(0)}}}));
+    EXPECT_FALSE(SetPhases(project, {{{"name", "Lost"}, {"first_step", "step-99"}}}));
+    EXPECT_EQ(project.phases, before.phases);
+    EXPECT_EQ(project.steps, before.steps) << "A mistake changes nothing";
+
+    ASSERT_TRUE(SetPhases(project, {{{"name", "Finish"}, {"first_step", id(1)}}}));
+    ASSERT_EQ(project.phases.size(), 1U);
+    EXPECT_EQ(project.phases[0].id, before.phases[1].id) << "The same name is the same phase";
+    EXPECT_EQ(project.steps[2].phase, project.phases[0].id);
+    ASSERT_TRUE(SetPhases(project, json::array()));
+    EXPECT_TRUE(project.phases.empty() && project.steps[1].phase.empty());
 }
 
 } // namespace

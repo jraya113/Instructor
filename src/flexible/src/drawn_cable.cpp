@@ -155,6 +155,8 @@ void RemoveCable(core::Project& project, const std::string& id) {
         std::erase(step.parts, id);
         step.arrivals.erase(id);
         step.shapes.erase(id);
+        step.hidden.erase(id);
+        step.seeThrough.erase(id);
     }
 }
 

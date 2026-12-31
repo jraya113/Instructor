@@ -5,6 +5,7 @@ Panel {
     id: panel
     property string text: ""
     property string notShown: "" // Which parts the model does not show
+    property string hiddenParts: "" // Which parts are in place, but not shown in this step
     property var notes: []
     property var tools: []
     property var fixtures: [] // The names of those that the work begins with
@@ -108,6 +109,17 @@ Panel {
         color: panel.text ? Theme.ink : Theme.quiet
         font.family: Theme.family
         font.pixelSize: Theme.px(18)
+    }
+    Text {
+        objectName: "hiddenParts"
+        width: parent.width
+        visible: panel.hiddenParts !== ""
+        wrapMode: Text.Wrap
+        textFormat: Text.PlainText
+        text: panel.hiddenParts
+        color: Theme.quiet
+        font.family: Theme.family
+        font.pixelSize: Theme.px(16)
     }
     ToolList {
         width: parent.width

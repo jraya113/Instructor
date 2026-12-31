@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <fstream>
 #include <iterator>
+#include <map>
 
 namespace {
 
@@ -204,4 +205,23 @@ TEST(OpenModel, CopiesAreCalledAsTheirPart) {
     EXPECT_EQ(nameOf("Bracket"), "Bracket");
 }
 
+/// As in a tracked robot of the operator test, where the sprocket and the wheel are the same shape
+TEST(OpenModel, ThePlaceTellsWhichOfTwoEqualPartsWasMirrored) {
+    io::AssemblyDocument document;
+    document.roots = {Part("Wall:1", Box(120, 5, 30, {0, 50, 0})),    Part("Sprocket:1", Box(10, 4, 10, {0, 60, 0})), Part("Wheel:1", Box(10, 4, 10, {100, 60, 0})),
+                      Part("Mirror1", Box(10, 4, 10, {100, -64, 0})), Part("Mirror2", Box(10, 4, 10, {0, -64, 0})),   Part("Mirror3", Box(120, 5, 30, {0, -55, 0})),
+                      Part("Mirror4", Box(10, 4, 10, {50, -64, 0}))};
+    const TestFolder folder;
+    ASSERT_TRUE(io::IoPipeline::ExportStep(document, folder / "robot.step"));
+    const auto opened = OpenModel(folder / "robot.step");
+    ASSERT_TRUE(opened) << opened.error;
+    std::map<std::string, std::string> names; // By the end of the ID, which stays
+    for (const auto* part : PartsOf(opened.value)) {
+        names[part->id.substr(part->id.rfind('/') + 1)] = part->name;
+    }
+    EXPECT_EQ(names["Mirror1"], "Wheel (mirrored)");
+    EXPECT_EQ(names["Mirror2"], "Sprocket (mirrored)");
+    EXPECT_EQ(names["Mirror3"], "Wall (mirrored)");
+    EXPECT_EQ(names["Mirror4"], "Mirror4") << "Nothing is on the other side of it, so nobody knows.";
+}
 } // namespace

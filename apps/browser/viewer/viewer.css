@@ -105,6 +105,12 @@ main {
     overflow-wrap: anywhere;
     border: none;
 }
+#steps .phase {
+    flex: none;
+    margin: 0;
+    padding: 0.4rem 0.5rem 0;
+    overflow-wrap: anywhere;
+}
 #steps .done {
     color: var(--quiet);
 }
@@ -255,6 +261,7 @@ figure audio {
     display: block;
     width: 100%;
 }
+.hiddenParts,
 figcaption,
 #number {
     color: var(--quiet);
@@ -392,6 +399,9 @@ dialog p:empty {
     color: var(--emphasis);
 }
 @media (max-width: 800px) and (orientation: portrait) {
+    #number .phase {
+        display: none;
+    }
     header {
         flex-wrap: wrap;
     }
@@ -431,6 +441,9 @@ dialog p:empty {
     }
 }
 @media (max-height: 480px) and (orientation: landscape) {
+    #number .phase {
+        display: none;
+    }
     /* A phone on its side: all buttons share one row, so that the model and the text get the height. */
     :root {
         --gap: 8px;

@@ -29,6 +29,7 @@ public:
     void SetProject(core::Project* project);
     /// What the page is about. Empty, or the ID of another part, for none.
     void ShowCable(const std::string& id);
+    void ShowAgain(); // After undo or redo changed the project. Ends the drawing
     /// Starts a cable without points, and lets the author draw it.
     void NewCable();
     void RemoveCable(); // The one that the page shows
@@ -38,6 +39,16 @@ public:
     /// True while clicks in the 3D view add points.
     [[nodiscard]] bool IsDrawing() const;
     void StopDrawing();
+    /// The cable that the author is drawing
+    struct Drawn {
+        std::string id; // Empty before it has a second point
+        core::DrawnCable cable;
+    };
+    [[nodiscard]] std::optional<Drawn> Drawing() const;
+    /// Lets the author draw this cable further. When it is gone, a new one begins at the first point of `before`.
+    void GoOnDrawing(const std::string& id, const core::DrawnCable& before);
+    /// Removes the only point of a new cable. False when there is none.
+    bool TakeBackFirstPoint();
     /// Adds a point at the end. `outward` is the direction away from the surface that it is on, with the length 1, so
     /// that the cable lies on the surface and not in it. Zero for a place beside the model.
     void AddPlace(const core::Vec3& place, const core::Vec3& outward);

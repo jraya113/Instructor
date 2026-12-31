@@ -48,6 +48,9 @@ public:
     [[nodiscard]] std::vector<core::Vec3> Points() const;
     [[nodiscard]] double PointSize() const; // The radius of a ball that sticks out of the part
     [[nodiscard]] std::optional<std::size_t> ChosenPoint() const { return chosen_; }
+    /// The number of the selected shape. -1 for none
+    [[nodiscard]] int ChosenShape() const;
+    void ChooseShape(int shape); // Or the last one, when there are fewer now
     void ChoosePoint(std::size_t point); // For "Add point" and "Remove point"
     /// `all` moves the others along.
     void MovePoint(std::size_t point, const core::Vec3& to, bool all);

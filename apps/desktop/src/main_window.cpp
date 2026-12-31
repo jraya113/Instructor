@@ -72,8 +72,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), voice_(shared::Ma
         arriving_.stop();
         progress_ = 1.0;
         play_->setEnabled(steps_->CurrentStep().has_value());
-        for (auto* action : {previewAction_, stepPicture_, pdf_, publishFolder_, publishFile_, share_}) {
+        for (auto* action : {previewAction_, stepPicture_}) {
             action->setEnabled(steps_->CurrentStep().has_value());
+        }
+        for (auto* action : {pdf_, publishFolder_, publishFile_, share_}) {
+            action->setEnabled(!project_.steps.empty());
         }
         UpdateShownParts();
         flexible_->ShowPart(flexible_->Part(), steps_->CurrentStep());
@@ -169,6 +172,7 @@ void MainWindow::MakeActions() {
         }
     });
     hide_->setEnabled(false);
+    hide_->setToolTip(tr("Hides the selected parts here in Author. \"In this step\" in the menu View hides them for operators."));
     auto* showAll = make(tr("Show &all parts"), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_H), [this] { tree_->ShowAll(); });
     auto* fit = make(tr("&Fit view"), QKeySequence(Qt::CTRL | Qt::Key_0), [this] {
         view_->View().Fit();
@@ -189,6 +193,7 @@ void MainWindow::MakeActions() {
     stepPicture_ = make(tr("Save step as p&icture..."), {}, [this] { SaveStepPicture(); });
     stepPicture_->setEnabled(false);
     pdf_ = make(tr("&Export as PDF..."), {}, [this] { ExportAsPdf(); });
+    pdf_->setObjectName(QStringLiteral("exportPdf"));
     pdf_->setEnabled(false);
     publishFolder_ = make(tr("As a &folder..."), {}, [this] { Publish(false); });
     publishFile_ = make(tr("As &one file, for Android tablets..."), {}, [this] { Publish(true); });
@@ -220,6 +225,7 @@ void MainWindow::MakeActions() {
     auto* view = menuBar()->addMenu(tr("&View"));
     view->addActions({hide_, showAll, fit, home, followSteps_, play_, previewAction_});
     AddFixtureAction(*view);
+    AddSightMenu(*view);
     AddLookActions(*view);
     menuBar()->addMenu(tr("&Checklists"))->addActions({checklists_, shop});
     MakeAssistant();
@@ -227,7 +233,7 @@ void MainWindow::MakeActions() {
 
     auto* tools = addToolBar(tr("Tools"));
     tools->setObjectName(QStringLiteral("toolBar"));
-    tools->addActions({open_, save_});
+    tools->addActions({open_, save_, undo_, redo_});
     tools->addSeparator();
     tools->addActions({hide_, showAll, fit, home, followSteps_, play_, previewAction_});
     voiceBar_ = new VoiceBar(voice_, this);
@@ -250,14 +256,21 @@ void MainWindow::ChooseFile() {
 }
 
 void MainWindow::ShowProject(core::Project project, const QString& file) {
+    Display(std::move(project));
+    history_.Start(project_);
+    file_ = file;
+    RememberFile();
+    ShowFileState();
+    SetEdited(false);
+}
+
+void MainWindow::Display(core::Project project) {
     arriving_.stop();
     steps_->SetProject(nullptr); // They still point into the old one.
     flexible_->SetProject(nullptr);
     cables_->SetProject(nullptr);
     project_ = std::move(project);
-    file_ = file;
     hidden_.clear();
-    assistantChanges_.clear();
     toolsOf_.reset();
     view_->View().SetModel(project_.model);
     view_->View().SetFlexible(motion::BendableParts(project_));
@@ -276,10 +289,7 @@ void MainWindow::ShowProject(core::Project project, const QString& file) {
     picture_->setEnabled(true);
     SelectionChanged();
     UpdateShownParts();
-    RememberFile();
     ShowModelFile();
-    ShowFileState();
-    SetEdited(false);
     ShowPartCount();
     ShowWarnings();
 }
@@ -355,7 +365,9 @@ bool MainWindow::HasChangedOnDisk() {
     // A vault corrected the path to the model, because one of the two files has another name or folder now.
     fileState_ = now;
     if (auto& source = project_.model.source; source && mark->source && !core::StateOf(source->file)) {
+        const auto before = *source;
         source->file = mark->source->file;
+        history_.UpdateSource(before, *source);
         modelFileState_ = core::StateOf(source->file);
     }
     return false;
@@ -415,7 +427,12 @@ void MainWindow::closeEvent(QCloseEvent* event) {
 }
 
 void MainWindow::SetEdited(bool edited) {
+    history_.Record(project_);
+    if (!edited) {
+        history_.MarkSaved();
+    }
     setWindowModified(edited);
+    ShowUndoChoices();
 }
 
 void MainWindow::SelectionChanged() {
@@ -423,6 +440,7 @@ void MainWindow::SelectionChanged() {
     hide_->setEnabled(!ids.empty());
     rename_->setEnabled(ids.size() == 1 && !IsDrawnCable(*ids.begin())); // Cables have a field for it.
     ShowFixtureChoice();
+    ShowSightChoice();
     steps_->SetSelectedParts(ids);
     view_->View().Select(editsCables_ ? std::set<std::string>() : ids);
     ChooseFlexiblePart();
@@ -432,6 +450,7 @@ void MainWindow::SelectionChanged() {
 
 void MainWindow::UpdateShownParts() {
     ShowPartsOf(followSteps_->isChecked() ? steps_->CurrentStep() : std::nullopt);
+    ShowSightChoice();
     ShowChosenShape();
     view_->Redraw();
 }

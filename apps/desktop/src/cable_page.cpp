@@ -177,6 +177,49 @@ void CablePage::ShowCable(const std::string& id) {
     emit pointsChanged();
 }
 
+void CablePage::ShowAgain() {
+    StopDrawing();
+    failure_.clear();
+    if (const auto* node = Node()) {
+        now_ = *project_->flexible.at(cable_).drawn;
+        color_ = node->color.value_or(kUsualColor);
+        chosen_ = chosen_ && *chosen_ < now_.route.size() ? chosen_ : std::nullopt;
+    } else {
+        cable_.clear();
+        now_.route.clear();
+        chosen_.reset();
+    }
+    Fill();
+    emit pointsChanged();
+}
+
+std::optional<CablePage::Drawn> CablePage::Drawing() const {
+    return IsDrawing() ? std::optional(Drawn{cable_, now_}) : std::nullopt;
+}
+
+void CablePage::GoOnDrawing(const std::string& id, const core::DrawnCable& before) {
+    ShowCable(id); // None when it is gone
+    if (cable_.empty()) {
+        now_ = before;
+        now_.route.resize(std::min<std::size_t>(now_.route.size(), 1));
+    }
+    chosen_ = now_.route.empty() ? std::nullopt : std::optional(now_.route.size() - 1);
+    draw_->setChecked(true);
+    Fill();
+    emit pointsChanged();
+}
+
+bool CablePage::TakeBackFirstPoint() {
+    if (!IsDrawing() || !cable_.empty() || now_.route.size() != 1) {
+        return false;
+    }
+    now_.route.clear();
+    chosen_.reset();
+    ShowState();
+    emit pointsChanged();
+    return true;
+}
+
 void CablePage::NewCable() {
     if (!project_) {
         return;

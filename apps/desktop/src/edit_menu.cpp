@@ -1,4 +1,4 @@
-// The menu Edit: for the text field that has the focus, and for the names of parts
+// The menu Edit: undo, commands for the text field that has the focus, and the names of parts
 
 #include "main_window.hpp"
 
@@ -26,6 +26,7 @@ bool Can(const QWidget* widget, const char* slot) {
 
 void MainWindow::AddEditMenu() {
     auto* edit = menuBar()->addMenu(tr("&Edit"));
+    AddUndoActions(*edit);
     // The fields do these keys themselves, so the menu only shows them.
     const auto add = [this, edit](const QString& text, const char* name, QKeySequence::StandardKey keys, const char* slot) {
         auto* action = edit->addAction(text + QLatin1Char('\t') + QKeySequence(keys).toString(QKeySequence::NativeText));

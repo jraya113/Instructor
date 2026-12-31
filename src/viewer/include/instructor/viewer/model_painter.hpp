@@ -19,6 +19,7 @@ enum class Side { Isometric, Front, Back, Left, Right, Top, Bottom };
 struct PictureWish {
     Side from = Side::Isometric;
     std::optional<std::set<std::string>> parts{}; // Only these, by the IDs of parts or assemblies. All when there are none
+    std::set<std::string> seeThrough{}; // By the IDs of parts, without assemblies
     std::set<std::string> highlighted{};
     double explosion = 0.0;                     // From 0 to 1, as in ModelView
     std::optional<std::array<double, 6>> area{}; // Fills the picture: least and largest x, y and z. Without it, all that is shown does

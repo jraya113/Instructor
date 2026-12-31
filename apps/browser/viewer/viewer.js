@@ -56,6 +56,9 @@ import { ModelView } from "./model_view.js";
         return [station?.name, at?.name].filter((name) => name).join(", ");
     }
 
+    /// The group of steps that the one at this position is in. Undefined without one
+    const phaseOf = (i) => instruction.phases?.find((each) => each.id === instruction.steps[i].phase);
+
     /// The positions of the steps of others that have to be finished before this one
     function waitsFor() {
         const all = (step().after ?? []).map((id) => instruction.steps.findIndex((each) => each.id === id));
@@ -132,16 +135,18 @@ import { ModelView } from "./model_view.js";
 
     /// The list of the steps, with the current one highlighted
     function showList() {
-        const buttons = own.map((i, at) => {
+        const rows = own.flatMap((i, at) => {
             const isDone = doneSteps.has(i);
             const button = make("button", isDone ? "done" : "", (isDone ? "\u2713" : at + 1) + "  " + instruction.steps[i].title);
             if (i === position) {
                 button.setAttribute("aria-current", "step");
             }
             button.addEventListener("click", () => choose(i));
-            return button;
+            const phase = phaseOf(i);
+            const isStart = phase && (at === 0 || phase !== phaseOf(own[at - 1]));
+            return isStart ? [make("h3", "phase", phase.name), button] : [button];
         });
-        get("steps").replaceChildren(...buttons);
+        get("steps").replaceChildren(...rows);
         get("steps").querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
     }
 
@@ -216,7 +221,9 @@ import { ModelView } from "./model_view.js";
     function showStep() {
         const now = step();
         get("title").textContent = now.title;
-        get("number").textContent = "Step " + (number() + 1) + " of " + own.length;
+        const phase = phaseOf(position);
+        const inPhase = make("span", "phase", phase ? phase.name + " \u00b7 " : ""); // A phone has no room for it here.
+        get("number").replaceChildren(inPhase, "Step " + (number() + 1) + " of " + own.length);
         get("previous").disabled = number() === 0;
         get("next").disabled = number() + 1 === own.length;
         showList();
@@ -238,6 +245,9 @@ import { ModelView } from "./model_view.js";
         }
         if (now.text) {
             parts.push(make("p", "", now.text));
+        }
+        if (now.hiddenText) { // Otherwise someone could think that these parts are missing.
+            parts.push(make("p", "hiddenParts", now.hiddenText));
         }
         if (own[0] === position && instruction.fixtures) { // They have to be there before the work begins.
             parts.push(make("h3", "", "Fixtures"), ...instruction.fixtures.map((name) => make("p", "", name)));

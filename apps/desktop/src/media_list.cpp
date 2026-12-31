@@ -121,6 +121,12 @@ void MediaList::Show(core::Project* project, core::Step* step) {
     Fill();
 }
 
+void MediaList::EndRecording() {
+    if (recorder_.IsRecording()) {
+        FinishRecording();
+    }
+}
+
 void MediaList::Fill() {
     const QSignalBlocker quiet(list_);
     list_->clear();

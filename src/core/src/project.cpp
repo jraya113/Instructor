@@ -44,22 +44,11 @@ std::vector<const Node*> WithoutFixtures(const Model& model, const std::vector<N
 Step& Project::AddStep(std::size_t position) {
     Step step;
     step.id = "step-" + std::to_string(nextStep++);
+    if (!steps.empty()) {
+        step.phase = steps[position == 0 ? 0 : std::min(position, steps.size()) - 1].phase;
+    }
     const auto at = steps.begin() + static_cast<std::ptrdiff_t>(std::min(position, steps.size()));
     return *steps.insert(at, std::move(step));
-}
-
-void Project::MoveStep(std::size_t from, std::size_t to) {
-    if (from >= steps.size() || to >= steps.size()) {
-        return;
-    }
-    const auto begin = steps.begin();
-    const auto a = static_cast<std::ptrdiff_t>(from);
-    const auto b = static_cast<std::ptrdiff_t>(to);
-    if (a < b) {
-        std::rotate(begin + a, begin + a + 1, begin + b + 1);
-    } else {
-        std::rotate(begin + b, begin + a, begin + a + 1);
-    }
 }
 
 void Project::RemoveStep(std::size_t position) {
@@ -159,11 +148,17 @@ std::string Project::AddMedia(std::string_view wanted, std::string bytes) {
             return name;
         }
     }
+    for (auto file = removedMedia.begin(); file != removedMedia.end(); ++file) {
+        if (file->second == bytes) {
+            return media.insert(removedMedia.extract(file)).position->first;
+        }
+    }
     const std::string safe = SafeName(wanted);
     const auto dot = std::min(safe.rfind('.'), safe.size());
     // Windows takes names that differ only in capital letters for the same.
     const auto isTaken = [this](const std::string& name) {
-        return std::any_of(media.begin(), media.end(), [lower = Lower(name)](const auto& entry) { return Lower(entry.first) == lower; });
+        const auto isSame = [lower = Lower(name)](const auto& entry) { return Lower(entry.first) == lower; };
+        return std::ranges::any_of(media, isSame) || std::ranges::any_of(removedMedia, isSame);
     };
     std::string name = safe;
     for (int number = 2; isTaken(name); ++number) {
@@ -173,7 +168,7 @@ std::string Project::AddMedia(std::string_view wanted, std::string bytes) {
     return name;
 }
 
-void Project::RemoveUnusedMedia() {
+std::set<std::string> MediaOf(const std::vector<Step>& steps) {
     std::set<std::string> used;
     for (const auto& step : steps) {
         for (const auto& attachment : step.attachments) {
@@ -183,7 +178,18 @@ void Project::RemoveUnusedMedia() {
             used.insert(tool.picture);
         }
     }
-    std::erase_if(media, [&used](const auto& entry) { return !used.contains(entry.first); });
+    return used;
+}
+
+void Project::RemoveUnusedMedia() {
+    const auto used = MediaOf(steps);
+    for (auto file = media.begin(); file != media.end();) {
+        const auto next = std::next(file);
+        if (!used.contains(file->first)) {
+            removedMedia.insert(media.extract(file));
+        }
+        file = next;
+    }
 }
 
 std::set<std::string> Project::PartsStillMissing(std::size_t position) const {
