@@ -2,6 +2,7 @@
 
 #include "bends.hpp"
 #include "bytes.hpp"
+#include "instructor/core/fixtures.hpp"
 #include "instructor/core/sharp_edges.hpp"
 #include "instructor/motion/arrival.hpp"
 #include "spark3d/io/io_pipeline.hpp"
@@ -134,9 +135,9 @@ std::string Compressed(const std::string& bytes) {
 }
 
 /// The first step in which the part is there. The first of all when no step adds it.
-std::size_t FirstStepWith(const std::string& part, const std::vector<core::Step>& steps) {
-    for (std::size_t i = 0; i < steps.size(); ++i) {
-        if (std::ranges::any_of(steps[i].parts, [&](const auto& id) { return core::IsInNode(part, id); })) {
+std::size_t FirstStepWith(const std::string& part, const core::Project& project) {
+    for (std::size_t i = 0; i < project.steps.size(); ++i) {
+        if (core::AddsPart(project.model, project.steps[i], part)) {
             return i;
         }
     }
@@ -224,7 +225,7 @@ WebModel MeshesOf(const core::Project& project, std::size_t mostTriangles) {
                         {"place", packed.place},
                         {"unit", packed.unit},
                         {"side", {side.x, side.y, side.z}},
-                        {"from", FirstStepWith(part.node->id, project.steps)}});
+                        {"from", FirstStepWith(part.node->id, project)}});
         if (bends.Has(part.node->id)) {
             list.back()["bend"] = bends.Write(part.node->id, part.mesh, places, bytes);
         }
@@ -233,7 +234,7 @@ WebModel MeshesOf(const core::Project& project, std::size_t mostTriangles) {
     for (const auto& step : project.steps) {
         json added = json::array();
         for (std::size_t i = 0; i < parts.size(); ++i) {
-            if (std::ranges::any_of(step.parts, [&](const auto& id) { return core::IsInNode(parts[i].node->id, id); })) {
+            if (core::AddsPart(project.model, step, parts[i].node->id)) {
                 added.push_back(i);
             }
         }

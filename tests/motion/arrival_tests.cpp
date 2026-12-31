@@ -94,6 +94,16 @@ TEST(Arrival, AnAssemblyStaysTogetherAndLaterPartsAreNotInTheWay) {
     EXPECT_TRUE(SidesOfArrival(project, 9).empty());
 }
 
+TEST(Arrival, AFixtureIsInTheWayAndDoesNotArrive) {
+    auto project = TwoSteps({{"", "Plate", Box(100, 100, 10), std::nullopt, {}},
+                             {"", "Unit", {}, std::nullopt, {{"", "Post", Box(10, 10, 40, {45, 45, 10}), std::nullopt, {}},
+                                                             {"", "Cover", Box(100, 100, 5, {0, 0, 50}), std::nullopt, {}}}}});
+    project.model.fixtures = {"Unit/Cover"};
+    const auto sides = SidesOfArrival(project, 1);
+    ASSERT_EQ(sides.size(), 1U) << "The step adds the assembly, but not the fixture in it";
+    EXPECT_NEAR(sides.at("Unit/Post").z, 0.0, 1e-9) << "The plate is below, and the fixture above";
+}
+
 /// A plate, and an assembly with a plug and other parts
 Project WithPlugIn(std::vector<Node> others) {
     others.push_back({"", "Plug", Box(10, 10, 30, {45, 45, 60}), std::nullopt, {}});

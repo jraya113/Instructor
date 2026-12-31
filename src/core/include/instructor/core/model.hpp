@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <functional>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -44,6 +45,7 @@ struct Model {
     std::vector<Node> roots;
     std::vector<std::string> warnings; // Sentences for the user about what could not be shown
     std::vector<std::string> notShown; // The names of parts that the file places, but that have no shape here. Saved in projects
+    std::set<std::string> fixtures{};  // The IDs of parts and assemblies that only hold the product. Saved in projects. See fixtures.hpp
 };
 
 /// Tells everyone who builds from the model that parts are missing in it. Empty when none are.

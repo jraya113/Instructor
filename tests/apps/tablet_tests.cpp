@@ -70,6 +70,19 @@ TEST(Player, SaysWhichPartsTheModelDoesNotShow) {
     EXPECT_TRUE(player.NotShown().contains(QStringLiteral("Shaft:2 (version 80 mm)")));
 }
 
+TEST(Player, FixturesAreNoNewParts) {
+    auto project = TwoSteps();
+    Player player;
+    player.ShowProject(project);
+    EXPECT_TRUE(player.Fixtures().isEmpty());
+    EXPECT_EQ(player.NewParts(), (std::set<std::string>{"Plate"}));
+    project.model.fixtures = {"Plate"};
+    player.ShowProject(project);
+    EXPECT_EQ(player.Fixtures(), QStringList{"Plate"});
+    EXPECT_TRUE(player.NewParts().empty());
+    EXPECT_EQ(player.MissingParts(), (std::set<std::string>{"Post"}));
+}
+
 TEST(Player, GivesThePicturesOfItsProject) {
     QImage red(40, 30, QImage::Format_RGB888);
     red.fill(Qt::red);

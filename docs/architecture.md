@@ -63,7 +63,7 @@ graph TD
 - **Opening a file** runs on a second thread in both apps, because large models take seconds. The result is a `Project`, or a sentence that says what is wrong.
 - **Errors** come back as `core::Result`, with a text for the user. Exceptions do not leave a library.
 - **IDs of parts** connect steps with the model. For models from Spark3D they are Spark3D's body IDs, so steps can go back to Spark3D later. For others they are the path of names.
-- **Which parts a step shows:** a part is hidden until the step that adds it. A part that no step adds is always there. `Project::PartsStillMissing` has this rule for both apps.
+- **Which parts a step shows:** a part is hidden until the step that adds it. A part that no step adds is always there, and so is an assembly fixture (see `fixtures.md`). `Project::PartsStillMissing` has this rule for both apps.
 - **Projects contain the model**, so the tablet needs only one file. See `project_file.md`.
 - **FBX files:** `src/cad` reads them with Assimp. All other mesh files go through the copied Spark3D code.
 - **Files of other CAD programs:** `src/cad` starts the program cadmpeg, which turns them into STEP. It is only looked for beside the app.

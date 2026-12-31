@@ -1,5 +1,7 @@
 #include "instructor/core/fasteners.hpp"
 
+#include "instructor/core/fixtures.hpp"
+
 #include <algorithm>
 #include <regex>
 #include <string>
@@ -43,8 +45,7 @@ bool IsFastenerName(std::string_view name) {
 std::vector<Fastener> FastenersIn(const Model& model, const Step& step) {
     std::vector<Fastener> all;
     for (const auto* part : PartsOf(model)) {
-        const bool isAdded = std::any_of(step.parts.begin(), step.parts.end(), [part](const auto& id) { return IsInNode(part->id, id); });
-        if (!isAdded || !IsFastenerName(part->name)) {
+        if (!AddsPart(model, step, part->id) || !IsFastenerName(part->name)) {
             continue;
         }
         auto fastener = FastenerFrom(part->name);

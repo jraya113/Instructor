@@ -91,6 +91,8 @@ Look at the exit code of the script, not at the last line of its output. The fir
 
 `docs/camera.md` describes taking pictures and videos in Author, with a camera or a phone.
 
+`docs/fixtures.md` describes assembly fixtures. Ask `core::AddsPart` whether a step adds a part, because no step adds a fixture.
+
 `docs/look.md` says where colors and fonts come from. Screens take them from there and have none of their own.
 
 `docs/architecture.md` explains how the parts fit together. `src/spark`, `src/cad`, `src/viewer`, `src/media`, `src/drawings`, `src/tools`, `src/motion`, `src/checklists`, `src/feedback`, `src/flexible`, `src/voice`, `src/publish`, `src/share` and `src/core` exist, and `apps/browser` has the viewer for web browsers. The other folders of the layout come with later phases.

@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <array>
+#include <set>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -36,7 +37,8 @@ constexpr const char* kPlugs = "plugs";
 constexpr const char* kConnectors = "connectors";
 constexpr const char* kStretching = "stretching";
 constexpr const char* kNotShown = "not-shown"; // An older program would show the model as if it were whole.
-constexpr std::array kKnownNeeds{kStations, kChecklists, kFlexible, kDrawnCables, kPlugs, kConnectors, kStretching, kNotShown};
+constexpr const char* kFixtures = "fixtures";  // An older program would lose which parts are no part of the product.
+constexpr std::array kKnownNeeds{kStations, kChecklists, kFlexible, kDrawnCables, kPlugs, kConnectors, kStretching, kNotShown, kFixtures};
 // Not among the needs: a program that does not know it shows the same steps in the standard look.
 constexpr const char* kLook = "look";
 
@@ -265,6 +267,9 @@ std::vector<std::string> NeedsOf(const Project& project) {
     if (!project.model.notShown.empty()) {
         needs.emplace_back(kNotShown);
     }
+    if (!project.model.fixtures.empty()) {
+        needs.emplace_back(kFixtures);
+    }
     return needs;
 }
 
@@ -370,6 +375,9 @@ Result<bool> SaveProject(const Project& project, const std::filesystem::path& pa
         if (!project.model.notShown.empty()) {
             j["model"]["notShown"] = project.model.notShown;
         }
+        if (!project.model.fixtures.empty()) {
+            j["model"][kFixtures] = project.model.fixtures;
+        }
         if (!project.stations.empty()) {
             j["stations"] = ToJson(project.stations);
         }
@@ -426,6 +434,7 @@ Result<Project> LoadProject(const std::filesystem::path& path) {
         project.model.file = std::filesystem::path(std::u8string(from.begin(), from.end()));
         project.model.roots = NodesFrom(model.at("nodes"), *file);
         project.model.notShown = model.value("notShown", std::vector<std::string>());
+        project.model.fixtures = model.value(kFixtures, std::set<std::string>());
         if (!project.model.notShown.empty()) {
             project.model.warnings = {NotShownText(project.model)};
         }

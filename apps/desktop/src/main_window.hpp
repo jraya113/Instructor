@@ -66,6 +66,8 @@ public:
     void Share();
     /// Those before and after each unit, and which ones of the shop the instruction uses
     void SetChecklists(std::vector<core::Checklist> checklists, core::ShiftChecklists shifts);
+    /// Marks these parts and assemblies as assembly fixtures, or makes them normal parts again. See docs/fixtures.md.
+    void SetFixtures(const std::set<std::string>& ids, bool areFixtures);
     /// Colors and font of the instruction, wherever it is shown
     void SetLook(core::Look look);
     /// Gives what went wrong, or nothing.
@@ -107,6 +109,9 @@ private:
     void EditChecklists(); // Of the instruction
     void EditShop();       // Checklists of a shift, gages and records
     void AddHelpMenu(); // In help_menu.cpp
+    // These are in fixtures_menu.cpp, and also SetFixtures.
+    void AddFixtureAction(QMenu& menu);
+    void ShowFixtureChoice(); // Whether the selected parts are fixtures
     // These are in look_menu.cpp.
     void AddLookActions(QMenu& menu);
     void EditLook();    // Of the instruction
@@ -155,6 +160,7 @@ private:
     QAction* checklists_ = nullptr;
     QAction* look_ = nullptr;
     QAction* hide_ = nullptr;
+    QAction* fixture_ = nullptr;
     QAction* play_ = nullptr;
     QAction* followSteps_ = nullptr; // Shows the model as it is in the current step
     VoiceBar* voiceBar_ = nullptr;

@@ -1,5 +1,6 @@
 #include "step_editor.hpp"
 
+#include "instructor/core/fixtures.hpp"
 #include "instructor/voice/conversation.hpp"
 #include "media_list.hpp"
 
@@ -424,6 +425,9 @@ void StepEditor::AddParts() {
         return;
     }
     for (const auto& id : selected_) {
+        if (core::IsFixture(project_->model, id)) {
+            continue; // No step adds it.
+        }
         for (auto& other : project_->steps) { // A part is put on only once.
             std::erase(other.parts, id);
             other.arrivals.erase(id);
@@ -464,7 +468,8 @@ void StepEditor::UpdateButtons() {
     removeStep_->setEnabled(hasStep);
     moveUp_->setEnabled(hasStep && row > 0);
     moveDown_->setEnabled(hasStep && row + 1 < steps_->count());
-    addParts_->setEnabled(hasStep && !selected_.empty());
+    const auto isProduct = [this](const auto& id) { return !core::IsFixture(project_->model, id); };
+    addParts_->setEnabled(hasStep && std::ranges::any_of(selected_, isProduct));
 }
 
 } // namespace instructor::desktop

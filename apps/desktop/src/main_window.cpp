@@ -218,6 +218,7 @@ void MainWindow::MakeActions() {
     file->addAction(quit);
     auto* view = menuBar()->addMenu(tr("&View"));
     view->addActions({hide_, showAll, fit, followSteps_, play_});
+    AddFixtureAction(*view);
     AddLookActions(*view);
     menuBar()->addMenu(tr("&Checklists"))->addActions({checklists_, shop});
     AddHelpMenu();
@@ -485,6 +486,7 @@ void MainWindow::SetEdited(bool edited) {
 void MainWindow::SelectionChanged() {
     const auto ids = tree_->SelectedIds();
     hide_->setEnabled(!ids.empty());
+    ShowFixtureChoice();
     steps_->SetSelectedParts(ids);
     view_->View().Select(editsCables_ ? std::set<std::string>() : ids);
     ChooseFlexiblePart();

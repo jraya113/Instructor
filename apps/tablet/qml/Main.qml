@@ -324,6 +324,7 @@ Window {
         remind: window.remindOfChecks
         onCheckTapped: (note) => player.notes[note].asks ? checklists.askForStep() : player.toggleCheck(note)
         tools: player.tools
+        fixtures: player.step === 1 ? player.fixtures : [] // They have to be there before the work begins.
         fasteners: player.fasteners
         pictures: player.pictures
         onPictureTapped: (picture) => pictureView.picture = picture

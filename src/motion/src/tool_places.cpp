@@ -1,6 +1,7 @@
 #include "instructor/motion/tool_places.hpp"
 
 #include "instructor/core/fasteners.hpp"
+#include "instructor/core/fixtures.hpp"
 #include "instructor/motion/arrival.hpp"
 #include "instructor/tools/tool_library.hpp"
 #include "spark3d/kernel/kernel_adapter.hpp"
@@ -119,7 +120,7 @@ std::vector<Place> PlacesIn(const core::Project& project, std::size_t position) 
     const auto& step = project.steps[position];
     std::optional<std::map<std::string, Vec3>> sides; // Takes time, and only nuts need it
     for (const auto* part : PartsOf(project.model)) {
-        if (std::ranges::none_of(step.parts, [part](const auto& id) { return core::IsInNode(part->id, id); })) {
+        if (!core::AddsPart(project.model, step, part->id)) {
             continue;
         }
         if (!core::IsFastenerName(part->id) && KernelAdapter::EnumerateFaces(part->shape).size() > kMostFaces) {
