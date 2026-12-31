@@ -445,7 +445,7 @@ void ModelView::LookFromFront() {
 
 ModelView::Camera ModelView::CameraNow() const {
     Camera now;
-    const auto* camera = renderer_->GetActiveCamera();
+    auto* camera = renderer_->GetActiveCamera(); // VTK has no const getters.
     camera->GetPosition(now.position.data());
     camera->GetFocalPoint(now.focus.data());
     camera->GetViewUp(now.up.data());
