@@ -331,15 +331,14 @@ TEST(Player, ShowsTheNameOfTheGuideAndNotOfTheModel) {
     project.title = "Assembly1";
     ASSERT_TRUE(SaveProject(project, folder / "Motor guide.winst"));
     Player player;
-    const auto titleOf = [&](const char* file) {
+    const auto shows = [&](const char* file, const QString& title) { // The title changes a moment after the file was read.
         player.open(UrlOf(folder / file));
-        EXPECT_TRUE(QTest::qWaitFor([&player] { return !player.IsBusy(); }, 20000));
-        return player.Title().toStdString();
+        return QTest::qWaitFor([&] { return player.Title() == title; }, 20000);
     };
-    EXPECT_EQ(titleOf("Motor guide.winst"), "Motor guide");
+    EXPECT_TRUE(shows("Motor guide.winst", QStringLiteral("Motor guide"))) << player.Title().toStdString();
     project.title = "Mount the motor";
     ASSERT_TRUE(SaveProject(project, folder / "b.winst"));
-    EXPECT_EQ(titleOf("b.winst"), "Mount the motor");
+    EXPECT_TRUE(shows("b.winst", QStringLiteral("Mount the motor"))) << player.Title().toStdString();
 }
 
 } // namespace
