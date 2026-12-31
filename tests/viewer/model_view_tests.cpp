@@ -184,6 +184,7 @@ TEST(ModelView, LooksThroughParts) {
     camera->SetPosition(0, 0, 500);
     camera->SetViewUp(0, 1, 0);
     camera->SetClippingRange(1, 1000);
+    window->Render(); // As in the apps. PartAt asks the graphics card, and Windows ends the program without a picture.
     EXPECT_EQ(view.PartAt(200, 200), "housing");
     view.SetSeeThrough({"housing"});
     EXPECT_LT(Surfaces(view)[0]->GetProperty()->GetOpacity(), 0.5);
