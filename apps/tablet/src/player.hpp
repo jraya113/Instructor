@@ -60,7 +60,7 @@ public:
     ~Player() override;
 
     /// Reads a project in the background. A model without steps gets one for each part.
-    Q_INVOKABLE void open(const QUrl& file);
+    Q_INVOKABLE void open(const QUrl& file, const QString& name = {}); // Without a name, title and file say it.
     Q_INVOKABLE void next();
     Q_INVOKABLE void previous();
     /// Goes to this step, counted from 1. 0 stands for the last one.
@@ -85,7 +85,8 @@ public:
     /// The operator has seen that what this step waits for is finished.
     Q_INVOKABLE void confirmFinished();
 
-    void ShowProject(core::Project project);
+    /// `name` is for the instruction, as core::NameOf gives it. Its title when this is empty
+    void ShowProject(core::Project project, const QString& name = {});
     /// Goes to this step of all, counted from 1, as if everything before it was done. For a preview.
     void StartAt(int step);
     /// The checks of this step that need more than a tick, as one checklist
@@ -158,6 +159,9 @@ private:
     mutable std::map<std::string, int> pages_; // How many each drawing has, because counting them takes time
     std::map<std::string, std::set<int>> doneChecks_; // By the ID of the step. Only until the project is closed
     std::set<std::size_t> doneSteps_; // Those that the operator left to go on with all checks ticked, and those of others that they saw finished
+    QString name_;                  // Of the instruction
+    QString opening_;               // The name of the one that is being read, if it is known before
+    std::filesystem::path file_;    // Of the one that was opened last
     int projectNumber_ = 0;         // Counts the projects that were opened
     MediaImages* images_ = nullptr; // Belongs to the QML engine. Null without one, as in tests
     QString problem_;

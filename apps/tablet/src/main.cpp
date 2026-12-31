@@ -77,7 +77,7 @@ int main(int argc, char* argv[]) {
                     player->goTo(step);
                 }
                 if (!panel.isEmpty()) {
-                    window->setProperty("openPanel", panel);
+                    QMetaObject::invokeMethod(window, "showPanel", Q_ARG(QVariant, panel));
                 }
                 QTimer::singleShot(1000, window, [player, window, picture] {
                     const bool saved = picture.isEmpty() || window->grabWindow().save(picture);

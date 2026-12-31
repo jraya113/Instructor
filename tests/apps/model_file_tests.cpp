@@ -6,9 +6,11 @@
 #include "project_json.hpp"
 #include "spark3d/io/io_pipeline.hpp"
 #include "step_editor.hpp"
+#include "spark/spark_files.hpp"
 #include "test_files.hpp"
 
 #include <QAction>
+#include <QInputDialog>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
@@ -217,6 +219,47 @@ TEST(ModelFile, ATemporaryModelGetsNoLink) {
         ASSERT_TRUE(QTest::qWaitFor([&isOpen] { return isOpen; }, 20000));
         EXPECT_EQ(window.Project().model.source.has_value(), !isCopy);
     }
+}
+
+/// A layout as the main model, and an assembly of two shafts behind it
+void SaveLayoutAndProduct(const fs::path& file) {
+    using namespace instructor::test;
+    Save(file, package::Kind::Part, {DocumentEntry(DocumentWith({Imported("Layout", "body_1", Box(9, 9, 9))}))});
+    Save(package::AddressOf({file, "parts/Shaft"}), package::Kind::Part, {DocumentEntry(DocumentWith({Imported("Shaft", "body_1", Box(9, 9, 40))}))});
+    const auto whole = DocumentWith({Component("Shaft:1", "body_1", "#parts/Shaft", {}), Component("Shaft:2", "body_2", "#parts/Shaft", {50, 0, 0})});
+    Save(package::AddressOf({file, "parts/Whole"}), package::Kind::Assembly, {DocumentEntry(whole)});
+}
+
+TEST(ModelFile, AsksWhichModelOfAFileWithSeveral) {
+    const TestFolder folder;
+    SaveLayoutAndProduct(folder / "Stand.SPARK");
+    for (const int choice : {0, 1}) {
+        MainWindow window;
+        window.OpenFile(PathOf(folder / "Stand.SPARK"));
+        QInputDialog* question = nullptr;
+        ASSERT_TRUE(QTest::qWaitFor([&] { return (question = window.findChild<QInputDialog*>(QStringLiteral("whichModel"))) != nullptr; }, 20000));
+        ASSERT_EQ(question->comboBoxItems().size(), 2);
+        EXPECT_EQ(question->textValue(), QStringLiteral("Whole (assembly)")) << "The assembly comes first";
+        question->setTextValue(question->comboBoxItems().at(choice));
+        question->accept();
+        ASSERT_TRUE(QTest::qWaitFor([&window] { return !window.Project().model.roots.empty(); }, 20000));
+        EXPECT_EQ(PartsOf(window.Project().model).size(), choice == 0 ? 2U : 1U);
+        ASSERT_TRUE(window.Project().model.source);
+        EXPECT_EQ(window.Project().model.source->document, choice == 0 ? "parts/Whole" : "");
+    }
+}
+
+TEST(ModelFile, ACanceledQuestionLeavesTheInstruction) {
+    const TestFolder folder;
+    SaveLayoutAndProduct(folder / "Stand.SPARK");
+    MainWindow window;
+    window.OpenFile(PathOf(folder / "Stand.SPARK"));
+    QInputDialog* question = nullptr;
+    ASSERT_TRUE(QTest::qWaitFor([&] { return (question = window.findChild<QInputDialog*>(QStringLiteral("whichModel"))) != nullptr; }, 20000));
+    question->reject();
+    QTest::qWait(50);
+    EXPECT_TRUE(window.Project().model.roots.empty());
+    EXPECT_FALSE(window.isWindowModified());
 }
 
 } // namespace

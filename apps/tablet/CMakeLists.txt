@@ -26,6 +26,7 @@ qt_add_qml_module(instructor_tablet_ui
         src/player.hpp
         src/preview_link.cpp
         src/preview_link.hpp
+        src/unit_result.cpp
         src/voice_input.cpp
         src/voice_input.hpp
     QML_FILES
@@ -41,7 +42,9 @@ qt_add_qml_module(instructor_tablet_ui
         qml/LookPanel.qml
         qml/Main.qml
         qml/ManualView.qml
+        qml/MessageBox.qml
         qml/MessageWindow.qml
+        qml/NoteBox.qml
         qml/OperatorNotes.qml
         qml/Panel.qml
         qml/PanelButton.qml

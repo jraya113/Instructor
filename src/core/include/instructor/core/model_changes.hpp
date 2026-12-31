@@ -19,6 +19,9 @@ struct ModelChanges {
     [[nodiscard]] bool Any() const { return !added.empty() || !removed.empty() || !reshaped.empty() || !moved.empty(); }
 };
 
+/// True when a part is a copy of the other one, which can be moved, turned or mirrored.
+[[nodiscard]] bool HaveSameShape(const Shape& a, const Shape& b);
+
 /// The parts of a model that come from its file, without the cables that the author drew. The shapes are copies, so
 /// another thread can measure them while the model is on the screen. Nothing when there is not enough memory.
 [[nodiscard]] std::optional<Model> CopyForComparing(const Project& project);

@@ -222,10 +222,21 @@ void MainWindow::ChooseModelFile() {
 }
 
 void MainWindow::LinkModelTo(const QString& path) {
-    project_.model.source = core::ModelSource{path.toStdU16String()};
-    ShowModelFile();
-    SetEdited(true);
-    CheckModelFile(true);
+    const auto link = [this, path](const std::string& document) {
+        project_.model.source = core::ModelSource{path.toStdU16String(), {}, document};
+        ShowModelFile();
+        SetEdited(true);
+        CheckModelFile(true);
+    };
+    const auto models = cad::ModelsIn(path.toStdU16String());
+    const auto before = project_.model.source ? project_.model.source->document : std::string();
+    if (models.size() < 2) {
+        link({});
+    } else if (!before.empty() && std::ranges::any_of(models, [&before](const auto& model) { return model.document == before; })) {
+        link(before); // The file was only moved.
+    } else {
+        AskWhichModel(path, models, link);
+    }
 }
 
 } // namespace instructor::desktop

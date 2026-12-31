@@ -153,6 +153,7 @@ private:
         }
         if (counts) {
             AddStored(*stored, looks, nodes);
+            NameMirrored(*features, looks.names, nodes);
         } else if (notShown > 0) {
             Warn(name + " has " + std::to_string(notShown) + (notShown == 1 ? " feature" : " features") +
                  " without a finished shape that fits its parts. To show them, " + kSaveAgain);
@@ -419,7 +420,7 @@ void AddStepsFromSameFile(const Document& model, core::Project& project) {
         };
         try {
             const auto presentation = OpenDocument({model.source.file, each.inside, nullptr});
-            if (presentation.text.at("model") != "#" || !HasSteps(presentation)) {
+            if (presentation.text.at("model") != "#" + model.source.inside || !HasSteps(presentation)) {
                 continue;
             }
             if (!used.empty()) {
@@ -444,10 +445,10 @@ bool IsSparkFile(const std::filesystem::path& path) {
     return package::OwnFileOf(Utf8(path.filename())) != package::OwnFile::None;
 }
 
-core::Result<core::Project> ReadSparkProject(const std::filesystem::path& path) {
+core::Result<core::Project> ReadSparkProject(const std::filesystem::path& path, const std::string& inside) {
     using Out = core::Result<core::Project>;
     try {
-        Source source{std::filesystem::absolute(path), {}, nullptr};
+        Source source{std::filesystem::absolute(path), inside, nullptr};
         const auto document = OpenDocument(source);
         if (document.isPresentation) {
             source = FollowLink(document, document.text.at("model").get<std::string>());
@@ -455,7 +456,7 @@ core::Result<core::Project> ReadSparkProject(const std::filesystem::path& path) 
         ModelReader reader;
         core::Project project;
         auto& model = project.model;
-        model.name = Utf8(path.stem());
+        model.name = Utf8(path.stem()) + (inside.empty() ? "" : " - " + inside.substr(inside.rfind('/') + 1));
         model.file = path;
         if (document.isPresentation && source.inside.empty()) {
             model.source = core::ModelSource{source.file}; // The assembly, which the presentation only shows
@@ -480,8 +481,8 @@ core::Result<core::Project> ReadSparkProject(const std::filesystem::path& path) 
     }
 }
 
-core::Result<Model> ReadSparkModel(const std::filesystem::path& path) {
-    auto project = ReadSparkProject(path);
+core::Result<Model> ReadSparkModel(const std::filesystem::path& path, const std::string& inside) {
+    auto project = ReadSparkProject(path, inside);
     return project ? core::Result<Model>::Success(std::move(project.value.model)) : core::Result<Model>::Failure(std::move(project.error));
 }
 

@@ -220,4 +220,55 @@ TEST_F(Checklists, OfAnotherFileTakeThePlaceOfTheOpenOne) {
     EXPECT_FALSE(runner_->IsOpen());
 }
 
+TEST_F(Checklists, SayWhereTheRecordOfTheUnitIs) {
+    auto project = TwoSteps();
+    project.steps[1].notes.clear();
+    project.checklists = {Inspection(When::UnitEnd)};
+    player_.ShowProject(project);
+    EXPECT_EQ(runner_->Result(), QString());
+    player_.next();
+    runner_->finishUnit();
+    ASSERT_TRUE(runner_->IsOpen());
+    EXPECT_EQ(runner_->Result(), QString()) << "It is not finished yet";
+    runner_->setValue(0, "0042");
+    SayOk();
+    ASSERT_TRUE(runner_->finish("Sam", {}));
+    EXPECT_EQ(player_.Step(), 1);
+    runner_->WaitForShop();
+    EXPECT_TRUE(runner_->Result().contains("0042")) << runner_->Result().toStdString();
+    EXPECT_TRUE(runner_->Result().contains("on this device: ")) << runner_->Result().toStdString();
+    EXPECT_TRUE(runner_->Result().contains(QDir::toNativeSeparators(Device().path()))) << runner_->Result().toStdString();
+    player_.next();
+    EXPECT_EQ(runner_->Result(), QString()) << "The work goes on";
+}
+
+TEST_F(Checklists, SayThatTheRecordIsInTheShopFolder) {
+    const QTemporaryDir shop;
+    auto project = TwoSteps();
+    project.steps[1].notes.clear();
+    project.checklists = {Inspection(When::UnitEnd)};
+    project.shiftChecklists = {false, false};
+    player_.ShowProject(project);
+    runner_->setShopFolder(QUrl::fromLocalFile(shop.path()));
+    runner_->WaitForShop();
+    player_.next();
+    runner_->finishUnit();
+    ASSERT_TRUE(runner_->IsOpen());
+    runner_->setValue(0, "0042");
+    SayOk();
+    ASSERT_TRUE(runner_->finish("Sam", {}));
+    EXPECT_TRUE(QTest::qWaitFor([this] { return runner_->Result().contains("in the shop folder: "); })) << runner_->Result().toStdString();
+    runner_->forgetResult();
+    EXPECT_EQ(runner_->Result(), QString());
+}
+
+TEST_F(Checklists, SayThatNothingWasRecorded) {
+    auto project = TwoSteps();
+    project.steps[1].notes.clear();
+    player_.ShowProject(project);
+    player_.next();
+    runner_->finishUnit();
+    EXPECT_TRUE(runner_->Result().contains("Nothing was recorded")) << runner_->Result().toStdString();
+}
+
 } // namespace

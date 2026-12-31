@@ -11,6 +11,8 @@
     /* These are the same in every look. */
     --caution: #fdeebf;
     --warning: #fbd5d2;
+    --warning-strong: #b3261e;
+    --caution-strong: #8a5200;
     --note-ink: #1c2430;
     --gap: 12px;
     --text: 1; /* How large the author wants the text, as a share of the usual size */
@@ -191,11 +193,21 @@ main {
 }
 .note.caution {
     font-weight: 600;
+    border: 2px solid var(--caution-strong);
+    border-left-width: 10px;
     background: var(--caution);
 }
 .note.warning {
     font-weight: 600;
+    border: 2px solid var(--warning-strong);
+    border-left-width: 10px;
     background: var(--warning);
+}
+.note.caution .kind {
+    color: var(--caution-strong);
+}
+.note.warning .kind {
+    color: var(--warning-strong);
 }
 .box {
     flex: none;

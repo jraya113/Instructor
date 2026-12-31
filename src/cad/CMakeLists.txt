@@ -1,6 +1,8 @@
 add_library(instructor_cad STATIC
     include/instructor/cad/model_check.hpp
     include/instructor/cad/open_model.hpp
+    src/copy_names.cpp
+    src/copy_names.hpp
     src/fbx_file.cpp
     src/fbx_file.hpp
     src/model_check.cpp

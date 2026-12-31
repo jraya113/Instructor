@@ -83,4 +83,14 @@ void AssignIdsFromNames(Model& model) {
     AssignIds(model.roots, {});
 }
 
+bool Rename(Model& model, const std::string& id, const std::string& name) {
+    auto* node = const_cast<Node*>(FindNode(model, id)); // `model` itself is not const.
+    if (!node || name.empty()) {
+        return false;
+    }
+    node->name = name;
+    model.chosenNames[id] = name;
+    return true;
+}
+
 } // namespace instructor::core

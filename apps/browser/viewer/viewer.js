@@ -146,7 +146,7 @@ import { ModelView } from "./model_view.js";
     }
 
     function noteElement(note, place) {
-        const text = make("span", "", (kBeforeNote[note.kind] ?? "") + note.text);
+        const text = make("span", "", make("span", "kind", kBeforeNote[note.kind] ?? ""), note.text);
         if (note.kind !== "check") {
             return make("div", "note " + note.kind, text);
         }

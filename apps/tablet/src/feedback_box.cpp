@@ -1,5 +1,6 @@
 #include "feedback_box.hpp"
 
+#include "instructor/core/instruction_name.hpp"
 #include "instructor/checklists/files.hpp"
 #include "instructor/core/model.hpp"
 #include "shop_place.hpp"
@@ -224,7 +225,7 @@ void FeedbackBox::AddNotes(const std::vector<feedback::Message>& messages, bool 
     const auto now = shared::Now();
     for (const auto& message : messages) {
         const auto& note = message.note;
-        if (note.instruction != project->title || note.step != step || !message.IsForOperators(now)) {
+        if (!core::IsNamed(*project, note.instruction) || note.step != step || !message.IsForOperators(now)) {
             continue;
         }
         QStringList about;

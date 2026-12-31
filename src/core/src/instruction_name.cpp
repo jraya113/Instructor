@@ -11,4 +11,8 @@ std::string NameOf(const Project& project, const std::filesystem::path& file) {
     return {name.begin(), name.end()};
 }
 
+bool IsNamed(const Project& project, const std::string& name) {
+    return name == project.title || name == project.model.name;
+}
+
 } // namespace instructor::core

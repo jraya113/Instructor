@@ -23,6 +23,7 @@ using shared::DeviceFolder;
 using shared::Now;
 using shared::PathOf;
 
+constexpr int kNotReached = -1;                // In place of the number of records that went to the shop
 constexpr qint64 kFresh = 60 * 1000;           // Milliseconds
 constexpr qint64 kLongestShift = 16 * 60 * 60; // Seconds. After that, someone forgot to end it.
 
@@ -79,7 +80,10 @@ ChecklistRunner::ChecklistRunner(QObject* parent) : QObject(parent), shopFolder_
         AskBeforeTheWork();
     });
     connect(&sending_, &QFutureWatcherBase::finished, this, [this] {
-        SetProblem(problemSending_, QString::fromStdString(sending_.result().error));
+        const auto sent = sending_.result();
+        SetProblem(problemSending_, QString::fromStdString(sent.error));
+        areRecordsInShop_ = sent && sent.value != kNotReached && !sendAgain_;
+        emit resultChanged();
         if (sendAgain_) {
             SendRecords();
         }
@@ -100,10 +104,14 @@ void ChecklistRunner::SetPlayer(Player* player) {
     }
     player_ = player;
     if (player) {
-        connect(player, &Player::stepChanged, this, [this] { SetProblem(problemHere_, {}); });
+        connect(player, &Player::stepChanged, this, [this] {
+            SetProblem(problemHere_, {});
+            forgetResult();
+        });
         connect(player, &Player::unitChanged, this, [this] {
             doneForUnit_.clear();
             unit_.clear();
+            recordsOfUnit_ = 0;
         });
         // Another file, another place or the next unit
         connect(player, &Player::projectChanged, this, [this] {
@@ -155,7 +163,7 @@ void ChecklistRunner::SendRecords() {
         sending_.setFuture(QtConcurrent::run([shop = shopFolder_, device = checklists::RecordsIn(DeviceFolder())] {
             std::error_code problem;
             // Without the network, the records wait on the device. The problem with the folder is shown already.
-            return std::filesystem::is_directory(shop, problem) ? checklists::DeliverRecords(device, checklists::RecordsIn(shop)) : core::Result<int>::Success(0);
+            return std::filesystem::is_directory(shop, problem) ? checklists::DeliverRecords(device, checklists::RecordsIn(shop)) : core::Result<int>::Success(int{kNotReached});
         }));
     }
 }
@@ -302,7 +310,12 @@ void ChecklistRunner::AllAnswered() {
         AskBeforeTheWork(); // The next shift finds its checklist on the screen.
         break;
     case Moment::Step: player_->TickQuestions(); break;
-    case Moment::UnitEnd: player_->startNextUnit(); break;
+    case Moment::UnitEnd:
+        finishedUnit_ = FinishedUnit{unit_, recordsOfUnit_};
+        player_->startNextUnit();
+        finishedUnit_->isNew = false; // From now on, the next step takes the message away.
+        emit resultChanged();
+        break;
     case Moment::UnitStart:
     case Moment::None: break;
     }
@@ -460,6 +473,10 @@ bool ChecklistRunner::finish(const QString& name, const QString& handover) {
     if (moment_ == Moment::UnitStart || moment_ == Moment::UnitEnd) {
         doneForUnit_.insert(run_->Checklist().id);
     }
+    if (moment_ != Moment::ShiftStart && moment_ != Moment::ShiftEnd) {
+        ++recordsOfUnit_;
+    }
+    areRecordsInShop_ = false;
     SetProblem(problemHere_, {});
     SendRecords();
     ShowNext();

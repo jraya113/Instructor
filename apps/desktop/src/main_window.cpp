@@ -141,7 +141,7 @@ void MainWindow::MakePanels() {
     steps_ = new StepEditor(steps);
     steps_->setEnabled(false);
     steps_->Media().SetPictureSource([this] { return view_->Picture(); });
-    steps->setWidget(steps_);
+    steps->setWidget(MakeTitleField(steps_));
     addDockWidget(Qt::RightDockWidgetArea, steps);
     MakeFlexiblePanel(steps);
     MakeCablePanel(steps);
@@ -174,6 +174,12 @@ void MainWindow::MakeActions() {
         view_->View().Fit();
         view_->Redraw();
     });
+    auto* home = make(tr("H&ome view"), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_0), [this] {
+        view_->View().LookFromFront();
+        view_->Redraw();
+    });
+    home->setObjectName(QStringLiteral("homeView"));
+    home->setToolTip(tr("Shows the model from the front, right and top, as when it was opened"));
     followSteps_ = make(tr("Show the &current step"), {}, [this] { UpdateShownParts(); });
     followSteps_->setObjectName(QStringLiteral("followSteps"));
     followSteps_->setCheckable(true);
@@ -210,8 +216,9 @@ void MainWindow::MakeActions() {
     publish->addActions({publishFolder_, publishFile_, share_});
     file->addSeparator();
     file->addAction(quit);
+    AddEditMenu();
     auto* view = menuBar()->addMenu(tr("&View"));
-    view->addActions({hide_, showAll, fit, followSteps_, play_, previewAction_});
+    view->addActions({hide_, showAll, fit, home, followSteps_, play_, previewAction_});
     AddFixtureAction(*view);
     AddLookActions(*view);
     menuBar()->addMenu(tr("&Checklists"))->addActions({checklists_, shop});
@@ -222,7 +229,7 @@ void MainWindow::MakeActions() {
     tools->setObjectName(QStringLiteral("toolBar"));
     tools->addActions({open_, save_});
     tools->addSeparator();
-    tools->addActions({hide_, showAll, fit, followSteps_, play_, previewAction_});
+    tools->addActions({hide_, showAll, fit, home, followSteps_, play_, previewAction_});
     voiceBar_ = new VoiceBar(voice_, this);
     addToolBar(voiceBar_);
 }
@@ -358,7 +365,8 @@ void MainWindow::ShowFileState() {
     const bool isReadOnly = IsFileReadOnly();
     save_->setEnabled(steps_->isEnabled() && !isReadOnly);
     save_->setToolTip(isReadOnly ? tr("The file is read-only. Use \"Save as\".") : tr("Save"));
-    const QString title = QString::fromStdString(project_.title);
+    ShowTitle();
+    const QString title = NameOfInstruction();
     setWindowTitle(isReadOnly ? tr("%1[*] (read-only) - Instructor").arg(title) : tr("%1[*] - Instructor").arg(title));
 }
 
@@ -379,7 +387,7 @@ bool MainWindow::SaveAs() {
     QSettings settings;
     QString suggested = file_;
     if (file_.isEmpty()) {
-        suggested = settings.value(kFolderSetting).toString() + QLatin1Char('/') + QString::fromStdString(project_.title) + ProjectEnding();
+        suggested = settings.value(kFolderSetting).toString() + QLatin1Char('/') + FileName(NameOfInstruction()) + ProjectEnding();
     } else if (IsFileReadOnly()) { // Its folder can belong to a vault, which would not know a new file there.
         suggested = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + QLatin1Char('/') + QFileInfo(file_).fileName();
     }
@@ -413,6 +421,7 @@ void MainWindow::SetEdited(bool edited) {
 void MainWindow::SelectionChanged() {
     const auto ids = tree_->SelectedIds();
     hide_->setEnabled(!ids.empty());
+    rename_->setEnabled(ids.size() == 1 && !IsDrawnCable(*ids.begin())); // Cables have a field for it.
     ShowFixtureChoice();
     steps_->SetSelectedParts(ids);
     view_->View().Select(editsCables_ ? std::set<std::string>() : ids);

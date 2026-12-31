@@ -12,6 +12,7 @@ namespace instructor::shared {
 struct PreviewRequest {
     QString file; // Of the project, in the folder of the preview
     int step = 1; // Counted from 1, among all steps
+    QString name{}; // Of the instruction, because that of the file says nothing here
 
     friend bool operator==(const PreviewRequest&, const PreviewRequest&) = default;
 };

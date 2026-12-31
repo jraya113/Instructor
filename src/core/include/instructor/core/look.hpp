@@ -51,6 +51,8 @@ struct PaperColors {
 // Warnings mean the same in every instruction, so nobody can change their colors. Their text is always kNoteInk.
 inline constexpr std::string_view kWarningColor = "#fbd5d2";
 inline constexpr std::string_view kCautionColor = "#fdeebf";
+inline constexpr std::string_view kWarningStrong = "#b3261e"; // For borders, and for the word "Warning" on its color
+inline constexpr std::string_view kCautionStrong = "#8a5200";
 inline constexpr std::string_view kGoodColor = "#d5efdc";
 inline constexpr std::string_view kNoteInk = "#1c2430";
 

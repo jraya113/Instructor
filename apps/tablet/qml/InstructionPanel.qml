@@ -87,60 +87,17 @@ Panel {
 
     Repeater {
         model: panel.notes
-        Rectangle {
-            id: note
+        NoteBox {
             required property var modelData
             required property int index
-            readonly property bool isCheck: modelData.kind === "check"
-            readonly property bool isDone: isCheck && panel.doneChecks.indexOf(index) >= 0
-            readonly property bool isSerious: modelData.kind === "warning" || modelData.kind === "caution"
+            objectName: "note" + index
             width: parent.width
-            height: Math.max(words.implicitHeight + 2 * Theme.gap, isCheck ? Theme.largeTouch : 0)
-            radius: Theme.radius
-            border.width: isCheck && !isDone && panel.remind ? 3 : 0
-            border.color: Theme.accent
-            Accessible.role: isCheck ? Accessible.CheckBox : Accessible.StaticText
-            Accessible.name: words.text
-            Accessible.checked: isDone
-            Accessible.onPressAction: if (isCheck) panel.checkTapped(index)
-            Accessible.onToggleAction: if (isCheck) panel.checkTapped(index)
-            color: modelData.kind === "warning" ? Theme.warning : modelData.kind === "caution" ? Theme.caution : Theme.page
-
-            Rectangle {
-                id: box
-                visible: note.isCheck
-                anchors { left: parent.left; verticalCenter: parent.verticalCenter; margins: Theme.gap }
-                width: 32
-                height: 32
-                radius: 6
-                color: note.isDone ? Theme.accent : Theme.panel
-                border.color: note.isDone ? Theme.accent : Theme.quiet
-                border.width: 2
-                Text {
-                    anchors.centerIn: parent
-                    visible: note.isDone
-                    text: "\u2713"
-                    color: Theme.accentInk
-                    font.family: Theme.family
-                    font.pixelSize: Theme.px(22)
-                }
-            }
-            TapHandler {
-                enabled: note.isCheck
-                onTapped: panel.checkTapped(note.index)
-            }
-            Text {
-                id: words
-                anchors { left: note.isCheck ? box.right : parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: Theme.gap }
-                wrapMode: Text.Wrap
-                textFormat: Text.PlainText
-                text: ({ warning: qsTr("Warning: "), caution: qsTr("Caution: "), check: qsTr("Check: ") }[note.modelData.kind] || "") + note.modelData.text
-                      + (note.modelData.limits ? "\n" + note.modelData.limits : "")
-                color: note.isSerious ? Theme.noteInk : Theme.ink
-                font.family: Theme.family
-                font.pixelSize: Theme.px(18)
-                font.weight: note.isSerious ? Font.DemiBold : Font.Normal
-            }
+            kind: modelData.kind
+            text: modelData.text
+            limits: modelData.limits || ""
+            isDone: isCheck && panel.doneChecks.indexOf(index) >= 0
+            remind: panel.remind
+            onTapped: panel.checkTapped(index)
         }
     }
     Text {

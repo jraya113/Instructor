@@ -25,7 +25,7 @@ public:
     ~Preview() override; // Closes the window of the preview.
 
     /// Opens the preview at this step, counted from 0, or brings the open one up to date. Gives what went wrong, or nothing.
-    [[nodiscard]] QString Show(const core::Project& project, std::size_t step);
+    [[nodiscard]] QString Show(const core::Project& project, std::size_t step, const QString& name = {});
     [[nodiscard]] bool IsOpen() const { return operator_.state() != QProcess::NotRunning; }
 
     [[nodiscard]] static QString OperatorBesideAuthor();

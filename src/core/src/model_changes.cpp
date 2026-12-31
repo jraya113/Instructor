@@ -127,6 +127,8 @@ bool IsDrawn(const Project& project, const Node& node) {
 
 } // namespace
 
+bool HaveSameShape(const Shape& a, const Shape& b) { return Compare(a, b) != Difference::Shape; }
+
 std::optional<Model> CopyForComparing(const Project& project) {
     Model copy = project.model;
     std::erase_if(copy.roots, [&project](const Node& node) { return IsDrawn(project, node); });
@@ -165,6 +167,9 @@ void TakeOverModel(Project& project, Model now) {
     std::erase_if(now.fixtures, [&now](const std::string& id) { return !FindNode(now, id); });
     if (project.title == project.model.name) { // Nobody chose another one. See NameOf.
         project.title = now.name;
+    }
+    for (const auto& [id, name] : project.model.chosenNames) {
+        Rename(now, id, name);
     }
     project.model = std::move(now);
 }

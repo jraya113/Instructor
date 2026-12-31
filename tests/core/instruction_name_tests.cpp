@@ -37,4 +37,12 @@ TEST(InstructionName, AModelWithAnotherNameIsNoChosenTitle) {
     EXPECT_EQ(project.title, "Mount the motor");
 }
 
+TEST(InstructionName, NotesOfOperatorsAreFoundByTitleAndModel) {
+    auto project = FromTheModel();
+    project.title = "Mount the motor";
+    EXPECT_TRUE(IsNamed(project, "Mount the motor"));
+    EXPECT_TRUE(IsNamed(project, "Assembly1")) << "Notes from before somebody chose the title";
+    EXPECT_FALSE(IsNamed(project, "Another one"));
+}
+
 } // namespace

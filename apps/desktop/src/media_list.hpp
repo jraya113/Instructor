@@ -28,6 +28,8 @@ public:
     void Show(core::Project* project, core::Step* step);
     /// Where "Picture of view" gets its picture.
     void SetPictureSource(std::function<QImage()> source) { source_ = std::move(source); }
+    /// What the page on a phone calls the instruction
+    void SetInstructionName(const QString& name) { name_ = name; }
     /// Gives what went wrong, or nothing. `remark` gets what the user has to know about the file. A picture can be added
     /// as a drawing, which operators see beside the model.
     QString AddFile(const QString& path, bool asDrawing = false, QString* remark = nullptr);
@@ -62,6 +64,7 @@ private:
     core::Project* project_ = nullptr;
     core::Step* step_ = nullptr;
     std::function<QImage()> source_;
+    QString name_; // Of the instruction
     shared::AudioRecorder recorder_;
     std::string recordingStep_; // The ID of the step in which the recording began
     QTimer recordingTime_;

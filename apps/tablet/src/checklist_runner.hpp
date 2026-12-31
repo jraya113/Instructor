@@ -39,6 +39,7 @@ class ChecklistRunner : public QObject {
     Q_PROPERTY(int left READ Left NOTIFY answered)
     Q_PROPERTY(QString operatorName READ OperatorName NOTIFY answered)
     Q_PROPERTY(QString problem READ Problem NOTIFY problemChanged)
+    Q_PROPERTY(QString result READ Result NOTIFY resultChanged)
     Q_PROPERTY(bool hasShop READ HasShop NOTIFY shopChanged)
     Q_PROPERTY(bool usesShifts READ UsesShifts NOTIFY shopChanged)
     Q_PROPERTY(bool shiftRuns READ ShiftRuns NOTIFY shopChanged)
@@ -63,6 +64,8 @@ public:
     Q_INVOKABLE void okNext();
     /// Saves the record, and shows the next checklist. Tells if it did.
     Q_INVOKABLE bool finish(const QString& name, const QString& handover);
+    /// The operator has read it.
+    Q_INVOKABLE void forgetResult();
     /// Only for one that nobody has to fill in now
     Q_INVOKABLE void close();
 
@@ -78,6 +81,8 @@ public:
     [[nodiscard]] int Left() const;
     [[nodiscard]] QString OperatorName() const { return name_; }
     [[nodiscard]] QString Problem() const;
+    /// After a unit: that it is finished, and whether and where its records are. Until the work goes on
+    [[nodiscard]] QString Result() const; // In unit_result.cpp, like forgetResult
     [[nodiscard]] bool HasShop() const { return !shopFolder_.empty(); }
     [[nodiscard]] bool UsesShifts() const; // False when the instruction leaves out both checklists
     [[nodiscard]] bool ShiftRuns() const;
@@ -90,6 +95,7 @@ signals:
     void opened(); // Or closed
     void answered();
     void problemChanged();
+    void resultChanged();
     void shopChanged();
 
 private:
@@ -101,6 +107,13 @@ private:
         std::map<std::string, std::string> handovers; // The last note for the next shift, by the ID of the station
     };
     [[nodiscard]] static FromShop Read(const std::filesystem::path& shop, const std::filesystem::path& device);
+
+    /// The unit that was finished last
+    struct FinishedUnit {
+        std::string unit;    // Its serial number, if anyone typed it
+        int records = 0;     // As many were saved for it.
+        bool isNew = true;   // The next unit is about to begin.
+    };
 
     void ReadShopFolder();
     void SendRecords();
@@ -124,6 +137,9 @@ private:
     Moment moment_ = Moment::None;
     std::set<std::string> doneForUnit_; // The IDs of the checklists that are finished for this unit
     std::string unit_;                  // Its serial number
+    int recordsOfUnit_ = 0;             // Saved since it began
+    std::optional<FinishedUnit> finishedUnit_;
+    bool areRecordsInShop_ = false;     // All of them, as far as this device knows
     QString name_;                      // Of the operator, as typed last
     QString problemHere_;    // Why this checklist or unit is not finished
     QString problemReading_; // From the shop folder

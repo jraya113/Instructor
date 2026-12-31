@@ -10,6 +10,7 @@
 
 namespace {
 
+using instructor::core::SharpEdgesOf;
 using instructor::core::SplitAtSharpEdges;
 using Point = std::array<float, 3>;
 using Triangle = std::array<std::uint32_t, 3>;
@@ -73,6 +74,20 @@ TEST(SharpEdges, SurviveATriangleWithoutAnArea) {
         EXPECT_NEAR(std::hypot(normal[0], normal[1], normal[2]), 1.0F, 1e-5F);
     }
     EXPECT_EQ(pipe.triangles.size(), 9U);
+}
+
+TEST(SharpEdges, AreFoundOnceEach) {
+    const auto square = Pipe(4);
+    EXPECT_EQ(SharpEdgesOf(square.points, square.triangles).size(), 12U) << "Four along the pipe, and four at each end";
+    const auto round = Pipe(48);
+    EXPECT_EQ(SharpEdgesOf(round.points, round.triangles).size(), 96U) << "Only its ends";
+}
+
+TEST(SharpEdges, FacesWithPointsOfTheirOwnMeet) {
+    auto square = Pipe(4);
+    square.Split();
+    ASSERT_EQ(square.points.size(), 16U);
+    EXPECT_EQ(SharpEdgesOf(square.points, square.triangles).size(), 12U);
 }
 
 } // namespace

@@ -4,6 +4,7 @@ add_library(instructor_spark STATIC
     src/copies.hpp
     src/documents.cpp
     src/documents.hpp
+    src/models_in_file.cpp
     src/presentation_steps.cpp
     src/presentation_steps.hpp
     src/spark_model.cpp

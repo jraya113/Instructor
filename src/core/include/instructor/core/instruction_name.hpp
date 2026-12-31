@@ -12,4 +12,8 @@ namespace instructor::core {
 /// is not saved yet.
 [[nodiscard]] std::string NameOf(const Project& project, const std::filesystem::path& file);
 
+/// True when `name` can stand for this instruction in a note from an operator: it is the title, or the name of the model,
+/// which the title was before somebody chose one.
+[[nodiscard]] bool IsNamed(const Project& project, const std::string& name);
+
 } // namespace instructor::core

@@ -142,4 +142,12 @@ TEST_F(BrowserNotesInAuthor, OnlyWhenTheAuthorAllowsThem) {
     EXPECT_FALSE(dialog.Address().isEmpty());
 }
 
+TEST_F(BrowserNotesInAuthor, StayWithTheInstructionWhenItGetsATitle) {
+    project_.model.name = "Assembly1";
+    project_.title = "Assembly1";
+    const auto id = BrowserNotes(project_, folder_).Take(sent_).value;
+    project_.title = "Mount the motor";
+    EXPECT_EQ(BrowserNotes(project_, folder_).Find({id}).size(), 1U);
+}
+
 } // namespace

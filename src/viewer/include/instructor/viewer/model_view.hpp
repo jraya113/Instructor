@@ -116,6 +116,7 @@ public:
 private:
     struct Part {
         vtkSmartPointer<vtkActor> actor;
+        vtkSmartPointer<vtkActor> edges; // Thin lines, always where `actor` is. Not shown while the part can bend
         core::Color color;
         core::Vec3 move{};       // When fully apart
         core::Vec3 start{};      // From where it arrives, seen from its place. The length is 1 or 0.
@@ -136,6 +137,7 @@ private:
     void PlaceParts();
     void Carry(); // The parts that go with a cable, to where that has them now
     static void Paint(const Part& part); // In its color, or as selected
+    static void Show(const Part& part, bool isShown);
 
     vtkSmartPointer<vtkRenderer> renderer_;
     std::map<std::string, Part> parts_;

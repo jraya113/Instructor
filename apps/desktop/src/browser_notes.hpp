@@ -33,6 +33,7 @@ private:
     [[nodiscard]] std::string PlaceOf(const share::BrowserNote& sent) const;
 
     std::string title_;
+    std::string model_; // Its name. Notes from before somebody chose a title have it.
     std::vector<Step> steps_;
     std::vector<core::Station> stations_;
     std::filesystem::path feedback_;

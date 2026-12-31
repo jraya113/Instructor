@@ -228,6 +228,14 @@ Not needed: the value of a dimension as a number, and the points that it measure
 - **Found:** By the question of the owner whether instructions can be stored in the vault and linked to the assembly.
 - **Until then:** Author follows the link by itself as long as both files keep their places, and the user can choose the file again after that.
 
+## 9. Names of mirrored and repeated parts in STEP files
+
+- **Now:** The STEP export calls a mirrored part after the feature, such as "Mirror1", and all copies of a pattern after the pattern.
+- **Effect:** Whoever gets the file cannot see which part it is. In an instruction, the operator reads "Mirror3".
+- **Change:** Give copies the name of their part, with a number or "(mirrored)". Do the same with the `name` of these bodies in `shapes.json`.
+- **Way around:** Instructor looks for the part with the same shape, and takes its name. That fails when two different parts have the same shape. The author can also rename parts.
+- **Found:** By the operator test of 2026-12-31, faults 114 and 135.
+
 ## Not a change, but needed
 
 - **Same version on both sides:** Spark3D v0.8.0-review.12 cannot open files that review.13 saved. Computers that use both programs need review.13 or newer.

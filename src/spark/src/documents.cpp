@@ -75,6 +75,9 @@ Document OpenDocument(Source source) {
     std::string text;
     if (out.file) {
         out.entries = source.inside.empty() ? *out.file : out.file->In(source.inside);
+        if (out.entries->Names().empty()) {
+            throw ReadError("The file " + name + " has no " + source.inside.substr(source.inside.rfind('/') + 1) + " in it.");
+        }
         if (out.entries->Has(package::kDrawingEntry)) {
             throw ReadError(name + " is a drawing. Open the part, assembly or presentation that it shows.");
         }

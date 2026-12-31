@@ -163,6 +163,8 @@ void Appearance::Update() {
     put("emphasis", colors.emphasis);
     put("warning", core::kWarningColor);
     put("caution", core::kCautionColor);
+    put("warningStrong", core::kWarningStrong);
+    put("cautionStrong", core::kCautionStrong);
     put("good", core::kGoodColor);
     put("noteInk", core::kNoteInk);
     emit changed();

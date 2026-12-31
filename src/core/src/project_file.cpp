@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <array>
+#include <map>
 #include <set>
 #include <stdexcept>
 #include <string>
@@ -43,6 +44,8 @@ constexpr std::array kKnownNeeds{kStations, kChecklists, kFlexible, kDrawnCables
 constexpr const char* kLook = "look";
 // Not among the needs either: without the link, the instruction itself is still whole.
 constexpr const char* kSource = "source";
+constexpr const char* kChosenNames = "chosenNames"; // The same, because the nodes have these names already
+constexpr const char* kSourceDocument = "sourceDocument"; // The same
 
 // These names are in saved files. Add new ones, but never change one.
 constexpr std::array kNoteKinds{std::pair{NoteKind::Info, "info"}, std::pair{NoteKind::Caution, "caution"},
@@ -380,8 +383,14 @@ Result<bool> SaveProject(const Project& project, const std::filesystem::path& pa
         if (!project.model.fixtures.empty()) {
             j["model"][kFixtures] = project.model.fixtures;
         }
+        if (!project.model.chosenNames.empty()) {
+            j["model"][kChosenNames] = project.model.chosenNames;
+        }
         if (const json source = SourceToJson(project.model.source, path); !source.empty()) {
             j["model"][kSource] = source;
+            if (!project.model.source->document.empty()) {
+                j["model"][kSourceDocument] = project.model.source->document;
+            }
         }
         if (!project.stations.empty()) {
             j["stations"] = ToJson(project.stations);
@@ -440,7 +449,11 @@ Result<Project> LoadProject(const std::filesystem::path& path) {
         project.model.roots = NodesFrom(model.at("nodes"), *file);
         project.model.notShown = model.value("notShown", std::vector<std::string>());
         project.model.fixtures = model.value(kFixtures, std::set<std::string>());
+        project.model.chosenNames = model.value(kChosenNames, std::map<std::string, std::string>());
         project.model.source = SourceFrom(model.value(kSource, json()), path);
+        if (const auto document = model.find(kSourceDocument); project.model.source && document != model.end() && document->is_string()) {
+            project.model.source->document = document->get<std::string>();
+        }
         if (!project.model.notShown.empty()) {
             project.model.warnings = {NotShownText(project.model)};
         }

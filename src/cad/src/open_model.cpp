@@ -3,6 +3,7 @@
 #include "instructor/core/model_link.hpp"
 #include "instructor/core/project_file.hpp"
 #include "instructor/spark/spark_model.hpp"
+#include "copy_names.hpp"
 #include "fbx_file.hpp"
 #include "native_file.hpp"
 #include "spark3d/io/file_formats.hpp"
@@ -81,6 +82,7 @@ core::Result<core::Model> ReadExchangeFile(const std::filesystem::path& path, co
         return Out::Failure("The file " + Utf8(path.filename()) + " has no parts.");
     }
     core::AssignIdsFromNames(model);
+    NameCopies(model);
     return Out::Success(std::move(model));
 }
 
@@ -188,14 +190,18 @@ std::vector<std::string> ModelEndings() {
     return endings;
 }
 
-core::Result<core::Model> OpenModel(const std::filesystem::path& path) try {
+std::vector<core::ModelInFile> ModelsIn(const std::filesystem::path& path) {
+    return spark::IsSparkFile(path) ? spark::ModelsIn(path) : std::vector<core::ModelInFile>();
+}
+
+core::Result<core::Model> OpenModel(const std::filesystem::path& path, const std::string& document) try {
     using Out = core::Result<core::Model>;
     std::error_code failed;
     if (!std::filesystem::is_regular_file(path, failed)) {
         return Out::Failure("There is no file " + Utf8(path.filename()) + ".");
     }
     if (spark::IsSparkFile(path)) {
-        return spark::ReadSparkModel(path);
+        return spark::ReadSparkModel(path, document);
     }
     if (IsNativeFile(path)) {
         return ReadNativeFile(path);
@@ -231,10 +237,19 @@ bool IsProjectFile(const std::filesystem::path& path) {
 
 namespace {
 
-core::Result<core::Project> NewProject(const std::filesystem::path& path) {
+/// Says that the file has other models too, for those who were not asked.
+std::string OthersText(const std::vector<core::ModelInFile>& models) {
+    std::string names;
+    for (std::size_t i = 1; i < models.size(); ++i) {
+        names += (names.empty() ? "" : ", ") + models[i].name;
+    }
+    return "The file holds several models. This is " + models.front().name + ". Not shown: " + names + ".";
+}
+
+core::Result<core::Project> NewProject(const std::filesystem::path& path, const std::string& document) {
     std::error_code failed;
     if (spark::IsSparkFile(path) && std::filesystem::is_regular_file(path, failed)) {
-        return spark::ReadSparkProject(path);
+        return spark::ReadSparkProject(path, document);
     }
     auto model = OpenModel(path);
     if (!model) {
@@ -248,18 +263,23 @@ core::Result<core::Project> NewProject(const std::filesystem::path& path) {
 
 } // namespace
 
-core::Result<core::Project> OpenProject(const std::filesystem::path& path) {
+core::Result<core::Project> OpenProject(const std::filesystem::path& path, const std::optional<std::string>& document) {
     if (IsProjectFile(path)) {
         return core::LoadProject(path);
     }
-    auto project = NewProject(path);
+    const auto models = document ? std::vector<core::ModelInFile>() : ModelsIn(path);
+    const auto chosen = document.value_or(models.empty() ? std::string() : models.front().document);
+    auto project = NewProject(path, chosen);
     if (project) {
         auto& source = project.value.model.source;
         if (!source) { // Only presentations name another file.
             std::error_code failed;
-            source = core::ModelSource{std::filesystem::absolute(path, failed)};
+            source = core::ModelSource{std::filesystem::absolute(path, failed), {}, chosen};
         }
         source->sha256 = core::Sha256Of(source->file);
+        if (models.size() > 1) {
+            project.value.model.warnings.push_back(OthersText(models));
+        }
     }
     return project;
 }

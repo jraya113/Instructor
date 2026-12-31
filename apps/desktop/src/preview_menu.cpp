@@ -37,7 +37,7 @@ void MainWindow::ShowPreview() {
         connect(preview_, &Preview::failed, this, tell);
     }
     QGuiApplication::setOverrideCursor(Qt::WaitCursor); // A large model takes as long as saving it.
-    const QString problem = preview_->Show(project_, *step);
+    const QString problem = preview_->Show(project_, *step, NameOfInstruction());
     QGuiApplication::restoreOverrideCursor();
     if (!problem.isEmpty()) {
         tell(problem);

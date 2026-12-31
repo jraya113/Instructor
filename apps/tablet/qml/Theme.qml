@@ -17,6 +17,8 @@ QtObject {
     // The same in every look, because they have a meaning. All text on them is noteInk.
     readonly property color warning: Appearance.colors.warning
     readonly property color caution: Appearance.colors.caution
+    readonly property color warningStrong: Appearance.colors.warningStrong // For borders, and the word itself
+    readonly property color cautionStrong: Appearance.colors.cautionStrong
     readonly property color good: Appearance.colors.good
     readonly property color noteInk: Appearance.colors.noteInk
 

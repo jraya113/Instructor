@@ -40,7 +40,7 @@ ModelCheck CheckModel(const core::Model& before) {
     if (!check.sha256.empty() && check.sha256 == source.sha256 && HasAllInside(source.file)) {
         return check;
     }
-    auto now = OpenModel(source.file);
+    auto now = OpenModel(source.file, source.document);
     if (!now) {
         return Failed(ModelState::Unreadable, now.error);
     }
@@ -53,7 +53,7 @@ ModelCheck CheckModel(const core::Model& before) {
     if (check.changes.Any()) {
         check.state = ModelState::Changed;
         check.now = std::move(now.value);
-        check.now.source = core::ModelSource{source.file, check.sha256};
+        check.now.source = core::ModelSource{source.file, check.sha256, source.document};
     }
     return check;
 }

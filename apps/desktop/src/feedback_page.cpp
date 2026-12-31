@@ -1,5 +1,6 @@
 #include "feedback_page.hpp"
 
+#include "instructor/core/instruction_name.hpp"
 #include "instructor/checklists/files.hpp"
 #include "shop_place.hpp"
 
@@ -234,7 +235,7 @@ void FeedbackPage::Take(feedback::Found found) {
     emit counted(static_cast<int>(std::ranges::count_if(messages_, [this](const auto& each) { return IsOfProject(each.note) && each.StateNow() == State::Open; })));
 }
 
-bool FeedbackPage::IsOfProject(const feedback::Note& note) const { return project_ && note.instruction == project_->title; }
+bool FeedbackPage::IsOfProject(const feedback::Note& note) const { return project_ && core::IsNamed(*project_, note.instruction); }
 
 std::optional<std::size_t> FeedbackPage::StepOf(const feedback::Note& note) const {
     if (!IsOfProject(note)) {

@@ -180,6 +180,7 @@ core::Result<publish::Published> MainWindow::PublishTo(const QString& path, bool
         pictures.views.push_back(PngOf(picture));
     }
     pictures.drawings = DrawingsOf(project_);
+    pictures.name = NameOfInstruction().toStdString();
     const auto read = [](const char* name) {
         QFile file(QStringLiteral(":/browser/") + QLatin1String(name));
         return file.open(QIODevice::ReadOnly) ? file.readAll().toStdString() : std::string();

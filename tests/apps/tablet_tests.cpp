@@ -293,6 +293,24 @@ TEST(Player, SaysWhyAFileDoesNotOpenAndKeepsTheOldOne) {
     EXPECT_EQ(player.Count(), 2);
 }
 
+TEST(Player, ShowsTheNameOfTheGuideAndNotOfTheModel) {
+    const TestFolder folder;
+    auto project = TwoSteps();
+    project.model.name = "Assembly1";
+    project.title = "Assembly1";
+    ASSERT_TRUE(SaveProject(project, folder / "Motor guide.winst"));
+    Player player;
+    const auto titleOf = [&](const char* file) {
+        player.open(UrlOf(folder / file));
+        EXPECT_TRUE(QTest::qWaitFor([&player] { return !player.IsBusy(); }, 20000));
+        return player.Title().toStdString();
+    };
+    EXPECT_EQ(titleOf("Motor guide.winst"), "Motor guide");
+    project.title = "Mount the motor";
+    ASSERT_TRUE(SaveProject(project, folder / "b.winst"));
+    EXPECT_EQ(titleOf("b.winst"), "Mount the motor");
+}
+
 } // namespace
 
 int main(int argc, char* argv[]) {

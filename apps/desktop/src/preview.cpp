@@ -63,7 +63,7 @@ Preview::~Preview() {
     }
 }
 
-QString Preview::Show(const core::Project& project, std::size_t step) {
+QString Preview::Show(const core::Project& project, std::size_t step, const QString& name) {
     if (!QFileInfo::exists(program_)) {
         return tr("The preview needs Instructor Operator, which is not in the folder of Author. Install Instructor again.");
     }
@@ -74,15 +74,15 @@ QString Preview::Show(const core::Project& project, std::size_t step) {
         return tr("The preview cannot be reached: %1").arg(server_.errorString());
     }
     // A new name each time, because Operator may still read the last one.
-    const auto name = QStringLiteral("preview-%1.winst").arg(++number_);
-    const auto saved = core::SaveProject(project, std::filesystem::path(folder_.filePath(name).toStdU16String()));
+    const auto file = QStringLiteral("preview-%1.winst").arg(++number_);
+    const auto saved = core::SaveProject(project, std::filesystem::path(folder_.filePath(file).toStdU16String()));
     if (!saved) {
         return QString::fromStdString(saved.error);
     }
     if (!request_.file.isEmpty()) {
         QFile::remove(folder_.filePath(request_.file)); // Windows keeps it while Operator reads it. Then it goes with the folder.
     }
-    request_ = {name, static_cast<int>(step) + 1};
+    request_ = {file, static_cast<int>(step) + 1, name};
     if (!IsOpen()) {
         operator_.start(program_, {QStringLiteral("--preview=") + folder_.path()});
     } else if (link_) {
