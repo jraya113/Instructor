@@ -1,3 +1,4 @@
+#include "graphics_check.hpp"
 #include "instructor/core/version.hpp"
 #include "main_window.hpp"
 
@@ -35,6 +36,15 @@ int main(int argc, char* argv[]) {
     const QString picture = take(QStringLiteral("--picture=")); // Of the window, once the model is open
     const QString page = take(QStringLiteral("--publish="));    // The instruction for browsers
     const QString pdf = take(QStringLiteral("--pdf="));         // The instruction for paper. All three only with --self-test
+
+    const bool opensFile = !arguments.isEmpty(); // The self-test without a file needs no 3D.
+    if ((!selfTest || opensFile) && !instructor::shared::CanDraw3D()) {
+        qCritical("%s", qUtf8Printable(instructor::shared::No3DText()));
+        if (!selfTest) {
+            QMessageBox::critical(nullptr, QApplication::applicationName(), instructor::shared::No3DText());
+        }
+        return 1;
+    }
 
     instructor::desktop::MainWindow window;
     window.show();

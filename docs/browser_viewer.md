@@ -16,6 +16,8 @@ Author stays the program that writes instructions, and Operator the app for tabl
 2. The same folder is used in every way below. The page never loads anything from the internet.
 3. For Android tablets, Author can also write **one file** with the same content.
 
+`instruction.js` has the steps as in a [project file](project_file.md), and `stations` when the work is divided.
+
 | Entry | What it is |
 | --- | --- |
 | `index.html` | The page. This is the file to open |
@@ -139,6 +141,7 @@ The server is `cpp-httplib` (MIT). Qt's own web server is not possible, because 
 2. `src/publish` with steps and media, as a folder and as one file, and the viewer without 3D. Opens from a disk. **Done**
 3. 3D: meshes, showing the parts of each step, arrival of parts, controls. **Done**, still to be tried on real devices.
 4. Sharing on the network, with code and QR code. **Done**, still to be tried with real devices.
+   The list of steps and the division between stations are there too. When the work is divided, the page asks for the place first, like Operator. **Done**
 5. TV layout, light version, and tests on real devices.
 6. Later: storing for use without a network on iPads.
 

@@ -80,6 +80,19 @@ TEST(Publish, WritesAFolder) {
     EXPECT_EQ(instruction["media"]["clamp.png"], "media/clamp.png");
 }
 
+TEST(Publish, TellsWhoDoesWhat) {
+    const TestFolder folder;
+    auto project = TwoSteps();
+    ASSERT_TRUE(PublishFolder(project, {}, Viewer(), folder / "all"));
+    EXPECT_FALSE(InstructionIn(Read(folder / "all" / "instruction.js")).contains("stations"));
+    project.stations = {{"a", "Station A", {{"l", "Left side"}}}};
+    project.steps[0].station = "a";
+    ASSERT_TRUE(PublishFolder(project, {}, Viewer(), folder / "divided"));
+    const auto instruction = InstructionIn(Read(folder / "divided" / "instruction.js"));
+    EXPECT_EQ(instruction["stations"][0]["places"][0]["name"], "Left side");
+    EXPECT_EQ(instruction["steps"][0]["station"], "a");
+}
+
 TEST(Publish, WritesOneFile) {
     const TestFolder folder;
     const auto file = folder / "pump.html";

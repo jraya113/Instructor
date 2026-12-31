@@ -80,6 +80,41 @@ main {
     gap: var(--gap);
     min-height: 0;
 }
+#steps {
+    flex: 0 0 13rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: var(--gap);
+    overflow-y: auto;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+#steps button {
+    flex: none;
+    text-align: left;
+    overflow-wrap: anywhere;
+    border: none;
+}
+#steps .done {
+    color: var(--quiet);
+}
+#steps [aria-current] {
+    color: #ffffff;
+    background: var(--accent);
+}
+#placeButtons {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    min-width: 16rem;
+    margin-top: var(--gap);
+}
+.wait {
+    flex-direction: column;
+    align-items: stretch;
+}
 #view {
     flex: 1 1 60%;
     min-width: 0;
@@ -241,6 +276,9 @@ dialog p:empty {
 @media (max-width: 800px) and (orientation: portrait) {
     main {
         flex-direction: column;
+    }
+    #steps {
+        flex: 0 0 25%;
     }
     #view {
         flex: 0 0 38%;

@@ -83,4 +83,4 @@ set_target_properties(instructor_desktop PROPERTIES
     OUTPUT_NAME "InstructorAuthor"
     WIN32_EXECUTABLE ON
 )
-target_link_libraries(instructor_desktop PRIVATE instructor_desktop_ui)
+target_link_libraries(instructor_desktop PRIVATE instructor_desktop_ui instructor_graphics_check)

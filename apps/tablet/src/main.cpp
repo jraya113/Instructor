@@ -1,3 +1,4 @@
+#include "graphics_check.hpp"
 #include "instructor/core/version.hpp"
 #include "player.hpp"
 
@@ -34,6 +35,17 @@ int main(int argc, char* argv[]) {
     const QString panel = take(QStringLiteral("--panel="));
 
     QQmlApplicationEngine engine;
+    const bool opensFile = !arguments.isEmpty(); // The self-test without a file needs no 3D.
+    if ((!selfTest || opensFile) && !instructor::shared::CanDraw3D()) {
+        qCritical("%s", qUtf8Printable(instructor::shared::No3DText()));
+        if (!selfTest) {
+            QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+            engine.setInitialProperties({{QStringLiteral("text"), instructor::shared::No3DText()}});
+            engine.loadFromModule("Instructor.Tablet", "MessageWindow");
+            QGuiApplication::exec();
+        }
+        return 1;
+    }
     engine.loadFromModule("Instructor.Tablet", "Main");
     if (engine.rootObjects().isEmpty()) {
         return 1;

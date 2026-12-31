@@ -49,7 +49,7 @@ void StepEditor::ShowPlaces() {
     where_->setEnabled(step && isDivided);
     after_->setEnabled(step && isDivided && project_->steps.size() > 1);
     const auto count = step ? project_->StepsBefore(*CurrentStep()).size() : 0;
-    after_->setText(count == 0 ? tr("Waits for no other step") : tr("Waits for %n step(s)", nullptr, static_cast<int>(count)));
+    after_->setText(count == 0 ? tr("Waits for no other step") : count == 1 ? tr("Waits for 1 step") : tr("Waits for %1 steps").arg(count));
 }
 
 void StepEditor::ChoosePlace() {

@@ -25,6 +25,7 @@ qt_add_qml_module(instructor_tablet_ui
         qml/HelpPanel.qml
         qml/InstructionPanel.qml
         qml/Main.qml
+        qml/MessageWindow.qml
         qml/Panel.qml
         qml/PanelButton.qml
         qml/PictureView.qml
@@ -66,5 +67,6 @@ target_link_libraries(instructor_tablet
     PRIVATE
         instructor_tablet_ui
         instructor_tablet_uiplugin
+        instructor_graphics_check
         Qt6::QuickControls2
 )
