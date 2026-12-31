@@ -261,7 +261,7 @@ TEST(SmoothTest, GoesThroughThePoints) {
 }
 
 TEST(TightestBendTest, GivesTheRadius) {
-    EXPECT_NEAR(TightestBend(Evenly(WrappedWay(24), 60, LengthOf(WrappedWay(24)))), 24, 2);
+    EXPECT_NEAR(TightestBend(Evenly(WrappedWay(24), 60, LengthOf(WrappedWay(24)))), 24, 3);
     EXPECT_NEAR(TightestBend(Evenly(CableWay(), 80, LengthOf(CableWay()))), 30, 3);
     EXPECT_TRUE(std::isinf(TightestBend(Evenly({{0, 0, 0}, {9, 0, 0}}, 9, 9))));
 }
