@@ -3,6 +3,7 @@
 #include "instructor/checklists/calendar.hpp"
 #include "instructor/core/result.hpp"
 
+#include <chrono>
 #include <filesystem>
 #include <optional>
 #include <string>
@@ -53,6 +54,12 @@ enum class State {
     Declined, // It stays as it is
 };
 
+/// The name of a state in files, in the browser viewer and in QML, such as "done"
+[[nodiscard]] std::string_view NameOfState(State state);
+
+/// How long operators still see a note after it was answered
+inline constexpr std::chrono::days kShownAfterAnswer{7};
+
 /// What the author did with a note. Never changed afterwards. The last answer counts.
 struct Answer {
     std::string id;
@@ -71,6 +78,10 @@ struct Message {
     std::vector<Answer> answers;
 
     [[nodiscard]] State StateNow() const { return answers.empty() ? State::Open : answers.back().state; }
+    /// Whether operators still need to see it
+    [[nodiscard]] bool IsForOperators(const checklists::Moment& now) const {
+        return StateNow() == State::Open || now.utc - answers.back().written.utc <= kShownAfterAnswer;
+    }
 
     friend bool operator==(const Message&, const Message&) = default;
 };

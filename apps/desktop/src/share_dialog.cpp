@@ -106,22 +106,22 @@ void ShareDialog::Start() {
         Show(problem);
         return;
     }
-    share::TakeNote takeNote;
+    share::NoteKeeper notes;
     if (takesNotes_->isChecked()) {
-        const auto take = notesFrom_();
-        if (!take) {
+        notes = notesFrom_();
+        if (!notes.take) {
             Show(tr("Notes of operators go to the shop folder, and this computer has none yet. Choose it in Feedback at the left, or share without notes."));
             return;
         }
-        takeNote = [this, take](const share::BrowserNote& note) {
-            const auto problem = take(note);
-            if (problem.empty()) {
+        notes.take = [this, take = notes.take](const share::BrowserNote& note) {
+            auto taken = take(note);
+            if (taken) {
                 emit noteArrived();
             }
-            return problem;
+            return taken;
         };
     }
-    const auto started = server_.Start(networks_->currentData().toString().toStdString(), std::filesystem::path(folder.toStdU16String()), takeNote);
+    const auto started = server_.Start(networks_->currentData().toString().toStdString(), std::filesystem::path(folder.toStdU16String()), notes);
     if (!started) {
         Show(QString::fromStdString(started.error));
         return;
@@ -131,7 +131,7 @@ void ShareDialog::Start() {
             "read this instruction. It is shared as it is now, and until you stop or close this window. Windows may ask whether the app may "
             "use the network. Allow private networks only.")
              .arg(address_) +
-         (takeNote ? tr("\n\nThey can also send you notes. You see these in Feedback.") : QString()));
+         (notes.take ? tr("\n\nThey can also send you notes. You see these in Feedback.") : QString()));
 }
 
 void ShareDialog::Stop() {

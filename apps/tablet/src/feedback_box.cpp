@@ -25,21 +25,8 @@ constexpr int kEvery = 2 * 60 * 1000;     // Milliseconds between two looks into
 constexpr int kResultTime = 8 * 1000;     // Milliseconds
 constexpr int kWidest = 1600;             // Pixels of the picture
 constexpr int kQuality = 85;              // Of the JPEG file
-constexpr std::chrono::days kAnswered{7}; // How long an answered note stays on its step
 
-QString NameOf(Kind kind) {
-    const auto name = feedback::NameOfKind(kind);
-    return QString::fromUtf8(name.data(), static_cast<qsizetype>(name.size()));
-}
-
-QString NameOf(State state) {
-    switch (state) {
-    case State::Open: return QStringLiteral("open");
-    case State::Done: return QStringLiteral("done");
-    case State::Declined: return QStringLiteral("declined");
-    }
-    return {};
-}
+QString TextOf(std::string_view name) { return QString::fromUtf8(name.data(), static_cast<qsizetype>(name.size())); }
 
 QString Joined(const std::string& one, const std::string& other) {
     return QString::fromStdString(other.empty() ? one : one + ", " + other);
@@ -234,23 +221,22 @@ void FeedbackBox::AddNotes(const std::vector<feedback::Message>& messages, bool 
         return;
     }
     const auto& step = project->steps[player_->Position()].id;
-    const auto now = shared::Now().utc;
+    const auto now = shared::Now();
     for (const auto& message : messages) {
         const auto& note = message.note;
-        const bool isOld = message.StateNow() != State::Open && now - message.answers.back().written.utc > kAnswered;
-        if (note.instruction != project->title || note.step != step || isOld) {
+        if (note.instruction != project->title || note.step != step || !message.IsForOperators(now)) {
             continue;
         }
         QStringList about;
         for (const auto& each : note.about) {
             about << QString::fromStdString(each);
         }
-        all << QVariantMap{{QStringLiteral("kind"), NameOf(note.kind)},
+        all << QVariantMap{{QStringLiteral("kind"), TextOf(feedback::NameOfKind(note.kind))},
                            {QStringLiteral("text"), QString::fromStdString(note.text)},
                            {QStringLiteral("about"), about.join(QStringLiteral("; "))},
                            {QStringLiteral("name"), QString::fromStdString(note.name)},
                            {QStringLiteral("day"), DayOf(note.written)},
-                           {QStringLiteral("state"), NameOf(message.StateNow())},
+                           {QStringLiteral("state"), TextOf(feedback::NameOfState(message.StateNow()))},
                            {QStringLiteral("answer"), message.answers.empty() ? QString() : QString::fromStdString(message.answers.back().text)},
                            {QStringLiteral("waits"), waits}};
     }

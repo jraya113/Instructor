@@ -89,6 +89,8 @@ core::Result<Entry> Read(std::string_view text, const char* format, const std::s
 
 std::string_view NameOfKind(Kind kind) { return NameOf(kKinds, kind); }
 
+std::string_view NameOfState(State state) { return NameOf(kStates, state); }
+
 std::optional<Kind> KindNamed(std::string_view name) {
     for (const auto& [kind, each] : kKinds) {
         if (name == each) {

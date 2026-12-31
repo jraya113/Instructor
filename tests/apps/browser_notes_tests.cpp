@@ -3,6 +3,7 @@
 #include "browser_notes.hpp"
 #include "instructor/feedback/feedback.hpp"
 #include "share_dialog.hpp"
+#include "shop_place.hpp"
 
 #include <QBuffer>
 #include <QCheckBox>
@@ -48,12 +49,14 @@ protected:
 };
 
 TEST_F(BrowserNotesInAuthor, GoToTheShopFolder) {
-    const BrowserNotes notes(project_, folder_);
+    BrowserNotes notes(project_, folder_);
     project_.steps.clear(); // The author goes on working. The operator still sees the instruction as it was.
-    EXPECT_EQ(notes(sent_), "");
+    const auto taken = notes.Take(sent_);
+    ASSERT_TRUE(taken) << taken.error;
     const auto found = feedback::ReadFeedback(folder_);
     ASSERT_EQ(found.messages.size(), 1U);
     const auto& note = found.messages[0].note;
+    EXPECT_EQ(note.id, taken.value);
     EXPECT_EQ(note.kind, feedback::Kind::Tool);
     EXPECT_EQ(note.text, "It needs 30 Nm");
     EXPECT_EQ(note.about, std::vector<std::string>{"Wrench"});
@@ -64,12 +67,38 @@ TEST_F(BrowserNotesInAuthor, GoToTheShopFolder) {
     EXPECT_EQ(QImage(QString::fromStdU16String(feedback::PictureOf(note, folder_).u16string())).size(), QSize(80, 50));
 }
 
+TEST_F(BrowserNotesInAuthor, GetTheirAnswers) {
+    BrowserNotes notes(project_, folder_);
+    const auto id = notes.Take(sent_).value;
+    const auto other = notes.Take(sent_).value;
+    feedback::Answer answer{"a1", id, feedback::State::Done, "It is the long one now", "Alex", shared::Now()};
+    ASSERT_TRUE(feedback::SaveAnswer(answer, folder_));
+    const auto found = notes.Find({id, "../" + other});
+    ASSERT_EQ(found.size(), 1U);
+    EXPECT_EQ(found[0].id, id);
+    EXPECT_EQ(found[0].step, sent_.step);
+    EXPECT_EQ(found[0].state, "done");
+    EXPECT_EQ(found[0].answer, "It is the long one now");
+
+    project_.title = "Another";
+    EXPECT_TRUE(BrowserNotes(project_, folder_).Find({id}).empty()) << "Not of this instruction";
+    answer.id = "a2";
+    answer.written.utc += std::chrono::hours(1);
+    project_.title = "Stand";
+    ASSERT_TRUE(feedback::SaveAnswer(answer, folder_));
+    auto old = feedback::ReadFeedback(folder_).messages.back();
+    old.answers = {answer};
+    EXPECT_TRUE(old.IsForOperators(shared::Now()));
+    old.answers[0].written.utc -= std::chrono::days(8);
+    EXPECT_FALSE(old.IsForOperators(shared::Now()));
+}
+
 TEST_F(BrowserNotesInAuthor, MustMakeSense) {
-    const BrowserNotes notes(project_, folder_);
+    BrowserNotes notes(project_, folder_);
     const auto isRefused = [&](auto change) {
         auto sent = sent_;
         change(sent);
-        return !notes(sent).empty();
+        return !notes.Take(sent);
     };
     EXPECT_TRUE(isRefused([](auto& sent) { sent.kind = "other"; }));
     EXPECT_TRUE(isRefused([](auto& sent) { sent.step = "../step"; }));
@@ -93,7 +122,7 @@ TEST_F(BrowserNotesInAuthor, OnlyWhenTheAuthorAllowsThem) {
         },
         [&] {
             ++asked;
-            return hasShop ? share::TakeNote(BrowserNotes(project_, folder_)) : share::TakeNote();
+            return hasShop ? desktop::KeeperOf(project_, folder_) : share::NoteKeeper();
         },
         {{"This computer", "127.0.0.1"}}, nullptr);
     auto& allows = *dialog.findChild<QCheckBox*>("takesNotes");

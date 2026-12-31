@@ -291,7 +291,7 @@ dialog p:empty {
     background: var(--page);
     border-radius: 12px;
 }
-.sent p + p {
+.sent p + h3 {
     margin-top: var(--gap);
 }
 /* "Report a problem" covers the page: the picture at the left, what to choose at the right, and the buttons below. */

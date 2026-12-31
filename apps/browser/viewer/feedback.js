@@ -5,6 +5,10 @@ import { pictureOfScreen } from "./screen_picture.js";
 const kAddress = "notes"; // Beside the page
 const kQuality = 0.85; // Of the JPEG file
 const kPatience = 30000; // Milliseconds
+const kEvery = 60000; // Milliseconds between two questions for answers
+const kCookie = "instructorNotes";
+const kRemembered = 60; // The IDs of so many notes. A cookie has room for 4096 letters.
+const kDays = 90;
 // In shares of the width of the picture, as in apps/tablet/src/marked_picture.cpp
 const kLine = 0.005;
 const kRing = 0.03; // The radius of the ring around a tap
@@ -20,7 +24,19 @@ const kKinds = {
     idea: "Idea",
 };
 
+const kStates = { open: "Sent to the author", done: "Changed by the author", declined: "The author leaves it as it is" };
+
 const get = (id) => document.getElementById(id);
+
+// The IDs of the notes that this device has sent, so that it finds the answers, also when the instruction is shared again
+// or the page is loaded again. They are in a cookie, because each sharing has another port, and only cookies are the same
+// for all ports of a computer.
+const ownNotes = () => (document.cookie.match(`${kCookie}=([\\w.-]+)`)?.[1] ?? "").split(".").filter((id) => id);
+
+function remember(id) {
+    const ids = [...ownNotes(), id].slice(-kRemembered);
+    document.cookie = `${kCookie}=${ids.join(".")}; path=/; max-age=${kDays * 86400}; samesite=strict`;
+}
 
 async function authorTakesNotes() {
     if (!location.protocol.startsWith("http")) {
@@ -133,7 +149,7 @@ class MarkedPicture {
 export class Feedback {
     constructor(viewer) {
         this.viewer = viewer;
-        this.sent = new Map(); // What was sent since the page was loaded, by the ID of the step
+        this.sent = new Map(); // The notes of this device with their answers, by their IDs
         this.kind = "";
         this.about = new Set();
     }
@@ -153,6 +169,26 @@ export class Feedback {
         get("sendReport").addEventListener("click", () => this.send());
         get("report").addEventListener("close", () => this.isHeld && this.viewer.modelView()?.play());
         get("kinds").replaceChildren(...Object.entries(kKinds).map(([kind, text]) => this.choice(text, () => this.kind === kind, () => (this.kind = kind))));
+        this.askForAnswers();
+        setInterval(() => this.askForAnswers(), kEvery);
+        document.addEventListener("visibilitychange", () => this.askForAnswers()); // Such as when the tablet wakes up
+    }
+
+    /// Asks what the author has answered.
+    async askForAnswers() {
+        const ids = ownNotes();
+        if (ids.length === 0) {
+            return;
+        }
+        try {
+            const answer = await fetch(kAddress + "?ids=" + ids.join("."));
+            for (const note of answer.ok ? (await answer.json()).notes : []) {
+                this.sent.set(note.id, note);
+            }
+            this.showSent();
+        } catch {
+            // The next time, maybe
+        }
     }
 
     /// A button that stays pressed while it is chosen
@@ -242,22 +278,20 @@ export class Feedback {
         };
         get("sendReport").disabled = true; // Not twice
         this.say("Sending...");
-        const problem = await this.deliver(note, await this.picture.file());
+        const { id, problem } = await this.deliver(note, await this.picture.file());
         get("sendReport").disabled = false;
-        this.say(problem);
+        this.say(problem ?? "");
         if (problem) {
             return; // Everything is still there for another try.
         }
-        this.sent.set(step.id, [...(this.sent.get(step.id) ?? []), [kKinds[note.kind], ...note.about, text].filter((each) => each).join("\n")]);
+        remember(id);
+        this.sent.set(id, { ...note, id, state: "open", answer: "" });
         get("report").close();
-        if (this.viewer.step().id === step.id) {
-            get("panel").querySelector(".sent")?.remove();
-            get("panel").append(...this.sentElements(step));
-            get("panel").querySelector(".sent").scrollIntoView({ block: "nearest" });
-        }
+        this.showSent();
+        get("panel").querySelector(".sent")?.scrollIntoView({ block: "nearest" });
     }
 
-    /// Gives what went wrong, or nothing. The note is one line, and the picture follows it.
+    /// Gives the ID of the note, or the problem. The note is one line, and the picture follows it.
     async deliver(note, picture) {
         try {
             const answer = await fetch(kAddress, {
@@ -266,28 +300,37 @@ export class Feedback {
                 body: new Blob([JSON.stringify(note), "\n", picture ?? ""]),
                 signal: AbortSignal.timeout(kPatience),
             });
-            return answer.ok ? "" : (await answer.text()) || "The author's computer did not take the note.";
+            return answer.ok ? await answer.json() : { problem: (await answer.text()) || "The author's computer did not take the note." };
         } catch {
-            return "The author's computer does not answer. Maybe the instruction is not shared any more. Try again, or tell the author.";
+            return { problem: "The author's computer does not answer. Maybe the instruction is not shared any more. Try again, or tell the author." };
         }
     }
 
-    /// What this device has sent about a step, for the end of its instruction
+    /// Puts what is known now at the end of the step that the page shows.
+    showSent() {
+        const [now] = this.sentElements(this.viewer.step());
+        const before = get("panel").querySelector(".sent");
+        if (now && now.textContent !== before?.textContent) {
+            before?.remove();
+            get("panel").append(now);
+        }
+    }
+
+    /// What this device has sent about a step, and the answers, for the end of its instruction
     sentElements(step) {
-        const texts = this.sent.get(step.id) ?? [];
-        if (texts.length === 0) {
+        const notes = [...this.sent.values()].filter((note) => note.step === step.id).sort((a, b) => (a.id < b.id ? -1 : 1));
+        if (notes.length === 0) {
             return [];
         }
         const box = document.createElement("div");
         box.className = "sent";
         box.setAttribute("role", "status");
-        const title = document.createElement("h3");
-        title.textContent = "Sent to the author";
-        box.append(title);
-        for (const text of texts) {
-            const line = document.createElement("p");
-            line.textContent = text;
-            box.append(line);
+        for (const note of notes) {
+            const state = document.createElement("h3");
+            state.textContent = kStates[note.state] ?? kStates.open;
+            const text = document.createElement("p");
+            text.textContent = [note.answer && `"${note.answer}"`, "Your note: " + [kKinds[note.kind], ...note.about, note.text].filter((each) => each).join("\n")].filter((each) => each).join("\n");
+            box.append(state, text);
         }
         return [box];
     }

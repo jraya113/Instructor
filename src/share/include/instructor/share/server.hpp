@@ -20,10 +20,10 @@ public:
     Server& operator=(const Server&) = delete;
 
     /// Starts in the background, and gives the address to open, such as "http://192.168.1.20:50123/k7m2.../".
-    /// `host` is one of this computer's own IPv4 addresses. Each start makes a new access code. Without `takeNote`, the
+    /// `host` is one of this computer's own IPv4 addresses. Each start makes a new access code. Without `notes`, the
     /// server takes nothing from a browser.
-    [[nodiscard]] core::Result<std::string> Start(const std::string& host, const std::filesystem::path& folder, TakeNote takeNote = {});
-    /// Afterwards, `takeNote` is not called any more.
+    [[nodiscard]] core::Result<std::string> Start(const std::string& host, const std::filesystem::path& folder, NoteKeeper notes = {});
+    /// Afterwards, `notes` is not used any more.
     void Stop();
     [[nodiscard]] bool IsRunning() const { return running_ != nullptr; }
 

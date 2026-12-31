@@ -157,7 +157,7 @@ void MainWindow::Share() {
             },
             [this] {
                 const auto shop = shared::ShopFolder();
-                return shop.empty() ? share::TakeNote() : share::TakeNote(BrowserNotes(project_, feedback::FeedbackIn(shop)));
+                return shop.empty() ? share::NoteKeeper() : KeeperOf(project_, feedback::FeedbackIn(shop));
             },
             PrivateNetworks(), this);
         connect(dialog, &ShareDialog::noteArrived, feedback_, &FeedbackPage::Refresh);

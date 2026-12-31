@@ -519,7 +519,7 @@ TEST(Share, IsOffUntilTheButtonAndStopsWithTheWindow) {
             QDir().mkpath(folder);
             return QString();
         },
-        [] { return instructor::share::TakeNote(); }, {{"This computer", "127.0.0.1"}}, nullptr); // On another network, Windows would ask about its firewall.
+        [] { return instructor::share::NoteKeeper(); }, {{"This computer", "127.0.0.1"}}, nullptr); // On another network, Windows would ask about its firewall.
     dialog.show();
     EXPECT_TRUE(dialog.Address().isEmpty());
     EXPECT_TRUE(published.isEmpty());

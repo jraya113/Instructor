@@ -1,5 +1,7 @@
 #pragma once
 
+#include "instructor/core/result.hpp"
+
 #include <functional>
 #include <string>
 #include <vector>
@@ -19,8 +21,23 @@ struct BrowserNote {
     std::string picture;            // The bytes of a JPEG file, or empty
 };
 
-/// Keeps a note, and gives nothing, or a sentence for the operator that says what went wrong. The server calls it on its
-/// own threads, also on several at the same time.
-using TakeNote = std::function<std::string(const BrowserNote&)>;
+/// A note that a browser has sent before, with what became of it. It has no names of people.
+struct NoteState {
+    std::string id;
+    std::string kind;
+    std::string text;
+    std::vector<std::string> about;
+    std::string step;   // The ID
+    std::string state;  // Such as "done", see feedback::State
+    std::string answer; // Of the author. Can be empty
+};
+
+/// Who keeps the notes. The server calls both on its own threads, also on several at the same time.
+struct NoteKeeper {
+    /// Gives the ID of the new note, or a sentence for the operator that says what went wrong.
+    std::function<core::Result<std::string>(const BrowserNote&)> take;
+    /// The notes with these IDs. A browser only knows those of its own notes.
+    std::function<std::vector<NoteState>(const std::vector<std::string>& ids)> find;
+};
 
 } // namespace instructor::share
