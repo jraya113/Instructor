@@ -43,6 +43,7 @@ TEST(AboutView, ShowsTheSoftwareAndALicense) {
     EXPECT_EQ(list->property("count").toInt(), 0) << "Nothing is made before someone opens it";
     ASSERT_TRUE(QMetaObject::invokeMethod(view, "show"));
     EXPECT_GT(list->property("count").toInt(), 15);
+    EXPECT_EQ(view->findChild<QQuickItem*>("aboutIcon")->property("status").toInt(), 1) << "The icon is not ready";
     EXPECT_TRUE(list->isVisible());
     QTest::qWait(200); // Until the list has its final place
     EXPECT_TRUE(list->property("atYBeginning").toBool()) << "The version is hidden above the list";

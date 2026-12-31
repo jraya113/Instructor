@@ -98,6 +98,7 @@ target_link_libraries(instructor_desktop_ui
         instructor::tools
         instructor::viewer
         instructor_about
+        instructor_program_icon
         instructor_sound_and_video
         instructor_voice_control
         instructor_drawing_pages
@@ -140,4 +141,5 @@ set_target_properties(instructor_desktop PROPERTIES
     OUTPUT_NAME "InstructorAuthor"
     WIN32_EXECUTABLE ON
 )
-target_link_libraries(instructor_desktop PRIVATE instructor_desktop_ui instructor_graphics_check)
+target_link_libraries(instructor_desktop PRIVATE instructor_desktop_ui instructor_graphics_check instructor_program_icon)
+instructor_describe_program(instructor_desktop author "InstructorAuthor.exe" "Instructor Author")
