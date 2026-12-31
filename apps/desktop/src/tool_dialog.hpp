@@ -12,7 +12,7 @@ class QListWidget;
 
 namespace instructor::desktop {
 
-/// The picture (PNG) of a tool in the built-in library
+/// The picture (JPEG) of a tool in the built-in library
 [[nodiscard]] QByteArray PictureOfTool(const tools::ToolChoice& tool);
 
 /// Lets the author choose a tool from the built-in library.

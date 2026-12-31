@@ -17,7 +17,7 @@ Instructor has a library of common hand tools, so that an operator sees which to
 | Hex bit, TX bit | Shank of 1/4 inch, 25 mm long | Length of the tip, the neck. **To check:** diameters of the TX tips (ISO 10664) |
 | Screwdrivers | | Handle, length. **To check:** tips against ISO 2380 and ISO 8764 |
 | Combination wrench | Opening, total length (of wrenches on the market. Inch sizes have the length of the metric wrench next to them) | Shape and thickness of both heads |
-| Socket | Opening, drives of 1/4, 3/8, 1/2 and 3/4 inch, and which sizes are common for each drive | Outer diameter and length follow common sockets |
+| Sockets: normal and deep, each also for impact wrenches | Opening, drives of 1/4, 3/8, 1/2 and 3/4 inch, and which sizes are common for each drive | Outer diameter and length follow common sockets |
 | Ratchet, torque wrench | Drive | Everything else |
 | Hammer | Weight of the head | Shape |
 

@@ -123,9 +123,9 @@ TEST(Desktop, ObeysSpokenCommands) {
     ASSERT_EQ(steps[0].notes.size(), 1U);
     EXPECT_EQ(steps[0].notes[0].kind, instructor::core::NoteKind::Check);
     EXPECT_EQ(steps[1].title, "Post");
-    EXPECT_EQ(steps[1].tools, (std::vector<instructor::core::Tool>{{"Torque wrench", "25 Nm", 1, "torque_wrench_5_to_25_Nm.png"}}))
+    EXPECT_EQ(steps[1].tools, (std::vector<instructor::core::Tool>{{"Torque wrench", "25 Nm", 1, "torque_wrench_5_to_25_Nm.jpg"}}))
         << "With its picture from the library";
-    EXPECT_EQ(window.Project().media.count("torque_wrench_5_to_25_Nm.png"), 1U);
+    EXPECT_EQ(window.Project().media.count("torque_wrench_5_to_25_Nm.jpg"), 1U);
     EXPECT_EQ(steps[1].notes, (std::vector<instructor::core::Note>{{instructor::core::NoteKind::Warning, "Wear gloves."}}));
     EXPECT_EQ(Find<QListWidget>(window, "steps").currentRow(), 0) << "There is no step 9";
     EXPECT_FALSE(window.Obey(ParseSpeech("Show tools.")).isEmpty()) << "This is for operators";

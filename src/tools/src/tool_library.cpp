@@ -8,6 +8,7 @@
 #include <functional>
 #include <iterator>
 #include <stdexcept>
+#include <tuple>
 #include <utility>
 
 namespace instructor::tools {
@@ -149,33 +150,54 @@ Design CombinationWrenches() {
     return design;
 }
 
-Design Sockets(const char* id, const char* name, Drive drive, const std::vector<double>& millimeters, const std::vector<InchSize>& inches) {
-    Design design{id, name, {}};
-    for (const double flats : millimeters) {
-        design.sizes.push_back({Millimeters(flats), [drive, flats] { return Socket(drive, flats); }});
+struct SocketSizes {
+    const char* id;    // "1_4"
+    const char* drive; // "1/4 inch drive"
+    Drive square;
+    std::vector<double> millimeters;
+    std::vector<InchSize> inches;
+};
+
+Design Sockets(const std::string& id, const std::string& name, const SocketStyle& style, const SocketSizes& all) {
+    Design design{id + "_" + all.id, name + ", " + all.drive, {}};
+    for (const double flats : all.millimeters) {
+        design.sizes.push_back({Millimeters(flats), [drive = all.square, style, flats] { return Socket(drive, style, flats); }});
     }
-    for (const auto& size : inches) {
-        design.sizes.push_back({Inches(size), [drive, flats = size.value * kInch] { return Socket(drive, flats); }});
+    for (const auto& size : all.inches) {
+        design.sizes.push_back({Inches(size), [drive = all.square, style, flats = size.value * kInch] { return Socket(drive, style, flats); }});
     }
     return design;
 }
-
 /// The sizes that are common for each drive
-std::vector<Design> AllSockets() {
-    return {Sockets("socket_1_4", "Socket, 1/4 inch drive", Drive::Quarter, {4, 5, 5.5, 6, 7, 8, 9, 10, 11, 12, 13, 14},
+const std::vector<SocketSizes>& CommonSockets() {
+    static const std::vector<SocketSizes> all{
+           {"1_4", "1/4 inch drive", Drive::Quarter, {4, 5, 5.5, 6, 7, 8, 9, 10, 11, 12, 13, 14},
                     {{"5/32", 0.15625}, {"3/16", 0.1875}, {"7/32", 0.21875}, {"1/4", 0.25}, {"9/32", 0.28125}, {"5/16", 0.3125}, {"11/32", 0.34375},
-                     {"3/8", 0.375}, {"7/16", 0.4375}, {"1/2", 0.5}, {"9/16", 0.5625}}),
-            Sockets("socket_3_8", "Socket, 3/8 inch drive", Drive::ThreeEighths, {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24},
+                     {"3/8", 0.375}, {"7/16", 0.4375}, {"1/2", 0.5}, {"9/16", 0.5625}}},
+            {"3_8", "3/8 inch drive", Drive::ThreeEighths, {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24},
                     {{"1/4", 0.25}, {"5/16", 0.3125}, {"3/8", 0.375}, {"7/16", 0.4375}, {"1/2", 0.5}, {"9/16", 0.5625}, {"5/8", 0.625}, {"11/16", 0.6875},
-                     {"3/4", 0.75}, {"13/16", 0.8125}, {"7/8", 0.875}, {"15/16", 0.9375}, {"1", 1.0}}),
-            Sockets("socket_1_2", "Socket, 1/2 inch drive", Drive::Half, {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 27, 30, 32, 36},
+                     {"3/4", 0.75}, {"13/16", 0.8125}, {"7/8", 0.875}, {"15/16", 0.9375}, {"1", 1.0}}},
+            {"1_2", "1/2 inch drive", Drive::Half, {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 27, 30, 32, 36},
                     {{"3/8", 0.375}, {"7/16", 0.4375}, {"1/2", 0.5}, {"9/16", 0.5625}, {"5/8", 0.625}, {"11/16", 0.6875}, {"3/4", 0.75}, {"13/16", 0.8125},
                      {"7/8", 0.875}, {"15/16", 0.9375}, {"1", 1.0}, {"1-1/16", 1.0625}, {"1-1/8", 1.125}, {"1-3/16", 1.1875}, {"1-1/4", 1.25},
-                     {"1-5/16", 1.3125}, {"1-3/8", 1.375}, {"1-7/16", 1.4375}, {"1-1/2", 1.5}}),
-            Sockets("socket_3_4", "Socket, 3/4 inch drive", Drive::ThreeQuarters, {19, 21, 22, 24, 27, 30, 32, 36, 41, 46, 50},
+                     {"1-5/16", 1.3125}, {"1-3/8", 1.375}, {"1-7/16", 1.4375}, {"1-1/2", 1.5}}},
+            {"3_4", "3/4 inch drive", Drive::ThreeQuarters, {19, 21, 22, 24, 27, 30, 32, 36, 41, 46, 50},
                     {{"3/4", 0.75}, {"13/16", 0.8125}, {"7/8", 0.875}, {"15/16", 0.9375}, {"1", 1.0}, {"1-1/16", 1.0625}, {"1-1/8", 1.125}, {"1-3/16", 1.1875},
                      {"1-1/4", 1.25}, {"1-5/16", 1.3125}, {"1-3/8", 1.375}, {"1-7/16", 1.4375}, {"1-1/2", 1.5}, {"1-5/8", 1.625}, {"1-11/16", 1.6875},
-                     {"1-3/4", 1.75}, {"1-13/16", 1.8125}, {"1-7/8", 1.875}, {"2", 2.0}})};
+                     {"1-3/4", 1.75}, {"1-13/16", 1.8125}, {"1-7/8", 1.875}, {"2", 2.0}}}};
+    return all;
+}
+
+std::vector<Design> AllSockets() {
+    std::vector<Design> all;
+    for (const auto& [id, name, style] : {std::tuple{"socket", "Socket", SocketStyle{}}, {"deep_socket", "Deep socket", SocketStyle{true, false}},
+                                          {"impact_socket", "Impact socket", SocketStyle{false, true}},
+                                          {"deep_impact_socket", "Deep impact socket", SocketStyle{true, true}}}) {
+        for (const auto& sizes : CommonSockets()) {
+            all.push_back(Sockets(id, name, style, sizes));
+        }
+    }
+    return all;
 }
 std::vector<Design> MakeDesigns() {
     std::vector<Design> all{HexKeys(), HexBits(), LobeBits(), SlottedScrewdrivers(), CrossScrewdrivers(), CombinationWrenches()};
@@ -266,7 +288,7 @@ std::optional<ToolChoice> FindTool(std::string_view name, std::string_view setti
 }
 
 std::string PictureFile(const ToolChoice& tool) {
-    std::string name = tool.kind + "_" + tool.size + ".png";
+    std::string name = tool.kind + "_" + tool.size + ".jpg";
     std::ranges::replace(name, ' ', '_');
     std::ranges::replace(name, '/', '-');
     return name;

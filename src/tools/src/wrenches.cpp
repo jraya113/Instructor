@@ -20,6 +20,9 @@ struct DriveSize {
     double shortest;    // Length of a small socket
     double longest;     // Length of the largest one, for an opening of `largest`
     double largest;
+    double deep;        // Length of a small deep socket. Large ones are longer in the same way.
+    double impactWall;  // The same as `wall` and `body` for impact sockets
+    double impactBody;
     double ratchet;     // From the middle of the square to the end of the grip
     double grip;        // Its length
     double gripDiameter;
@@ -27,10 +30,10 @@ struct DriveSize {
 
 DriveSize SizeOf(Drive drive) {
     switch (drive) {
-    case Drive::Quarter: return {0.25 * kInch, 2.1, 12.0, 25.0, 25.0, 14.3, 140.0, 75.0, 21.0};
-    case Drive::ThreeEighths: return {0.375 * kInch, 2.4, 17.5, 28.0, 34.0, 25.4, 200.0, 95.0, 26.0};
-    case Drive::Half: return {0.5 * kInch, 3.5, 22.0, 38.0, 48.0, 38.1, 255.0, 115.0, 30.0};
-    case Drive::ThreeQuarters: return {0.75 * kInch, 4.0, 36.0, 50.0, 72.0, 50.8, 500.0, 150.0, 34.0};
+    case Drive::Quarter: return {0.25 * kInch, 2.1, 12.0, 25.0, 25.0, 14.3, 50.0, 3.2, 13.0, 140.0, 75.0, 21.0};
+    case Drive::ThreeEighths: return {0.375 * kInch, 2.4, 17.5, 28.0, 34.0, 25.4, 63.0, 4.5, 19.0, 200.0, 95.0, 26.0};
+    case Drive::Half: return {0.5 * kInch, 3.5, 22.0, 38.0, 48.0, 38.1, 78.0, 6.5, 28.0, 255.0, 115.0, 30.0};
+    case Drive::ThreeQuarters: return {0.75 * kInch, 4.0, 36.0, 50.0, 72.0, 50.8, 85.0, 9.6, 41.0, 500.0, 150.0, 34.0};
     }
     throw std::logic_error("Unknown drive");
 }
@@ -58,21 +61,25 @@ double MiddleOfHead(double square) {
 
 } // namespace
 
-Parts Socket(Drive drive, double flats) {
+Parts Socket(Drive drive, const SocketStyle& style, double flats) {
     const auto size = SizeOf(drive);
-    const double outer = size.wall + 1.2 * flats; // Follows the sockets that are sold: thin enough to fit beside other parts
+    const double outer = (style.isImpact ? size.impactWall : size.wall) + 1.2 * flats; // Follows the sockets that are sold: thin enough to fit beside other parts
     const double share = std::clamp((flats - 0.5 * size.largest) / (0.5 * size.largest), 0.0, 1.0);
-    const double length = size.shortest + share * (size.longest - size.shortest);
-    const double top = std::max(size.body, outer - 2.0);
-    const double low = 0.45 * length;
+    const double length = (style.isDeep ? size.deep : size.shortest) + share * (size.longest - size.shortest);
+    const double top = std::max(style.isImpact ? size.impactBody : size.body, outer - 2.0);
+    const double low = style.isDeep ? length - 1.6 * size.square : 0.45 * length;
     auto body = Turned({{0.0, 0.0}, {0.0, outer / 2.0 - 0.6}, {0.6, outer / 2.0}, {low, outer / 2.0}, {low + 3.0, top / 2.0}, {length - 0.6, top / 2.0},
                         {length, top / 2.0 - 0.6}, {length, 0.0}},
                        {0, 0, 0}, kZ, kX);
     const double driveDepth = 1.2 * size.square;
-    const double depth = std::min(2.0 + 0.7 * flats, length - driveDepth - 0.15 * size.square);
+    const double deepest = length - driveDepth - 0.15 * size.square;
+    const double depth = style.isDeep ? deepest : std::min(2.0 + 0.7 * flats, deepest);
+    if (style.isImpact) {
+        body = Cut(std::move(body), {Cylinder(0.25 * size.square, {-top, 0, length - 0.6 * driveDepth}, kX, 2.0 * top)});
+    }
     return {Part("Socket", Cut(std::move(body), {Prism(Hexagon(flats), {0, 0, -1}, kZ, kX, depth + 1.0),
                                                  Prism(Square(size.square + 0.2), {0, 0, length - driveDepth}, kZ, kX, driveDepth + 1.0)}),
-                 kSteel)};
+                 style.isImpact ? kDarkSteel : kSteel)};
 }
 
 Parts Ratchet(Drive drive) {

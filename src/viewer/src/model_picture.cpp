@@ -4,8 +4,8 @@
 
 #include <vtkBoundingBox.h>
 #include <vtkCamera.h>
+#include <vtkJPEGWriter.h>
 #include <vtkNew.h>
-#include <vtkPNGWriter.h>
 #include <vtkRenderWindow.h>
 #include <vtkRenderer.h>
 #include <vtkUnsignedCharArray.h>
@@ -20,6 +20,7 @@ namespace {
 constexpr double kLong = 2.0; // A model this much longer than wide lies diagonally.
 constexpr double kDiagonal = 35.0; // Degrees
 constexpr double kMargin = 0.92;
+constexpr int kQuality = 90; // In percent
 
 void PlaceCamera(vtkRenderer* renderer) {
     const vtkBoundingBox box(renderer->ComputeVisiblePropBounds());
@@ -68,14 +69,15 @@ std::string PictureOf(const core::Model& model, int width, int height) {
     const vtkNew<vtkWindowToImageFilter> image;
     image->SetInput(window);
     image->ReadFrontBufferOff();
-    const vtkNew<vtkPNGWriter> writer;
+    const vtkNew<vtkJPEGWriter> writer;
+    writer->SetQuality(kQuality);
     writer->SetInputConnection(image->GetOutputPort());
     writer->WriteToMemoryOn();
     writer->Write();
     auto* bytes = writer->GetResult();
-    std::string png(bytes->GetNumberOfValues() > 0 ? reinterpret_cast<const char*>(bytes->GetPointer(0)) : "", static_cast<std::size_t>(bytes->GetNumberOfValues()));
+    std::string picture(bytes->GetNumberOfValues() > 0 ? reinterpret_cast<const char*>(bytes->GetPointer(0)) : "", static_cast<std::size_t>(bytes->GetNumberOfValues()));
     window->RemoveRenderer(renderer);
-    return png;
+    return picture;
 }
 
 } // namespace instructor::viewer

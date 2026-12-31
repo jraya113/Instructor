@@ -77,6 +77,13 @@ TEST(ToolLibrary, HasStandardSizesWhereToolsTouchScrews) {
     const auto inchKey = MakeTool("hex_key", "1/4 inch").value;
     EXPECT_NEAR(BoxOf(inchKey).SizeY(), 6.35, 0.01);
     EXPECT_NEAR(BoxOf(inchKey).SizeX(), 3.344 * 25.4, 0.5) << "The long arm of ASME B18.3";
+    const auto deep = MakeTool("deep_socket_1_2", "17 mm").value;
+    EXPECT_NEAR(SharedWithNut(deep, 17.0), 0.0, 0.01);
+    EXPECT_GT(BoxOf(deep).SizeZ(), 1.5 * BoxOf(socket).SizeZ());
+    const auto impact = MakeTool("impact_socket_1_2", "17 mm").value;
+    EXPECT_NEAR(SharedWithNut(impact, 17.0), 0.0, 0.01);
+    EXPECT_GT(BoxOf(impact).SizeX(), BoxOf(socket).SizeX() + 1.0) << "Its wall is thicker";
+
     const auto inchSocket = MakeTool("socket_1_4", "1/2 inch").value;
     EXPECT_NEAR(SharedWithNut(inchSocket, 12.7), 0.0, 0.01);
     EXPECT_GT(SharedWithNut(inchSocket, 13.0), 1.0) << "A nut of 13 mm does not fit";
@@ -86,18 +93,18 @@ TEST(ToolLibrary, TheSquareOfARatchetFitsItsSockets) {
     for (const auto& [drive, socket] : {std::pair{"1/4 inch", "socket_1_4"}, {"3/8 inch", "socket_3_8"}, {"1/2 inch", "socket_1_2"}, {"3/4 inch", "socket_3_4"}}) {
         const auto ratchet = MakeTool("ratchet", drive).value;
         for (const auto& kind : ToolKinds()) {
-            if (kind.id != socket) {
+            if (!kind.id.ends_with(socket)) { // Also the deep ones and those for impact wrenches
                 continue;
             }
             for (const auto& size : {kind.sizes.front(), kind.sizes.back()}) {
                 // The end of the square is at the origin, so the socket goes up to 0.8 of the square on it.
-                const auto tool = MakeTool(socket, size).value;
+                const auto tool = MakeTool(kind.id, size).value;
                 const auto part = PartsOf(tool).at(0)->shape;
                 const double square = BoxOf(ratchet).SizeX();
                 const double top = KernelAdapter::ComputeBoundingBox(part).value.max.z;
                 const auto moved = spark3d::kernel::TranslateShape(part, {0, 0, 0.8 * square - top});
                 const auto shared = KernelAdapter::Boolean(PartsOf(ratchet).at(0)->shape, moved.value, BooleanOp::Common);
-                EXPECT_LT(shared ? VolumeOf(shared.value) : 0.0, 0.01) << socket << ' ' << size;
+                EXPECT_LT(shared ? VolumeOf(shared.value) : 0.0, 0.01) << kind.id << ' ' << size;
             }
         }
     }
@@ -117,6 +124,7 @@ TEST(ToolLibrary, FindsWhatTheAuthorWrote) {
     EXPECT_EQ(FindTool("Ratchet", "3/8\""), (ToolChoice{"ratchet", "3/8 inch"}));
     EXPECT_EQ(FindTool("Socket, 1/2 inch drive", "13 mm"), (ToolChoice{"socket_1_2", "13 mm"}));
     EXPECT_EQ(FindTool("Socket", "13 mm"), (ToolChoice{"socket_1_4", "13 mm"}));
+    EXPECT_EQ(FindTool("Deep impact socket, 3/4 inch drive", "2 inch"), (ToolChoice{"deep_impact_socket_3_4", "2 inch"}));
     EXPECT_EQ(FindTool("Socket", "2 inch"), (ToolChoice{"socket_3_4", "2 inch"}));
     EXPECT_EQ(FindTool("Torque wrench", "25 Nm"), (ToolChoice{"torque_wrench", "5 to 25 Nm"}));
     EXPECT_EQ(FindTool("Torque wrench", "26 Nm"), (ToolChoice{"torque_wrench", "20 to 100 Nm"}));

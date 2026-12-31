@@ -26,7 +26,11 @@ struct HexKeySize {
 
 /// The square drives of sockets and ratchets
 enum class Drive { Quarter, ThreeEighths, Half, ThreeQuarters };
-[[nodiscard]] Parts Socket(Drive drive, double flats);
+struct SocketStyle {
+    bool isDeep = false;   // Long enough for a nut on a long bolt
+    bool isImpact = false; // For impact wrenches: thicker and black, with a hole for the pin that holds it
+};
+[[nodiscard]] Parts Socket(Drive drive, const SocketStyle& style, double flats);
 [[nodiscard]] Parts Ratchet(Drive drive);
 struct TorqueWrenchSize {
     double square; // Of the drive

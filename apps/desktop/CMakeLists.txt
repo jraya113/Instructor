@@ -68,7 +68,7 @@ qt_add_resources(instructor_desktop_ui "browser_viewer"
 )
 add_dependencies(instructor_desktop_ui instructor_browser_viewer)
 # Made by instructor_tool_pictures from the designs, so that Author needs no time to draw them.
-file(GLOB tool_pictures CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/src/tools/pictures/*.png")
+file(GLOB tool_pictures CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/src/tools/pictures/*.jpg")
 qt_add_resources(instructor_desktop_ui "tool_pictures"
     PREFIX "/tools"
     BASE "${PROJECT_SOURCE_DIR}/src/tools/pictures"
