@@ -16,11 +16,11 @@ Checked against Spark3D v0.8.0-review.13. Add an entry as soon as a gap is found
 | 6 | Read texts and dimensions from DXF files | Helpful | 3 | Written, for v0.8.0-review.14 |
 | 7 | Save the shapes of parts that are placed in another version | Needed | 2 | Written, for v0.8.0-review.14 |
 
-"Written" means that the change is on the branch `claude/instructor-changes` of Spark3D, and not in a release yet. Instructor reads these files. Files that Spark3D made itself are among the tests: parts in several versions, an assembly with cuts, patterns, a mirrored part and unfolded sheet metal, and a presentation with instructions and media. Volumes, boxes and steps are compared with what Spark3D says they should be.
+"Written" means that the change is on the main branch of Spark3D since commit `c3d6edfa`, and not in a release yet. Instructor reads these files. Files that Spark3D made itself are among the tests: parts in several versions, an assembly with cuts, patterns, a mirrored part and unfolded sheet metal, and a presentation with instructions and media. Volumes, boxes and steps are compared with what Spark3D says they should be.
 
 ## What Spark3D made of it
 
-Compared with that branch on 31 December 2026, by reading its code. The points about `ContentIn`, versions of parts, media, joined steps and mirrored texts come from the notes of the Spark3D project, and were not checked in its code yet. Where this differs from the wishes below, this counts. The full description is in its `FILE_FORMAT.md`.
+Compared with the branch `claude/instructor-changes` on 31 December 2026, by reading its code. The branch is part of the main branch now, and the file format did not change on the way. The points about `ContentIn`, versions of parts, media, joined steps and mirrored texts come from the notes of the Spark3D project, and were not checked in its code yet. Where this differs from the wishes below, this counts. The full description is in its `FILE_FORMAT.md`.
 
 - **1, bodies that are there several times:** Only the first one has a `file`. Others have `copyOf`, with the ID of the first one, and `place`, which says where the copy is. This keeps files with patterns small, and Instructor can place shapes too. A copy never names another copy.
 - **1, checksums:** `package::ContentIn` gives the checksum of a document in a file that is already open, such as a copy in `linked/`.
