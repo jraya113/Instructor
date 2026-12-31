@@ -46,6 +46,7 @@ QString NameOfStepChange(ChangeKind kind, std::size_t position) {
     case ChangeKind::StepNotes: return of(MainWindow::tr("checks of step %1"));
     case ChangeKind::StepMedia: return of(MainWindow::tr("media of step %1"));
     case ChangeKind::StepShapes: return of(MainWindow::tr("shapes in step %1"));
+    case ChangeKind::StepSight: return of(MainWindow::tr("hidden and see-through parts in step %1"));
     default: return of(MainWindow::tr("step %1"));
     }
 }

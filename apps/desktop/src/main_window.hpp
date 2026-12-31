@@ -4,6 +4,7 @@
 #include "instructor/core/project.hpp"
 #include "instructor/core/project_file.hpp"
 #include "instructor/core/result.hpp"
+#include "instructor/core/step_sight.hpp"
 #include "instructor/motion/shape_changes.hpp"
 #include "instructor/publish/publish.hpp"
 #include "instructor/voice/commands.hpp"
@@ -98,6 +99,8 @@ public:
     void RenamePart(const std::string& id, const QString& name);
     /// Marks these parts and assemblies as assembly fixtures, or makes them normal parts again. See docs/fixtures.md.
     void SetFixtures(const std::set<std::string>& ids, bool areFixtures);
+    /// Shows these parts and assemblies in this way in the current step only. See docs/step_sight.md.
+    void SetSight(const std::set<std::string>& ids, core::Sight sight);
     /// Colors and font of the instruction, wherever it is shown
     void SetLook(core::Look look);
     /// Gives what went wrong, or nothing.
@@ -192,6 +195,9 @@ private:
     // These are in fixtures_menu.cpp, and also SetFixtures.
     void AddFixtureAction(QMenu& menu);
     void ShowFixtureChoice(); // Whether the selected parts are fixtures
+    // These are in sight_menu.cpp, and also SetSight.
+    void AddSightMenu(QMenu& menu);
+    void ShowSightChoice(); // Of the selected parts in the current step, and of all in the tree
     // These are in look_menu.cpp.
     void AddLookActions(QMenu& menu);
     void EditLook();    // Of the instruction
@@ -254,6 +260,8 @@ private:
     QAction* look_ = nullptr;
     QAction* hide_ = nullptr;
     QAction* fixture_ = nullptr;
+    QMenu* sightMenu_ = nullptr; // How the current step shows the selected parts
+    std::map<core::Sight, QAction*> sights_; // The choices in it
     QAction* rename_ = nullptr;
     QAction* undo_ = nullptr;
     QAction* redo_ = nullptr;

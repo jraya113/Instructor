@@ -169,6 +169,7 @@ void MainWindow::MakeActions() {
         }
     });
     hide_->setEnabled(false);
+    hide_->setToolTip(tr("Hides the selected parts here in Author. \"In this step\" in the menu View hides them for operators."));
     auto* showAll = make(tr("Show &all parts"), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_H), [this] { tree_->ShowAll(); });
     auto* fit = make(tr("&Fit view"), QKeySequence(Qt::CTRL | Qt::Key_0), [this] {
         view_->View().Fit();
@@ -220,6 +221,7 @@ void MainWindow::MakeActions() {
     auto* view = menuBar()->addMenu(tr("&View"));
     view->addActions({hide_, showAll, fit, home, followSteps_, play_, previewAction_});
     AddFixtureAction(*view);
+    AddSightMenu(*view);
     AddLookActions(*view);
     menuBar()->addMenu(tr("&Checklists"))->addActions({checklists_, shop});
     MakeAssistant();
@@ -434,6 +436,7 @@ void MainWindow::SelectionChanged() {
     hide_->setEnabled(!ids.empty());
     rename_->setEnabled(ids.size() == 1 && !IsDrawnCable(*ids.begin())); // Cables have a field for it.
     ShowFixtureChoice();
+    ShowSightChoice();
     steps_->SetSelectedParts(ids);
     view_->View().Select(editsCables_ ? std::set<std::string>() : ids);
     ChooseFlexiblePart();
@@ -443,6 +446,7 @@ void MainWindow::SelectionChanged() {
 
 void MainWindow::UpdateShownParts() {
     ShowPartsOf(followSteps_->isChecked() ? steps_->CurrentStep() : std::nullopt);
+    ShowSightChoice();
     ShowChosenShape();
     view_->Redraw();
 }

@@ -3,6 +3,7 @@
 #include "instructor/core/model.hpp"
 #include "instructor/flexible/bending.hpp"
 
+#include <vtkAbstractPicker.h>
 #include <vtkActor.h>
 #include <vtkPolyData.h>
 #include <vtkRenderer.h>
@@ -46,6 +47,9 @@ public:
     void ShowAll();
     [[nodiscard]] bool IsHidden(const std::string& partId) const;
 
+    /// Lets the user look through these parts and no others, by their IDs. SetModel ends it.
+    void SetSeeThrough(const std::set<std::string>& partIds);
+
     /// Highlights these parts and no others. Empty clears the selection.
     void Select(const std::set<std::string>& ids);
 
@@ -81,7 +85,8 @@ public:
     /// The triangles of a part in the shape of the model. Empty for an ID that is not a part.
     [[nodiscard]] flexible::Mesh MeshOf(const std::string& partId) const;
 
-    /// The part at this place of the window, counted in pixels from its lower left corner. Empty beside the model.
+    /// The part at this place of the window, counted in pixels from its lower left corner. Empty beside the model. A part
+    /// behind one that is see-through comes first.
     [[nodiscard]] std::string PartAt(double x, double y) const;
 
     /// A place on the surface of the model
@@ -90,7 +95,7 @@ public:
         core::Vec3 outward{}; // Away from the surface, towards the user. The length is 1.
         std::string part{};   // The ID of the part there. Empty on a tool
     };
-    /// The spot at this place of the window, as for PartAt. Looks through the part `without`. Nothing beside the model.
+    /// The spot at this place of the window, as for PartAt. Does not find the part `without`. Nothing beside the model.
     [[nodiscard]] std::optional<Spot> SpotAt(double x, double y, const std::string& without = {}) const;
 
     /// Moves the camera so that all that is shown fits, without turning it.
@@ -125,6 +130,7 @@ private:
         std::shared_ptr<BentPart> bent{};       // Only for a part that can bend
         std::optional<flexible::Placement> carried{}; // Where a cable has taken it. Nothing when it is in its place
         bool isSelected = false;
+        bool isSeeThrough = false;
     };
 
     struct ShownTool {
@@ -134,9 +140,11 @@ private:
     };
 
     [[nodiscard]] std::string PartOf(const vtkActor* actor) const; // Its ID. Empty for one that is no part
+    /// Picks what is behind the see-through parts, and otherwise one of these. Never `without`.
+    bool PickAt(vtkAbstractPicker& picker, double x, double y, const std::string& without) const;
     void PlaceParts();
     void Carry(); // The parts that go with a cable, to where that has them now
-    static void Paint(const Part& part); // In its color, or as selected
+    static void Paint(const Part& part); // In its color or as selected, and see-through or not
     static void Show(const Part& part, bool isShown);
 
     vtkSmartPointer<vtkRenderer> renderer_;

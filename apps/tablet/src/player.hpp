@@ -43,6 +43,7 @@ class Player : public QObject {
     Q_PROPERTY(QList<int> doneSteps READ DoneSteps NOTIFY stepChanged)
     Q_PROPERTY(QString stepTitle READ StepTitle NOTIFY stepChanged)
     Q_PROPERTY(QString text READ Text NOTIFY stepChanged)
+    Q_PROPERTY(QString hiddenParts READ HiddenParts NOTIFY stepChanged)
     Q_PROPERTY(QVariantList fasteners READ Fasteners NOTIFY stepChanged)
     Q_PROPERTY(QVariantList tools READ Tools NOTIFY stepChanged)
     Q_PROPERTY(QVariantList notes READ Notes NOTIFY stepChanged)
@@ -117,6 +118,7 @@ public:
     [[nodiscard]] QList<int> DoneSteps() const;   // Counted from 1. See doneSteps_
     [[nodiscard]] QString StepTitle() const;
     [[nodiscard]] QString Text() const;
+    [[nodiscard]] QString HiddenParts() const; // Says which parts are in place, but not shown in this step. Often empty
     [[nodiscard]] QVariantList Fasteners() const; // Each with name, size, torque and count
     [[nodiscard]] QVariantList Tools() const; // Each with name, setting, count, and the source of its picture
     [[nodiscard]] QVariantList Notes() const; // Each with kind, text, limits, and asks: whether it needs more than a tick

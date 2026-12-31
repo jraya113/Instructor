@@ -11,7 +11,8 @@
 
 namespace instructor::desktop {
 
-/// The assembly tree. The box beside a name shows or hides the part. Fixtures are in italics.
+/// The assembly tree. The box beside a name shows or hides the part. Fixtures are in italics, and
+/// parts that the current step hides or makes see-through are gray.
 class ModelTree final : public QTreeWidget {
     Q_OBJECT
 
@@ -23,6 +24,8 @@ public:
     void SetPart(const core::Node& part);
     /// Shows which parts are assembly fixtures. SetModel does this too.
     void ShowFixtures(const core::Model& model);
+    /// Shows what the current step hides and makes see-through, by the IDs of parts and assemblies.
+    void ShowSight(const std::set<std::string>& hidden, const std::set<std::string>& seeThrough);
     void RemovePart(const QString& id); // One at the top
     [[nodiscard]] QStringList TopIds() const;
     [[nodiscard]] std::set<std::string> SelectedIds() const;
@@ -40,6 +43,8 @@ private:
     void Label(QTreeWidgetItem& item) const; // With its name, and what it is
 
     std::set<std::string> fixtures_;
+    std::set<std::string> hiddenInStep_;
+    std::set<std::string> seeThroughInStep_;
 };
 
 } // namespace instructor::desktop

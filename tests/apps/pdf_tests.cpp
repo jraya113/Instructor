@@ -45,11 +45,20 @@ Project Battery() {
 TEST(Pdf, AStepHasTheLimitsOfItsChecksAndItsNewParts) {
     const auto project = Battery();
     QTextDocument text;
-    instructor::desktop::WriteStepText(project, project.steps[0], text);
+    instructor::desktop::WriteStepText(project, 0, text);
     const QString plain = text.toPlainText();
     EXPECT_TRUE(plain.contains(QStringLiteral("7.4 to 8.4 V"))) << qPrintable(plain);
     EXPECT_TRUE(plain.contains(QStringLiteral("New parts"))) << qPrintable(plain);
     EXPECT_TRUE(plain.contains(QStringLiteral("Battery\n2 x Clip"))) << qPrintable(plain);
+}
+
+TEST(Pdf, AStepSaysWhichPartsItHides) {
+    auto project = Battery();
+    project.steps[0].parts = {"Battery"};
+    project.steps[0].hidden = {"Clip"};
+    QTextDocument text;
+    instructor::desktop::WriteStepText(project, 0, text);
+    EXPECT_TRUE(text.toPlainText().contains(QStringLiteral("In place, but not shown in this step: Clip"))) << qPrintable(text.toPlainText());
 }
 
 TEST(Pdf, HasTheChosenPaperAndTheNameOfTheInstruction) {

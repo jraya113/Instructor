@@ -59,12 +59,34 @@ void ModelTree::ShowFixtures(const core::Model& model) {
     }
 }
 
+void ModelTree::ShowSight(const std::set<std::string>& hidden, const std::set<std::string>& seeThrough) {
+    if (hidden == hiddenInStep_ && seeThrough == seeThroughInStep_) {
+        return; // The usual case, also while the author types
+    }
+    const QSignalBlocker quiet(this);
+    hiddenInStep_ = hidden;
+    seeThroughInStep_ = seeThrough;
+    for (QTreeWidgetItemIterator it(this); *it; ++it) {
+        Label(**it);
+    }
+}
+
 void ModelTree::Label(QTreeWidgetItem& item) const {
     const auto id = item.data(0, kIdRole).toString().toStdString();
     const auto name = item.data(0, kNameRole).toString();
-    const bool isInFixture = std::ranges::any_of(fixtures_, [&id](const auto& fixture) { return core::IsInNode(id, fixture); });
-    item.setText(0, fixtures_.contains(id) ? tr("%1 (fixture)").arg(name) : name);
-    item.setToolTip(0, isInFixture ? tr("%1, an assembly fixture and no part of the product").arg(name) : name);
+    const auto isIn = [&id](const auto& ids) { return std::ranges::any_of(ids, [&id](const auto& other) { return core::IsInNode(id, other); }); };
+    const bool isInFixture = isIn(fixtures_);
+    const bool isHidden = isIn(hiddenInStep_);
+    const bool isSeeThrough = isIn(seeThroughInStep_);
+    QString text = fixtures_.contains(id) ? tr("%1 (fixture)").arg(name) : name;
+    if (hiddenInStep_.contains(id)) {
+        text = tr("%1 (hidden in this step)").arg(text);
+    } else if (seeThroughInStep_.contains(id)) {
+        text = tr("%1 (see-through in this step)").arg(text);
+    }
+    item.setText(0, text);
+    item.setForeground(0, isHidden || isSeeThrough ? palette().brush(QPalette::PlaceholderText) : QBrush());
+    item.setToolTip(0, isInFixture ? tr("%1, an assembly fixture and no part of the product").arg(text) : text);
     auto font = item.font(0);
     if (font.italic() != isInFixture) {
         font.setItalic(isInFixture);
@@ -78,7 +100,9 @@ void ModelTree::SetPart(const core::Node& part) {
         item->setData(0, kNameRole, QString::fromStdString(part.name));
         Label(*item);
     } else {
-        addTopLevelItem(MakeItem(part));
+        auto* added = MakeItem(part);
+        addTopLevelItem(added);
+        Label(*added);
     }
 }
 

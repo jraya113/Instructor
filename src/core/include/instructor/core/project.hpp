@@ -108,6 +108,10 @@ struct Step {
     std::string station{};            // The ID of the station that does the step. Empty for all of them
     std::string place{};              // The ID of the place there. Empty for all places of the station
     std::vector<std::string> after{}; // IDs of steps of other people that have to be finished first
+    /// IDs of parts and assemblies that are in place, but would cover the work: not drawn in this step, or see-through.
+    /// Ask SightIn from step_sight.hpp, because a part can be named here without being there yet.
+    std::set<std::string> hidden{};
+    std::set<std::string> seeThrough{};
 
     friend bool operator==(const Step&, const Step&) = default;
 };

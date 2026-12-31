@@ -255,6 +255,7 @@ figure audio {
     display: block;
     width: 100%;
 }
+.hiddenParts,
 figcaption,
 #number {
     color: var(--quiet);

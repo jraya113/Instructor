@@ -100,6 +100,8 @@ Look at the exit code of the script, not at the last line of its output. The fir
 
 `docs/fixtures.md` describes assembly fixtures. Ask `core::AddsPart` whether a step adds a part, because no step adds a fixture.
 
+`docs/step_sight.md` describes parts that one step hides or makes see-through. Whoever draws a step asks `core::SightIn`.
+
 `scripts/make_icons.py` draws the icons in `packaging/icons`: Instructor, Author, Operator and the picture in the installer. Change the script, not the files, and run it with `--all`. They share colors and sparks with the icons of Spark3D and Spark Vault.
 
 `docs/manual.md` describes the user manual that both apps show. A change of a screen changes `apps/shared/manual/manual.md` in the same commit.

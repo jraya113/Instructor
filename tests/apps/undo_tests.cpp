@@ -220,6 +220,31 @@ TEST_F(UndoTest, NamesAndFixtures) {
     EXPECT_FALSE(window.isWindowModified());
 }
 
+TEST_F(UndoTest, HiddenAndSeeThroughParts) {
+    auto& view = window.findChild<ViewWidget*>()->View();
+    window.findChild<ModelTree*>()->SelectId(QStringLiteral("Plate"));
+    editor.GoTo(1);
+    Find<QAction>("sightHidden").trigger();
+    ASSERT_EQ(Steps()[1].hidden, std::set<std::string>{"Plate"});
+    EXPECT_FALSE(view.IsShown("Plate"));
+    Find<QAction>("sightSeeThrough").trigger();
+    ASSERT_EQ(Steps()[1].seeThrough, std::set<std::string>{"Plate"});
+    EXPECT_EQ(Find<QAction>("undo").text(), QStringLiteral("&Undo: hidden and see-through parts in step 2"));
+    editor.GoTo(0);
+    window.Undo();
+    EXPECT_EQ(editor.CurrentStep(), 1U);
+    EXPECT_EQ(Steps()[1].hidden, std::set<std::string>{"Plate"});
+    EXPECT_TRUE(Steps()[1].seeThrough.empty());
+    EXPECT_TRUE(Find<QAction>("sightHidden").isChecked());
+    EXPECT_FALSE(view.IsShown("Plate"));
+    window.Undo();
+    EXPECT_TRUE(Steps()[1].hidden.empty());
+    EXPECT_TRUE(Find<QAction>("sightNormal").isChecked());
+    EXPECT_TRUE(view.IsShown("Plate"));
+    window.Redo();
+    EXPECT_FALSE(view.IsShown("Plate"));
+}
+
 TEST_F(UndoTest, SavingIsWhereTheWindowIsNotModified) {
     const TestFolder folder;
     editor.SetTitle(QStringLiteral("One"));

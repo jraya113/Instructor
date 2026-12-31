@@ -387,6 +387,7 @@ Window {
         visible: panelButtons.visible && window.showInstruction
         text: player.text
         notShown: player.notShown
+        hiddenParts: player.hiddenParts
         notes: player.notes
         doneChecks: player.doneChecks
         waitsFor: player.waitsFor

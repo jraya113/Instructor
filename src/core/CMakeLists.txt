@@ -15,6 +15,7 @@ add_library(instructor_core STATIC
     include/instructor/core/project_file.hpp
     include/instructor/core/result.hpp
     include/instructor/core/sharp_edges.hpp
+    include/instructor/core/step_sight.hpp
     include/instructor/core/version.hpp
     src/checklist.cpp
     src/checklist_json.hpp
@@ -34,6 +35,7 @@ add_library(instructor_core STATIC
     src/project.cpp
     src/project_file.cpp
     src/sharp_edges.cpp
+    src/step_sight.cpp
     src/version.cpp
 )
 add_library(instructor::core ALIAS instructor_core)

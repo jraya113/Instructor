@@ -39,6 +39,7 @@ enum class ChangeKind {
     StepNotes,
     StepMedia,
     StepShapes, // Of flexible parts
+    StepSight,  // Parts that it hides or makes see-through
 };
 
 struct Change {

@@ -91,12 +91,13 @@ The limit is 1 million triangles. A "light" version for TVs and older tablets, w
 
 | Entry | What it is |
 | --- | --- |
-| `version` | 1, or 2 when a part changes its shape |
+| `version` | 1, or 2 when a part changes its shape, or 3 when a step hides parts or makes them see-through |
 | `data` | All meshes, compressed with zlib, as base64 |
 | `meshes` | For each mesh `start`, its first byte in the unpacked data, and the numbers of `points` and `triangles` |
 | `parts` | For each part its `name`, `color`, number of its `mesh`, `place` and `unit`, the `side` that it arrives from, and `from`, the first step that has it (counted from 0) |
 | `arrivals` | For each step, the numbers of the parts that it adds |
-| `legs` | Only in version 2. For each step, how many movements it has, one after the other. The first is the arrival, when the step adds parts |
+| `hidden`, `seeThrough` | Only in version 3. For each step, the numbers of the parts that it hides, and of those that it makes see-through |
+| `legs` | Only when a part changes its shape. For each step, how many movements it has, one after the other. The first is the arrival, when the step adds parts |
 
 A mesh has its points, then its normals, then the corners of its triangles. A point is four 16-bit numbers without sign, of which the last is not used. Times `unit`, plus `place`, they are millimeters. A normal is four 8-bit numbers with sign. Corners have 16 bits, or 32 when there are more than 65,535 points. The lowest byte comes first. glTF would need more code on both sides, and nothing else reads this file.
 

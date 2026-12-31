@@ -37,8 +37,9 @@ import {
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Bend } from "./bending.js";
 
-const kVersion = 2; // The newest version of model.js that this viewer knows
+const kVersion = 3; // The newest version of model.js that this viewer knows
 const kSelected = [0.12, 0.44, 0.9]; // These numbers are those of src/viewer/src/model_view.cpp.
+const kSeeThrough = 0.25; // More than in Author, because there are no edges
 const kArrivalLength = 0.6;
 const kLegTime = 1500; // Milliseconds for the arrival, and for each change of shape, as on the tablet
 const kViewAngle = 30; // Degrees
@@ -93,6 +94,8 @@ export class ModelView {
         this.canvas = canvas;
         this.arrivals = model.arrivals;
         this.legs = model.legs; // Missing when nothing bends
+        this.hidden = model.hidden; // These two are missing when all steps show all their parts as usual.
+        this.seeThrough = model.seeThrough;
         this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
         this.scene = new Scene();
         this.camera = new PerspectiveCamera(kViewAngle);
@@ -184,10 +187,19 @@ export class ModelView {
     /// them are blue.
     showStep(position) {
         const added = new Set(this.arrivals[position]);
+        const hidden = new Set(this.hidden?.[position]);
+        const seeThrough = new Set(this.seeThrough?.[position]);
         const changing = this.parts.filter((part) => part.shapes?.changesIn(position));
         const carried = new Set(changing.flatMap((part) => part.shapes.carried().map((each) => this.parts[each.part])));
         this.parts.forEach((part, i) => {
-            part.mesh.visible = part.from <= position;
+            part.mesh.visible = part.from <= position && !hidden.has(i);
+            part.isSeeThrough = seeThrough.has(i);
+            if (part.mesh.material.transparent !== part.isSeeThrough) {
+                part.mesh.material.transparent = part.isSeeThrough;
+                part.mesh.material.needsUpdate = true; // Otherwise three.js goes on drawing it as before.
+            }
+            part.mesh.material.opacity = part.isSeeThrough ? kSeeThrough : 1;
+            part.mesh.material.depthWrite = !part.isSeeThrough; // Otherwise it could cover what is in it.
             const isBusy = added.has(i) || changing.includes(part) || carried.has(part);
             part.mesh.material.color.copy(isBusy ? this.selected : part.color);
         });
@@ -264,7 +276,7 @@ export class ModelView {
         return wasMoving;
     }
 
-    /// The name of the part that is seen at this place of the page, or nothing
+    /// The name of the part that is seen at this place of the page, or nothing. A part behind a see-through one comes first.
     partAt(clientX, clientY) {
         const { left, top, width, height } = this.canvas.getBoundingClientRect();
         const x = (clientX - left) / width;
@@ -279,8 +291,8 @@ export class ModelView {
         }
         const ray = new Raycaster();
         ray.setFromCamera(new Vector2(2 * x - 1, 1 - 2 * y), this.camera);
-        const first = ray.intersectObjects(seen.map((part) => part.mesh), false)[0];
-        return seen.find((part) => part.mesh === first?.object)?.name;
+        const hits = ray.intersectObjects(seen.map((part) => part.mesh), false).map((hit) => seen.find((part) => part.mesh === hit.object));
+        return (hits.find((part) => !part.isSeeThrough) ?? hits[0])?.name;
     }
 
     // For the keyboard. Lengths are in shares of the height of the view.

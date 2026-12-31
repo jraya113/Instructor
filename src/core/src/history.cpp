@@ -73,6 +73,11 @@ constexpr std::array kFields{
     Field{ChangeKind::StepNotes, [](Step& to, const Step& from) { to.notes = from.notes; }},
     Field{ChangeKind::StepMedia, [](Step& to, const Step& from) { to.attachments = from.attachments; }},
     Field{ChangeKind::StepShapes, [](Step& to, const Step& from) { to.shapes = from.shapes; }},
+    Field{ChangeKind::StepSight,
+          [](Step& to, const Step& from) {
+              to.hidden = from.hidden;
+              to.seeThrough = from.seeThrough;
+          }},
 };
 
 ChangeKind KindOfStepChange(const Step& before, const Step& now) {

@@ -10,6 +10,7 @@
 #include "instructor/assistant/model_report.hpp"
 #include "instructor/assistant/schema.hpp"
 #include "instructor/assistant/step_changes.hpp"
+#include "instructor/core/step_sight.hpp"
 #include "instructor/viewer/model_painter.hpp"
 
 #include <QOpenGLContext>
@@ -121,10 +122,13 @@ ToolAnswer Look(const core::Project& project, const json& arguments, ModelCache&
         if (step == project.steps.end()) {
             return Failed("There is no step with the ID " + id + ".");
         }
-        const auto missing = project.PartsStillMissing(static_cast<std::size_t>(step - project.steps.begin()));
+        const auto position = static_cast<std::size_t>(step - project.steps.begin());
+        const auto missing = project.PartsStillMissing(position);
+        const auto sight = core::SightIn(project, position);
+        wish.seeThrough = sight.seeThrough;
         wish.parts.emplace();
         for (const auto* part : core::PartsOf(project.model)) {
-            if (!missing.contains(part->id)) {
+            if (!missing.contains(part->id) && !sight.hidden.contains(part->id)) {
                 wish.parts->insert(part->id);
             }
         }

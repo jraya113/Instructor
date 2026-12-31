@@ -265,6 +265,12 @@ json DescribeStep(const core::Project& project, std::size_t position) {
     for (const auto& [part, direction] : step.arrivals) {
         out["comes_from"].push_back({{"part", part}, {"side", SideOf(direction)}});
     }
+    if (!step.hidden.empty()) {
+        out["hidden"] = step.hidden;
+    }
+    if (!step.seeThrough.empty()) {
+        out["see_through"] = step.seeThrough;
+    }
     if (!step.attachments.empty()) {
         out["attachments"] = json::array();
         for (const auto& attachment : step.attachments) {
