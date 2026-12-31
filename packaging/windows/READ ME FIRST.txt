@@ -1,4 +1,4 @@
-INSTRUCTOR, TRIAL 6 FOR WINDOWS (64-BIT)
+INSTRUCTOR, TRIAL 7 FOR WINDOWS (64-BIT)
 
 This is an early test version.
 
@@ -18,7 +18,7 @@ HOW TO START FROM THE ZIP FILE
 Windows may say "Windows protected your PC", because the programs are not
 signed yet. Choose "More info", then "Run anyway".
 
-PLEASE KEEP A COPY of your .winst files. Trial 6 opens files from the earlier
+PLEASE KEEP A COPY of your .winst files. Trial 7 opens files from the earlier
 trials. Trial 3 cannot open files that use drawn cables, plugs, connectors or
 stretched parts. If it saves a file, your colors and fonts are lost. Trial 2
 also cannot open files with stations, checklists or parts that bend.
