@@ -79,5 +79,7 @@ target_link_libraries(instructor_tablet
         instructor_tablet_ui
         instructor_tablet_uiplugin
         instructor_graphics_check
+        instructor_program_icon
         Qt6::QuickControls2
 )
+instructor_describe_program(instructor_tablet operator "InstructorOperator.exe" "Instructor Operator")

@@ -59,7 +59,8 @@ function New-Installer {
     $number = $Name.Split('-')[1]
     $size = [int]((Get-ChildItem $source -Recurse -File | Measure-Object Length -Sum).Sum / 1KB)
     & "$nsis\makensis.exe" -V2 -WX -INPUTCHARSET UTF8 "-DVERSION=Trial $number" "-DFILE_VERSION=0.0.$number.0" "-DSIZE_KB=$size" `
-        "-DSOURCE=$source" "-DUNINSTALL_LIST=$list" "-DOUTPUT=$setup" "$root\packaging\windows\setup.nsi"
+        "-DSOURCE=$source" "-DUNINSTALL_LIST=$list" "-DOUTPUT=$setup" "-DICONS=$root\packaging\icons" `
+        "$root\packaging\windows\setup.nsi"
     if ($LASTEXITCODE) { throw 'NSIS could not make the installer' }
 }
 

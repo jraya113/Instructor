@@ -39,6 +39,7 @@ include(cmake/QtInBuildFolder.cmake)
 include(cmake/Cadmpeg.cmake)
 include(cmake/BrowserViewer.cmake)
 include(cmake/SpeechModel.cmake)
+include(cmake/ProgramDescription.cmake)
 
 enable_testing()
 
