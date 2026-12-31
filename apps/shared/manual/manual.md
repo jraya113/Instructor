@@ -77,6 +77,7 @@ New in Trial 6:
 - **AI writes the first draft:** an AI program such as Claude can take the model that is open in your CAD program and [draft the steps](#ai).
 - **About Instructor:** the [version and the open source software](#about) in both programs.
 - **Newer files from Spark3D:** Instructor reads what Spark3D saves since v0.8.0-review.14. That is parts in several versions, shapes that an assembly makes itself, unfolded sheet metal, instructions with media, and the texts of drawings in the DXF format.
+- **Older files from Spark3D:** bolts and other parts that a pattern repeats were missing. They are shown now, except when the pattern leaves some copies out.
 
 New in Trial 5: [cables that you draw](#cables), [plugs, stretching and connectors](#flexible), [colors and fonts](#look), [notes from operators](#feedback), and [pictures from a camera or a phone](#camera).
 
@@ -161,7 +162,7 @@ Nobody has tried the connection with Claude itself yet, only with test programs.
 
 **Check everything it wrote.** An AI program can be wrong. It is told not to make up a torque, an adhesive or another value that the model does not show, and to name what is missing. But only you know how the product is really built. Look above all at the order of the steps, the torques, the tools and the warnings.
 
-- An AI program does not know yet which parts are [assembly fixtures](#fixtures). Tell it their names, and mark them yourself.
+- It sees which parts are [assembly fixtures](#fixtures), and cannot put them into a step. If the name of another part has "fixture" or "jig" in it, it is told to ask you, and to mark the part only after your yes.
 - **Take back its last change** undoes one change. It no longer works after you have changed the steps by hand.
 - **Only look, change nothing** lets it read the instruction and see the model, but not write.
 - It never closes an instruction with changes that are not saved, and it replaces a file only when you said so.
@@ -205,6 +206,8 @@ A fixture holds or guides the parts while you build, but it is no part of the pr
 
 1. Select the part or the assembly in the list **Parts**.
 2. Right-click it and choose **Assembly fixture**, or choose it in the menu **View**.
+
+![The list of parts with a base plate that is marked as an assembly fixture, in italics and with the word fixture behind its name.](images/fixtures.png)
 
 The list then shows it in italics, with "(fixture)" behind its name. Choose **Assembly fixture** again to make it a normal part. It is in no step then, so add it to the step that puts it on.
 
