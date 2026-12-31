@@ -3,6 +3,7 @@
 #include "instructor/cad/open_model.hpp"
 #include "cable_page.hpp"
 #include "flexible_page.hpp"
+#include "look_dialog.hpp"
 #include "media_list.hpp"
 #include "model_tree.hpp"
 #include "step_editor.hpp"
@@ -212,8 +213,10 @@ void MainWindow::MakeActions() {
     publish->addActions({publishFolder_, publishFile_, share_});
     file->addSeparator();
     file->addAction(quit);
-    menuBar()->addMenu(tr("&View"))->addActions({hide_, showAll, fit, followSteps_, play_});
-
+    auto* view = menuBar()->addMenu(tr("&View"));
+    view->addActions({hide_, showAll, fit, followSteps_, play_});
+    view->addSeparator();
+    AddLookActions(*view);
     menuBar()->addMenu(tr("&Checklists"))->addActions({checklists_, shop});
 
     auto* tools = addToolBar(tr("Tools"));
@@ -261,7 +264,11 @@ void MainWindow::Finish(core::Result<core::Project> result) {
         emit opened(problem);
         return;
     }
-    ShowProject(std::move(result.value), cad::IsProjectFile(opening_.toStdU16String()) ? opening_ : QString());
+    const bool isNew = !cad::IsProjectFile(opening_.toStdU16String());
+    if (isNew) {
+        result.value.look = LookForNewInstructions();
+    }
+    ShowProject(std::move(result.value), isNew ? QString() : opening_);
     if (!file_.isEmpty()) {
         fileState_ = openingState_;
     }
@@ -290,6 +297,7 @@ void MainWindow::ShowProject(core::Project project, const QString& file) {
     explosion_->setEnabled(parts > 1);
     saveAs_->setEnabled(true);
     checklists_->setEnabled(true);
+    look_->setEnabled(true);
     picture_->setEnabled(true);
     SelectionChanged();
     UpdateShownParts();

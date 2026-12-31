@@ -6,6 +6,8 @@ qt_add_qml_module(instructor_tablet_ui
     URI Instructor.Tablet
     VERSION 1.0
     SOURCES
+        src/appearance.cpp
+        src/appearance.hpp
         src/checklist_runner.cpp
         src/checklist_runner.hpp
         src/media_images.cpp
@@ -24,6 +26,7 @@ qt_add_qml_module(instructor_tablet_ui
         qml/GestureSurface.qml
         qml/HelpPanel.qml
         qml/InstructionPanel.qml
+        qml/LookPanel.qml
         qml/Main.qml
         qml/MessageWindow.qml
         qml/Panel.qml

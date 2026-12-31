@@ -21,19 +21,27 @@ inline constexpr int kSheetWidth = 1920;
 inline constexpr int kSheetMargin = 40;
 inline constexpr int kSheetViewWidth = 1180;
 inline constexpr int kSheetTextWidth = kSheetWidth - kSheetViewWidth - 3 * kSheetMargin;
-inline const QColor kSheetInk(0x1c, 0x24, 0x30); // As on the tablet
+
+/// What the look of an instruction means on paper
+struct SheetLook {
+    QString font;           // Empty for that of the system
+    double textScale = 1.0; // Of the usual size
+    QColor ink;
+    QColor title;
+};
+[[nodiscard]] SheetLook SheetLookOf(const core::Look& look);
 
 /// Such as "2 x Hex bit, 5 mm", for HTML. Empty texts are left out.
 [[nodiscard]] QString Counted(int count, const std::vector<std::string>& texts);
 
 /// Makes a document look like a sheet. Its text is as wide as the column beside the model, or as wide as given.
-void StyleSheetText(QTextDocument& document, int width = kSheetTextWidth);
+void StyleSheetText(QTextDocument& document, const SheetLook& look, int width = kSheetTextWidth);
 /// Writes what to do in a step, and what is needed, into the document.
 void WriteStepText(const core::Project& project, const core::Step& step, QTextDocument& document);
 /// Draws the part of the document that is in `part`, with its corner where the painter is.
-void DrawSheetText(QPainter& painter, const QTextDocument& document, const QRectF& part);
+void DrawSheetText(QPainter& painter, const QTextDocument& document, const SheetLook& look, const QRectF& part);
 /// Draws a title with a line under it, and gives how high both are.
-int DrawSheetTitle(QPainter& painter, const QString& title, const QString& under);
+int DrawSheetTitle(QPainter& painter, const SheetLook& look, const QString& title, const QString& under);
 
 /// A picture of a whole step, for a print or an e-mail: `view` with the model on the left, and on the right what to do,
 /// what is needed, and the pictures of the step. It is as high as the text needs.

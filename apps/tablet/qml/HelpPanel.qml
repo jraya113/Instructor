@@ -14,7 +14,8 @@ Panel {
         wrapMode: Text.Wrap
         lineHeight: 1.4
         color: Theme.ink
-        font.pixelSize: 18
+        font.family: Theme.family
+        font.pixelSize: Theme.px(18)
     }
     PanelButton {
         text: qsTr("Close")

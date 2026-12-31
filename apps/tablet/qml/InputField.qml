@@ -9,9 +9,9 @@ Rectangle {
     signal edited(string typed) // By the person, not by the program
 
     implicitWidth: 240
-    implicitHeight: Theme.touch
+    implicitHeight: Math.max(Theme.touch, input.implicitHeight + Theme.gap)
     radius: Theme.radius
-    color: "#ffffff"
+    color: Theme.field
     border.color: input.activeFocus ? Theme.accent : Theme.line
     border.width: input.activeFocus ? 2 : 1
 
@@ -22,7 +22,8 @@ Rectangle {
         clip: true
         selectByMouse: true
         color: Theme.ink
-        font.pixelSize: 18
+        font.family: Theme.family
+        font.pixelSize: Theme.px(18)
         onTextEdited: field.edited(text)
         Accessible.role: Accessible.EditableText
         Accessible.name: field.hint
@@ -35,6 +36,7 @@ Rectangle {
         text: field.hint
         textFormat: Text.PlainText
         color: Theme.quiet
-        font.pixelSize: 18
+        font.family: Theme.family
+        font.pixelSize: Theme.px(18)
     }
 }

@@ -65,6 +65,21 @@ TEST(Project, MediaGetsSafeNamesOfItsOwn) {
     EXPECT_EQ(project.media, (std::map<std::string, std::string>{{"seal_1-2.png", "b"}}));
 }
 
+TEST(Project, KeepsItsLook) {
+    const TestFolder folder;
+    auto project = SmallProject();
+    project.look = {"Verdana", 120, "#1f7a43", "", "#fffdf8", ""};
+    ASSERT_TRUE(SaveProject(project, folder / "pump.winst"));
+    const auto loaded = LoadProject(folder / "pump.winst");
+    ASSERT_TRUE(loaded) << loaded.error;
+    EXPECT_EQ(loaded.value.look, project.look);
+
+    const auto file = spark3d::package::Reader::OpenFile(folder / "pump.winst");
+    ASSERT_TRUE(file);
+    const auto text = file->Read("project.json").value_or("");
+    EXPECT_NE(text.find("\"version\": 1"), std::string::npos) << "Older programs show the steps too, in the standard look";
+}
+
 TEST(Project, StepsMoveAndKeepTheirIds) {
     Project project;
     for (int i = 0; i < 4; ++i) {

@@ -78,10 +78,29 @@ std::string ModelScript(const WebModel& model) {
     return "var instructionModel = " + (model.isEmpty ? std::string("null") : ForScript(model.json)) + ";\n";
 }
 
+/// What viewer.js puts into the style of the page, which has the standard look
+json LookOf(const core::Look& look) {
+    const auto colors = core::ColorsOf(look);
+    return {{"font", look.font},
+            {"textPercent", look.textPercent},
+            {"colors",
+             {{"page", colors.page},
+              {"panel", colors.panel},
+              {"ink", colors.ink},
+              {"quiet", colors.quiet},
+              {"accent", colors.accent},
+              {"accent-ink", colors.accentInk},
+              {"emphasis", colors.emphasis},
+              {"line", colors.line}}}};
+}
+
 /// The script with the steps. `source` gives where the page finds a file, from its name in the folder and its bytes.
 template <typename Source>
 std::string InstructionScript(const core::Project& project, const Pictures& pictures, const Source& source) {
     json out{{"version", kVersion}, {"title", project.title}, {"steps", json::parse(core::StepsToJson(project.steps))}};
+    if (project.look != core::Look()) {
+        out["look"] = LookOf(project.look);
+    }
     for (const auto& station : project.stations) { // Only there when the work is divided
         json places = json::array();
         for (const auto& place : station.places) {

@@ -10,7 +10,7 @@ Rectangle {
     signal next()
     signal finished() // On the last step
 
-    height: Theme.largeTouch + 2 * Theme.gap
+    height: Math.max(previousButton.implicitHeight, words.implicitHeight) + 2 * Theme.gap
     radius: Theme.radius
     color: Theme.panel
     border.color: Theme.line
@@ -38,6 +38,7 @@ Rectangle {
         onClicked: bar.previous()
     }
     Column {
+        id: words
         anchors {
             left: previousButton.right; right: nextButton.left; margins: Theme.gap
             verticalCenter: parent.verticalCenter
@@ -49,7 +50,8 @@ Rectangle {
             textFormat: Text.PlainText
             text: bar.count > 0 ? bar.title : qsTr("No steps yet")
             color: Theme.ink
-            font.pixelSize: 22
+            font.family: Theme.family
+            font.pixelSize: Theme.px(22)
             font.weight: Font.DemiBold
         }
         Text {
@@ -58,7 +60,8 @@ Rectangle {
             visible: bar.count > 0
             text: qsTr("Step %1 of %2").arg(bar.step).arg(bar.count)
             color: Theme.quiet
-            font.pixelSize: 16
+            font.family: Theme.family
+            font.pixelSize: Theme.px(16)
         }
     }
     StepButton {

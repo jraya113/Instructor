@@ -27,6 +27,7 @@ A project is a ZIP file, so any ZIP program can look inside. It holds everything
 - `flexible` says which parts can bend, by their IDs, and `shapes` in a step says how they change their shape there. `flexible_parts.md` has their format.
 - `checklists` are what an operator checks before or after each unit. `checklists.md` has their format.
 - `shiftChecklists` says whether the instruction uses the shop's checklists at the `start` and the `end` of a shift. It is only there when one of them is `false`.
+- `look` has the colors, the font and the text size of the instruction, as far as they differ from the standard. `look.md` has its format.
 - `nextStep` is the number for the ID of the next new step.
 
 The ID of a node is the name of its body for models from Spark3D, such as `body_3`, and the path of names for others, such as `Pump/Shaft`.

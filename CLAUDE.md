@@ -88,6 +88,8 @@ Look at the exit code of the script, not at the last line of its output. The fir
 
 **A package for other computers:** `scripts\pack_windows.ps1 -Name trial-4` makes a ZIP file and checks an unpacked copy. Update the texts in `packaging/windows` first. Publishing it needs the owner's approval each time.
 
+`docs/look.md` says where colors and fonts come from. Screens take them from there and have none of their own.
+
 `docs/architecture.md` explains how the parts fit together. `src/spark`, `src/cad`, `src/viewer`, `src/media`, `src/drawings`, `src/tools`, `src/motion`, `src/checklists`, `src/flexible`, `src/voice`, `src/publish`, `src/share` and `src/core` exist, and `apps/browser` has the viewer for web browsers. The other folders of the layout come with later phases.
 
 ## Status

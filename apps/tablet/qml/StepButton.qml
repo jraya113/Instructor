@@ -7,7 +7,7 @@ Rectangle {
     signal clicked()
 
     implicitWidth: Math.max(140, label.implicitWidth + 48)
-    implicitHeight: Theme.largeTouch
+    implicitHeight: Math.max(Theme.largeTouch, label.implicitHeight + 2 * Theme.gap)
     radius: Theme.radius
     opacity: enabled ? 1.0 : 0.35
     color: area.pressed ? Theme.accentPressed : Theme.accent
@@ -20,8 +20,9 @@ Rectangle {
         anchors.centerIn: parent
         text: button.text
         textFormat: Text.PlainText
-        color: "#ffffff"
-        font.pixelSize: 20
+        color: Theme.accentInk
+        font.family: Theme.family
+        font.pixelSize: Theme.px(20)
         font.weight: Font.DemiBold
     }
     MouseArea {

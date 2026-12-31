@@ -93,6 +93,27 @@ TEST(Publish, TellsWhoDoesWhat) {
     EXPECT_EQ(instruction["steps"][0]["station"], "a");
 }
 
+TEST(Publish, TakesTheLookAlong) {
+    const TestFolder folder;
+    auto project = TwoSteps();
+    ASSERT_TRUE(PublishFolder(project, {}, Viewer(), folder / "usual"));
+    EXPECT_FALSE(InstructionIn(Read(folder / "usual" / "instruction.js")).contains("look"));
+    project.look.font = "Verdana";
+    project.look.main = "#ffd400";
+    ASSERT_TRUE(PublishFolder(project, {}, Viewer(), folder / "yellow"));
+    const auto look = InstructionIn(Read(folder / "yellow" / "instruction.js"))["look"];
+    EXPECT_EQ(look["font"], "Verdana");
+    EXPECT_EQ(look["textPercent"], 100);
+    EXPECT_EQ(look["colors"]["accent"], "#ffd400");
+    EXPECT_EQ(look["colors"]["accent-ink"], "#000000") << "White cannot be read on yellow";
+    project.look = {"", 120, "", "", "", ""};
+    ASSERT_TRUE(PublishFolder(project, {}, Viewer(), folder / "large"));
+    const auto large = InstructionIn(Read(folder / "large" / "instruction.js"));
+    for (const auto& [name, color] : large["look"]["colors"].items()) {
+        EXPECT_NE(Viewer().style.find("--" + name + ": " + color.get<std::string>() + ";"), std::string::npos) << "The style has another usual color: " << name;
+    }
+}
+
 TEST(Publish, WritesOneFile) {
     const TestFolder folder;
     const auto file = folder / "pump.html";

@@ -1,0 +1,138 @@
+#include "app_look_dialog.hpp"
+#include "look_dialog.hpp"
+#include "main_window.hpp"
+#include "step_sheet.hpp"
+
+#include <gtest/gtest.h>
+
+#include <QAction>
+#include <QApplication>
+#include <QCheckBox>
+#include <QComboBox>
+#include <QLabel>
+#include <QSettings>
+#include <QSpinBox>
+
+namespace {
+
+using instructor::core::Look;
+using instructor::desktop::AppLook;
+using instructor::desktop::AppLookDialog;
+using instructor::desktop::LookDialog;
+using instructor::desktop::MainWindow;
+
+/// Settings that belong to one test, and the look from before
+class OwnSettings {
+public:
+    OwnSettings() {
+        QCoreApplication::setOrganizationName(QStringLiteral("InstructorLookTests"));
+        QSettings().clear();
+    }
+    ~OwnSettings() {
+        instructor::desktop::Apply({});
+        QSettings().clear();
+        QCoreApplication::setOrganizationName(name_);
+    }
+    OwnSettings(const OwnSettings&) = delete;
+    OwnSettings& operator=(const OwnSettings&) = delete;
+
+private:
+    QString name_ = QCoreApplication::organizationName();
+};
+
+TEST(LookDialog, ChoosesAReadyLookAndKeepsTheRest) {
+    LookDialog dialog({"", 120, "#123456", "", "", ""}, nullptr);
+    auto& ready = *dialog.findChild<QComboBox*>("readyLook");
+    EXPECT_EQ(ready.currentIndex(), -1) << "Own colors";
+    ready.setCurrentIndex(1);
+    emit ready.activated(1);
+    EXPECT_EQ(dialog.Look(), WithColorsOf(instructor::core::kReadyLooks[1], {"", 120, "", "", "", ""}));
+    dialog.findChild<QSpinBox*>("textSize")->setValue(140);
+    EXPECT_EQ(dialog.Look().textPercent, 140);
+    EXPECT_EQ(ready.currentIndex(), 1) << "The size is no color";
+    dialog.findChild<QCheckBox*>("ownFont")->setChecked(true);
+    dialog.findChild<QCheckBox*>("ownFont")->setChecked(false);
+    EXPECT_TRUE(dialog.Look().font.empty());
+}
+
+TEST(LookDialog, WarnsAboutTextThatNobodyCanRead) {
+    EXPECT_TRUE(LookDialog({}, nullptr).findChild<QLabel*>("lookProblems")->text().isEmpty());
+    LookDialog pale({"", 100, "", "#eeeeee", "", ""}, nullptr);
+    EXPECT_FALSE(pale.findChild<QLabel*>("lookProblems")->text().isEmpty());
+}
+
+TEST(LookDialog, NewInstructionsCanBeginWithALook) {
+    const OwnSettings settings;
+    EXPECT_EQ(instructor::desktop::LookForNewInstructions(), Look());
+    const Look look{"Arial", 110, "#1f7a43", "", "#fffdf8", ""};
+    instructor::desktop::SetLookForNewInstructions(look);
+    EXPECT_EQ(instructor::desktop::LookForNewInstructions(), look);
+}
+
+TEST(LookDialog, TheLookBelongsToTheProject) {
+    MainWindow window;
+    auto* action = window.findChild<QAction*>("look");
+    ASSERT_NE(action, nullptr);
+    EXPECT_FALSE(action->isEnabled()) << "There is no instruction yet";
+    window.ShowProject({}, {});
+    EXPECT_TRUE(action->isEnabled());
+    window.SetLook({});
+    EXPECT_FALSE(window.isWindowModified()) << "It had that look before";
+    window.SetLook({"", 100, "#1f7a43", "", "", ""});
+    EXPECT_TRUE(window.isWindowModified());
+    EXPECT_EQ(window.Project().look.main, "#1f7a43");
+}
+
+TEST(LookDialog, ASheetHasTheColorsAndTheSize) {
+    instructor::core::Project project;
+    auto& step = project.AddStep(0);
+    step.title = "Press the bearing in";
+    step.text = std::string(400, 'x') + " " + std::string(400, 'x');
+    const auto usual = instructor::desktop::MakeStepSheet(project, 0, {});
+    project.look = {"", 160, "#ff0000", "", "", ""};
+    const auto large = instructor::desktop::MakeStepSheet(project, 0, {});
+    EXPECT_GT(large.height(), usual.height());
+    const auto hasRed = [](const QImage& sheet) {
+        for (int y = 0; y < sheet.height(); ++y) {
+            for (int x = 0; x < sheet.width(); ++x) {
+                if (sheet.pixelColor(x, y) == QColor(Qt::red)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    };
+    EXPECT_TRUE(hasRed(large)) << "The title has the main color";
+    EXPECT_FALSE(hasRed(usual));
+    EXPECT_EQ(large.pixelColor(2, 2), QColor(Qt::white));
+}
+
+TEST(AppLook, ShowsAtOnceAndCancelTakesItBack) {
+    const OwnSettings settings;
+    const auto window = [] { return QApplication::palette().color(QPalette::Window); };
+    const QColor before = window();
+    const int points = instructor::desktop::SystemPoints();
+    {
+        AppLookDialog dialog({}, nullptr);
+        auto& scheme = *dialog.findChild<QComboBox*>("scheme");
+        scheme.setCurrentIndex(scheme.findData(QStringLiteral("dark")));
+        dialog.findChild<QSpinBox*>("points")->setValue(points + 3);
+        EXPECT_LT(window().lightness(), 60);
+        EXPECT_EQ(QApplication::font().pointSize(), points + 3);
+        dialog.reject();
+    }
+    EXPECT_EQ(window(), before);
+    EXPECT_EQ(instructor::desktop::LoadAppLook(), AppLook());
+
+    AppLookDialog dialog({}, nullptr);
+    auto& scheme = *dialog.findChild<QComboBox*>("scheme");
+    scheme.setCurrentIndex(scheme.findData(QStringLiteral("contrast")));
+    dialog.findChild<QCheckBox*>("ownMain")->setChecked(true);
+    dialog.accept();
+    const auto saved = instructor::desktop::LoadAppLook();
+    EXPECT_EQ(saved.scheme, "contrast");
+    EXPECT_EQ(saved.main, "#ffd400") << "It begins with the color of the scheme";
+    EXPECT_EQ(saved.points, 0) << "The size of the system";
+}
+
+} // namespace

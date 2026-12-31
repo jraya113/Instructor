@@ -1,18 +1,24 @@
-/* The colors are those of the tablet app, see apps/tablet/qml/Theme.qml. */
+/* The standard look, as ColorsOf in src/core/src/look.cpp gives it. viewer.js changes it to the look of the instruction. */
 :root {
     --page: #eef1f5;
     --panel: #ffffff;
     --ink: #1c2430;
-    --quiet: #5b6675;
+    --quiet: #5a6573;
     --accent: #1f6fe5;
+    --accent-ink: #ffffff;
+    --emphasis: #1f6fe5; /* Text that stands out on a panel */
     --line: #d5dbe3;
+    /* These are the same in every look. */
     --caution: #fdeebf;
     --warning: #fbd5d2;
+    --note-ink: #1c2430;
     --gap: 12px;
-    font-size: 18px;
+    --text: 1; /* How large the author wants the text, as a share of the usual size */
+    --font: system-ui;
+    font-size: calc(18px * var(--text));
 }
 :root.large {
-    font-size: 30px; /* For a TV that people read from a distance */
+    font-size: calc(30px * var(--text)); /* For a TV that people read from a distance */
 }
 * {
     box-sizing: border-box;
@@ -25,7 +31,7 @@ body {
     height: 100vh;
     height: 100dvh; /* Without the bars of a browser on a tablet */
     padding: var(--gap);
-    font-family: system-ui, sans-serif;
+    font-family: var(--font), system-ui, sans-serif;
     line-height: 1.4;
     color: var(--ink);
     background: var(--page);
@@ -58,7 +64,7 @@ button {
 }
 button[aria-pressed="true"],
 button.main {
-    color: #ffffff;
+    color: var(--accent-ink);
     background: var(--accent);
 }
 button.main {
@@ -101,7 +107,7 @@ main {
     color: var(--quiet);
 }
 #steps [aria-current] {
-    color: #ffffff;
+    color: var(--accent-ink);
     background: var(--accent);
 }
 #placeButtons {
@@ -179,6 +185,10 @@ main {
     border: none;
     border-radius: 12px;
 }
+.note.caution,
+.note.warning {
+    color: var(--note-ink);
+}
 .note.caution {
     font-weight: 600;
     background: var(--caution);
@@ -193,7 +203,7 @@ main {
     height: 1.8rem;
     line-height: 1.6rem;
     text-align: center;
-    color: #ffffff;
+    color: var(--accent-ink);
     background: var(--panel);
     border: 2px solid var(--quiet);
     border-radius: 6px;
@@ -207,7 +217,7 @@ main {
 }
 .reminder {
     font-weight: 600;
-    color: var(--accent);
+    color: var(--emphasis);
 }
 .item {
     display: flex;
@@ -245,7 +255,9 @@ dialog {
     margin: auto;
     padding: var(--gap);
     text-align: center;
-    border: none;
+    color: var(--ink);
+    background: var(--panel);
+    border: 1px solid var(--line);
     border-radius: 12px;
 }
 dialog img {
@@ -291,7 +303,7 @@ dialog p:empty {
     /* A phone on its side: all buttons share one row, so that the model and the text get the height. */
     :root {
         --gap: 8px;
-        font-size: 16px;
+        font-size: calc(16px * var(--text));
     }
     body {
         display: grid;

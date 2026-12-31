@@ -17,10 +17,12 @@ Window {
     property bool remindOfChecks: false
     property string openPanel: isWide ? "instruction" : "" // "instruction", "drawing" or none. On a narrow screen it would cover the model.
     readonly property bool isWide: width > 900
-    readonly property real panelWidth: openPanel === "drawing" && isWide ? (width - 3 * Theme.gap) / 2 : Math.min(380, width - 2 * Theme.gap)
+    readonly property real panelWidth: openPanel === "drawing" && isWide ? (width - 3 * Theme.gap) / 2 : sideWidth
+    readonly property real sideWidth: Math.min(380 * Theme.widthScale, width - 2 * Theme.gap) // Of the panels at the sides
     property bool showHelp: false
+    property bool showLook: false // How the screen looks
     property bool showSteps: isWide // On a narrow screen the list would cover the model.
-    readonly property real stepsWidth: 260
+    readonly property real stepsWidth: 260 * Theme.widthScale
 
     // Shows how the parts of the step come to their places and change their shapes, one movement after the other.
     function playMovement() {
@@ -81,7 +83,10 @@ Window {
             window.openPanel = "instruction"
             player.tickNextCheck()
         }
-        onHelpWanted: window.showHelp = true
+        onHelpWanted: {
+            window.showLook = false
+            window.showHelp = true
+        }
     }
 
     ChecklistRunner {
@@ -91,6 +96,7 @@ Window {
 
     Player {
         id: player
+        Component.onCompleted: Appearance.player = player // Its instruction can bring a look of its own.
         onProjectChanged: {
             window.playing = false
             window.shownStep = 0
@@ -154,13 +160,16 @@ Window {
         textFormat: Text.PlainText
         text: player.busy ? qsTr("Opening...") : player.problem ? player.problem : player.hasProject ? "" : qsTr("Open a work instruction to begin.")
         color: Theme.quiet
-        font.pixelSize: 22
+        font.family: Theme.family
+        font.pixelSize: Theme.px(22)
     }
 
-    Row {
-        anchors { left: parent.left; top: parent.top; margins: Theme.gap }
+    Flow { // Goes on in a second line when the text is large
+        id: leftButtons
+        anchors { left: parent.left; right: panelButtons.left; top: parent.top; margins: Theme.gap }
         spacing: Theme.gap
         PanelButton {
+            width: Math.min(implicitWidth, leftButtons.width)
             text: player.title ? player.title : qsTr("Open")
             onClicked: files.open()
         }
@@ -208,12 +217,21 @@ Window {
             open: voice.listening
             onClicked: voice.toggle()
         }
+        PanelButton {
+            objectName: "lookButton"
+            text: qsTr("Display")
+            open: window.showLook
+            onClicked: {
+                window.showHelp = false
+                window.showLook = !window.showLook
+            }
+        }
     }
     Rectangle { // What was heard, or why the microphone does not work
         anchors { horizontalCenter: model.horizontalCenter; bottom: steps.top; bottomMargin: Theme.gap }
         visible: voice.status !== "" && player.count > 0
         width: Math.min(heard.implicitWidth + 2 * Theme.gap, model.width - 2 * Theme.gap)
-        height: Theme.touch
+        height: Math.max(Theme.touch, heard.implicitHeight + Theme.gap)
         radius: Theme.radius
         color: Theme.panel
         border.color: Theme.line
@@ -225,7 +243,8 @@ Window {
             textFormat: Text.PlainText
             elide: Text.ElideRight
             color: Theme.ink
-            font.pixelSize: 18
+            font.family: Theme.family
+            font.pixelSize: Theme.px(18)
         }
     }
     Row {
@@ -257,7 +276,7 @@ Window {
     InstructionPanel {
         objectName: "instructionPanel"
         anchors { right: parent.right; top: panelButtons.bottom; margins: Theme.gap }
-        width: Math.min(380, window.width - 2 * Theme.gap)
+        width: window.sideWidth
         maximumHeight: steps.y - y - Theme.gap
         visible: panelButtons.visible && window.openPanel === "instruction"
         text: player.text
@@ -298,7 +317,7 @@ Window {
     StepList {
         id: stepList
         objectName: "stepPanel"
-        anchors { left: parent.left; top: panelButtons.bottom; bottom: steps.top; margins: Theme.gap }
+        anchors { left: parent.left; top: leftButtons.bottom; bottom: steps.top; margins: Theme.gap }
         width: window.stepsWidth
         visible: window.showSteps && player.count > 0
         titles: player.stepTitles
@@ -312,12 +331,20 @@ Window {
         }
     }
     HelpPanel {
-        anchors { left: parent.left; top: panelButtons.bottom; margins: Theme.gap }
-        width: Math.min(380, window.width - 2 * Theme.gap)
+        anchors { left: parent.left; top: leftButtons.bottom; margins: Theme.gap }
+        width: window.sideWidth
         maximumHeight: steps.y - y - Theme.gap
         visible: window.showHelp && player.count > 0
         examples: voice.examples
         onClosed: window.showHelp = false
+    }
+    LookPanel {
+        objectName: "lookPanel"
+        anchors { left: parent.left; top: leftButtons.bottom; margins: Theme.gap }
+        width: window.sideWidth
+        maximumHeight: steps.y - y - Theme.gap
+        visible: window.showLook
+        onClosed: window.showLook = false
     }
 
     PlaceView {
@@ -348,8 +375,9 @@ Window {
             wrapMode: Text.Wrap
             textFormat: Text.PlainText
             text: checklists.problem
-            color: Theme.ink
-            font.pixelSize: 18
+            color: Theme.noteInk
+            font.family: Theme.family
+            font.pixelSize: Theme.px(18)
         }
     }
 

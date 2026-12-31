@@ -33,6 +33,8 @@ constexpr const char* kShiftChecklists = "shiftChecklists";
 constexpr const char* kFlexible = "flexible";
 constexpr const char* kDrawnCables = "drawn-cables";
 constexpr std::array kKnownNeeds{kStations, kChecklists, kFlexible, kDrawnCables};
+// Not among the needs: a program that does not know it shows the same steps in the standard look.
+constexpr const char* kLook = "look";
 
 // These names are in saved files. Add new ones, but never change one.
 constexpr std::array kNoteKinds{std::pair{NoteKind::Info, "info"}, std::pair{NoteKind::Caution, "caution"},
@@ -192,6 +194,38 @@ std::vector<Station> StationsFrom(const json& all) {
     return stations;
 }
 
+/// Only what differs from the standard
+json ToJson(const Look& look) {
+    json j = json::object();
+    const std::array texts{std::pair{"font", &look.font}, std::pair{"main", &look.main}, std::pair{"text", &look.text}, std::pair{"panel", &look.panel},
+                           std::pair{"page", &look.page}};
+    for (const auto& [name, value] : texts) {
+        if (!value->empty()) {
+            j[name] = *value;
+        }
+    }
+    if (look.textPercent != Look().textPercent) {
+        j["textPercent"] = look.textPercent;
+    }
+    return j;
+}
+
+/// A value that cannot be read becomes the standard. Nobody should lose their steps because of a color.
+Look LookFrom(const json& j) {
+    if (!j.is_object()) {
+        return {};
+    }
+    const auto text = [&j](const char* name) {
+        const auto found = j.find(name);
+        return found != j.end() && found->is_string() ? found->get<std::string>() : std::string();
+    };
+    Look look{text("font"), Look().textPercent, text("main"), text("text"), text("panel"), text("page")};
+    if (const auto percent = j.find("textPercent"); percent != j.end() && percent->is_number_integer()) {
+        look.textPercent = percent->get<int>();
+    }
+    return Cleaned(std::move(look));
+}
+
 /// The words for what this project uses beyond version 1
 std::vector<std::string> NeedsOf(const Project& project) {
     std::vector<std::string> needs;
@@ -323,6 +357,9 @@ Result<bool> SaveProject(const Project& project, const std::filesystem::path& pa
         if (project.shiftChecklists != ShiftChecklists()) {
             j[kShiftChecklists] = {{"start", project.shiftChecklists.atStart}, {"end", project.shiftChecklists.atEnd}};
         }
+        if (project.look != Look()) {
+            j[kLook] = ToJson(project.look);
+        }
         entries.insert(entries.begin(), {std::string(kProjectEntry), j.dump(1), 0});
         for (const auto& [name, bytes] : project.media) {
             entries.push_back({std::string(kMediaFolder) + name, bytes, 0});
@@ -376,6 +413,7 @@ Result<Project> LoadProject(const std::filesystem::path& path) {
         }
         const json shifts = j.value(kShiftChecklists, json::object());
         project.shiftChecklists = {shifts.value("start", true), shifts.value("end", true)};
+        project.look = LookFrom(j.value(kLook, json()));
         project.nextStep = j.at("nextStep").get<int>();
         for (const auto& entry : file->Names()) {
             if (entry.starts_with(kMediaFolder) && entry.size() > kMediaFolder.size()) {

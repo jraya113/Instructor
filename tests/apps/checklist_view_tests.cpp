@@ -1,8 +1,10 @@
+#include "appearance.hpp"
 #include "checklist_runner.hpp"
 #include "player.hpp"
 
 #include <gtest/gtest.h>
 
+#include <QColor>
 #include <QGuiApplication>
 #include <QQmlComponent>
 #include <QQmlEngine>
@@ -72,6 +74,72 @@ TEST(ChecklistView, BeginsWithTheNoteOfTheLastShift) {
     EXPECT_TRUE(list->property("atYBeginning").toBool()) << "The note is hidden above the list, " << list->property("contentY").toReal() << " instead of "
                                                        << list->property("originY").toReal();
     runner.WaitForShop();
+}
+
+/// Also finds what a Repeater made, which is no child of `item` for Qt.
+QQuickItem* FindItem(QQuickItem* item, const QString& name) {
+    if (item->objectName() == name) {
+        return item;
+    }
+    for (auto* child : item->childItems()) {
+        if (auto* found = FindItem(child, name)) {
+            return found;
+        }
+    }
+    return nullptr;
+}
+
+/// Appearance as the screens of this engine see it
+instructor::tablet::Appearance& AppearanceOf(QQmlEngine& engine) {
+    return *engine.singletonInstance<instructor::tablet::Appearance*>("Instructor.Tablet", "Appearance");
+}
+
+TEST(LookPanel, ChangesTheScreenAtOnceAndRemembersIt) {
+    QSettings().clear();
+    Player player;
+    instructor::core::Project project;
+    project.look = {"", 120, "#1f7a43", "", "", "#eaf2ec"};
+    player.ShowProject(project);
+    {
+        QQmlEngine engine;
+        auto& look = AppearanceOf(engine);
+        EXPECT_EQ(look.Colors().value("accent"), "#1f6fe5") << "The usual look without an instruction";
+        look.SetPlayer(&player);
+        EXPECT_EQ(look.Colors().value("accent"), "#1f7a43") << "As the author wanted it";
+        EXPECT_DOUBLE_EQ(look.TextScale(), 1.2);
+
+        const auto* theme = engine.singletonInstance<QObject*>("Instructor.Tablet", "Theme");
+        ASSERT_NE(theme, nullptr);
+        for (const auto* name : {"page", "line", "ink", "quiet", "accent", "accentPressed", "accentInk", "emphasis", "warning", "caution", "good", "noteInk"}) {
+            EXPECT_EQ(theme->property(name).value<QColor>().name(), look.Colors().value(QLatin1String(name)).toString()) << name;
+        }
+
+        QQmlComponent component(&engine);
+        component.loadFromModule("Instructor.Tablet", "LookPanel");
+        const std::unique_ptr<QObject> made(component.createWithInitialProperties({{QStringLiteral("width"), 400}, {QStringLiteral("maximumHeight"), 2000}}));
+        auto* panel = qobject_cast<QQuickItem*>(made.get());
+        ASSERT_NE(panel, nullptr) << component.errorString().toStdString();
+        const auto click = [panel](const char* name) {
+            auto* button = FindItem(panel, QString::fromLatin1(name));
+            ASSERT_NE(button, nullptr) << name;
+            QMetaObject::invokeMethod(button, "clicked");
+        };
+        QQuickWindow window;
+        panel->setParentItem(window.contentItem());
+        click("look-dark");
+        EXPECT_EQ(panel->property("color").value<QColor>().rgb(), QColor("#1d242e").rgb());
+        click("look-140");
+        EXPECT_DOUBLE_EQ(look.TextScale(), 1.68) << "Both the author and the operator enlarge it";
+        look.SetMainColor("#4b5563");
+        EXPECT_EQ(look.Colors().value("accent"), "#2f74d0") << "Gray buttons could not be seen on black";
+        look.SetScheme({});
+        EXPECT_EQ(look.Colors().value("accent"), "#4b5563");
+        look.SetScheme("contrast");
+    }
+    QQmlEngine engine;
+    EXPECT_EQ(AppearanceOf(engine).Scheme(), "contrast");
+    EXPECT_EQ(AppearanceOf(engine).TextPercent(), 140);
+    QSettings().clear();
 }
 
 } // namespace
