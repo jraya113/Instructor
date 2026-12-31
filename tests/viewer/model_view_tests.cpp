@@ -126,6 +126,16 @@ TEST(ModelView, BendsAFlexiblePart) {
     view.SetShapes({});
     EXPECT_NEAR(top(), 3.0, 0.01);
     view.SetShapes({{"Bar", {upright}}});
+    view.SetPale({{"Bar", {straight}}, {"Plate", {straight}}});
+    EXPECT_EQ(view.Renderer()->GetActors()->GetNumberOfItems(), 3) << "The plate cannot bend";
+    EXPECT_NEAR(top(), 100.0, 0.01);
+    EXPECT_NEAR(right(), 100.0, 0.01) << "Both shapes are there";
+    view.SetPale({});
+    EXPECT_LT(right(), 10.1);
+    view.SetHidden("Bar", true);
+    view.SetPale({{"Bar", {straight}}});
+    EXPECT_EQ(view.Renderer()->GetActors()->GetNumberOfItems(), 2);
+    view.SetHidden("Bar", false);
     view.SetFlexible({});
     EXPECT_NEAR(top(), 3.0, 0.01) << "The shape of the model is back";
 }

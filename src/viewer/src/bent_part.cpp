@@ -48,9 +48,20 @@ BentPart::BentPart(vtkPolyData& triangles, const flexible::Bendable& rest)
 }
 
 void BentPart::Show(const flexible::BentShape& shape) {
+    Fill(*drawn_, shape);
+}
+
+vtkSmartPointer<vtkPolyData> BentPart::CopyIn(const flexible::BentShape& shape) const {
+    auto copy = vtkSmartPointer<vtkPolyData>::New();
+    copy->DeepCopy(drawn_);
+    Fill(*copy, shape);
+    return copy;
+}
+
+void BentPart::Fill(vtkPolyData& triangles, const flexible::BentShape& shape) const {
     const auto mesh = mesh_.In(shape);
-    auto* points = drawn_->GetPoints();
-    auto* normals = drawn_->GetPointData()->GetNormals();
+    auto* points = triangles.GetPoints();
+    auto* normals = triangles.GetPointData()->GetNormals();
     points->SetNumberOfPoints(static_cast<vtkIdType>(mesh.points.size()));
     if (normals) {
         normals->SetNumberOfTuples(static_cast<vtkIdType>(mesh.points.size()));
@@ -66,7 +77,7 @@ void BentPart::Show(const flexible::BentShape& shape) {
     if (normals) {
         normals->Modified();
     }
-    drawn_->Modified();
+    triangles.Modified();
 }
 
 } // namespace instructor::viewer

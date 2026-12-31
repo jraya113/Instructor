@@ -22,7 +22,12 @@ public:
 
     void Show(const flexible::BentShape& shape);
 
+    /// The part in another shape, as triangles of their own
+    [[nodiscard]] vtkSmartPointer<vtkPolyData> CopyIn(const flexible::BentShape& shape) const;
+
 private:
+    void Fill(vtkPolyData& triangles, const flexible::BentShape& shape) const;
+
     flexible::BendingMesh mesh_;
     vtkSmartPointer<vtkPolyData> drawn_;
 };

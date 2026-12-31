@@ -9,6 +9,8 @@
 
 #include <QDockWidget>
 
+#include <map>
+#include <string>
 #include <vector>
 
 namespace instructor::desktop {
@@ -73,6 +75,15 @@ void MainWindow::ShowChosenShape() {
         ShowProgress(progress_);
     }
     view_->Points().Show(points, flexible_->PointSize(), flexible_->ChosenPoint());
+}
+
+void MainWindow::ShowShapesBefore() {
+    std::map<std::string, flexible::BentShape> before;
+    if (changes_) {
+        before = changes_->ShapesAt(0.0);
+        std::erase_if(before, [this](const auto& entry) { return !changes_->Changes(entry.first); });
+    }
+    view_->View().SetPale(before);
 }
 
 } // namespace instructor::desktop

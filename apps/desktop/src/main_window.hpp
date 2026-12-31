@@ -108,6 +108,7 @@ private:
     void PlayStep(); // Shows how the parts of the step come to their places and change their shapes
     void ShowProgress(double progress); // From 0, where the step begins, to 1, where it is done
     // These are in flexible_panel.cpp.
+    void ShowShapesBefore(); // Pale, of the parts that change their shape in the step
     void MakeFlexiblePanel(QDockWidget* beside);
     void ChooseFlexiblePart(); // The selected one, in the step that is shown
     void ShowChosenShape();    // The one that the author edits, with its points
