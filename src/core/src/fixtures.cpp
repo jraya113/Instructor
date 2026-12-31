@@ -17,6 +17,35 @@ bool AddsPart(const Model& model, const Step& step, std::string_view part) {
     return AdderOf(model, step, part) != nullptr;
 }
 
+std::set<std::string> PartsAddedBy(const Model& model, const Step& step) {
+    std::set<std::string> added;
+    for (const auto* part : PartsOf(model)) {
+        if (AddsPart(model, step, part->id)) {
+            added.insert(part->id);
+        }
+    }
+    return added;
+}
+
+std::vector<Added> NamesAddedBy(const Model& model, const Step& step) {
+    std::vector<Added> all;
+    std::set<std::string_view> seen;
+    for (const auto& id : step.parts) {
+        const bool isInAnother = std::ranges::any_of(step.parts, [&id](const auto& other) { return other != id && IsInNode(id, other); });
+        const auto* node = FindNode(model, id);
+        if (!node || isInAnother || IsFixture(model, id) || !seen.insert(id).second) {
+            continue;
+        }
+        const auto same = std::ranges::find(all, node->name, &Added::name);
+        if (same == all.end()) {
+            all.push_back({node->name});
+        } else {
+            ++same->count;
+        }
+    }
+    return all;
+}
+
 std::size_t MarkAsFixture(Project& project, const std::string& id) {
     if (IsFixture(project.model, id) || !FindNode(project.model, id)) {
         return 0;

@@ -138,11 +138,7 @@ void ModelView::SetModel(const core::Model& model) {
     }
     const vtkBoundingBox all(renderer_->ComputeVisiblePropBounds());
     arrivalLength_ = all.IsValid() ? kArrivalLength * all.GetMaxLength() : 0.0;
-    auto* camera = renderer_->GetActiveCamera();
-    camera->SetFocalPoint(0.0, 0.0, 0.0);
-    camera->SetPosition(1.0, -1.0, 0.8);
-    camera->SetViewUp(0.0, 0.0, 1.0);
-    Fit();
+    LookFromFront();
 }
 
 void ModelView::SetPart(const core::Node& node) {
@@ -437,6 +433,31 @@ void ModelView::Zoom(double factor) {
         renderer_->GetActiveCamera()->Dolly(factor);
         renderer_->ResetCameraClippingRange();
     }
+}
+
+void ModelView::LookFromFront() {
+    auto* camera = renderer_->GetActiveCamera();
+    camera->SetFocalPoint(0.0, 0.0, 0.0);
+    camera->SetPosition(1.0, -1.0, 0.8);
+    camera->SetViewUp(0.0, 0.0, 1.0);
+    Fit();
+}
+
+ModelView::Camera ModelView::CameraNow() const {
+    Camera now;
+    const auto* camera = renderer_->GetActiveCamera();
+    camera->GetPosition(now.position.data());
+    camera->GetFocalPoint(now.focus.data());
+    camera->GetViewUp(now.up.data());
+    return now;
+}
+
+void ModelView::SetCamera(const Camera& wanted) {
+    auto* camera = renderer_->GetActiveCamera();
+    camera->SetPosition(wanted.position.data());
+    camera->SetFocalPoint(wanted.focus.data());
+    camera->SetViewUp(wanted.up.data());
+    renderer_->ResetCameraClippingRange();
 }
 
 void ModelView::Fit() {

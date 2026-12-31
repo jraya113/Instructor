@@ -62,6 +62,21 @@ TEST(ModelView, HidesAndShowsParts) {
     EXPECT_FALSE(view.IsHidden("Unit/Plate"));
 }
 
+TEST(ModelView, LooksFromTheFrontAgain) {
+    ModelView view;
+    view.SetModel(SmallModel());
+    const auto first = view.CameraNow();
+    view.Turn(0.7, 0.4);
+    const auto turned = view.CameraNow();
+    EXPECT_NE(turned.position, first.position);
+    view.LookFromFront();
+    EXPECT_EQ(view.CameraNow().position, first.position);
+    EXPECT_EQ(view.CameraNow().up, first.up);
+    view.SetCamera(turned);
+    EXPECT_EQ(view.CameraNow().position, turned.position);
+    EXPECT_EQ(view.CameraNow().focus, turned.focus);
+}
+
 TEST(ModelView, ShowsTheEdgesOfMeshesSharp) {
     ModelView view;
     view.SetPart({"box", "Box", instructor::test::AsMesh(Box(10, 10, 10)), std::nullopt, {}});

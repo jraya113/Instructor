@@ -65,10 +65,13 @@ qt_add_library(instructor_desktop_ui STATIC
     src/networks.cpp
     src/networks.hpp
     src/opening.cpp
+    src/pdf_dialog.cpp
+    src/pdf_dialog.hpp
     src/pdf_export.cpp
     src/pdf_export.hpp
     src/phone_dialog.cpp
     src/phone_dialog.hpp
+    src/pictures.cpp
     src/preview.cpp
     src/preview.hpp
     src/preview_menu.cpp

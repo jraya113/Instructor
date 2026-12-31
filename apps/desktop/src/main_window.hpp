@@ -6,6 +6,7 @@
 #include "instructor/motion/shape_changes.hpp"
 #include "instructor/publish/publish.hpp"
 #include "instructor/voice/commands.hpp"
+#include "pdf_dialog.hpp"
 #include "voice_control.hpp"
 
 #include <QFutureWatcher>
@@ -76,9 +77,9 @@ public:
     void LinkModelTo(const QString& path);
     /// The current step with its text, and the model as it is in that step. Empty without a step.
     [[nodiscard]] QImage StepPicture();
-    /// The model as it is in each of these steps, from where the user looks at it. `andFinished` adds one more of the
-    /// last of them, without the pale shapes that show a movement.
-    [[nodiscard]] std::vector<QImage> ModelIn(const std::vector<std::size_t>& steps, bool andFinished = false);
+    /// The model as it is in each of these steps, with the new parts of the step in blue, as Operator shows it.
+    /// `andFinished` adds one more of the last of them, without colors and pale shapes.
+    [[nodiscard]] std::vector<QImage> ModelIn(const std::vector<std::size_t>& steps, PictureView from, bool andFinished = false);
     /// Asks where, and writes the instruction as a PDF file.
     void ExportAsPdf();
     /// Asks where, and writes the instruction for browsers.
@@ -92,7 +93,9 @@ public:
     /// Colors and font of the instruction, wherever it is shown
     void SetLook(core::Look look);
     /// Gives what went wrong, or nothing.
-    [[nodiscard]] QString ExportPdfTo(const QString& path);
+    [[nodiscard]] QString ExportPdfTo(const QString& path, const PdfChoice& choice);
+    /// Its title, or the name of its file when nobody chose a title. "Instruction" when it has neither
+    [[nodiscard]] QString NameOfInstruction() const;
     [[nodiscard]] core::Result<publish::Published> PublishTo(const QString& path, bool asOneFile);
     /// Shows the user manual in a window of its own, at this topic or where it was.
     void OpenManual(const QString& topic = {});

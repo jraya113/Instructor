@@ -163,6 +163,9 @@ void TakeOverModel(Project& project, Model now) {
     std::ranges::copy_if(project.model.roots, std::back_inserter(now.roots), [&project](const Node& node) { return IsDrawn(project, node); });
     now.fixtures = std::move(project.model.fixtures);
     std::erase_if(now.fixtures, [&now](const std::string& id) { return !FindNode(now, id); });
+    if (project.title == project.model.name) { // Nobody chose another one. See NameOf.
+        project.title = now.name;
+    }
     project.model = std::move(now);
 }
 

@@ -68,7 +68,7 @@ int main(int argc, char* argv[]) {
                              QTimer::singleShot(500, &window, [&window, picture, page, pdf, problem] {
                                  const bool saved = (picture.isEmpty() || window.grab().save(picture)) &&
                                                     (page.isEmpty() || window.PublishTo(page, true)) &&
-                                                    (pdf.isEmpty() || window.ExportPdfTo(pdf).isEmpty());
+                                                    (pdf.isEmpty() || window.ExportPdfTo(pdf, {}).isEmpty());
                                  QApplication::exit(problem.isEmpty() && saved ? 0 : 1);
                              });
                          });

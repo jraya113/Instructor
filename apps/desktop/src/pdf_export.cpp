@@ -24,28 +24,28 @@ namespace {
 constexpr int kDotsPerInch = 300;
 constexpr double kPaperMargin = 8.0; // Millimeters. Most printers cannot print closer to the edge.
 constexpr int kFooter = 40;          // In units of the sheet, like all lengths below
-constexpr int kDrawingPixels = 4000; // Of the longer side. On A4, small text of a drawing stays readable.
+constexpr int kDrawingPixels = 4000; // Of the longer side. On paper, small text of a drawing stays readable.
 
 QString Tr(const char* text) {
     return QCoreApplication::translate("PdfExport", text);
 }
 
-QPageLayout Paper(QPageLayout::Orientation orientation) {
-    return {QPageSize(QPageSize::A4), orientation, QMarginsF(kPaperMargin, kPaperMargin, kPaperMargin, kPaperMargin), QPageLayout::Millimeter};
+QPageLayout Paper(QPageSize::PageSizeId size, QPageLayout::Orientation orientation) {
+    return {QPageSize(size), orientation, QMarginsF(kPaperMargin, kPaperMargin, kPaperMargin, kPaperMargin), QPageLayout::Millimeter};
 }
 
 /// Begins the pages and numbers them. The painter always has the units of a sheet, whose corner is at the margin.
 class Book {
 public:
-    Book(QIODevice& to, const QString& title, SheetLook look) : writer_(&to), title_(title), look_(std::move(look)) {
-        writer_.setTitle(title);
+    Book(QIODevice& to, const PdfPages& pages, SheetLook look) : writer_(&to), pages_(pages), look_(std::move(look)) {
+        writer_.setTitle(pages.name);
         writer_.setCreator(QStringLiteral("Instructor"));
         writer_.setResolution(kDotsPerInch);
     }
 
     /// False when the file cannot be written.
     bool NextPage(QPageLayout::Orientation orientation = QPageLayout::Landscape) {
-        writer_.setPageLayout(Paper(orientation)); // Counts for the page that begins now
+        writer_.setPageLayout(Paper(pages_.paper, orientation)); // Counts for the page that begins now
         const bool isGood = number_ == 0 ? painter_.begin(&writer_) : writer_.newPage();
         if (!isGood) {
             return false;
@@ -64,12 +64,13 @@ public:
         font.setBold(false);
         painter_.setFont(font);
         painter_.drawText(QRectF(kSheetMargin, height_ - kFooter, kSheetWidth - 2 * kSheetMargin, kFooter), Qt::AlignRight | Qt::AlignBottom,
-                          Tr("%1, page %2").arg(title_).arg(number_));
+                          Tr("%1, page %2").arg(pages_.name).arg(number_));
         painter_.translate(kSheetMargin, 0);
         return true;
     }
 
     [[nodiscard]] QPainter& Painter() { return painter_; }
+    [[nodiscard]] const QString& Name() const { return pages_.name; }
     [[nodiscard]] const SheetLook& Look() const { return look_; }
     /// Without the footer
     [[nodiscard]] double Height() const { return height_ - kFooter - 10; }
@@ -78,7 +79,7 @@ public:
 private:
     QPdfWriter writer_;
     QPainter painter_;
-    QString title_;
+    PdfPages pages_;
     SheetLook look_;
     double height_ = 0.0;
     int number_ = 0;
@@ -187,11 +188,10 @@ bool WriteDrawings(Book& book, const core::Project& project) {
 }
 
 bool WriteAll(Book& book, const core::Project& project, const std::vector<QImage>& views) {
-    const QString title = QString::fromStdString(project.title);
     QTextDocument overview;
     StyleSheetText(overview, book.Look());
     overview.setHtml(OverviewHtml(project));
-    if (!WritePages(book, title, Tr("Work instruction with %1 steps").arg(project.steps.size()), views.empty() ? QImage() : views.back(), overview)) {
+    if (!WritePages(book, book.Name(), Tr("Work instruction with %1 steps").arg(project.steps.size()), views.empty() ? QImage() : views.back(), overview)) {
         return false;
     }
     for (std::size_t i = 0; i < project.steps.size(); ++i) {
@@ -209,14 +209,14 @@ bool WriteAll(Book& book, const core::Project& project, const std::vector<QImage
 
 } // namespace
 
-QString ExportPdf(const core::Project& project, const std::vector<QImage>& views, const QString& path) {
+QString ExportPdf(const core::Project& project, const std::vector<QImage>& views, const QString& path, const PdfPages& pages) {
     QSaveFile file(path); // A failure leaves the old file as it was.
     if (!file.open(QIODevice::WriteOnly)) {
         return Tr("The file cannot be written there. It may be open in another program.");
     }
     bool isGood = false;
     {
-        Book book(file, QString::fromStdString(project.title), SheetLookOf(project.look));
+        Book book(file, pages, SheetLookOf(project.look));
         isGood = WriteAll(book, project, views);
     }
     return isGood && file.commit() ? QString() : Tr("The file could not be written. The disk may be full.");

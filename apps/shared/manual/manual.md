@@ -464,9 +464,17 @@ Both work without internet. The model in them has shapes to look at and the name
 
 ### PDF and pictures {#pdf}
 
-- **File > Export as PDF...** begins with an overview of the tools, fasteners and steps. Then each step has a page with the model and the text. The drawings are at the end. Turn the model as you want to see it first, because all steps are shown from there.
-- **File > Save step as picture...** saves the page of the current step.
-- **File > Save picture of the view...** saves only the 3D view.
+**File > Export as PDF...** begins with an overview of the tools, fasteners and steps. Then each step has a page with the model, the text, the limits of its checks, and a list of its new parts. These parts are blue in the picture. The drawings are at the end. Author asks for two things first:
+
+- **Paper:** A4 or Letter. Author remembers it.
+- **Model:** **As Operator opens it** shows all steps from the front, right and top. **As the 3D view shows it now** takes over how you turned and zoomed the model, how far it is moved apart, and which parts you hid.
+
+Two more commands in the menu **File** save pictures. Both show the model as the 3D view has it now:
+
+- **Save step as picture...** saves the page of the current step.
+- **Save picture of the view...** saves only the 3D view.
+
+The PDF and the pictures have the name of the instruction. That is the name of its file, or the title that an [AI program](#ai) gave it.
 
 [Checklists](#checklists) are not in the PDF yet.
 

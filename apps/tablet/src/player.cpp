@@ -514,15 +514,8 @@ std::set<std::string> Player::MissingParts() const {
 }
 
 std::set<std::string> Player::NewParts() const {
-    std::set<std::string> added;
-    if (const auto* step = Current()) {
-        for (const auto* part : PartsOf(project_->model)) {
-            if (core::AddsPart(project_->model, *step, part->id)) {
-                added.insert(part->id);
-            }
-        }
-    }
-    return added;
+    const auto* step = Current();
+    return step ? core::PartsAddedBy(project_->model, *step) : std::set<std::string>();
 }
 
 } // namespace instructor::tablet

@@ -217,7 +217,7 @@ TEST(Desktop, DrawingsGoToStepsAndIntoAPdf) {
     printed.steps[0].text = QString(QStringLiteral("One more line of text.\n")).repeated(100).toStdString();
     printed.AddStep(1).title = "Second";
     const QString pdf = QString::fromStdU16String((folder / "out.pdf").u16string());
-    ASSERT_EQ(instructor::desktop::ExportPdf(printed, {}, pdf), QString());
+    ASSERT_EQ(instructor::desktop::ExportPdf(printed, {}, pdf, {}), QString());
     std::ifstream file(folder / "out.pdf", std::ios::binary);
     const std::string bytes(std::istreambuf_iterator<char>(file), {});
     const instructor::shared::DrawingPages pages(bytes);
@@ -228,7 +228,7 @@ TEST(Desktop, DrawingsGoToStepsAndIntoAPdf) {
         hasInk = hasInk || last.pixelColor(x, last.height() / 2).lightness() < 128;
     }
     EXPECT_TRUE(hasInk) << "The line of the drawing";
-    EXPECT_FALSE(instructor::desktop::ExportPdf(printed, {}, QStringLiteral("/no/such/folder/out.pdf")).isEmpty());
+    EXPECT_FALSE(instructor::desktop::ExportPdf(printed, {}, QStringLiteral("/no/such/folder/out.pdf"), {}).isEmpty());
 }
 
 TEST(Desktop, PutsTheFinishedProductOnTheCover) {
@@ -238,7 +238,7 @@ TEST(Desktop, PutsTheFinishedProductOnTheCover) {
     std::vector<QImage> views(2, QImage(100, 100, QImage::Format_RGB888));
     views[0].fill(Qt::red);
     views[1].fill(Qt::blue);
-    ASSERT_EQ(instructor::desktop::ExportPdf(project, views, QString::fromStdU16String((folder / "out.pdf").u16string())), QString());
+    ASSERT_EQ(instructor::desktop::ExportPdf(project, views, QString::fromStdU16String((folder / "out.pdf").u16string()), {}), QString());
     std::ifstream file(folder / "out.pdf", std::ios::binary);
     const instructor::shared::DrawingPages pages(std::string(std::istreambuf_iterator<char>(file), {}));
     ASSERT_EQ(pages.Count(), 2);
@@ -603,7 +603,7 @@ TEST(StepSheet, ShowsTheModelAndGrowsWithTheText) {
     QImage view(1180, 700, QImage::Format_RGB888);
     view.fill(Qt::green);
     using instructor::desktop::MakeStepSheet;
-    EXPECT_TRUE(MakeStepSheet(project, 1, view).isNull()) << "There is no such step";
+    EXPECT_TRUE(MakeStepSheet(project, 1, view, QStringLiteral("Guide")).isNull()) << "There is no such step";
 
     // As in the dark look of Windows
     const QPalette before = QApplication::palette();
@@ -611,7 +611,7 @@ TEST(StepSheet, ShowsTheModelAndGrowsWithTheText) {
     dark.setColor(QPalette::Text, Qt::white);
     dark.setColor(QPalette::WindowText, Qt::white);
     QApplication::setPalette(dark);
-    const QImage small = MakeStepSheet(project, 0, view);
+    const QImage small = MakeStepSheet(project, 0, view, QStringLiteral("Guide"));
     QApplication::setPalette(before);
     ASSERT_EQ(small.width(), 1920);
     EXPECT_EQ(small.pixelColor(600, small.height() - 100), QColor(Qt::green));
@@ -626,7 +626,7 @@ TEST(StepSheet, ShowsTheModelAndGrowsWithTheText) {
     for (int i = 0; i < 60; ++i) {
         step.notes.push_back({instructor::core::NoteKind::Check, "Is it straight?"});
     }
-    EXPECT_GT(MakeStepSheet(project, 0, view).height(), 2 * small.height());
+    EXPECT_GT(MakeStepSheet(project, 0, view, QStringLiteral("Guide")).height(), 2 * small.height());
 }
 
 TEST(Desktop, ClipsAreKnownByTheirContent) {

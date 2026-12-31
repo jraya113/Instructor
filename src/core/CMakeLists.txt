@@ -2,6 +2,7 @@ add_library(instructor_core STATIC
     include/instructor/core/checklist.hpp
     include/instructor/core/flexible.hpp
     include/instructor/core/look.hpp
+    include/instructor/core/instruction_name.hpp
     include/instructor/core/model.hpp
     include/instructor/core/model_changes.hpp
     include/instructor/core/model_link.hpp
@@ -18,6 +19,7 @@ add_library(instructor_core STATIC
     src/checklist_json.hpp
     src/flexible_json.cpp
     src/flexible_json.hpp
+    src/instruction_name.cpp
     src/look.cpp
     src/model.cpp
     src/model_changes.cpp

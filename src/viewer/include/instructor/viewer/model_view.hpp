@@ -8,6 +8,7 @@
 #include <vtkRenderer.h>
 #include <vtkSmartPointer.h>
 
+#include <array>
 #include <map>
 #include <memory>
 #include <optional>
@@ -94,6 +95,17 @@ public:
 
     /// Moves the camera so that all that is shown fits, without turning it.
     void Fit();
+    /// As SetModel does: all that is shown, seen from the front, right and top.
+    void LookFromFront();
+
+    /// From where the camera looks
+    struct Camera {
+        std::array<double, 3> position{};
+        std::array<double, 3> focus{};
+        std::array<double, 3> up{};
+    };
+    [[nodiscard]] Camera CameraNow() const;
+    void SetCamera(const Camera& camera);
 
     // For touch, where no VTK interactor reads the input. Lengths are in shares of the height of the view.
     void Turn(double right, double down);

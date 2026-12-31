@@ -52,6 +52,20 @@ TEST(Fixtures, NoStepAddsThem) {
     EXPECT_EQ(project.PartsStillMissing(0), (std::set<std::string>{"Product/Screw M8 x 20"}));
 }
 
+TEST(Fixtures, AStepListsItsNewPartsWithoutThem) {
+    auto project = OnAJig();
+    project.model.roots.push_back({"", "Block", Box(5, 5, 5), std::nullopt, {}});
+    AssignIdsFromNames(project.model);
+    auto& step = project.AddStep(0);
+    step.parts = {"Block", "Product/Block", "Product", "Jig/Table", "Gone"};
+    MarkAsFixture(project, "Jig");
+    project.steps[0].parts.push_back("Jig/Table"); // As in a damaged file
+    EXPECT_EQ(NamesAddedBy(project.model, project.steps[0]), (std::vector<Added>{{"Block", 1}, {"Product", 1}})) << "One block is in the product";
+    EXPECT_EQ(PartsAddedBy(project.model, project.steps[0]), (std::set<std::string>{"Block", "Product/Block", "Product/Screw M8 x 20"}));
+    project.steps[0].parts = {"Product/Block", "Product/Screw M8 x 20", "Block"};
+    EXPECT_EQ(NamesAddedBy(project.model, project.steps[0]), (std::vector<Added>{{"Block", 2}, {"Screw M8 x 20", 1}}));
+}
+
 TEST(Fixtures, AreNotAddedWithAnAssemblyAroundThem) {
     auto project = OnAJig();
     auto& product = project.model.roots[1];
