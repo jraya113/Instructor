@@ -71,7 +71,8 @@ function Copy-Libraries {
 }
 
 function Copy-Texts {
-    Get-ChildItem "$lib\share" -Directory | Where-Object { Test-Path "$($_.FullName)\copyright" } | ForEach-Object {
+    # GoogleTest is only for our tests.
+    Get-ChildItem "$lib\share" -Directory | Where-Object { $_.Name -ne 'gtest' -and (Test-Path "$($_.FullName)\copyright") } | ForEach-Object {
         Copy-Item "$($_.FullName)\copyright" "$to\licenses\$($_.Name).txt"
     }
     Copy-Item "$root\packaging\licenses\*" "$to\licenses"

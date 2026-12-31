@@ -23,7 +23,12 @@ Windows may show "Windows protected your PC", because the programs are not signe
 
 **Not in this version:** Inventor assemblies (save them as STEP first), tablets that tell each other which steps are finished, checklists in the browser and in the PDF, an app for Android.
 
-**Only tested with sample files:** Alibre, Inventor and FBX. Voice commands have not been tried by a person with a microphone yet.
+**Not checked yet**
+
+- On the screen: dragging the points of a cable, the end of a shift in Operator, and the mouse wheel over a checklist. The automatic tests that open windows have not run on this exact version either. All 243 tests that need no window passed.
+- Linux: the tests have not run on this version. This download is for Windows only.
+- Alibre, Inventor and FBX files: only public samples were tried.
+- Voice commands: nobody has tried them with a real microphone yet.
 
 The licenses of all libraries are in the folder `licenses`.
 
