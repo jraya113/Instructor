@@ -18,7 +18,7 @@ class Bends {
 public:
     explicit Bends(const core::Project& project);
 
-    /// Whether the part has another shape than in the model in any step
+    /// Whether the part has another shape than in the model in any step, or is a plug that arrives in one
     [[nodiscard]] bool Has(const std::string& part) const;
 
     /// With triangles that are small enough to bend. Only for a part that Has.

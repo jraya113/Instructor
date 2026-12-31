@@ -190,6 +190,11 @@ export class ModelView {
         this.play();
     }
 
+    /// Whether anything moves in the step that is shown
+    get canPlay() {
+        return this.arriving.length > 0 || this.parts.some((part) => part.shapes?.changesIn(this.position));
+    }
+
     /// Gives the flexible parts their shapes at this moment of the step, from 0 to 1.
     bend(progress, parts) {
         for (const { mesh, shapes } of parts) {
@@ -208,7 +213,7 @@ export class ModelView {
         this.bend(1, this.parts.filter((part) => part.shapes));
         this.requestDraw();
         const bending = this.parts.filter((part) => part.shapes?.changesIn(this.position));
-        if ((this.arriving.length === 0 && bending.length === 0) || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        if (!this.canPlay || matchMedia("(prefers-reduced-motion: reduce)").matches) {
             return;
         }
         const legs = Math.max(1, this.legs?.[this.position] ?? 1);
@@ -219,6 +224,11 @@ export class ModelView {
             const ahead = Math.max(0, 1 - progress * legs); // The parts arrive in the first movement.
             for (const part of this.arriving) {
                 part.mesh.position.copy(part.place).addScaledVector(part.side, way * ahead ** 3);
+                if (part.shapes?.isPlug) {
+                    const { position } = part.mesh.geometry.attributes;
+                    part.shapes.showOnTheWay(part.side.toArray().map((each) => each * way * ahead ** 3), position.array);
+                    position.needsUpdate = true;
+                }
             }
             this.bend(progress, bending);
             this.requestDraw();

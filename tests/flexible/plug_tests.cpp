@@ -81,8 +81,8 @@ TEST_F(PlugTest, FindsItsAxisAndItsNeck) {
     EXPECT_NEAR(line.points.front().y, 7.0, 1e-6);
     EXPECT_NEAR(line.points.front().z, 13.0, 1e-6) << "The tip goes through the hole first";
     EXPECT_NEAR(line.points.back().z, -4.0, 1e-6);
-    EXPECT_NEAR(part.neck->from * 17, 10.0, 0.6);
-    EXPECT_NEAR(part.neck->to * 17, 13.0, 0.6);
+    EXPECT_NEAR(part.neck->from * 17, 10.0, 0.8);
+    EXPECT_NEAR(part.neck->to * 17, 13.0, 0.8);
 }
 
 TEST_F(PlugTest, IsAsNarrowAsItsNeckInTheHoleAndWideBesideIt) {

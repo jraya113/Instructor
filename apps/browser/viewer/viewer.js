@@ -245,7 +245,7 @@ import { ModelView } from "./model_view.js";
         get("modelTools").hidden = !modelView;
         get("model").hidden = Boolean(modelView);
         get("view").hidden = !modelView && !step().view;
-        get("play").disabled = !modelView || modelView.arriving.length === 0;
+        get("play").disabled = !modelView?.canPlay;
         document.body.dataset.shows = modelView ? "3d" : "picture"; // For the tests
     }
 

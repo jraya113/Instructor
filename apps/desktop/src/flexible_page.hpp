@@ -94,6 +94,7 @@ private:
     QComboBox* kind_ = nullptr;
     QComboBox* across_ = nullptr;
     QDoubleSpinBox* smallest_ = nullptr;
+    QLabel* plugHelp_ = nullptr;
     QWidget* details_ = nullptr; // Only for a part that can bend
     QListWidget* shapes_ = nullptr;
     QToolButton* add_ = nullptr;

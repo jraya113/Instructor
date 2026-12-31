@@ -8,6 +8,7 @@
 #include <array>
 #include <cmath>
 #include <limits>
+#include <optional>
 #include <set>
 #include <vector>
 
@@ -198,6 +199,17 @@ Vec3 FreeSide(const std::vector<const core::Node*>& group, const std::vector<Tri
     return best;
 }
 
+/// The side from which a plug goes through its hole with its narrow end first. Nothing for other parts
+std::optional<Vec3> SideOfPlug(const core::Project& project, const std::string& id) {
+    const auto part = project.flexible.find(id);
+    if (part == project.flexible.end() || part->second.kind != core::FlexibleKind::Plug || part->second.line.size() < 2) {
+        return std::nullopt;
+    }
+    const auto& narrow = part->second.line.front();
+    const auto& wide = part->second.line.back();
+    return Normalized({wide[0] - narrow[0], wide[1] - narrow[1], wide[2] - narrow[2]});
+}
+
 } // namespace
 
 std::map<std::string, Vec3> SidesOfArrival(const core::Project& project, std::size_t position) {
@@ -229,7 +241,14 @@ std::map<std::string, Vec3> SidesOfArrival(const core::Project& project, std::si
     }
     for (const auto& [id, group] : groups) {
         const auto chosen = step.arrivals.find(id);
-        const Vec3 side = chosen != step.arrivals.end() ? Normalized({chosen->second.x, chosen->second.y, chosen->second.z}) : FreeSide(group, others, SideInExplodedView(group, moves));
+        Vec3 side;
+        if (chosen != step.arrivals.end()) {
+            side = Normalized({chosen->second.x, chosen->second.y, chosen->second.z});
+        } else if (const auto along = SideOfPlug(project, id)) {
+            side = *along;
+        } else {
+            side = FreeSide(group, others, SideInExplodedView(group, moves));
+        }
         for (const auto* part : group) {
             sides[part->id] = side;
         }

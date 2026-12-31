@@ -70,6 +70,16 @@ TEST(Arrival, TheAuthorDecides) {
     ExpectSide(SidesOfArrival(project, 1).at("Slider"), {0, 0, 0});
 }
 
+TEST(Arrival, APlugComesWithItsNarrowEndFirst) {
+    auto project = Pocket(Box(80, 40, 40, {20, 30, 30}), Box(70, 40, 40, {20, 30, 30}));
+    auto& plug = project.flexible["Slider"];
+    plug.kind = instructor::core::FlexibleKind::Plug;
+    plug.line = {{50, 50, 90}, {50, 50, 60}};
+    ExpectSide(SidesOfArrival(project, 1).at("Slider"), {0, 0, -1});
+    project.steps[1].arrivals["Slider"] = {1, 0, 0};
+    ExpectSide(SidesOfArrival(project, 1).at("Slider"), {1, 0, 0});
+}
+
 TEST(Arrival, AnAssemblyStaysTogetherAndLaterPartsAreNotInTheWay) {
     auto project = TwoSteps({{"", "Plate", Box(100, 100, 10), std::nullopt, {}},
                              {"", "Unit", {}, std::nullopt, {{"", "Left", Box(10, 10, 40, {10, 45, 10}), std::nullopt, {}},

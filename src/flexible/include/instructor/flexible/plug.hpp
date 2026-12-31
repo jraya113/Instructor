@@ -12,7 +12,7 @@
 // it that is in the hole is as narrow as the neck. docs/flexible_parts.md has the design.
 namespace instructor::flexible {
 
-/// How far a mesh reaches away from its line, for each point of the line
+/// For each point of the line, how far the mesh reaches away from the line around it, up to the points beside it
 [[nodiscard]] std::vector<double> RadiiAlong(const Mesh& mesh, const Line& line);
 
 /// Finds the axis and the neck of a plug. The line runs from its narrower end, which goes through the hole first, to

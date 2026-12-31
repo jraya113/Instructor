@@ -240,6 +240,9 @@ void ModelView::PlaceParts() {
     for (auto& [id, part] : parts_) {
         part.actor->SetPosition(part.move.x * explosion_ + part.start.x * part.missing, part.move.y * explosion_ + part.start.y * part.missing,
                                 part.move.z * explosion_ + part.start.z * part.missing);
+        if (part.bent && part.bent->IsPlug()) {
+            part.bent->ShowOnTheWay({part.start.x * part.missing, part.start.y * part.missing, part.start.z * part.missing});
+        }
     }
     const double missing = arrivalLength_ * ahead_ * ahead_; // Always more than that of the part, so the part is there first
     for (const auto& tool : tools_) {
@@ -266,8 +269,8 @@ void ModelView::SetFlexible(const std::map<std::string, flexible::Bendable>& par
 
 void ModelView::SetShapes(const std::map<std::string, flexible::BentShape>& shapes) {
     for (auto& [id, part] : parts_) {
-        if (!part.bent) {
-            continue;
+        if (!part.bent || part.bent->IsPlug()) {
+            continue; // The shape of a plug follows from its arrival.
         }
         const auto shape = shapes.find(id);
         if (shape != shapes.end() && shape->second.line.points.size() == part.bent->AtRest().points.size()) {

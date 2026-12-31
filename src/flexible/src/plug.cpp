@@ -152,9 +152,11 @@ std::vector<double> RadiiAlong(const Mesh& mesh, const Line& line) {
     }
     for (const auto& point : mesh.points) {
         const auto place = NearestPlace(line.points, point, std::nullopt);
-        const std::size_t nearest = place.piece + (place.share > 0.5 ? 1 : 0);
         const Vec3 along = Unit(line.points[place.piece + 1] - line.points[place.piece]);
-        radii[nearest] = std::max(radii[nearest], Length(Beside(point - line.points[nearest], along)));
+        const double radius = Length(Beside(point - line.points[place.piece], along));
+        for (const std::size_t end : {place.piece, place.piece + 1}) { // The point follows both.
+            radii[end] = std::max(radii[end], radius);
+        }
     }
     return radii;
 }
