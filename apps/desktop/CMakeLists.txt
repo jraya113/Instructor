@@ -52,6 +52,8 @@ qt_add_library(instructor_desktop_ui STATIC
     src/look_preview.hpp
     src/main_window.cpp
     src/main_window.hpp
+    src/manual_window.cpp
+    src/manual_window.hpp
     src/media_file.cpp
     src/media_file.hpp
     src/media_list.cpp
@@ -113,6 +115,7 @@ target_link_libraries(instructor_desktop_ui
         instructor_sound_and_video
         instructor_voice_control
         instructor_drawing_pages
+        instructor_manual
         instructor_shop_place
         Qt6::Widgets
         VTK::GUISupportQt

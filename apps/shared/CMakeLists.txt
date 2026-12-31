@@ -63,6 +63,22 @@ qt_add_library(instructor_shop_place STATIC
 target_include_directories(instructor_shop_place PUBLIC src)
 target_link_libraries(instructor_shop_place PUBLIC instructor_compile_options instructor::checklists Qt6::Core)
 
+# The user manual, with its text and pictures inside
+qt_add_library(instructor_manual STATIC
+    src/manual.cpp
+    src/manual.hpp
+    src/manual_text.cpp
+    src/manual_text.hpp
+)
+target_include_directories(instructor_manual PUBLIC src)
+target_link_libraries(instructor_manual PUBLIC instructor_compile_options Qt6::Gui)
+file(GLOB manual_pictures CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/manual/images/*.png" "${CMAKE_CURRENT_SOURCE_DIR}/manual/images/*.jpg")
+qt_add_resources(instructor_manual "manual"
+    PREFIX "/manual"
+    BASE "${CMAKE_CURRENT_SOURCE_DIR}/manual"
+    FILES "${CMAKE_CURRENT_SOURCE_DIR}/manual/manual.md" ${manual_pictures}
+)
+
 # What both apps say about themselves. The list of open source software is the one in docs.
 qt_add_library(instructor_about STATIC
     src/about.cpp

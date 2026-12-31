@@ -21,6 +21,8 @@ The apps are then `InstructorAuthor.exe` and `InstructorOperator.exe` in `build\
 
 ## Read more
 
+- [User manual](apps/shared/manual/manual.md), which both apps also show
+- [How the manual is made](docs/manual.md)
 - [Architecture](docs/architecture.md)
 - [The project file](docs/project_file.md)
 - [Feedback from operators](docs/feedback.md)

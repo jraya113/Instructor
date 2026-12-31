@@ -14,6 +14,8 @@ qt_add_qml_module(instructor_tablet_ui
         src/checklist_runner.hpp
         src/feedback_box.cpp
         src/feedback_box.hpp
+        src/manual_pages.cpp
+        src/manual_pages.hpp
         src/marked_picture.cpp
         src/marked_picture.hpp
         src/media_images.cpp
@@ -36,6 +38,7 @@ qt_add_qml_module(instructor_tablet_ui
         qml/InstructionPanel.qml
         qml/LookPanel.qml
         qml/Main.qml
+        qml/ManualView.qml
         qml/MessageWindow.qml
         qml/OperatorNotes.qml
         qml/Panel.qml
@@ -60,6 +63,7 @@ target_link_libraries(instructor_tablet_ui
         instructor_sound_and_video
         instructor_voice_control
         instructor_drawing_pages
+        instructor_manual
         instructor_shop_place
         Qt6::Quick
         VTK::GUISupportQtQuick

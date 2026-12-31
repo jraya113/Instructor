@@ -36,6 +36,8 @@ NEW SINCE TRIAL 5
   parts in several versions and shapes that an assembly makes itself.
 - "About" shows the version, all open source software and its licenses. It is
   in the menu "Help" of Author and on the start screen of Operator.
+- A user manual with pictures is in both programs: press F1 in Author, or tap
+  "Help" in Operator.
 - The programs, the installer and .winst files have their own icons.
 
 NEW SINCE TRIAL 3

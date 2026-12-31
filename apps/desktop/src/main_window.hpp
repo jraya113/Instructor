@@ -33,6 +33,7 @@ class AssistantDialog;
 class CablePage;
 class FeedbackPage;
 class FlexiblePage;
+class ManualWindow;
 class ModelTree;
 class StepEditor;
 class ViewWidget;
@@ -78,6 +79,8 @@ public:
     /// Gives what went wrong, or nothing.
     [[nodiscard]] QString ExportPdfTo(const QString& path);
     [[nodiscard]] core::Result<publish::Published> PublishTo(const QString& path, bool asOneFile);
+    /// Shows the user manual in a window of its own, at this topic or where it was.
+    void OpenManual(const QString& topic = {});
 
     /// Does what someone said. Gives what to tell them, which is often nothing.
     QString Obey(const voice::Command& command);
@@ -192,6 +195,7 @@ private:
     QAction* play_ = nullptr;
     QAction* followSteps_ = nullptr; // Shows the model as it is in the current step
     VoiceBar* voiceBar_ = nullptr;
+    ManualWindow* manual_ = nullptr; // Only after it was opened once
     shared::VoiceControl voice_;
     QVariantAnimation arriving_;
     std::map<std::string, core::Vec3> sides_; // From where the parts of the step arrive

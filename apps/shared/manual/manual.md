@@ -1,0 +1,730 @@
+# Instructor user manual {#start}
+
+Instructor turns a 3D model into work instructions for assembly. You put the steps in order, and say which parts, screws, tools and checks belong to each one. On the shop floor, people follow the steps beside the model, which shows how every part comes to its place.
+
+It has three parts:
+
+| Part | Who uses it | What it is for |
+| --- | --- | --- |
+| [Instructor Author](#author) | The person who writes the instructions, on a desktop computer | Open a model, write steps, add tools, pictures, drawings and checklists, publish |
+| [Instructor Operator](#operator) | The person who builds, on a tablet or a computer at the bench | Follow the steps, answer checklists, report problems |
+| [The browser page](#browser) | Anyone with a phone, tablet, computer or TV | Follow the steps without installing anything |
+
+This manual is for Trial 6. See [what is new](#whats-new) in it. Trials are early test versions, so keep a copy of your files.
+
+New here? Go through [your first instruction](#first-instruction). If you build with an instruction that someone else wrote, go to [Follow an instruction in Operator](#operator).
+
+**Find help while you work:** press **F1** in Author, or tap **Help** in Operator. The contents are at the left. In Author, there is a search field above them.
+
+## Getting started {#getting-started}
+
+Install Instructor, write a small instruction, and see it as an operator does. This takes about a quarter of an hour.
+
+### Install and start {#install}
+
+Instructor runs on Windows 10 and 11, 64-bit. You need no administrator rights.
+
+1. Download the file that ends in `-setup.exe` from the [releases page](https://github.com/jraya113/Instructor/releases) and open it.
+2. If Windows shows "Windows protected your PC", choose **More info** and then **Run anyway**. This appears because the programs are not signed yet.
+3. Follow the steps.
+4. Open the Start menu and type `Instructor`. **Instructor Author** and **Instructor Operator** are the two programs, and **Instructor sample** opens an example in Author.
+
+A double-click on a `.winst` file opens it in Author.
+
+**Without installing:** download the ZIP file instead. Right-click it and choose **Extract All** first, because the programs do not start from inside the ZIP file. Then open `InstructorAuthor.exe` or `InstructorOperator.exe`. The example is `samples\shaft_support.winst`.
+
+**Remove it:** open **Installed apps** in the Windows settings. Your own files and settings stay.
+
+There is no package for Linux yet, and no app for Android, iPhone or iPad. Phones and tablets with these systems use [the browser page](#browser).
+
+### What the computer needs {#computer}
+
+| For | You need |
+| --- | --- |
+| Both programs | Windows 10 or 11, 64-bit, and graphics with OpenGL 3.2. Nearly all computers have that. Without it, the programs say that they cannot show 3D models |
+| [Spoken commands](#voice) | A microphone, and a processor with AVX2. Nearly all have that since 2013 |
+| [The browser page](#browser) | A current browser. A device without WebGL 2 shows pictures of the model instead of 3D |
+| Sharing with other devices | A network in the shop, such as Wi-Fi. No internet is needed |
+
+### Write your first instruction {#first-instruction}
+
+This uses a model of your own. Any assembly with a few parts will do, for example a [STEP file](#open-models) from your CAD program.
+
+1. Start **Instructor Author**. Press **Ctrl+O** and choose the model. Its parts are listed at the left, under **Parts**.
+2. At the right, under **Steps**, click **Add step**. Write a **Title**, such as "Place the base", and say what to do in **Instruction**.
+3. Click the first part in the 3D view, or in the list at the left. Hold **Ctrl** in the list to choose several.
+4. In the step, open the tab **Parts** and click **Add selected parts**.
+5. Click **Add step** again, and give the next parts to the new step. Go on until every part is in a step.
+6. In a step that has screws, open the tab **Fasteners** and click **Find in parts**. Fill in the torque.
+7. Open the tab **Tools**, click **From library...** and choose the tool.
+8. Click **Show the current step** in the bar at the top. The view now hides what later steps add. Go through the list of steps, and press **F5** to see the parts of a step arrive.
+9. Press **Ctrl+S** and save. The file ends in `.winst`.
+10. Start **Instructor Operator**, tap **Open** and choose the file. This is what the person at the bench sees.
+
+![Author with the example. At the left the parts, in the center the 3D view, at the right the list of steps with the title, text and tabs of the current one.](images/author.png)
+
+To look at a finished instruction first, open **Instructor sample** from the Start menu.
+
+### What is new {#whats-new}
+
+New in Trial 6:
+
+- **AI writes the first draft:** an AI program such as Claude can take the model that is open in your CAD program and [draft the steps](#ai).
+- **This manual,** in Author under **Help** and in Operator behind the button **Help**.
+- **About Instructor:** the [version and the open source software](#about) in both programs.
+- **Newer files from Spark3D:** Instructor reads what Spark3D saves since v0.8.0-review.14. That is parts in several versions, shapes that an assembly makes itself, unfolded sheet metal, instructions with media, and the texts of drawings in the DXF format.
+
+New in Trial 5: [cables that you draw](#cables), [plugs, stretching and connectors](#flexible), [colors and fonts](#look), [notes from operators](#feedback), and [pictures from a camera or a phone](#camera).
+
+**Older versions:** Trial 6 opens the files of all earlier trials. An earlier trial refuses files with features that it does not know, and says so. Trial 3 opens a file with colors and fonts of its own, but loses them when it saves.
+
+## Write instructions in Author {#author}
+
+This chapter goes through Author in the order in which you need it: open a model, plan the steps, and add what belongs to each one.
+
+### The window {#author-window}
+
+| Area | What it is for |
+| --- | --- |
+| Menus and bar at the top | Open, save, change the view, turn on the voice |
+| **AI** (menu) | [Let an AI program write the first draft](#ai) |
+| **Parts** (left) | All parts of the model as a tree. The tick shows or hides a part |
+| **Feedback** (left, second tab) | [Notes from operators](#feedback). The number is how many are open |
+| 3D view (center) | The model. **Explode** below it pulls the parts apart |
+| **Steps** (right) | The list of steps, and everything that belongs to the current one |
+| **Flexible parts** and **Cables** (right, more tabs) | [Parts that bend](#flexible), and [cables that the model leaves out](#cables) |
+| Status bar (bottom) | What happened last, and how many parts are not shown |
+
+You can make the panels at the sides wider, drag them to another place, or pull them out of the window.
+
+### Move around the model {#navigate}
+
+| To do this | Do this |
+| --- | --- |
+| Turn | Drag with the left mouse button |
+| Move | Drag with the middle button, or hold **Shift** and drag with the left one |
+| Zoom | Turn the wheel, or drag with the right button |
+| Roll | Hold **Ctrl** and drag with the left button |
+| See everything | **Ctrl+0**, or **Fit view** in the bar |
+| Select a part | Click it |
+| Hide the selected parts | **Ctrl+H** |
+| Show all parts again | **Ctrl+Shift+H** |
+| Look inside | Move the slider **Explode** |
+
+### Open a model or a project {#open-models}
+
+Choose **File > Open...** or press **Ctrl+O**. A model starts a new instruction. A project, which ends in `.winst`, opens with its steps.
+
+| From | Files | Good to know |
+| --- | --- | --- |
+| Spark3D | `.SPARK` | Parts, assemblies, drawings and presentations. A presentation brings its steps |
+| Alibre Design | `.AD_PRT`, `.AD_ASM` | Colors do not come through. For an assembly, the files of the parts have to be in the same folder |
+| Autodesk Inventor | `.ipt` | Parts only. Save an assembly as STEP in Inventor first, and choose AP214 there |
+| Any CAD program | `.step`, `.stp`, `.iges`, `.igs`, `.brep`, `.brp` | STEP is the best choice. It keeps the assembly, names and colors |
+| Meshes | `.stl`, `.3mf`, `.obj`, `.ply`, `.gltf`, `.glb`, `.fbx` | A file that does not say its unit, such as STL, is read in millimeters |
+
+Large models take a while. The status bar says when the file is read.
+
+**"Not everything is shown":** Author names the parts that it could not read, for example because their file is missing. Everyone who builds from the instruction gets this hint too. Correct the model, or save it as STEP in the CAD program, and open it again.
+
+### Let AI write the first draft {#ai}
+
+An AI program such as Claude can take the model that is open in your CAD program, look at it in Author, and write the first steps. You check and correct them. It uses the Model Context Protocol (MCP), which many AI programs know.
+
+**Before you use it:** Instructor sends nothing to the internet, but the AI program does. Names of parts, sizes, pictures of the model and the texts of the steps go to the company that makes it. Do not use it with models that may not leave your company.
+
+**Set it up:**
+
+1. In Author, choose **AI > Connect an AI program...** and click **Turn on**. To save this step the next time, tick **Turn it on when Author starts**.
+2. Do this once: click **Add to the Claude desktop app...** and confirm it in Claude. Claude warns that the extension is not from its directory. For Claude Code, click **Copy** and run the command. Other AI programs need only the path at the end of that command.
+
+![The window that connects an AI program, with the three steps, the list of what it did, and the button that takes back its last change.](images/ai.png)
+
+**Use it:**
+
+1. Open the model in the CAD program, and save it. Leave Author open.
+2. Ask the AI program, for example: "Get the model from Spark3D into Instructor and write the first steps."
+3. Watch the steps appear in Author. **What it did** lists each thing. Then go through every step yourself.
+
+| CAD program | What to do | State |
+| --- | --- | --- |
+| Spark3D | Turn on its own AI connection under **Manage > AI Assistant**, and save the model | Tested with a stand-in for Spark3D, not yet with Spark3D itself |
+| Alibre Design | Leave the model open. Windows only | Not tried with the real program yet |
+| Autodesk Inventor | Leave the part or assembly open. Windows only | Not tried with the real program yet |
+| Any other | Save the model as STEP, and tell the AI program where the file is | Works like **File > Open...** |
+
+If the direct way does not work, use a STEP file. It works with every CAD program. Nothing is changed in the CAD program.
+
+**Check everything it wrote.** An AI program can be wrong. It is told not to make up a torque, an adhesive or another value that the model does not show, and to name what is missing. But only you know how the product is really built. Look above all at the order of the steps, the torques, the tools and the warnings.
+
+- **Take back its last change** undoes one change. It no longer works after you have changed the steps by hand.
+- **Only look, change nothing** lets it read the instruction and see the model, but not write.
+- It never closes an instruction with changes that are not saved, and it replaces a file only when you said so.
+- The status bar shows **AI connection on** while it is on. Only programs on this computer can use it.
+
+### Save, and files that others use {#save}
+
+**Ctrl+S** saves the project. Everything is inside the one `.winst` file: the model, the steps, pictures, videos and drawings. So you can copy it to a tablet or send it to someone, and nothing is missing.
+
+- **The file is read-only,** as copies from a vault often are: the title of the window says so, and Author offers **Save as...**. It suggests your documents folder.
+- **"The file has changed":** someone else saved it while you had it open. **Save as...** keeps both versions. **Save over it** removes what the other person changed.
+
+Author has no undo yet. Save under a new name before you try something larger.
+
+### Plan the steps {#steps}
+
+| To do this | Do this |
+| --- | --- |
+| Add a step | Click **Add step**. It comes behind the current one |
+| Change the order | Drag the step in the list, or use **Up** and **Down** |
+| Remove a step | Click **Remove**. Its parts are then in no step |
+| See the model as it is in a step | Turn on **Show the current step** |
+| Play how the parts arrive | Press **F5**, or click **Play step** |
+
+Write the **Title** as a short order, such as "Fasten the bearing". It is what people see in the list and at the bottom of the screen. In **Instruction**, say what to do and what to look out for, one action in each sentence.
+
+The tabs below hold everything else. The number on a tab says how much is in it.
+
+### Parts of a step {#step-parts}
+
+1. Select the parts in the 3D view or in the list at the left.
+2. In the tab **Parts**, click **Add selected parts**.
+
+A part is added in one step only. If you add it to another step, it moves there.
+
+**From where a part comes:** Author looks for a side where nothing is in the way. If you want another one, select the part in the tab and choose under **Comes**: from above, below, the front, the back, the left or the right, or without moving. The step plays at once, so that you see the result.
+
+### Fasteners {#fasteners}
+
+The tab **Fasteners** lists screws, nuts, washers and the like, with their **Size**, **Torque** and **Count**. Double-click a cell to change it.
+
+- **Find in parts** adds what it finds among the parts of this step. It goes by their names, such as "screw", "bolt", "nut", "washer", "rivet" or "SHCS". It cannot know the torque, so fill that in.
+- **Add** makes an empty row, for example for a screw that is not in the model.
+
+### Tools {#tools}
+
+The tab **Tools** lists what the operator has to pick up, with the **Setting**, such as 25 Nm, and the **Count**.
+
+**From library...** opens a library of 577 common hand tools. Choose the tool at the left and its size above the picture, and click **Add to step**.
+
+![The library of tools: the kinds at the left, the size at the top right, and a picture of a hex key.](images/tool-library.png)
+
+| Kind | Sizes |
+| --- | --- |
+| Hex keys, hex bits, combination wrenches | Metric and inch |
+| TX bits | TX10 to TX40 |
+| Screwdrivers | Slotted and cross-head |
+| Sockets, also deep and for impact wrenches | For drives of 1/4, 3/8, 1/2 and 3/4 inch. Metric 4 to 50 mm, inch 5/32 to 2 |
+| Torque wrenches | 5 to 25, 20 to 100 and 40 to 200 Nm |
+| Ratchets, hammers | For the same drives. Hammers with 300 and 500 g |
+
+- **In 3D:** a key, bit, wrench or socket is also shown on the screw, when the step adds a screw of that size and the model has its recess or its head.
+- **Torque:** a torque wrench takes its setting from the first fastener of the step that has a torque.
+- **Your own tools:** click **Add tool** and type the name. **Picture...** gives it a photo.
+
+### Notes and checks {#checks}
+
+The tab **Checks** has short lines that stand out on the screen. Choose the **Kind**:
+
+| Kind | For |
+| --- | --- |
+| **Info** | Something good to know |
+| **Caution** | Something that could damage the product |
+| **Warning** | Something that could hurt a person |
+| **Check** | Something to confirm. The operator has to tick it before the next step |
+
+A check can ask for more than a tick. Select it and click **Asks for...** to ask for a number with limits, a text, or a gage. The [questions of a checklist](#question) work the same way. The answer is kept in the [records](#records).
+
+Operator opens the instruction by itself when a step has a warning, so that nobody misses it.
+
+### Pictures, videos and sounds {#media}
+
+Use the tab **Media** of the step.
+
+| Button | What it does |
+| --- | --- |
+| **Add file...** | Adds pictures, videos, sounds and drawings from the disk |
+| **Picture of view** | Takes the 3D view as it is now |
+| **Record** | Records your voice from the microphone, up to 30 minutes. Click again to stop |
+| **Play** or **Show...** | Plays the sound, or opens the picture, video or drawing |
+| **Export...** | Saves the file on the disk. A recording can also become a WAV file |
+| **Remove** | Takes it out of the step |
+| **Add drawing...** | Adds a [drawing](#drawings) |
+| **Camera...**, **From phone...** | Takes [new pictures and videos](#camera) |
+
+Double-click a caption to change it.
+
+- **Sizes:** a picture can have 50 MB, a drawing 100 MB, a video or sound 500 MB.
+- **Videos:** MP4 with H.264 plays nearly everywhere. MKV, AVI and WMV play in Author and Operator, but not in most browsers. Author names such clips when you publish.
+
+### Take pictures with a camera or a phone {#camera}
+
+**With a camera of this computer:** click **Camera...**. The window shows what the camera sees. Click **Take picture** or **Record video** as often as you like, and everything goes to the current step. A video can take up to 10 minutes. Turn off **Videos with sound** to record without the microphone. The camera is on only while the window is open.
+
+**With a phone:** nothing has to be installed on it.
+
+1. Click **From phone...**. Windows may ask about its firewall. The phone only reaches Author when you allow private networks.
+2. Scan the code with the camera of the phone. The phone has to be in the same network, for example the same Wi-Fi.
+3. On the phone, tap **Take a picture**, **Take a video** or **Choose from this phone**. The step can be chosen there too, so you can walk along the line and fill several steps.
+
+Each file arrives in its step at once. It ends when you close the window. If a video from an iPhone does not play in browsers, set **Settings > Camera > Formats > Most Compatible** on the phone.
+
+### Drawings {#drawings}
+
+A drawing is shown beside the model, so that people see both.
+
+1. In the tab **Media**, click **Add drawing...** and choose a PDF, DXF, SVG or picture.
+2. Select it and click **Show...**. Turn the pages with **Previous page** and **Next page**.
+3. Tick **The step begins with this page** on the page that matters in this step.
+
+DWG files cannot be read. Save them as DXF or PDF in the CAD program.
+
+### Divide the work between stations {#stations}
+
+Do this when several stations or people build the product together. Without stations, everyone sees all steps.
+
+1. Click **Stations...** above the steps.
+2. Click **Add station** for each workstation. If two people work at one station at the same time, click **Add place** for each of them, such as "Left side". Double-click a name to change it. Close the window.
+3. In each step, choose under **Who** where it is done. **Everyone** shows the step at all stations.
+4. If a step has to wait for a step of someone else, open the menu **Waits for no other step** beside it and tick that step. Only earlier steps can be chosen.
+
+![The window for stations with two stations and their places.](images/stations.png)
+
+Operator and the browser page ask **Where do you work?** and then show only the steps of that place. The devices do not tell each other what is finished. So a step that waits shows what it waits for, and the operator confirms that it is done.
+
+### Parts that bend {#flexible}
+
+Cables, hoses, insulation, seals and plugs change their shape while they are installed. The model has them in their final shape only. In the panel **Flexible parts**, you add the shapes before that.
+
+1. Select one part, and choose its **Kind**.
+2. Go to the step that installs it. Click **Add shape** and choose one, such as **Coiled**.
+3. Select the shape in the list. Its points appear in the 3D view. Drag them. Hold **Shift** to move the whole shape.
+4. Add **As in the model** as the last shape, so that the part ends in its place. The list shows it as **Installed**.
+5. Press **F5** to play it.
+
+![A cable with the points of a shape in the 3D view, and the panel for flexible parts at the right.](images/flexible.png)
+
+| Kind | Shapes to begin with |
+| --- | --- |
+| **Cable, hose or tube** | Straight, coiled, stretched, first half in place |
+| **Sheet, such as insulation** | Flat, rolled, stretched, first half in place |
+| **Seal or gasket** | Not squeezed, stretched, and first half in place if it is not a ring |
+| **Plug or grommet** | None. It gets narrow by itself while it goes through its hole |
+
+All but plugs also have **As in the model, to change**, which is a good start for a shape of your own.
+
+| Setting | What it does |
+| --- | --- |
+| **Smallest radius** | The tightest bend that is allowed. Author warns when a shape is bent more |
+| **Straight along** | For a sheet: the direction that stays straight when it rolls. For a plug, it is called **Axis** |
+| **Height** | For a seal: 130 % is one that is not squeezed yet |
+| **Length** | 120 % is a part that is stretched by a fifth. It gets thinner too |
+| **Led by** | Which place of the part leads the movement: the start, the middle or the end |
+| **Connectors** | For a cable: the stiff parts at its ends, such as plugs, that move and turn with it |
+| **Add point**, **Remove point** | More points allow finer shapes |
+
+A shape stays until a later step changes it. So you can plug in one end of a cable now and the other two steps later.
+
+**An O-ring over a shaft:** add **Stretched** and move all of it to the end of the shaft with **Shift**. Add **The same as the selected one** and move that to the groove. End with **As in the model**.
+
+Author shows a movement that you planned. It does not calculate forces, and does not check whether the part touches others on its way.
+
+**What cannot bend:** a cable with branches in one body, a sheet that bends in two directions at once, and rubber that gets wider, such as a sleeve over a pipe.
+
+### Draw cables that the model leaves out {#cables}
+
+1. Open the panel **Cables** and click **New cable**.
+2. Click on the model where the cable begins, and then along its way. It lies on the surface where you click.
+3. Click **Stop drawing**.
+4. Set **Thickness** and **Color**. Double-click the name to change it.
+5. To correct the way, drag the points. Hold **Shift** to move the whole cable. **Add point** puts one halfway to the next.
+
+![The panel for cables beside a cable that was drawn on the model.](images/cables.png)
+
+The cable is now a part like all others. Select it and add it to a step. In [Flexible parts](#flexible) it can get other shapes, such as a coil. The panel shows its **Length**, which tells you how much cable to cut.
+
+### Colors and fonts {#look}
+
+Three things can have a look of their own. None of them changes the steps.
+
+| What | Where | Who sees it |
+| --- | --- | --- |
+| The instruction | **View > Look of this instruction...** | Everyone, in Operator, browsers and the PDF |
+| Author | **View > Look of Author...** | Only you, on this computer |
+| Operator | **Display** in Operator | Everyone who uses that device |
+
+For an instruction, begin with one of the ready looks: Light, Dark, High contrast, Green or Warm. Then change the colors, the font and the **Text size** as you like. The example shows the result, and Author says when something is hard to read. Tick **New instructions begin with this look too** to use your company's colors every time.
+
+![The window for the look of an instruction with its preview.](images/look.png)
+
+Warnings and cautions keep their colors, because these have a meaning. Paper stays white. Choose a common font: a device that does not have it shows its own one.
+
+## Give the instruction to others {#give}
+
+| How | Best for | What works there |
+| --- | --- | --- |
+| [Copy the `.winst` file](#give-file) | Tablets and computers with Operator | Everything |
+| [Share on the network](#share) | Phones, tablets and TVs in the shop | All steps in a browser, and notes to you if you allow them |
+| [Publish as a folder](#publish) | A web server of the company, a USB stick, a computer beside a TV | All steps in a browser |
+| [Publish as one file](#publish) | Android tablets without a network | All steps in a browser |
+| [PDF or picture](#pdf) | Paper, e-mail | Text, pictures and drawings |
+
+### Copy the file for Operator {#give-file}
+
+Put the `.winst` file in a folder that the tablets can reach, or copy it to each tablet. Make that folder read-only for operators if nobody else should change it. Operator never changes the file.
+
+After a change, give out the new file. Operator does not look for newer versions by itself.
+
+### Share on the network {#share}
+
+1. Choose **File > Publish for browsers > Share on the network...**.
+2. Under **Network**, choose the network that the devices are in.
+3. Tick **Operators can report problems from their browsers** if you want [notes](#feedback). This needs a shop folder.
+4. Click **Share**. If Windows asks about its firewall, allow private networks.
+5. Scan the code with the devices, or use **Copy address**.
+
+- Sharing ends when you close the window, and the computer has to stay on.
+- Devices get the instruction as it was when you started. After a change, stop and share again.
+- The address has a code that is new each time. Everyone who has the address can read the instruction.
+- It only works in private networks. Nothing goes to the internet. But the connection is not encrypted, so someone who records the traffic of your network could read it.
+
+### Publish as a folder or one file {#publish}
+
+Choose **File > Publish for browsers**:
+
+- **As a folder...** writes a folder with the page and all its files. Copy the whole folder and open `index.html` in it.
+- **As one file, for Android tablets...** writes one `.html` file with everything inside. Long videos make it very large.
+
+Both work without internet. The model in them has shapes to look at and the names of the parts, but no exact CAD data. Author tells you when it made a large model simpler, and which clips many browsers cannot play. Of a drawing with more than 30 pages, browsers get only the pages that a step begins with.
+
+### PDF and pictures {#pdf}
+
+- **File > Export as PDF...** begins with an overview of the tools, fasteners and steps. Then each step has a page with the model and the text. The drawings are at the end. Turn the model as you want to see it first, because all steps are shown from there.
+- **File > Save step as picture...** saves the page of the current step.
+- **File > Save picture of the view...** saves only the 3D view.
+
+[Checklists](#checklists) are not in the PDF yet.
+
+## Checklists, gages and notes in the shop {#shop}
+
+All of this is optional. Use it when the shop has to prove that a check was done, or when operators should be able to write to you.
+
+### The shop folder {#shop-folder}
+
+The shop folder is a folder on the network that all devices of a shop can reach. It holds the checklists for shifts, the list of gages, the records and the notes from operators. You need it for these four things only.
+
+1. Make a folder on a network drive. Everyone who uses Operator needs the right to write there.
+2. In Author, choose **Checklists > Shifts, gages and records...** and click **Shop folder...**.
+3. In Operator, tap **Shop folder** and choose the same folder, once on each device.
+
+If the network fails, Operator goes on with its last copy of the checklists and gages. New records and notes wait on the device and are sent later.
+
+Records have the names of people. Think about who may read this folder.
+
+### Which checklists there are {#checklists}
+
+All checklists are optional.
+
+| Checklist | When it opens | Where you set it up |
+| --- | --- | --- |
+| Start of a shift | When the first instruction of the shift is opened | [Shifts, gages and records](#shifts) |
+| Before each unit | Before the first step | [Checklists of the instruction](#unit-checklists) |
+| Checks in a step | In the step | The tab [Checks](#checks) |
+| After the last step of each unit | When the operator taps **Finish unit** | [Checklists of the instruction](#unit-checklists) |
+| End of a shift | When the operator taps **End shift** | [Shifts, gages and records](#shifts) |
+
+The standard checklists are a start. Check them against the safety and quality rules of your company.
+
+### Checklists for each unit {#unit-checklists}
+
+Choose **Checklists > Checklists of this instruction...**.
+
+- The two ticks at the top say whether Operator asks for the checklists of the [shift](#shifts) with this instruction.
+- **Add** makes a checklist for each unit: the standard one before the job, the standard final inspection, or an empty one.
+- **Opens** says when, and **Where** at which stations.
+- **Add question...**, **Change...**, **Remove**, **Up** and **Down** change the list of questions.
+
+![The window for the checklists of an instruction with the final inspection.](images/checklists.png)
+
+The first question that asks for a text is the serial number of the unit. With it, you find the unit in the records.
+
+### Questions {#question}
+
+| Field | What it is for |
+| --- | --- |
+| **Group** | A heading for several questions, such as "Put away". Can stay empty |
+| **Question** | What has to be so, such as "The bench is clean" |
+| **Answer** | The kind of answer, see below |
+| **Stops the work when it is not OK** | With a tick, the operator has to correct it, or a lead releases it with a name and a reason. Without it, the operator writes what is wrong and goes on |
+
+| Answer | What the operator does |
+| --- | --- |
+| **OK or not OK** | Taps one of two buttons |
+| **Number** | Types a measured value. Set **Lowest value**, **Highest value** and **Unit**, and the **Gage** if you like. Outside of the limits is not OK |
+| **Text, such as a serial number** | Types it |
+| **Gage is here and calibrated** | Confirms that the gage is there. If its calibration is overdue, it is not OK, whatever the operator taps |
+| **Each tool of the instruction** | Confirms each tool. You do not have to list them |
+
+### Checklists for shifts {#shifts}
+
+Choose **Checklists > Shifts, gages and records...** and the tab **Checklists of a shift**. Without a checklist of your own, Operator uses the standard one for the start and the end. To change one, click **Add** and choose the standard one as your copy. If you want none, add an empty one.
+
+A shift begins when its first checklist is finished, and ends with **End shift** in Operator. If nobody ends it, it is over after 16 hours. The note at the end of a shift is shown at the start of the next one.
+
+### Gages and calibration {#gages}
+
+The tab **Gages** lists the gages and torque wrenches of the shop, with the ID that is written on each one, its name and the date when its calibration is due.
+
+![The list of gages with their dates and states.](images/gages.png)
+
+| Today | Meaning |
+| --- | --- |
+| **Ready** | It can be used |
+| **Due soon** | It can be used. The calibration is due within 7 days |
+| **Overdue** | The date has passed. Operator does not accept it |
+| **Out of use** | You took it out of use. Operator does not accept it |
+
+A gage can be used up to and including the day that it is due. Operator also refuses gages that are not in the list. If the list is empty, it only asks to look at the label.
+
+The list is the file `gages.csv` in the shop folder, with the columns `id`, `name`, `due` and `status`. You can also write it with a spreadsheet or your calibration software. Dates look like `2027-04-30`.
+
+### Records {#records}
+
+Every finished checklist leaves a record with all answers, measurements, gages and names, the station, the unit and the time. Instructor never changes a record.
+
+In the tab **Records**, type a date, unit, gage, station or name to find records. When a gage turns out to be wrong, search for its ID to find every unit that was measured with it. **Export for a spreadsheet...** saves what was found as a CSV file.
+
+Names are typed without a password. So a record shows who said that they did a check, but it does not prove it.
+
+### Notes from operators {#feedback}
+
+Operators can report a problem on the step where they find it, with a picture of their screen on which they circle what they mean. You see their notes in the panel **Feedback** at the left. Author looks for new ones every minute. This needs the [shop folder](#shop-folder).
+
+1. Click a note. Author goes to its step, and shows the text and the picture. Click the picture to see it large.
+2. Correct the instruction, save it and give it out again.
+3. Write an answer if you like, and click **Done**. Click **Leave as it is** if you change nothing. **Open again** takes that back.
+
+![The panel with notes from operators, the picture of the screen with a circle, and the answer.](images/feedback.png)
+
+The operator sees your answer on the step for 7 days. **All instructions** also shows the notes about other instructions.
+
+A note belongs to its instruction by the title, which comes from the name of the model. Two instructions with the same title share their notes.
+
+## Follow an instruction in Operator {#operator}
+
+Operator is made for tablets, with large buttons that also work with gloves. It works with a mouse too.
+
+![Operator with a step of the example: the list of steps at the left, the model in the center, the instruction at the right, and large buttons at the bottom.](images/operator.png)
+
+### Open and go through the steps {#operator-steps}
+
+1. Tap **Open** at the top left and choose the instruction. Later, this button shows its title, and opens another one.
+2. A 3D model opens too. If it has no steps, Operator shows its parts one after the other.
+3. If it asks **Where do you work?**, tap your place. **All steps** shows everything. To change it, tap the name of your place at the top.
+4. Do the step, and tap **Next**. The parts of the next step fly to their places. **Previous** goes back.
+5. After the last step, tap **Finish unit** and begin with the next one.
+
+| To do this | Do this |
+| --- | --- |
+| Go to any step | Tap it in the list at the left. **Steps** shows and hides the list |
+| Go to the next step without the button | Swipe to the left on the bar at the bottom |
+| See the instruction | Tap **Instruction** at the top right |
+| See a drawing | Tap **Drawing** at the top right |
+| Let it go through the steps by itself | Tap **Play**, and **Stop** to end |
+| See a picture or tool larger | Tap it. Tap again to close it |
+| Play a video or a sound | Tap **Watch** or **Listen** in the instruction |
+
+**When it does not go on:** if the step has checks, tick them first. If it says **Wait until this is finished**, ask whether that work is done, and tap **It is finished**.
+
+The ticks are only for this unit. They are gone when you close Operator.
+
+### Move the model {#operator-view}
+
+| To do this | With fingers | With a mouse |
+| --- | --- | --- |
+| Turn | Drag with one finger | Drag with the left button |
+| Move | Drag with two fingers | Not possible |
+| Zoom | Pull two fingers apart or together | Turn the wheel |
+| See everything | Tap twice, or tap **Fit view** | Double-click, or click **Fit view** |
+
+### Answer a checklist {#operator-checklist}
+
+A checklist covers the whole screen. Answer each line with **OK** or **Not OK**, or type the number or text that it asks for. Then type your name and tap **Finish**. What is still open is marked.
+
+![A checklist in Operator with large buttons for OK and Not OK.](images/operator-checklist.png)
+
+If something is not OK:
+
+- Correct it, and tap **OK**.
+- Or write what is wrong under **What is wrong?**. If the line does not stop the work, you can go on.
+- If it stops the work, a lead can tap **Lead releases it** and type a name and a reason.
+- If a gage is overdue, tap **Use another gage** and type the ID of the other one.
+
+Type a number with a point or a comma for the decimals. A number such as `1,234` is refused, because it could mean two values.
+
+**Start of a shift:** the list opens with the first instruction, and shows the note from the last shift. **End of a shift:** tap **End shift** and answer the list. Write a note for the next shift if something is left open.
+
+### Report a problem {#report}
+
+If something in the instruction is wrong or not clear, tell the author. It does not stop your work.
+
+1. Tap **Report a problem** on the step. It is also there while a picture or video covers the screen.
+2. Circle what you mean on the picture of the screen, or tap on it. **Take back** removes the last mark.
+3. Tap what is the matter, such as **Out of sequence** or **Wrong tool**.
+4. If you like, write what needs to be changed, and choose what it is about. A part that you circled is chosen by itself. Add your name if you want an answer.
+5. Tap **Send**.
+
+![The screen for a note to the author: a picture of the screen with a circle, and the kinds of problems.](images/operator-report.png)
+
+Your note and the answer of the author are shown at the end of the instruction of that step. Without a network, the note waits on the device and is sent later.
+
+### Change how the screen looks {#display}
+
+Tap **Display** to choose the colors, the main color, the **Text size** and the font of this device. **As in the instruction** goes back to what the author chose. Every instruction on this device then looks like this.
+
+![The panel Display with colors, text sizes and fonts.](images/operator-display.png)
+
+## Follow an instruction in a browser {#browser}
+
+Scan the code that the author shows, type the address, or open the file that you got. Nothing is installed.
+
+![The browser page with a step: model at the left, and the text, tools and fasteners at the right.](images/browser.png)
+
+1. If the page asks where you work, choose your place. To change it later, press the button with its name at the top.
+2. Go through the steps with **Next** and **Previous**.
+3. **Steps** shows the list. **Large text** and **Full screen** help on a TV or from a distance.
+
+| To do this | Touch | Mouse | Keyboard |
+| --- | --- | --- | --- |
+| Next and previous step | Buttons, or swipe on the text | Buttons | Right and Left, or Page Down and Page Up |
+| Scroll the text | Swipe up or down | Wheel | Down and Up |
+| Turn the model | One finger | Left button | **R**, then the arrow keys. **Esc** ends it |
+| Move the model | Two fingers | Right button | **Shift** and the arrow keys |
+| Zoom | Pull two fingers apart | Wheel | **+** and **-** |
+| Whole model | Tap twice | Double-click | **Home** |
+| Play the step or the clip | **Play step** | **Play step** | **Space** |
+| Full screen | **Full screen** | **Full screen** | **F** |
+
+- Checks have to be ticked before the next step, as in Operator.
+- **Report a problem** is there when the author allows it while sharing. You see the notes that were sent from this browser, and their answers.
+- Checklists and records need Operator. The page cannot fill them in.
+- If the device cannot show 3D, the page shows a picture of the model in each step.
+
+**On an iPhone or iPad without a network,** the page does not work, because these devices only show a preview of files.
+
+## Speak instead of typing {#voice}
+
+Both programs take spoken commands in English. The words are recognized on the device itself, so it works without internet, and the sound is neither sent nor kept.
+
+Click **Listen** or press **F8** in Author, or tap **Voice** in Operator. Say one command, then pause for a moment. The program shows what it heard. Say "What can I say" for a list.
+
+**In both programs:**
+
+| Say | What happens |
+| --- | --- |
+| "Next step", "go back", "first step", "last step", "go to step 5" | Goes to that step |
+| "Play step", "stop" | Shows how the parts arrive, or ends what plays |
+| "Whole model", "zoom in", "zoom out", "turn left", "turn right", "turn up", "turn down" | Changes the view |
+| "Stop listening" | Turns the microphone off |
+
+**Only in Operator:**
+
+| Say | What happens |
+| --- | --- |
+| "Show instruction", "show tools", "show drawing", "close" | Opens or closes a panel |
+| "Check done" | Ticks the next check, or answers the next question of a checklist with OK |
+
+**Only in Author:**
+
+| Say | What happens |
+| --- | --- |
+| "Add a step", "add a step called Mount the block" | Adds a step behind the current one |
+| "Set the title to Fasten the block" | Changes the title |
+| "Write Turn in both screws by hand" | Adds a sentence to the instruction |
+| "Start dictation", "stop dictation" | Adds all that is said between them to the instruction |
+| "Add tool torque wrench, 25 newton meters" | Adds a tool with its setting |
+| "Add a warning: The edges are sharp" | Adds a line to the checks. Also with "caution", "note" and "check" |
+| "Save" | Saves the project |
+
+A command has to be all that you say between two pauses. So talking to a colleague does not turn the page. While a clip plays in Operator, only "stop" counts, because the microphone hears the clip too.
+
+## Keyboard shortcuts {#shortcuts}
+
+In Author:
+
+| Keys | What they do |
+| --- | --- |
+| **F1** | Open this manual |
+| **Ctrl+O** | Open a model or a project |
+| **Ctrl+S** | Save |
+| **Ctrl+H** | Hide the selected parts |
+| **Ctrl+Shift+H** | Show all parts |
+| **Ctrl+0** | Fit the view |
+| **F5** | Play the step |
+| **F8** | Turn the voice on or off |
+
+Those of the browser page are under [Follow an instruction in a browser](#browser).
+
+## Solve common problems {#problems}
+
+Look for what you see on the screen. If it is not here, search the manual in Author for a word of the message.
+
+### Models and files {#problems-files}
+
+| What you see | What to do |
+| --- | --- |
+| An Inventor assembly (`.iam`) does not open | Save it as STEP with AP214 in Inventor, and open that file |
+| An Alibre assembly is missing parts | Put the files of all parts in the folder of the assembly, or save it as STEP in Alibre |
+| Everything has the same color | Files from Alibre bring no colors yet. Save the model as STEP |
+| The model is 25.4 times too small | The mesh file is in inches, but does not say so. Export it in millimeters, or as STEP |
+| "This project needs a newer version of Instructor" or a similar message | Install the newest version on every device |
+| **Save** is gray | Nothing is open, or the file is read-only. Use **Save as...** |
+| **Hide selected parts** is gray | Select a part first |
+
+### Devices and the network {#problems-network}
+
+| What you see | What to do |
+| --- | --- |
+| A phone or tablet cannot open the address | Check that it is in the same network, and that Windows lets Author through its firewall in private networks. Some guest networks keep devices apart |
+| "This computer is not on a private network" | Connect the computer to the network of the shop. Sharing does not work in public networks |
+| The page worked yesterday, but not today | The address is new each time you share. Scan the new code |
+| A video does not play in the browser | Convert it to MP4 with H.264. It still plays in Operator |
+| There is no **Shop folder** button in Operator | It is there when the instruction asks for the checklists of a shift. See [Checklists for each unit](#unit-checklists). The screen for reporting a problem has the button too |
+| Notes from operators do not arrive | Choose the same shop folder in Author and on the device |
+
+### AI program {#problems-ai}
+
+| What you see | What to do |
+| --- | --- |
+| The AI program does not find Instructor | Open Author, choose **AI > Connect an AI program...** and click **Turn on**. Then start the AI program again |
+| It cannot get the model from Spark3D | Turn on **Manage > AI Assistant** there, and save the model. If several models are open, click the one that you mean |
+| It cannot reach Alibre or Inventor | A CAD program that was started as administrator cannot be reached. Start it normally, or save the model as STEP |
+| It says that a window is open in Author | Close that window, and ask again |
+
+### Voice and camera {#problems-voice}
+
+| What you see | What to do |
+| --- | --- |
+| Nothing is heard | Allow the microphone for desktop apps in the Windows settings, under **Privacy & security** |
+| A command is not understood | Say only the command, and pause before and after it. "What can I say" shows examples |
+| No camera was found, or it cannot be used | Close other programs that use the camera, and allow it in the Windows settings |
+
+If something else goes wrong, write it to the [list of issues](https://github.com/jraya113/Instructor/issues). Everyone can read that page, so leave out names and drawings of your company.
+
+## Version and licenses {#about}
+
+To see which version you have, choose **Help > About Instructor Author...** in Author. In Operator, tap **About** on the first screen, or **Display** and then **About Instructor** when an instruction is open.
+
+The window also lists all open source software in Instructor with its version, its license and what it is used for. **License texts** has the full texts.
+
+## What Instructor cannot do yet {#not-yet}
+
+- Undo in Author, except for the last change of an AI program
+- Change the title of an instruction by hand
+- Open Inventor assemblies and DWG drawings directly
+- Take a new version of a model into an instruction that is already written
+- Tell other tablets which steps are finished
+- Fill in checklists in the browser, or print them in the PDF
+- Convert videos, or make a video of the assembly
+- Run as an app on Android, iPhone or iPad
+- Work in other languages than English

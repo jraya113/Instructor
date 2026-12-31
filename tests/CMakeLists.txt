@@ -141,6 +141,14 @@ gtest_discover_tests(instructor_drawing_pages_tests
     PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 60
 )
 
+# This one has a main of its own, for the pictures and fonts.
+add_executable(instructor_manual_tests apps/manual_tests.cpp)
+target_link_libraries(instructor_manual_tests PRIVATE instructor_manual GTest::gtest)
+gtest_discover_tests(instructor_manual_tests
+    DISCOVERY_MODE PRE_TEST
+    PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 60
+)
+
 add_executable(instructor_program_icon_tests apps/program_icon_tests.cpp)
 target_link_libraries(instructor_program_icon_tests PRIVATE instructor_program_icon GTest::gtest)
 gtest_discover_tests(instructor_program_icon_tests
@@ -157,7 +165,7 @@ if(WIN32)
     set_tests_properties(recognizer_hears_commands PROPERTIES TIMEOUT 120)
 endif()
 # This one has a main of its own, for the QApplication.
-add_executable(instructor_desktop_tests apps/about_dialog_tests.cpp apps/assistant_tests.cpp apps/browser_notes_tests.cpp apps/cable_page_tests.cpp apps/camera_dialog_tests.cpp apps/checklist_dialog_tests.cpp apps/desktop_tests.cpp apps/feedback_page_tests.cpp apps/flexible_page_tests.cpp apps/look_dialog_tests.cpp)
+add_executable(instructor_desktop_tests apps/about_dialog_tests.cpp apps/assistant_tests.cpp apps/browser_notes_tests.cpp apps/cable_page_tests.cpp apps/camera_dialog_tests.cpp apps/checklist_dialog_tests.cpp apps/desktop_tests.cpp apps/feedback_page_tests.cpp apps/flexible_page_tests.cpp apps/look_dialog_tests.cpp apps/manual_window_tests.cpp)
 target_include_directories(instructor_desktop_tests PRIVATE support)
 target_link_libraries(instructor_desktop_tests PRIVATE instructor_desktop_ui instructor::media httplib::httplib Qt6::Concurrent Qt6::MultimediaWidgets Qt6::Network Qt6::Test GTest::gtest)
 gtest_discover_tests(instructor_desktop_tests
@@ -181,7 +189,7 @@ target_link_libraries(instructor_tablet_tests PRIVATE instructor_tablet_ui Qt6::
 # One after the other, because the tests of the checklists share their settings and their folder.
 gtest_discover_tests(instructor_tablet_tests DISCOVERY_MODE PRE_TEST PROPERTIES TIMEOUT 60 RESOURCE_LOCK tablet_settings)
 
-add_executable(instructor_checklist_view_tests apps/about_view_tests.cpp apps/checklist_view_tests.cpp apps/feedback_tests.cpp)
+add_executable(instructor_checklist_view_tests apps/about_view_tests.cpp apps/checklist_view_tests.cpp apps/feedback_tests.cpp apps/manual_view_tests.cpp)
 target_link_libraries(instructor_checklist_view_tests PRIVATE instructor_tablet_ui instructor_tablet_uiplugin Qt6::Test GTest::gtest)
 # A second variable would need a semicolon, and then CMake drops the properties behind it, such as the lock.
 gtest_discover_tests(instructor_checklist_view_tests

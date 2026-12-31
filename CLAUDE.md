@@ -51,7 +51,7 @@ The same libraries and versions as Spark3D, pinned by the same vcpkg baseline `2
 | `src/voice` | Speech recognition and spoken commands |
 | `src/publish`, `src/share` | Instructions for web browsers, and sharing them on the network |
 | `apps/desktop`, `apps/tablet` | The two applications |
-| `apps/shared` | What both need from Qt: playing, recording, spoken commands, pages of drawings |
+| `apps/shared` | What both need from Qt: playing, recording, spoken commands, pages of drawings, the user manual |
 | `tests`, `samples`, `scripts`, `third_party`, `docs` | As named |
 
 Libraries in `src/` must not include Qt headers, so both apps can share them. Parts that need Qt, such as the microphone and media playback, sit behind an interface in `src/` and are implemented in `apps/`.
@@ -93,6 +93,8 @@ Look at the exit code of the script, not at the last line of its output. The fir
 `docs/camera.md` describes taking pictures and videos in Author, with a camera or a phone.
 
 `scripts/make_icons.py` draws the icons in `packaging/icons`: Instructor, Author, Operator and the picture in the installer. Change the script, not the files, and run it with `--all`. They share colors and sparks with the icons of Spark3D and Spark Vault.
+
+`docs/manual.md` describes the user manual that both apps show. A change of a screen changes `apps/shared/manual/manual.md` in the same commit.
 
 `docs/look.md` says where colors and fonts come from. Screens take them from there and have none of their own.
 

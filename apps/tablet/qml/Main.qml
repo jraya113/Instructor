@@ -21,6 +21,7 @@ Window {
     readonly property real sideWidth: Math.min(380 * Theme.widthScale, width - 2 * Theme.gap) // Of the panels at the sides
     property bool showHelp: false
     property bool showLook: false // How the screen looks
+    property bool showManual: false
     property bool showSteps: isWide // On a narrow screen the list would cover the model.
     readonly property real stepsWidth: 260 * Theme.widthScale
 
@@ -32,7 +33,7 @@ Window {
 
     // Going on needs all checks of the step, also when a voice asks for it.
     function goTo(step) {
-        if (checklists.open || feedback.open) {
+        if (checklists.open || feedback.open || window.showManual) {
             return
         }
         window.playing = false
@@ -261,6 +262,14 @@ Window {
                 window.showLook = !window.showLook
             }
         }
+        PanelButton {
+            objectName: "manualButton"
+            text: qsTr("Help")
+            onClicked: {
+                window.playing = false
+                window.showManual = true
+            }
+        }
     }
     Rectangle { // What was heard, or why the microphone does not work
         anchors { horizontalCenter: model.horizontalCenter; bottom: steps.top; bottomMargin: Theme.gap }
@@ -477,6 +486,15 @@ Window {
         }
     }
 
+    Loader { // Only while it is open, because it takes time to lay out the text
+        id: manualLoader
+        anchors.fill: parent
+        active: window.showManual
+        sourceComponent: ManualView {
+            objectName: "manualView"
+            onClosed: window.showManual = false
+        }
+    }
     AboutView {
         id: about
         objectName: "aboutView"
