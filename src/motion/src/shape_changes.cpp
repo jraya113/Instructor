@@ -87,10 +87,12 @@ const PartShape* ShapeBefore(const std::vector<core::Step>& steps, std::size_t p
         }
     }
     for (std::size_t i = position; i < steps.size() && !isKnown; ++i) {
+        if (Adds(steps[i], part)) {
+            break; // It is not there yet.
+        }
         if (const auto* shapes = ShapesIn(steps[i], part)) {
             return &shapes->front();
         }
-        isKnown = Adds(steps[i], part);
     }
     return shape;
 }
