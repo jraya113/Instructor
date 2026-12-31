@@ -5,6 +5,7 @@
 #include "spark3d/generators/library.hpp"
 #include "spark3d/kernel/kernel_adapter.hpp"
 #include "spark3d/kernel/shape_placement.hpp"
+#include "spark3d/package/documents.hpp"
 #include "spark3d/package/file_names.hpp"
 #include "stored_shapes.hpp"
 
@@ -374,6 +375,41 @@ private:
     std::vector<std::string> notShown_; // As in core::Model
 };
 
+/// Adds the steps of a presentation that lies in the file of the model that it shows. The first one with steps counts.
+/// A damaged one does not keep the model from opening.
+void AddStepsFromSameFile(const Document& model, core::Project& project) {
+    if (!model.file) {
+        return; // An old file, which is only one text
+    }
+    std::string used;
+    for (const auto& each : package::DocumentsIn(*model.file)) {
+        if (each.kind != package::Kind::Presentation) {
+            continue;
+        }
+        const auto leaveOut = [&](const std::string& why) {
+            project.model.warnings.push_back("The steps of the presentation " + each.name + " are not used. " + why);
+        };
+        try {
+            const auto presentation = OpenDocument({model.source.file, each.inside, nullptr});
+            if (presentation.text.at("model") != "#" || !HasSteps(presentation)) {
+                continue;
+            }
+            if (!used.empty()) {
+                leaveOut("The file has several presentations with steps, and those of " + used + " are shown.");
+                continue;
+            }
+            auto withSteps = project; // Stays unused when the steps are damaged halfway
+            AddSteps(presentation, withSteps);
+            project = std::move(withSteps);
+            used = each.name;
+        } catch (const ReadError& problem) {
+            leaveOut(problem.what());
+        } catch (const json::exception&) {
+            leaveOut("They are damaged.");
+        }
+    }
+}
+
 } // namespace
 
 bool IsSparkFile(const std::filesystem::path& path) {
@@ -402,6 +438,8 @@ core::Result<core::Project> ReadSparkProject(const std::filesystem::path& path) 
         project.title = model.name;
         if (document.isPresentation) {
             AddSteps(document, project);
+        } else {
+            AddStepsFromSameFile(document, project);
         }
         return Out::Success(std::move(project));
     } catch (const ReadError& problem) {

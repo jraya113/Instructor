@@ -93,7 +93,9 @@ TEST(StoredShapes, LookAtTheLinkedPartsInAnAssemblyToo) {
     const auto saveAll = [&](const std::string& contentOfShaft) {
         auto shaft = Component("Shaft:1", "body_1", "Shaft.SPARK", {});
         shaft["componentContent"] = contentOfShaft;
-        Save(folder / "Unit.SPARK", package::Kind::Assembly, {DocumentEntry(DocumentWith({shaft}))});
+        auto second = Component("Shaft:2", "body_2", "Shaft.SPARK", {0, 20, 0}); // A unit with one part is shown as that part
+        second["componentContent"] = contentOfShaft;
+        Save(folder / "Unit.SPARK", package::Kind::Assembly, {DocumentEntry(DocumentWith({shaft, second}))});
         SaveAssembly(folder / "Frame.SPARK", {Component("Unit:1", "body_1", "Unit.SPARK", {}), Feature("LinearPattern", "Pattern1", "body_2")},
                      {{CopyOf("body_1", "body_2", "Unit:2", 30)}, {{"Unit.SPARK", package::ContentAt(folder / "Unit.SPARK")}}});
         return ReadSparkModel(folder / "Frame.SPARK");
@@ -101,12 +103,13 @@ TEST(StoredShapes, LookAtTheLinkedPartsInAnAssemblyToo) {
     const auto same = saveAll(package::ContentAt(folder / "Shaft.SPARK"));
     ASSERT_TRUE(same) << same.error;
     EXPECT_TRUE(same.value.notShown.empty());
-    ASSERT_EQ(IdsOf(same.value), (std::vector<std::string>{"body_1", "body_1/body_1", "body_2", "body_2/body_1"})) << "A copy of a whole unit";
+    ASSERT_EQ(IdsOf(same.value), (std::vector<std::string>{"body_1", "body_1/body_1", "body_1/body_2", "body_2", "body_2/body_1", "body_2/body_2"}))
+        << "A copy of a whole unit";
     EXPECT_NEAR(BoundsOf(FindNode(same.value, "body_2/body_1")->shape).min.x, 30.0, 1e-3);
 
     const auto changed = saveAll("the content before");
     ASSERT_TRUE(changed) << changed.error;
-    EXPECT_EQ(IdsOf(changed.value), (std::vector<std::string>{"body_1", "body_1/body_1"}));
+    EXPECT_EQ(IdsOf(changed.value), (std::vector<std::string>{"body_1", "body_1/body_1", "body_1/body_2"}));
     EXPECT_EQ(changed.value.notShown, std::vector<std::string>{"Frame (1 feature)"});
 }
 

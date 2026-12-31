@@ -203,9 +203,9 @@ TEST(Desktop, DrawingsGoToStepsAndIntoAPdf) {
     Click(window, "addStep");
     auto& media = window.findChild<instructor::desktop::StepEditor*>()->Media();
     QString remark;
-    const auto dxf = write("plan.dxf", "0\nSECTION\n2\nENTITIES\n0\nLINE\n8\n0\n10\n0\n20\n0\n11\n90\n21\n50\n0\nTEXT\n8\n0\n10\n5\n20\n5\n40\n3\n1\nM6\n0\nENDSEC\n0\nEOF\n");
+    const auto dxf = write("plan.dxf", "0\nSECTION\n2\nENTITIES\n0\nLINE\n8\n0\n10\n0\n20\n0\n11\n90\n21\n50\n0\nTEXT\n8\n0\n10\n5\n20\n5\n40\n3\n1\nM6\n0\nHATCH\n8\n0\n0\nENDSEC\n0\nEOF\n");
     EXPECT_EQ(media.AddFile(dxf, true, &remark), QString());
-    EXPECT_FALSE(remark.isEmpty()) << "The text is left out";
+    EXPECT_FALSE(remark.isEmpty()) << "The hatch is left out";
     EXPECT_FALSE(media.AddFile(write("bad.pdf", "%PDF-1.7")).isEmpty());
     EXPECT_FALSE(media.AddFile(write("sound.mp3", "ID3 and more bytes"), true).isEmpty()) << "A sound is no drawing";
     const auto& project = window.Project();

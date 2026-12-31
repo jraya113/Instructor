@@ -22,9 +22,10 @@ instructor_add_tests(instructor_feedback_tests
     LIBRARIES instructor::feedback
 )
 instructor_add_tests(instructor_spark_tests
-    SOURCES spark/presentation_steps_tests.cpp spark/spark_model_tests.cpp spark/stored_shapes_tests.cpp
+    SOURCES spark/presentation_steps_tests.cpp spark/saved_by_spark3d_tests.cpp spark/spark_model_tests.cpp spark/stored_shapes_tests.cpp
     LIBRARIES instructor::spark spark3d::kernel spark3d::package nlohmann_json::nlohmann_json
 )
+target_compile_definitions(instructor_spark_tests PRIVATE INSTRUCTOR_SPARK_FILES="${CMAKE_CURRENT_SOURCE_DIR}/files/spark")
 instructor_add_tests(instructor_cad_tests
     SOURCES cad/fbx_file_tests.cpp cad/native_file_tests.cpp cad/open_model_tests.cpp cad/sample_tests.cpp
     LIBRARIES instructor::cad spark3d::io assimp::assimp

@@ -109,6 +109,10 @@ void SetId(const std::string& id, core::Step& step, core::Project& project) {
 
 } // namespace
 
+bool HasSteps(const Document& presentation) {
+    return ViewWithSteps(presentation.text) != nullptr;
+}
+
 void AddSteps(const Document& presentation, core::Project& project) {
     const auto* view = ViewWithSteps(presentation.text);
     if (!view) {

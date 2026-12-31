@@ -111,6 +111,33 @@ TEST(SparkModel, TakesTheStepsOfAPresentation) {
     EXPECT_EQ(project.value.PartsStillMissing(0), (std::set<std::string>{"body_2"}));
 }
 
+TEST(SparkModel, TakesTheStepsOfAPresentationInTheSameFile) {
+    const TestFolder folder;
+    const auto file = folder / "Pump.SPARK";
+    Save(file, package::Kind::Assembly, {DocumentEntry(DocumentWith({Imported("Housing", "body_1", Box(9, 9, 9))}))});
+    const auto add = [&file](const std::string& name, const std::string& model, const json& views) {
+        const json presentation{{"format", "SPARK3D presentation"}, {"version", 2}, {"model", model}, {"shown", 1}, {"views", views}};
+        Save(package::AddressOf({file, "presentations/" + name}), package::Kind::Presentation,
+             {{std::string(package::kPresentationEntry), presentation.dump(), 2}});
+    };
+    const auto viewWith = [](const std::string& title) {
+        return json::array({{{"id", 1}, {"steps", json::array({{{"title", title}, {"bodies", json::array({"body_1"})}}})}}});
+    };
+    add("A damaged", "#", json::array({{{"id", 1}, {"steps", json::array({{{"title", "No bodies"}}})}}}));
+    add("B empty", "#", json::array({{{"id", 1}}}));
+    add("C other", "#parts/Shaft", viewWith("Not about the pump"));
+    add("D first", "#", viewWith("Take the housing"));
+    add("E second", "#", viewWith("Another way"));
+    const auto project = instructor::spark::ReadSparkProject(file);
+    ASSERT_TRUE(project) << project.error;
+    ASSERT_EQ(project.value.steps.size(), 1U);
+    EXPECT_EQ(project.value.steps[0].title, "Take the housing");
+    const auto& warnings = project.value.model.warnings;
+    ASSERT_EQ(warnings.size(), 2U);
+    EXPECT_NE(warnings[0].find("A damaged"), std::string::npos) << warnings[0];
+    EXPECT_NE(warnings[1].find("E second"), std::string::npos) << warnings[1];
+}
+
 TEST(SparkModel, ShowsTheRestWhenAPartIsMissing) {
     const TestFolder folder;
     Save(folder / "Pump.SPARK", package::Kind::Assembly,

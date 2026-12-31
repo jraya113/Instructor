@@ -91,3 +91,4 @@ graph TD
 
 - Patterns, mirrors and cuts that were made in a Spark3D assembly are not shown.
 - Of a Spark3D presentation, the steps and the model are read. Its animation, arrows and texts are not.
+- An assembly with presentations in its own file opens with the steps of the first one that has steps. The others are named in a warning.

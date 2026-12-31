@@ -18,7 +18,7 @@ namespace instructor::spark {
 [[nodiscard]] core::Result<core::Model> ReadSparkModel(const std::filesystem::path& path);
 
 /// The same, with the steps of a presentation. They come from the view that it opens with, or from the first
-/// one with steps. Other files have no steps.
+/// one with steps. A part or an assembly brings the steps of the first presentation of it that lies in the same file.
 [[nodiscard]] core::Result<core::Project> ReadSparkProject(const std::filesystem::path& path);
 
 } // namespace instructor::spark
