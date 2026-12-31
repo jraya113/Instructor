@@ -69,10 +69,16 @@ A double-click on a `.winst` file opens it in Author. To remove the programs, op
 
 **Not in this version:** Inventor assemblies (save them as STEP first), tablets that tell each other which steps are finished, checklists in the browser and in the PDF, an app for Android.
 
+**Known faults, to be corrected in the next trial.** A test of Trial 6 on a real screen found them, and Trial 8 still has them:
+
+- A Spark3D file with several models opens only the first one.
+- Mirrored parts can have names such as "Mirror1" in place of the name of their part.
+- If the 3D view was turned by accident, the pictures in the PDF show it that way.
+
 **Not checked yet**
 
 - The AI connection fetched an open assembly from Spark3D v0.8.0-review.14, showed pictures of it and wrote steps. That was with the Linux version of both programs. On Windows it opened an assembly file from Spark3D, showed pictures of it and wrote steps. Taking the open model from a running Spark3D was only tested with a stand-in there. Nobody has tried it with Claude itself yet. The connections to Alibre and Inventor were not tested at all.
-- Nobody has looked at the windows that are new since Trial 5 on a real screen yet. That includes the preview.
+- Nobody has looked at these on a real screen yet: the preview and the messages about a changed assembly, which are new in Trial 8, and the user manual and the assembly fixtures from Trial 7.
 - The link to the assembly was tried with copies of a real Spark3D assembly that a script changed, not yet with Spark Vault or with changes made in Spark3D itself.
 - Nobody has built a real product with these instructions yet. This download is for Windows only.
 - Alibre, Inventor and FBX files: only public samples were tried.
