@@ -121,7 +121,7 @@ TEST(ModelView, BendsAFlexiblePart) {
     view.SetShapes({{"Bar", {Between(straight, upright, 0.5)}}});
     EXPECT_GT(top(), 40.0);
     EXPECT_GT(right(), 40.0);
-    view.SetShapes({{"Bar", {straight, {.height = 1.5, .floor = -3}}}});
+    view.SetShapes({{"Bar", {straight, 1.5}}});
     EXPECT_NEAR(top(), 6.0, 0.01) << "6 high, and a half more from its lower side up";
     view.SetShapes({});
     EXPECT_NEAR(top(), 3.0, 0.01);

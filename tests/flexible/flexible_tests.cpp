@@ -158,12 +158,12 @@ TEST_P(CableTest, FindsTheLineAndBendsWithoutStretching) {
     const double length = LengthOf(found.value.points);
     EXPECT_NEAR(length, LengthOf(way), 0.005 * length);
 
-    const BendingMesh cable(mesh, WithFrames(found.value.points));
+    const BendingMesh cable(mesh, {WithFrames(found.value.points)});
     const auto coil = WithFrames(Evenly(CoilWay(), 80, length));
     for (const double progress : {0.25, 0.5, 0.75, 1.0}) {
         const auto shape = Between(cable.AtRest(), coil, progress);
         EXPECT_NEAR(LengthOf(shape.points), length, 0.001 * length) << progress;
-        EXPECT_NEAR(VolumeOf(cable.In(shape)), VolumeOf(mesh), 0.01 * VolumeOf(mesh)) << progress;
+        EXPECT_NEAR(VolumeOf(cable.In({shape})), VolumeOf(mesh), 0.01 * VolumeOf(mesh)) << progress;
     }
     const auto end = Between(cable.AtRest(), coil, 1.0);
     for (std::size_t i = 0; i < end.points.size(); ++i) {
@@ -176,7 +176,7 @@ INSTANTIATE_TEST_SUITE_P(RoundAndFlat, CableTest, testing::Values(Round(4), Outl
 TEST(BendingMeshTest, DoesNotChangeAtRest) {
     const auto rest = WithFrames(Evenly(CableWay(), 60, LengthOf(CableWay())));
     const auto mesh = Refined(Pulled(WithFrames(CableWay()), Round(4)), 6.0);
-    const auto same = BendingMesh(mesh, rest).In(rest);
+    const auto same = BendingMesh(mesh, {rest}).In({rest});
     ASSERT_EQ(same.points.size(), mesh.points.size());
     EXPECT_EQ(same.triangles, mesh.triangles);
     for (std::size_t i = 0; i < mesh.points.size(); ++i) {
@@ -196,8 +196,8 @@ TEST(BendingMeshTest, OpensAWrappedSheetToAFlatOne) {
     const double length = LengthOf(found.value.points);
     EXPECT_NEAR(length, LengthOf(way), 0.01 * length);
 
-    const BendingMesh sheet(mesh, WithFrames(found.value.points, {.across = across}), across);
-    const auto flat = sheet.In(WithFrames(Evenly({{-length / 2, 0, 60}, {length / 2, 0, 60}}, 60, length), {.across = across}));
+    const BendingMesh sheet(mesh, {WithFrames(found.value.points, {.across = across}), across});
+    const auto flat = sheet.In({WithFrames(Evenly({{-length / 2, 0, 60}, {length / 2, 0, 60}}, 60, length), {.across = across})});
     for (const auto& point : flat.points) {
         ASSERT_NEAR(point.z, 60, 4.3); // 8 thick
         ASSERT_LT(std::abs(point.y), 90.001);
@@ -214,8 +214,8 @@ TEST(BendingMeshTest, SqueezesARingAndKeepsItsVolume) {
     EXPECT_LT(FarthestFrom(found.value.points, way), 0.2);
     EXPECT_NEAR(LengthOf(found.value.points), LengthOf(way), 0.01 * LengthOf(way));
 
-    const BendingMesh ring(mesh, WithFrames(found.value.points, {.closed = true}));
-    const auto higher = ring.In(ring.AtRest(), {.height = 1.35, .floor = -2});
+    const BendingMesh ring(mesh, {WithFrames(found.value.points, {.closed = true})});
+    const auto higher = ring.In({ring.AtRest(), 1.35});
     double top = -100;
     double bottom = 100;
     for (const auto& point : higher.points) {
@@ -258,6 +258,9 @@ TEST(EvenlyTest, GoesOnStraightOrEndsEarlyToKeepTheLength) {
 TEST(SmoothTest, GoesThroughThePoints) {
     const std::vector<Vec3> points{{0, 0, 0}, {10, 5, 0}, {20, -5, 3}, {40, 0, 0}};
     EXPECT_LT(FarthestFrom(points, Smooth(points)), 0.02);
+    const auto ring = Smooth(points, true);
+    EXPECT_LT(FarthestFrom(points, ring), 0.03);
+    EXPECT_LT(Distance(ring.front(), ring.back()), 1e-9);
 }
 
 TEST(TightestBendTest, GivesTheRadius) {

@@ -13,21 +13,29 @@ namespace instructor::flexible {
 /// length at right angles to `across` counts.
 [[nodiscard]] Mesh Refined(Mesh mesh, double longest, const std::optional<core::Vec3>& across = std::nullopt);
 
-/// How much a part is pressed together. It gets wider by as much, because rubber keeps its volume.
-struct Squeeze {
-    double height = 1.0; // Compared with the model, along the z of the frames
-    double floor = 0.0;  // This height above the line stays: where the part lies on something
+/// A part that can bend: the line through it in the shape that the model has, and for a sheet the direction that stays
+/// straight.
+struct Bendable {
+    Line line;
+    std::optional<core::Vec3> across{};
+};
+
+/// A shape of such a part. Its line has as many points as the one in Bendable.
+struct BentShape {
+    Line line;
+    /// The height compared with the model, along the z of the frames. The lowest side of the part stays in its place,
+    /// because it lies on something. The part gets wider as it gets lower, because rubber keeps its volume.
+    double squeeze = 1.0;
 };
 
 /// A mesh that follows a line.
 class BendingMesh {
 public:
-    /// `rest` is the line in the shape that the mesh has now. It needs at least two points.
-    BendingMesh(Mesh mesh, Line rest, const std::optional<core::Vec3>& across = std::nullopt);
+    /// The line of `rest` is for the shape that the mesh has now. It needs at least two points.
+    BendingMesh(Mesh mesh, Bendable rest);
 
-    /// The points and normals in another shape. The triangles stay the same. `shape` has as many points as the line
-    /// at rest.
-    [[nodiscard]] Mesh In(const Line& shape, const Squeeze& squeeze = {}) const;
+    /// The points and normals in another shape. The triangles stay the same.
+    [[nodiscard]] Mesh In(const BentShape& shape) const;
 
     [[nodiscard]] const Line& AtRest() const { return rest_; }
 
@@ -45,6 +53,7 @@ private:
     Mesh mesh_;
     Line rest_;
     std::vector<Tie> ties_;
+    double floor_ = 0.0; // The height of the lowest side above the line
 };
 
 } // namespace instructor::flexible

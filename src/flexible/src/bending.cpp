@@ -53,8 +53,8 @@ Mesh Refined(Mesh mesh, double longest, const std::optional<Vec3>& across) {
     return mesh;
 }
 
-BendingMesh::BendingMesh(Mesh mesh, Line rest, const std::optional<Vec3>& across) : mesh_(std::move(mesh)), rest_(std::move(rest)) {
-    const auto direction = across ? std::optional(Unit(*across)) : std::nullopt;
+BendingMesh::BendingMesh(Mesh mesh, Bendable rest) : mesh_(std::move(mesh)), rest_(std::move(rest.line)) {
+    const auto direction = rest.across ? std::optional(Unit(*rest.across)) : std::nullopt;
     ties_.reserve(mesh_.points.size());
     for (std::size_t i = 0; i < mesh_.points.size(); ++i) {
         const auto place = NearestPlace(rest_.points, mesh_.points[i], direction);
@@ -63,21 +63,22 @@ BendingMesh::BendingMesh(Mesh mesh, Line rest, const std::optional<Vec3>& across
         ties_.push_back({place.piece, place.share, Turned(start, mesh_.points[i] - rest_.points[place.piece]),
                          Turned(end, mesh_.points[i] - rest_.points[place.piece + 1]), Turned(start, mesh_.normals[i]),
                          Turned(end, mesh_.normals[i])});
+        floor_ = std::min(floor_, ties_.back().fromStart.z);
     }
 }
 
-Mesh BendingMesh::In(const Line& shape, const Squeeze& squeeze) const {
-    const double wider = 1.0 / std::sqrt(squeeze.height);
-    const auto pressed = [&](const Vec3& p) { return Vec3{p.x, p.y * wider, squeeze.floor + (p.z - squeeze.floor) * squeeze.height}; };
+Mesh BendingMesh::In(const BentShape& shape) const {
+    const auto& [points, frames] = shape.line;
+    const double wider = 1.0 / std::sqrt(shape.squeeze);
+    const auto pressed = [&](const Vec3& p) { return Vec3{p.x, p.y * wider, floor_ + (p.z - floor_) * shape.squeeze}; };
     Mesh out;
     out.triangles = mesh_.triangles;
     out.points.reserve(ties_.size());
     out.normals.reserve(ties_.size());
     for (const auto& tie : ties_) {
-        const auto& start = shape.frames[tie.piece];
-        const auto& end = shape.frames[tie.piece + 1];
-        out.points.push_back(Mix(shape.points[tie.piece] + Turned(start, pressed(tie.fromStart)),
-                                 shape.points[tie.piece + 1] + Turned(end, pressed(tie.fromEnd)), tie.share));
+        const auto& start = frames[tie.piece];
+        const auto& end = frames[tie.piece + 1];
+        out.points.push_back(Mix(points[tie.piece] + Turned(start, pressed(tie.fromStart)), points[tie.piece + 1] + Turned(end, pressed(tie.fromEnd)), tie.share));
         out.normals.push_back(Unit(Mix(Turned(start, tie.normalAtStart), Turned(end, tie.normalAtEnd), tie.share)));
     }
     return out;

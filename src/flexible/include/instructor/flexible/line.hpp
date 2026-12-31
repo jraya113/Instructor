@@ -35,8 +35,8 @@ struct Hold {
     bool bothEnds = false; // The ends go the straight way too. Needed for a closed line
 };
 
-/// A smooth curve through these points
-[[nodiscard]] std::vector<core::Vec3> Smooth(const std::vector<core::Vec3>& points);
+/// A smooth curve through these points. With `closed`, it goes on to the first one again.
+[[nodiscard]] std::vector<core::Vec3> Smooth(const std::vector<core::Vec3>& points, bool closed = false);
 
 [[nodiscard]] double LengthOf(const std::vector<core::Vec3>& points);
 

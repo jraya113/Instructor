@@ -10,7 +10,6 @@
 
 #include <map>
 #include <memory>
-#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -58,22 +57,11 @@ public:
     /// Shows these tools in place of the ones before. SetModel removes them.
     void SetTools(const std::vector<Tool>& tools);
 
-    /// A part that can bend: the line through it in the shape that the model has, and for a sheet the direction that
-    /// stays straight. See flexible::FindMiddleLine.
-    struct Flexible {
-        flexible::Line line;
-        std::optional<core::Vec3> across{};
-    };
     /// Lets these parts bend, by their IDs, and no others. SetModel ends it.
-    void SetFlexible(const std::map<std::string, Flexible>& parts);
+    void SetFlexible(const std::map<std::string, flexible::Bendable>& parts);
 
-    /// The shape of a part. Its line has as many points as the one in Flexible.
-    struct BentShape {
-        flexible::Line line;
-        flexible::Squeeze squeeze{};
-    };
     /// Shows flexible parts in these shapes, by their IDs. Those that are not here have the shape of the model.
-    void SetShapes(const std::map<std::string, BentShape>& shapes);
+    void SetShapes(const std::map<std::string, flexible::BentShape>& shapes);
 
     /// The part at this place of the window, counted in pixels from its lower left corner. Empty beside the model.
     [[nodiscard]] std::string PartAt(double x, double y) const;

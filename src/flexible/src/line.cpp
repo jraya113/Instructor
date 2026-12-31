@@ -51,14 +51,20 @@ Vec3 SideOf(const Vec3& up, const Vec3& along) {
 
 } // namespace
 
-std::vector<Vec3> Smooth(const std::vector<Vec3>& points) {
+std::vector<Vec3> Smooth(const std::vector<Vec3>& points, bool closed) {
     if (points.size() < 3) {
         return points;
     }
-    // A centripetal Catmull-Rom curve: it makes no loops where the points are close together.
-    std::vector<Vec3> p{points[0] * 2.0 - points[1]};
+    // A centripetal Catmull-Rom curve: it makes no loops where the points are close together. It needs a point before
+    // the first and one after the last.
+    std::vector<Vec3> p{closed ? points.back() : points[0] * 2.0 - points[1]};
     p.insert(p.end(), points.begin(), points.end());
-    p.push_back(points.back() * 2.0 - points[points.size() - 2]);
+    if (closed) {
+        p.push_back(points[0]);
+        p.push_back(points[1]);
+    } else {
+        p.push_back(points.back() * 2.0 - points[points.size() - 2]);
+    }
     std::vector<Vec3> out;
     for (std::size_t i = 1; i + 2 < p.size(); ++i) {
         std::array<double, 4> t{};
@@ -74,7 +80,7 @@ std::vector<Vec3> Smooth(const std::vector<Vec3>& points) {
             out.push_back(at(at(a, b, t[0], t[2]), at(b, c, t[1], t[3]), t[1], t[2]));
         }
     }
-    out.push_back(points.back());
+    out.push_back(closed ? points.front() : points.back());
     return out;
 }
 

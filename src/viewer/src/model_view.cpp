@@ -211,28 +211,28 @@ void ModelView::PlaceParts() {
     }
 }
 
-void ModelView::SetFlexible(const std::map<std::string, Flexible>& parts) {
+void ModelView::SetFlexible(const std::map<std::string, flexible::Bendable>& parts) {
     for (auto& [id, part] : parts_) {
         const auto found = parts.find(id);
         const bool canBend = found != parts.end() && found->second.line.points.size() > 1;
         if (!canBend && !part.bent) {
             continue;
         }
-        part.bent = canBend ? std::make_shared<BentPart>(*part.triangles, found->second.line, found->second.across) : nullptr;
+        part.bent = canBend ? std::make_shared<BentPart>(*part.triangles, found->second) : nullptr;
         vtkPolyDataMapper::SafeDownCast(part.actor->GetMapper())->SetInputData(canBend ? part.bent->Triangles() : part.triangles.Get());
     }
 }
 
-void ModelView::SetShapes(const std::map<std::string, BentShape>& shapes) {
+void ModelView::SetShapes(const std::map<std::string, flexible::BentShape>& shapes) {
     for (auto& [id, part] : parts_) {
         if (!part.bent) {
             continue;
         }
         const auto shape = shapes.find(id);
         if (shape != shapes.end() && shape->second.line.points.size() == part.bent->AtRest().points.size()) {
-            part.bent->Show(shape->second.line, shape->second.squeeze);
+            part.bent->Show(shape->second);
         } else {
-            part.bent->Show(part.bent->AtRest(), {});
+            part.bent->Show({part.bent->AtRest()});
         }
     }
 }

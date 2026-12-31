@@ -40,9 +40,9 @@ double LongestEdge(const flexible::Line& line) {
 
 } // namespace
 
-BentPart::BentPart(vtkPolyData& triangles, const flexible::Line& rest, const std::optional<core::Vec3>& across)
-    : mesh_(flexible::Refined(MeshOf(triangles), LongestEdge(rest), across), rest, across), drawn_(vtkSmartPointer<vtkPolyData>::New()) {
-    const auto mesh = mesh_.In(rest);
+BentPart::BentPart(vtkPolyData& triangles, const flexible::Bendable& rest)
+    : mesh_(flexible::Refined(MeshOf(triangles), LongestEdge(rest.line), rest.across), rest), drawn_(vtkSmartPointer<vtkPolyData>::New()) {
+    const auto mesh = mesh_.In({rest.line});
     const vtkNew<vtkCellArray> cells;
     for (const auto& t : mesh.triangles) {
         cells->InsertNextCell({static_cast<vtkIdType>(t[0]), static_cast<vtkIdType>(t[1]), static_cast<vtkIdType>(t[2])});
@@ -54,11 +54,11 @@ BentPart::BentPart(vtkPolyData& triangles, const flexible::Line& rest, const std
         normals->SetNumberOfComponents(3);
         drawn_->GetPointData()->SetNormals(normals);
     }
-    Show(rest, {});
+    Show({rest.line});
 }
 
-void BentPart::Show(const flexible::Line& shape, const flexible::Squeeze& squeeze) {
-    const auto mesh = mesh_.In(shape, squeeze);
+void BentPart::Show(const flexible::BentShape& shape) {
+    const auto mesh = mesh_.In(shape);
     auto* points = drawn_->GetPoints();
     auto* normals = drawn_->GetPointData()->GetNormals();
     points->SetNumberOfPoints(static_cast<vtkIdType>(mesh.points.size()));

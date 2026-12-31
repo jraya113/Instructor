@@ -44,7 +44,6 @@ graph TD
 | `src/drawings` | Turns the lines of a DXF file into an SVG picture | `dxf_drawing.hpp` |
 | `src/motion` | Finds from which side each part of a step can come without moving through others | `arrival.hpp` |
 | `src/checklists` | Judges the answers of a checklist, knows which gages are due for calibration, and keeps records. The apps do not use it yet | `run.hpp`, `records.hpp` |
-| `src/flexible` | Bends cables, sheets and seals to other shapes. See `flexible_parts.md`. No app uses it yet | `middle_line.hpp`, `line.hpp`, `bending.hpp` |
 | `src/flexible` | Bends cables, sheets and seals to other shapes. See `flexible_parts.md`. The 3D view can draw them, and no app uses it yet | `middle_line.hpp`, `line.hpp`, `bending.hpp` |
 | `src/tools` | Makes 3D models of common hand tools, which are our own designs. See `tools.md` | `tool_library.hpp` |
 | `src/voice` | Turns spoken words into commands or dictated text, see `voice.md` | `commands.hpp`, `conversation.hpp` |
