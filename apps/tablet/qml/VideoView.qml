@@ -23,6 +23,7 @@ Rectangle {
         anchors { fill: parent; margins: 40; topMargin: Math.max(40, view.roomAbove); bottomMargin: 90 }
     }
     Text {
+        objectName: "videoText"
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 24 }
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
