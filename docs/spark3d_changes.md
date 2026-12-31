@@ -8,13 +8,27 @@ Checked against Spark3D v0.8.0-review.13. Add an entry as soon as a gap is found
 
 | # | Change | Importance | For phase | State |
 | --- | --- | --- | --- | --- |
-| 1 | Save finished shapes for what an assembly makes itself | Needed | 2 | Open |
-| 2 | Save finished shapes of unfolded sheet metal and of molded parts | Helpful | 2 | Open |
-| 3 | Room for instructions in the steps of a presentation | Needed | 6 | Open |
-| 4 | Keep values that Spark3D does not know in a presentation | Needed | 6 | Open |
-| 5 | Put the library of standard parts in a module of its own | Helpful | Any | Open |
-| 6 | Read texts and dimensions from DXF files | Helpful | 3 | Approved, planned with 1 to 5 |
-| 7 | Save the shapes of parts that are placed in another version | Needed | 2 | Asked for on 31 December 2026 |
+| 1 | Save finished shapes for what an assembly makes itself | Needed | 2 | Written, for v0.8.0-review.14 |
+| 2 | Save finished shapes of unfolded sheet metal and of molded parts | Helpful | 2 | Written, for v0.8.0-review.14 |
+| 3 | Room for instructions in the steps of a presentation | Needed | 6 | Written, for v0.8.0-review.14 |
+| 4 | Keep values that Spark3D does not know in a presentation | Needed | 6 | Written, for v0.8.0-review.14 |
+| 5 | Put the library of standard parts in a module of its own | Helpful | Any | Written, for v0.8.0-review.14 |
+| 6 | Read texts and dimensions from DXF files | Helpful | 3 | Written, for v0.8.0-review.14 |
+| 7 | Save the shapes of parts that are placed in another version | Needed | 2 | Written, for v0.8.0-review.14 |
+
+"Written" means that the change is on the branch `claude/instructor-changes` of Spark3D, and not in a release yet. Instructor does not read these files yet.
+
+## What Spark3D made of it
+
+Compared with that branch on 31 December 2026, by reading its code. The points about `ContentIn`, versions of parts, media, joined steps and mirrored texts come from the notes of the Spark3D project, and were not checked in its code yet. Where this differs from the wishes below, this counts. The full description is in its `FILE_FORMAT.md`.
+
+- **1, bodies that are there several times:** Only the first one has a `file`. Others have `copyOf`, with the ID of the first one, and `place`, which says where the copy is. This keeps files with patterns small, and Instructor can place shapes too. A copy never names another copy.
+- **1, checksums:** `package::ContentIn` gives the checksum of a document in a file that is already open, such as a copy in `linked/`.
+- **3, media:** A file in `media` also stays when a text anywhere in the unknown values is exactly its name. So later values of Instructor can name files.
+- **4, joined steps:** When someone joins two steps, unknown objects with the same name are merged. The first step wins for a member that both have. The `id` of the second step is gone, so other steps can name one that is not there.
+- **5:** The code for rockets left `core/generators`, which now needs only `core/kernel`.
+- **6:** Texts in mirrored blocks can be read too.
+- **7:** Each component with `configuration` is in `bodies`, also when the version is the active one of its file. An assembly that was saved earlier has none of them, so a component with `configuration` that is not in `bodies` has to be reported as missing.
 
 ## What the Spark3D project says about them
 
@@ -150,7 +164,7 @@ An **attachment**:
 
 - They are in the folder `media` beside `presentation.json`: `media/seal.png` for the main document, and `presentations/Pump/media/seal.png` for the presentation "Pump".
 - A name has only the letters A to Z and a to z, digits, `-`, `_` and `.`, and does not start with a dot. No two in a folder differ only in capital letters.
-- Several attachments and tools can use one file. A file that no attachment and no tool of any view uses is left out when the presentation is saved.
+- Several attachments and tools can use one file. A file that no attachment, no tool and no unknown value of any view uses is left out when the presentation is saved.
 - The first bytes of a file say what it is, not its ending. Instructor takes PNG and JPEG pictures, MP4, MOV, MKV, WebM, AVI and WMV videos, and WAV, MP3, M4A, AAC, FLAC and OGG sounds.
 - Video clips can have some hundred megabytes. Read them when they are played, not when the presentation is opened.
 - `SavePresentation` now writes only `presentation.json`, and everything else in its folder is gone after a save. It has to write the media files again, in the order of their names.
