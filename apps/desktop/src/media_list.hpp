@@ -26,6 +26,8 @@ public:
     /// Shows this step of the project, or nothing for null. Call it again after steps were added or moved.
     /// A recording ends then, and goes to the step in which it began. The project shown before must still exist.
     void Show(core::Project* project, core::Step* step);
+    /// Ends a recording, if there is one, and adds it to its step.
+    void EndRecording();
     /// Where "Picture of view" gets its picture.
     void SetPictureSource(std::function<QImage()> source) { source_ = std::move(source); }
     /// What the page on a phone calls the instruction

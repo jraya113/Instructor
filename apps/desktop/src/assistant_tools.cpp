@@ -10,6 +10,7 @@
 #include "instructor/assistant/model_report.hpp"
 #include "instructor/assistant/schema.hpp"
 #include "instructor/assistant/step_changes.hpp"
+#include "instructor/core/step_sight.hpp"
 #include "instructor/viewer/model_painter.hpp"
 
 #include <QOpenGLContext>
@@ -121,10 +122,13 @@ ToolAnswer Look(const core::Project& project, const json& arguments, ModelCache&
         if (step == project.steps.end()) {
             return Failed("There is no step with the ID " + id + ".");
         }
-        const auto missing = project.PartsStillMissing(static_cast<std::size_t>(step - project.steps.begin()));
+        const auto position = static_cast<std::size_t>(step - project.steps.begin());
+        const auto missing = project.PartsStillMissing(position);
+        const auto sight = core::SightIn(project, position);
+        wish.seeThrough = sight.seeThrough;
         wish.parts.emplace();
         for (const auto* part : core::PartsOf(project.model)) {
-            if (!missing.contains(part->id)) {
+            if (!missing.contains(part->id) && !sight.hidden.contains(part->id)) {
                 wish.parts->insert(part->id);
             }
         }
@@ -186,6 +190,9 @@ public:
             json steps = json::array();
             for (const auto& step : window.Project().steps) {
                 steps.push_back({{"id", step.id}, {"title", step.title}});
+                if (const auto* phase = window.Project().PhaseOf(step)) {
+                    steps.back()["phase"] = phase->name;
+                }
             }
             return ToolAnswer{true, Dump({{"steps", steps}, {"to_fix", assistant::CheckInstruction(window.Project())}})};
         });
@@ -281,6 +288,11 @@ void AddWriting(ToolMaker& make, MainWindow& window) {
                    [](core::Project& project, const json& arguments) { return assistant::RemoveSteps(project, IdsIn(arguments, "steps")); });
     make.AddChange("move_step", "Moves a step to another place in the order.", ObjectWith({{"step", id}, {"after", after}}, {"step"}),
                    [](core::Project& project, const json& arguments) { return assistant::MoveStep(project, arguments["step"].get<std::string>(), arguments.value("after", std::string())); });
+    make.AddChange("set_phases",
+                   "Groups the steps into phases, such as \"Build the frame\", which people see above the steps. This replaces all phases, so give the ones to keep too. A phase goes on "
+                   "until the next one begins. Steps before the first one have no phase. The order of the steps stays. Worth it for long instructions, not for a few steps.",
+                   ObjectWith({{"phases", assistant::PhasesSchema()}}, {"phases"}),
+                   [](core::Project& project, const json& arguments) { return assistant::SetPhases(project, arguments["phases"]); });
     make.AddChange("set_title", "Names the instruction.", ObjectWith({{"title", Property("string", "The new title")}}, {"title"}),
                    [](core::Project& project, const json& arguments) {
                        project.title = arguments["title"].get<std::string>();

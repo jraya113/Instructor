@@ -83,6 +83,17 @@ TEST(Player, FixturesAreNoNewParts) {
     EXPECT_EQ(player.MissingParts(), (std::set<std::string>{"Post"}));
 }
 
+TEST(Player, TellsWhichPartsAStepHides) {
+    auto project = TwoSteps();
+    project.steps[1].hidden = {"Plate"};
+    Player player;
+    player.ShowProject(project);
+    EXPECT_TRUE(player.HiddenParts().isEmpty());
+    player.next();
+    EXPECT_TRUE(player.HiddenParts().contains(QStringLiteral("Plate"))) << qPrintable(player.HiddenParts());
+    EXPECT_TRUE(player.MissingParts().empty()) << "It is still a part of the product";
+}
+
 TEST(Player, GivesThePicturesOfItsProject) {
     QImage red(40, 30, QImage::Format_RGB888);
     red.fill(Qt::red);
@@ -230,6 +241,26 @@ TEST(Player, ShowsTheStepsOfOnePlace) {
     EXPECT_FALSE(player.NeedsPlace());
     EXPECT_TRUE(player.Places().isEmpty());
     EXPECT_EQ(player.Count(), 2);
+}
+
+TEST(Player, NamesThePhasesOfItsSteps) {
+    auto project = TwoSteps();
+    project.AddStep(2).title = "Lid";
+    Player player;
+    player.ShowProject(project);
+    EXPECT_EQ(player.PhaseStarts(), (QStringList{"", "", ""}));
+    EXPECT_EQ(player.Phase(), "");
+    project.StartPhase(1, "Finish");
+    project.StartPhase(9, "Without steps");
+    project.stations = {{"a", "Station A", {}}, {"b", "Station B", {}}};
+    project.steps[1].station = "a";
+    project.steps[2].station = "b";
+    player.ShowProject(project);
+    EXPECT_EQ(player.PhaseStarts(), (QStringList{"", "Finish", ""}));
+    player.choosePlace("b", "");
+    EXPECT_EQ(player.PhaseStarts(), (QStringList{"", "Finish"})) << "The step that it begins with is at another station";
+    player.next();
+    EXPECT_EQ(player.Phase(), "Finish");
 }
 
 TEST(VoiceInput, GivesASignalForEachCommand) {

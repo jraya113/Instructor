@@ -37,6 +37,9 @@ struct Node {
     std::vector<Node> children;
 
     [[nodiscard]] bool IsAssembly() const noexcept { return !children.empty(); }
+
+    /// Quick: shapes are only equal when they are the same one in memory.
+    friend bool operator==(const Node&, const Node&) = default;
 };
 
 /// The file that a model was read from. docs/model_link.md describes the link.
@@ -65,6 +68,8 @@ struct Model {
     std::set<std::string> fixtures{};  // The IDs of parts and assemblies that only hold the product. Saved in projects. See fixtures.hpp
     std::map<std::string, std::string> chosenNames{}; // Of nodes that the author renamed, by their IDs. Saved in projects
     std::optional<ModelSource> source{}; // Nothing without a link to a file. Saved in projects as a path from there
+
+    friend bool operator==(const Model&, const Model&) = default; // As for nodes
 };
 
 /// The names of the parts that are missing in the model, such as "Shaft, Seal and 2 more". Empty when none are.

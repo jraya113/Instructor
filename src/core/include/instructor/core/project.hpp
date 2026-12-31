@@ -90,6 +90,14 @@ struct Station {
     friend bool operator==(const Station&, const Station&) = default;
 };
 
+/// A group of steps that follow each other, such as "Build the frame". Its steps have its ID.
+struct Phase {
+    std::string id; // As that of a station
+    std::string name;
+
+    friend bool operator==(const Phase&, const Phase&) = default;
+};
+
 struct Step {
     std::string id; // Never used again in the same project, also after the step is gone
     std::string title;
@@ -108,6 +116,11 @@ struct Step {
     std::string station{};            // The ID of the station that does the step. Empty for all of them
     std::string place{};              // The ID of the place there. Empty for all places of the station
     std::vector<std::string> after{}; // IDs of steps of other people that have to be finished first
+    /// IDs of parts and assemblies that are in place, but would cover the work: not drawn in this step, or see-through.
+    /// Ask SightIn from step_sight.hpp, because a part can be named here without being there yet.
+    std::set<std::string> hidden{};
+    std::set<std::string> seeThrough{};
+    std::string phase{};              // The ID of the phase that the step is in. Empty before the first phase
 
     friend bool operator==(const Step&, const Step&) = default;
 };
@@ -126,17 +139,24 @@ struct Project {
     Model model;
     std::vector<Step> steps;
     std::vector<Station> stations; // Empty when the work is not divided
+    /// Empty when the steps are not grouped. The steps are always in this order: first those without a phase, then those
+    /// of each phase. A phase can be empty. Its functions are in phases.cpp.
+    std::vector<Phase> phases;
     std::vector<Checklist> checklists; // Before and after each unit. Those for shifts belong to the shop
     ShiftChecklists shiftChecklists;
     std::map<std::string, FlexiblePart> flexible; // The parts that can bend, by their IDs
     std::map<std::string, std::string> media; // The bytes of each file, by its name
+    std::map<std::string, std::string> removedMedia{}; // Files that nothing uses any more, kept for History. Not saved
     Look look{};                              // Colors and font, wherever the instruction is shown
     int nextStep = 1;                         // The number in the ID of the next new step
 
-    /// Adds an empty step before `position`, or at the end when that is too large.
+    /// Adds an empty step before `position`, or at the end when that is too large. It joins the phase of the step before it.
     Step& AddStep(std::size_t position);
-    /// Moves a step to another place. Nothing happens when one of them does not exist.
+    /// Moves a step to another place. Nothing happens when one of them does not exist. In another phase, it joins that one.
     void MoveStep(std::size_t from, std::size_t to);
+    /// The same, for a place between two phases: says which of them it joins. Empty for the steps before the first phase.
+    /// Gives where the step is then, because it always stays among the steps of its phase.
+    std::size_t MoveStep(std::size_t from, std::size_t to, const std::string& phase);
     void RemoveStep(std::size_t position);
 
     /// Takes over the stations, and gives the steps and checklists of those that are gone back to everyone.
@@ -152,16 +172,36 @@ struct Project {
     /// Such as "Station 1, Left side". Empty for a step for everyone.
     [[nodiscard]] std::string WhereOf(const Step& step) const;
 
+    /// Begins a phase with this step. It takes over the steps from there to the end of the phase that they were in. Behind
+    /// the last step, it is an empty phase at the end. Gives the ID.
+    std::string StartPhase(std::size_t position, std::string name);
+    /// Takes over the names and the order of the phases. The steps move with them. Those of a phase that is gone join the
+    /// one that was before it.
+    void SetPhases(std::vector<Phase> wanted);
+    /// Null for a step without a phase
+    [[nodiscard]] const Phase* PhaseOf(const Step& step) const;
+    /// The name of the phase that begins with the step at `position`, for a list that has only the steps at `own`. Empty
+    /// when it goes on or when there is none.
+    [[nodiscard]] std::string PhaseStartingAt(const std::vector<std::size_t>& own, std::size_t position) const;
+    /// Puts the steps into the order of the phases, and forgets phases that do not exist.
+    void OrderByPhases();
+
     /// Keeps the bytes of a file, and gives the name to use in Attachment::media. The name is `wanted` as far
-    /// as that is free and safe. The same bytes are kept only once.
+    /// as that is free and safe. The same bytes are kept only once. No other file ever gets the name of a removed one.
     std::string AddMedia(std::string_view wanted, std::string bytes);
-    /// Drops the files that no step and no tool uses.
+    /// Moves the files that no step and no tool uses to `removedMedia`.
     void RemoveUnusedMedia();
 
     /// The IDs of the parts that are not there yet in the step at `position`, because a later step adds
     /// them. Parts that no step adds are there from the start, and so are fixtures.
     [[nodiscard]] std::set<std::string> PartsStillMissing(std::size_t position) const;
+
+    /// History finds changes with it, so every new field belongs in it.
+    friend bool operator==(const Project&, const Project&) = default;
 };
+
+/// The names of the files that these steps and their tools use
+[[nodiscard]] std::set<std::string> MediaOf(const std::vector<Step>& steps);
 
 /// Steps to look at a model that has no instruction yet: one for each part or unit at the top, in the order
 /// of the tree, without the fixtures. They are only a stand-in, until someone plans the order.

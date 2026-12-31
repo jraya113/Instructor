@@ -28,6 +28,8 @@ namespace {
 
 constexpr core::Color kPlain{0.72, 0.76, 0.81};
 constexpr core::Color kSelected{0.12, 0.44, 0.90};
+constexpr double kSeeThrough = 0.2; // How much is left of a see-through part
+constexpr double kSeeThroughEdges = 0.5;
 constexpr double kArrivalLength = 0.6; // How far away parts start, as a share of the size of the model
 
 /// Puts a part where `placement` has it, and `off` further
@@ -162,11 +164,22 @@ void ModelView::Select(const std::set<std::string>& ids) {
     }
 }
 
+void ModelView::SetSeeThrough(const std::set<std::string>& partIds) {
+    for (auto& [id, part] : parts_) {
+        if (const bool isSeeThrough = partIds.contains(id); isSeeThrough != part.isSeeThrough) {
+            part.isSeeThrough = isSeeThrough;
+            Paint(part);
+        }
+    }
+}
+
 void ModelView::Paint(const Part& part) {
     const auto& color = part.isSelected ? kSelected : part.color;
     part.actor->GetProperty()->SetColor(color.r, color.g, color.b);
     const auto edges = EdgeColorOf(color);
     part.edges->GetProperty()->SetColor(edges.r, edges.g, edges.b);
+    part.actor->GetProperty()->SetOpacity(part.isSeeThrough ? kSeeThrough : 1.0);
+    part.edges->GetProperty()->SetOpacity(part.isSeeThrough ? kSeeThroughEdges : 1.0);
 }
 
 void ModelView::Show(const Part& part, bool isShown) {
@@ -323,10 +336,22 @@ flexible::Mesh ModelView::MeshOf(const std::string& partId) const {
 
 std::string ModelView::PartAt(double x, double y) const {
     const vtkNew<vtkPropPicker> picker;
-    if (picker->Pick(x, y, 0.0, renderer_) == 0) {
-        return {};
+    return PickAt(*picker, x, y, {}) ? PartOf(picker->GetActor()) : std::string();
+}
+
+bool ModelView::PickAt(vtkAbstractPicker& picker, double x, double y, const std::string& without) const {
+    const auto pick = [&](bool alsoSeeThrough) {
+        for (const auto& [id, part] : parts_) {
+            part.actor->SetPickable(id != without && (alsoSeeThrough || !part.isSeeThrough) ? 1 : 0);
+        }
+        return picker.Pick(x, y, 0.0, renderer_) != 0;
+    };
+    const bool hasSeeThrough = std::any_of(parts_.begin(), parts_.end(), [](const auto& entry) { return entry.second.isSeeThrough; });
+    const bool isHit = (hasSeeThrough && pick(false)) || pick(true);
+    for (const auto& [id, part] : parts_) {
+        part.actor->PickableOn();
     }
-    return PartOf(picker->GetActor());
+    return isHit;
 }
 
 std::string ModelView::PartOf(const vtkActor* actor) const {
@@ -335,18 +360,10 @@ std::string ModelView::PartOf(const vtkActor* actor) const {
 }
 
 std::optional<ModelView::Spot> ModelView::SpotAt(double x, double y, const std::string& without) const {
-    const auto skipped = parts_.find(without);
-    if (skipped != parts_.end()) {
-        skipped->second.actor->PickableOff();
-    }
     const vtkNew<vtkCellPicker> picker;
     constexpr double kTolerance = 0.0005; // As a share of the window, so that thin edges are not missed
     picker->SetTolerance(kTolerance);
-    const bool isHit = picker->Pick(x, y, 0.0, renderer_) != 0;
-    if (skipped != parts_.end()) {
-        skipped->second.actor->PickableOn();
-    }
-    if (!isHit) {
+    if (!PickAt(*picker, x, y, without)) {
         return std::nullopt;
     }
     double place[3];

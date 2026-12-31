@@ -10,7 +10,7 @@ function(instructor_add_tests name)
 endfunction()
 
 instructor_add_tests(instructor_core_tests
-    SOURCES core/fasteners_tests.cpp core/fixtures_tests.cpp core/instruction_name_tests.cpp core/look_tests.cpp core/model_changes_tests.cpp core/model_link_tests.cpp core/model_tests.cpp core/needed_tests.cpp core/project_tests.cpp core/sharp_edges_tests.cpp core/version_tests.cpp
+    SOURCES core/fasteners_tests.cpp core/fixtures_tests.cpp core/history_tests.cpp core/instruction_name_tests.cpp core/look_tests.cpp core/model_changes_tests.cpp core/model_link_tests.cpp core/model_tests.cpp core/needed_tests.cpp core/phases_tests.cpp core/project_tests.cpp core/sharp_edges_tests.cpp core/step_sight_tests.cpp core/version_tests.cpp
     LIBRARIES instructor::core spark3d::kernel spark3d::package nlohmann_json::nlohmann_json
 )
 instructor_add_tests(instructor_checklists_tests
@@ -108,6 +108,9 @@ if(INSTRUCTOR_NODE AND INSTRUCTOR_CHROME)
     add_test(NAME browser_uses_stations
         COMMAND "${INSTRUCTOR_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/browser/stations_check.mjs" "${CMAKE_CURRENT_BINARY_DIR}/Sample/index.html")
     set_tests_properties(browser_uses_stations PROPERTIES FIXTURES_REQUIRED Sample ENVIRONMENT "CHROME=${INSTRUCTOR_CHROME}" TIMEOUT 60)
+    add_test(NAME browser_hides_parts_in_one_step
+        COMMAND "${INSTRUCTOR_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/browser/sight_check.mjs" "${CMAKE_CURRENT_BINARY_DIR}/Sample")
+    set_tests_properties(browser_hides_parts_in_one_step PROPERTIES FIXTURES_REQUIRED Sample ENVIRONMENT "CHROME=${INSTRUCTOR_CHROME}" TIMEOUT 60)
 endif()
 
 find_package(FFMPEG REQUIRED)
@@ -166,7 +169,7 @@ if(WIN32)
     set_tests_properties(recognizer_hears_commands PROPERTIES TIMEOUT 120)
 endif()
 # This one has a main of its own, for the QApplication.
-add_executable(instructor_desktop_tests apps/about_dialog_tests.cpp apps/assistant_tests.cpp apps/browser_notes_tests.cpp apps/cable_page_tests.cpp apps/camera_dialog_tests.cpp apps/checklist_dialog_tests.cpp apps/desktop_tests.cpp apps/feedback_page_tests.cpp apps/flexible_page_tests.cpp apps/look_dialog_tests.cpp apps/manual_window_tests.cpp apps/model_file_tests.cpp apps/names_tests.cpp apps/pdf_tests.cpp)
+add_executable(instructor_desktop_tests apps/about_dialog_tests.cpp apps/assistant_tests.cpp apps/browser_notes_tests.cpp apps/cable_page_tests.cpp apps/camera_dialog_tests.cpp apps/checklist_dialog_tests.cpp apps/desktop_tests.cpp apps/feedback_page_tests.cpp apps/flexible_page_tests.cpp apps/look_dialog_tests.cpp apps/manual_window_tests.cpp apps/model_file_tests.cpp apps/names_tests.cpp apps/pdf_tests.cpp apps/phases_tests.cpp apps/undo_tests.cpp)
 target_include_directories(instructor_desktop_tests PRIVATE support "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(instructor_desktop_tests PRIVATE instructor_desktop_ui instructor::cad instructor::media spark3d::io spark3d::package httplib::httplib nlohmann_json::nlohmann_json Qt6::Concurrent Qt6::MultimediaWidgets Qt6::Network Qt6::Test GTest::gtest)
 gtest_discover_tests(instructor_desktop_tests

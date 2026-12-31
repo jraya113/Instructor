@@ -1,5 +1,5 @@
 // Divides the work of a published sample between two stations, and uses it like the operators there. The author has also
-// chosen a look.
+// chosen a look, and has grouped the last three steps into a phase.
 //   node tests/browser/stations_check.mjs <index.html in a published folder>
 import { appendFileSync, cpSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -13,6 +13,8 @@ Object.assign(instruction.steps[0], { station: "a" });
 Object.assign(instruction.steps[1], { station: "a", place: "l" });
 Object.assign(instruction.steps[2], { station: "a", place: "r", after: [instruction.steps[1].id, "gone"] });
 Object.assign(instruction.steps[3], { station: "b" });
+instruction.phases = [{ id: "f", name: "Finish" }];
+instruction.steps.slice(1).forEach((each) => (each.phase = "f"));
 instruction.look = { font: "Some \\"font\\"", textPercent: 150, colors: { page: "#102030", accent: "#ffd400", "accent-ink": "#000000" } };
 `;
 
@@ -24,7 +26,9 @@ function useIt() {
     const number = () => get("number").textContent;
     const choose = (name) => [...get("placeButtons").children].find((each) => each.textContent === name).click();
     const tick = () => document.querySelectorAll('[aria-checked="false"]').forEach((each) => each.click());
-    const titles = () => [...get("steps").children].map((each) => each.textContent.replace(/^\S+\s+/, ""));
+    const buttons = () => [...get("steps").querySelectorAll("button")];
+    const rows = () => [...get("steps").children].map((each) => (each.localName === "h3" ? each.textContent : "step")).join();
+    const titles = () => buttons().map((each) => each.textContent.replace(/^\S+\s+/, ""));
 
     const style = (element) => getComputedStyle(element);
     expect(style(document.body).backgroundColor === "rgb(16, 32, 48)", "The page has the color that the author chose");
@@ -38,16 +42,17 @@ function useIt() {
     expect(!get("places").open && get("place").textContent === "Station 1, Right", "The place is shown");
     expect(number() === "Step 1 of 2", "Only the steps for this place count");
     expect(titles().join() === [instruction.steps[0].title, instruction.steps[2].title].join(), "Only these steps are in the list");
+    expect(rows() === "step,Finish,step", "The name of the phase is above its first step at this place");
 
     if (document.querySelector('[aria-checked="false"]')) {
-        get("steps").children[1].click();
+        buttons()[1].click();
         expect(number() === "Step 1 of 2" && document.querySelector(".reminder") !== null, "Open checks hold the operator back in the list too");
         tick();
     }
-    get("steps").children[1].click();
-    expect(number() === "Step 2 of 2" && get("next").disabled, "The list goes to a step");
-    expect(get("steps").children[1].getAttribute("aria-current") === "step", "The current step is highlighted");
-    expect(get("steps").children[0].className === "done", "The first step is done");
+    buttons()[1].click();
+    expect(number() === "Finish \u00b7 Step 2 of 2" && get("next").disabled, "The list goes to a step");
+    expect(buttons()[1].getAttribute("aria-current") === "step", "The current step is highlighted");
+    expect(buttons()[0].className === "done", "The first step is done");
     const waiting = document.querySelector(".wait");
     expect(waiting?.textContent.includes(instruction.steps[1].title + " (Station 1, Left)"), "The step says what it waits for");
     waiting?.querySelector("button").click();
@@ -57,9 +62,10 @@ function useIt() {
     choose("Station 3");
     expect(get("panel").textContent.includes("no steps") && get("next").disabled, "A station without steps says so");
     choose("Station 2");
-    expect(number() === "Step 1 of 1" && get("title").textContent === instruction.steps[3].title, "Another station has other steps");
+    expect(number() === "Finish \u00b7 Step 1 of 1" && get("title").textContent === instruction.steps[3].title, "Another station has other steps");
     choose("All steps");
-    expect(number() === "Step 4 of 4", "All steps can be shown");
+    expect(number() === "Finish \u00b7 Step 4 of 4", "All steps can be shown");
+    expect(rows() === "step,Finish,step,step,step", "The phase is named only once");
     return wrong;
 }
 

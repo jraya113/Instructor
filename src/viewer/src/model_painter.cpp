@@ -70,6 +70,7 @@ std::string ModelPainter::Picture(const PictureWish& wish) {
         const auto isIn = [&part](const auto& id) { return core::IsInNode(part, id); };
         view_.SetHidden(part, wish.parts && std::ranges::none_of(*wish.parts, isIn));
     }
+    view_.SetSeeThrough(wish.seeThrough);
     view_.Select(wish.highlighted);
     view_.SetExplosion(wish.explosion);
     auto* renderer = view_.Renderer();

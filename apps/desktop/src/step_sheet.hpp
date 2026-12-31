@@ -39,8 +39,8 @@ struct SheetLook {
 
 /// Makes a document look like a sheet. Its text is as wide as the column beside the model, or as wide as given.
 void StyleSheetText(QTextDocument& document, const SheetLook& look, int width = kSheetTextWidth);
-/// Writes what to do in a step, the new parts, and what is needed, into the document.
-void WriteStepText(const core::Project& project, const core::Step& step, QTextDocument& document);
+/// Writes what to do in the step at `position`, the new parts, those that it hides, and what is needed, into the document.
+void WriteStepText(const core::Project& project, std::size_t position, QTextDocument& document);
 /// Draws the part of the document that is in `part`, with its corner where the painter is.
 void DrawSheetText(QPainter& painter, const QTextDocument& document, const SheetLook& look, const QRectF& part);
 /// Draws a title with a line under it, and gives how high both are.

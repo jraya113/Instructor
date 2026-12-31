@@ -2,6 +2,7 @@
 
 #include "instructor/checklists/run.hpp"
 #include "instructor/core/fixtures.hpp"
+#include "instructor/core/step_sight.hpp"
 #include "media_file.hpp"
 
 #include <QAbstractTextDocumentLayout>
@@ -70,7 +71,8 @@ class SheetText {
 public:
     SheetText(const core::Project& project, QTextDocument& document) : project_(project), document_(document) {}
 
-    [[nodiscard]] QString Html(const core::Step& step) {
+    [[nodiscard]] QString Html(std::size_t position) {
+        const auto& step = project_.steps.at(position);
         QString html = NotShownHtml(project_);
         for (const auto& note : step.notes) {
             html += NoteHtml(note);
@@ -81,6 +83,9 @@ public:
             for (const auto& each : added) {
                 html += QStringLiteral("<p>%1</p>").arg(Counted(each.count, {each.name}));
             }
+        }
+        if (const auto hidden = core::HiddenText(project_, position); !hidden.empty()) {
+            html += QStringLiteral("<p>%1</p>").arg(Escaped(hidden));
         }
         if (!step.tools.empty()) {
             html += Heading(Tr("Tools"));
@@ -149,8 +154,8 @@ void StyleSheetText(QTextDocument& document, const SheetLook& look, int width) {
     document.setTextWidth(width);
 }
 
-void WriteStepText(const core::Project& project, const core::Step& step, QTextDocument& document) {
-    document.setHtml(SheetText(project, document).Html(step));
+void WriteStepText(const core::Project& project, std::size_t position, QTextDocument& document) {
+    document.setHtml(SheetText(project, document).Html(position));
 }
 
 void DrawSheetText(QPainter& painter, const QTextDocument& document, const SheetLook& look, const QRectF& part) {
@@ -190,10 +195,12 @@ QImage MakeStepSheet(const core::Project& project, std::size_t position, const Q
     const SheetLook look = SheetLookOf(project.look);
     QTextDocument text;
     StyleSheetText(text, look);
-    WriteStepText(project, step, text);
+    WriteStepText(project, position, text);
 
     const QString title = QStringLiteral("%1. %2").arg(position + 1).arg(QString::fromStdString(step.title));
-    const QString under = Tr("%1, step %2 of %3").arg(name).arg(position + 1).arg(project.steps.size());
+    const auto* phase = project.PhaseOf(step);
+    const QString place = phase ? QStringLiteral("%1, %2").arg(name, QString::fromStdString(phase->name)) : name;
+    const QString under = Tr("%1, step %2 of %3").arg(place).arg(position + 1).arg(project.steps.size());
     // Drawn once to nowhere, to know how high it is
     QImage nowhere(1, 1, QImage::Format_RGB888);
     QPainter measuring(&nowhere);

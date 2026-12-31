@@ -4,6 +4,7 @@ import QtQuick
 Rectangle {
     id: bar
     property string title: ""
+    property string phase: "" // The group of steps that this one is in. Can be empty
     property int step: 0 // Counted from 1. 0 when there are no steps
     property int count: 0
     signal previous()
@@ -58,7 +59,10 @@ Rectangle {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             visible: bar.count > 0
-            text: qsTr("Step %1 of %2").arg(bar.step).arg(bar.count)
+            objectName: "stepNumber"
+            elide: Text.ElideMiddle // The number stays readable behind a long name.
+            textFormat: Text.PlainText
+            text: (bar.phase ? bar.phase + "  \u00b7  " : "") + qsTr("Step %1 of %2").arg(bar.step).arg(bar.count)
             color: Theme.quiet
             font.family: Theme.family
             font.pixelSize: Theme.px(16)

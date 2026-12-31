@@ -4,6 +4,7 @@
 
 #include "instructor/core/fixtures.hpp"
 #include "instructor/core/instruction_name.hpp"
+#include "instructor/core/step_sight.hpp"
 #include "step_editor.hpp"
 #include "step_sheet.hpp"
 #include "view_widget.hpp"
@@ -56,6 +57,12 @@ std::vector<QImage> MainWindow::ModelIn(const std::vector<std::size_t>& steps, P
     view.SetPale({});
     view.Select({});
     if (andFinished) {
+        if (!steps.empty()) { // The last step can hide parts, but the finished product has all of them.
+            for (const auto& part : core::SightIn(project_, steps.back()).hidden) {
+                view.SetHidden(part, hidden_.contains(part));
+            }
+        }
+        view.SetSeeThrough({});
         pictures.push_back(view_->Picture());
     }
     hidden_ = hidden; // Back to what the user looked at

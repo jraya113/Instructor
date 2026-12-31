@@ -2,6 +2,7 @@ add_library(instructor_core STATIC
     include/instructor/core/checklist.hpp
     include/instructor/core/flexible.hpp
     include/instructor/core/look.hpp
+    include/instructor/core/history.hpp
     include/instructor/core/instruction_name.hpp
     include/instructor/core/model.hpp
     include/instructor/core/model_changes.hpp
@@ -14,11 +15,13 @@ add_library(instructor_core STATIC
     include/instructor/core/project_file.hpp
     include/instructor/core/result.hpp
     include/instructor/core/sharp_edges.hpp
+    include/instructor/core/step_sight.hpp
     include/instructor/core/version.hpp
     src/checklist.cpp
     src/checklist_json.hpp
     src/flexible_json.cpp
     src/flexible_json.hpp
+    src/history.cpp
     src/instruction_name.cpp
     src/look.cpp
     src/model.cpp
@@ -29,9 +32,15 @@ add_library(instructor_core STATIC
     src/fasteners.cpp
     src/fixtures.cpp
     src/needed.cpp
+    src/phase_json.cpp
+    src/phase_json.hpp
+    src/phases.cpp
     src/project.cpp
     src/project_file.cpp
+    src/project_needs.cpp
+    src/project_needs.hpp
     src/sharp_edges.cpp
+    src/step_sight.cpp
     src/version.cpp
 )
 add_library(instructor::core ALIAS instructor_core)

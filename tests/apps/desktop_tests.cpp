@@ -565,7 +565,7 @@ TEST(StepSheet, SaysWhichPartsTheModelDoesNotShow) {
     step.text = "Hold it.";
     const auto textOf = [&] {
         QTextDocument text;
-        instructor::desktop::WriteStepText(project, step, text);
+        instructor::desktop::WriteStepText(project, 0, text);
         return text.toPlainText();
     };
     EXPECT_FALSE(textOf().contains(QStringLiteral("3D model")));
@@ -694,6 +694,53 @@ TEST(Desktop, TheAuthorMarksAFixture) {
     tree.topLevelItem(0)->setSelected(true);
     mark.trigger();
     EXPECT_TRUE(window.Project().model.fixtures.empty());
+    EXPECT_EQ(tree.topLevelItem(0)->text(0), QStringLiteral("Plate"));
+}
+
+TEST(Desktop, TheAuthorHidesPartsInOneStep) {
+    MainWindow window;
+    window.ShowProject(TwoParts(), {});
+    auto& view = window.findChild<ViewWidget*>()->View();
+    auto& tree = *window.findChild<instructor::desktop::ModelTree*>();
+    auto& menu = Find<QMenu>(window, "sightMenu");
+    auto& normal = Find<QAction>(window, "sightNormal");
+    auto& seeThrough = Find<QAction>(window, "sightSeeThrough");
+    auto& hide = Find<QAction>(window, "sightHidden");
+    tree.topLevelItem(0)->setSelected(true);
+    EXPECT_FALSE(menu.isEnabled()) << "There is no step yet";
+    Click(window, "addStep");
+    Click(window, "addStep"); // This one adds the post.
+    tree.SelectId(QStringLiteral("Post"));
+    Click(window, "addParts");
+    EXPECT_FALSE(hide.isEnabled()) << "The step has to show what it adds";
+    EXPECT_TRUE(seeThrough.isEnabled());
+
+    tree.SelectId(QStringLiteral("Plate"));
+    EXPECT_TRUE(menu.isEnabled());
+    EXPECT_TRUE(normal.isChecked());
+    window.setWindowModified(false);
+    hide.trigger();
+    EXPECT_TRUE(window.isWindowModified());
+    EXPECT_TRUE(hide.isChecked());
+    EXPECT_EQ(window.Project().steps[1].hidden, (std::set<std::string>{"Plate"}));
+    EXPECT_TRUE(view.IsHidden("Plate")) << "Also when the view showed the whole model before";
+    EXPECT_FALSE(view.IsHidden("Post"));
+    EXPECT_EQ(tree.topLevelItem(0)->text(0), QStringLiteral("Plate (hidden in this step)"));
+    EXPECT_EQ(tree.topLevelItem(0)->checkState(0), Qt::Checked) << "The box is only for this view";
+
+    Find<QListWidget>(window, "steps").setCurrentRow(0);
+    EXPECT_FALSE(view.IsHidden("Plate")) << "Only in the other step";
+    EXPECT_TRUE(normal.isChecked());
+    EXPECT_EQ(tree.topLevelItem(0)->text(0), QStringLiteral("Plate"));
+
+    Find<QListWidget>(window, "steps").setCurrentRow(1);
+    EXPECT_TRUE(view.IsHidden("Plate"));
+    seeThrough.trigger();
+    EXPECT_FALSE(view.IsHidden("Plate"));
+    EXPECT_TRUE(window.Project().steps[1].hidden.empty());
+    EXPECT_EQ(tree.topLevelItem(0)->text(0), QStringLiteral("Plate (see-through in this step)"));
+    normal.trigger();
+    EXPECT_TRUE(window.Project().steps[1].seeThrough.empty());
     EXPECT_EQ(tree.topLevelItem(0)->text(0), QStringLiteral("Plate"));
 }
 
