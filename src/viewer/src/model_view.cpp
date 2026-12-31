@@ -237,6 +237,11 @@ void ModelView::SetShapes(const std::map<std::string, flexible::BentShape>& shap
     }
 }
 
+flexible::Mesh ModelView::MeshOf(const std::string& partId) const {
+    const auto part = parts_.find(partId);
+    return part == parts_.end() ? flexible::Mesh{} : MeshFrom(*part->second.triangles);
+}
+
 std::string ModelView::PartAt(double x, double y) const {
     const vtkNew<vtkPropPicker> picker;
     if (picker->Pick(x, y, 0.0, renderer_) == 0) {

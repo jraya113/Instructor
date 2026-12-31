@@ -1,6 +1,6 @@
 # Flexible parts
 
-Cables, hoses, insulation, gaskets and seals change their shape while they are installed. This is the design for showing that. The project file has the shapes, and Author and Operator play them. Author cannot make them yet, and the browser viewer and the PDF export do not show them. See [What was tried](#what-was-tried).
+Cables, hoses, insulation, gaskets and seals change their shape while they are installed. This is the design for showing that. The project file has the shapes, and Author and Operator play them. The PDF export shows only the last shape of a step. See [What was tried](#what-was-tried).
 
 ## What it has to do
 
@@ -78,10 +78,14 @@ Checklists and stations use version 2 too. So a file of version 2 has a list `ne
 
 ## In Author
 
-1. Select a part in a step and choose **Flexible**. Author suggests the kind, and shows the line that it found.
-2. Add shapes from a list: **straight**, **coiled**, **first end only**, **flat**, **rolled**, **not squeezed**, or **as in the model**. `ready_shapes.hpp` in `src/flexible` makes the first five.
-3. Drag the points of a shape in the 3D view. The part follows at once.
+The panel **Flexible parts** is a tab beside the steps.
+
+1. Select a part and choose how it bends. Author finds the line. For a sheet, it also finds the direction that stays straight, and the author can choose another one.
+2. Add shapes to the step from a list. All parts have **as in the model**, and the same with points **to change**. Those that are not a ring have **first half in place**. Cables have **straight** and **coiled**, sheets **flat** and **rolled**, and seals **not squeezed**. `ready_shapes.hpp` in `src/flexible` makes the points.
+3. Drag the points of the selected shape in the 3D view. With Shift, the whole shape moves. The part follows at once.
 4. Play the step.
+
+Author says when a bend is tighter than the smallest radius, and when a ring gets longer or shorter than in the model. A new coil or roll is wide enough for the smallest radius.
 
 ## Cables that are not in the model
 
@@ -102,7 +106,7 @@ Many CAD models leave out cables. Author can make one from a line that the autho
 | `src/flexible`, new, without Qt | Finding the line, tying the triangles, and the line at each moment |
 | `src/motion`: `shape_changes.*` | Which shapes a step goes through, and the shape at each moment |
 | `src/viewer`: `model_view.*` | Moving the points of a flexible part. VTK does this without new software |
-| `src/publish`, `apps/browser` | `meshes.cpp` writes the ties and some lines for each change, worked out in C++. `model_view.js` only moves the points, so the maths is written once |
+| `src/publish`, `apps/browser` | `bends.cpp` writes where each point is along the line, and 30 lines for each change. `bending.js` only moves the points. `browser_viewer.md` has the format |
 | `apps/desktop` | The page for flexible parts, and dragging of points |
 | PDF export | The last shape of the step, with the first one pale behind it |
 
@@ -116,13 +120,13 @@ Spark3D needs no new feature for this. An export to a Spark3D presentation can c
 
 1. `src/flexible`, with tests. Then the project file. **Written**, see below.
 2. Operator and Author show and play the shapes. **Written.**
-3. Author: the page for flexible parts, first with shapes from the list, then with dragging.
-4. The browser viewer and the PDF export.
+3. Author: the page for flexible parts, with shapes from the list and dragging. **Written.**
+4. The browser viewer. **Written**. Then the PDF export.
 5. Cables that are not in the model.
 
 ## What was tried
 
-**In C++:** `src/flexible` with its tests bends a round and a flat cable, a sheet around a pipe, and a ring with round corners. All lines are found from the triangles alone. On 31 December 2026 the tests of this library passed on Linux, with GCC and Clang. The test of the 3D view passed on Linux too, with boxes in place of Open CASCADE. So did those of the project file and of the shapes in a step. A build of all of Instructor, and one on Windows, have not been run with any of this yet.
+**In C++:** `src/flexible` with its tests bends a round and a flat cable, a sheet around a pipe, and a ring with round corners. All lines are found from the triangles alone. On 31 December 2026 the tests of this library passed on Linux, with GCC and Clang. The test of the 3D view passed on Linux too, with boxes in place of Open CASCADE. So did those of the project file and of the shapes in a step. All of Instructor was built on Windows on the same day, and the tests that open no window passed there. That was before the page for flexible parts and the points to drag were written. Those have only been tried on Linux, apart from the rest of Author.
 
 **In a browser:** `tools/flexible_demo` shows a cable, insulation and a seal in motion. Its script was the first trial of the maths. Run `node --test flexible.test.mjs` there to test it.
 

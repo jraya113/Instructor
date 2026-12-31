@@ -2,6 +2,7 @@
 #include "drawing_pages.hpp"
 #include "instructor/core/project_file.hpp"
 #include "instructor/media/wav.hpp"
+#include "flexible_page.hpp"
 #include "media_list.hpp"
 #include "pdf_export.hpp"
 #include "share_dialog.hpp"
@@ -17,13 +18,16 @@
 #include <QApplication>
 #include <QComboBox>
 #include <QDir>
+#include <QDockWidget>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QMenu>
 #include <QPushButton>
 #include <QSlider>
 #include <QSurfaceFormat>
 #include <QTableWidget>
 #include <QTest>
+#include <QToolButton>
 #include <QTreeWidget>
 #include <QVTKOpenGLNativeWidget.h>
 
@@ -280,6 +284,38 @@ TEST(Desktop, AFlexiblePartArrivesAndThenChangesItsShape) {
     Find<QAction>(window, "playStep").trigger();
     EXPECT_GT(scene->ComputeVisiblePropBounds()[5], 34.9) << "The post arrives upright";
     EXPECT_TRUE(QTest::qWaitFor([&] { return scene->ComputeVisiblePropBounds()[5] < 10.1; }, 6000));
+}
+
+TEST(Desktop, TheAuthorBendsAPartInTheView) {
+    auto project = TwoParts();
+    project.flexible["Post"].line = {{22.5, 22.5, 5}, {22.5, 22.5, 15}, {22.5, 22.5, 25}, {22.5, 22.5, 35}};
+    project.AddStep(0);
+    MainWindow window;
+    window.ShowProject(std::move(project), {});
+    Find<QListWidget>(window, "steps").setCurrentRow(0);
+    window.findChild<QTreeWidget*>()->topLevelItem(1)->setSelected(true);
+    auto& page = *window.findChild<instructor::desktop::FlexiblePage*>();
+    auto& view = *window.findChild<ViewWidget*>();
+    auto* scene = view.View().Renderer();
+    ASSERT_EQ(page.Part(), "Post");
+    emit Find<QDockWidget>(window, "flexiblePanel").visibilityChanged(true); // The author opens the panel.
+    for (auto* action : Find<QToolButton>(window, "addShape").menu()->actions()) {
+        if (action->text() == "Straight") {
+            action->trigger();
+        }
+    }
+    ASSERT_EQ(window.Project().steps[0].shapes.at("Post").size(), 1U);
+    EXPECT_TRUE(window.isWindowModified());
+    EXPECT_NEAR(scene->ComputeVisiblePropBounds()[5], 35.0, 0.1);
+    ASSERT_EQ(page.Points().size(), 3U);
+    emit view.pointPressed(1);
+    emit view.pointDragged(1, {42.5, 22.5, 7.5}, false);
+    emit view.pointDragged(2, {62.5, 22.5, 7.5}, false);
+    emit view.pointDragged(0, {22.5, 22.5, 7.5}, false);
+    emit view.pointDropped();
+    EXPECT_NEAR(scene->ComputeVisiblePropBounds()[1], 52.5, 0.1) << "The post lies down, and keeps its length";
+    emit Find<QDockWidget>(window, "flexiblePanel").visibilityChanged(false);
+    EXPECT_NEAR(scene->ComputeVisiblePropBounds()[5], 35.0, 0.1) << "The view shows the model again";
 }
 
 TEST(Desktop, TheAuthorChoosesFromWhereAPartComes) {

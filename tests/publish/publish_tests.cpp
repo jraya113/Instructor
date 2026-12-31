@@ -152,6 +152,27 @@ TEST(Publish, WritesThePartsWithTheirSteps) {
     EXPECT_EQ(model["arrivals"], nlohmann::json::parse("[[], [1, 2]]"));
 }
 
+TEST(Publish, WritesTheShapesOfFlexibleParts) {
+    const TestFolder folder;
+    auto project = TwoSteps();
+    project.model.roots = {{"plate", "Plate", Box(100, 50, 10), {}, {}}, {"cord", "Cord", Box(4, 4, 60, {0, 0, 10}), {}, {}}};
+    project.steps[0].parts = {"plate"};
+    project.steps[1].parts = {"cord"};
+    project.flexible["cord"].line = {{2, 2, 10}, {2, 2, 30}, {2, 2, 50}, {2, 2, 70}};
+    project.steps[1].shapes["cord"] = {{.points = {{2, 2, 12}, {62, 2, 12}}}, {.installed = true}};
+    const auto done = PublishFolder(project, {}, Viewer(), folder / "Cord");
+    ASSERT_TRUE(done) << done.error;
+    const auto model = ModelIn(Read(folder / "Cord" / "model.js"));
+    EXPECT_EQ(model["version"], 2) << "An older viewer must not show it";
+    EXPECT_EQ(model["legs"], nlohmann::json::parse("[1, 2]"));
+    EXPECT_FALSE(model["parts"][0].contains("bend"));
+    const auto& bend = model["parts"][1]["bend"];
+    EXPECT_EQ(bend["line"], 4);
+    EXPECT_TRUE(bend["steps"][0].is_null()) << "The cord is not there yet";
+    EXPECT_EQ(bend["steps"][1]["heights"].size(), 61U) << "30 shapes for each of two movements, and the first one";
+    EXPECT_GT(model["meshes"][1]["triangles"].get<int>(), 12) << "The long triangles of the box are split";
+}
+
 TEST(Publish, SimplifiesLargeModels) {
     const TestFolder folder;
     const auto ball = spark3d::kernel::KernelAdapter::MakeSphere(50.0);

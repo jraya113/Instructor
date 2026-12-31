@@ -33,11 +33,12 @@ import {
     WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { Bend } from "./bending.js";
 
-const kVersion = 1; // The newest version of model.js that this viewer knows
+const kVersion = 2; // The newest version of model.js that this viewer knows
 const kSelected = [0.12, 0.44, 0.9]; // These numbers are those of src/viewer/src/model_view.cpp.
 const kArrivalLength = 0.6;
-const kArrivalTime = 1500; // Milliseconds, as on the tablet
+const kLegTime = 1500; // Milliseconds for the arrival, and for each change of shape, as on the tablet
 const kViewAngle = 30; // Degrees
 const kFrom = new Vector3(1, -1, 0.8);
 
@@ -58,6 +59,24 @@ function geometryFrom({ start, points, triangles }, bytes) {
     return geometry;
 }
 
+/// A flexible part has a mesh of its own, in millimeters, because its points move.
+function flexibleGeometry(geometry, { place, unit, bend }, bytes) {
+    const packed = geometry.getAttribute("position");
+    const points = new Float32Array(packed.count * 3);
+    const normals = new Float32Array(packed.count * 3);
+    for (let i = 0; i < packed.count; ++i) {
+        for (let k = 0; k < 3; ++k) {
+            points[3 * i + k] = place[k] + packed.getComponent(i, k) * unit;
+            normals[3 * i + k] = geometry.getAttribute("normal").getComponent(i, k);
+        }
+    }
+    const own = new BufferGeometry();
+    own.setAttribute("position", new BufferAttribute(points.slice(), 3));
+    own.setAttribute("normal", new BufferAttribute(normals.slice(), 3));
+    own.setIndex(geometry.getIndex());
+    return { own, shapes: new Bend(bend, bytes, points, normals) };
+}
+
 /// Draws the model of an instruction. It draws only after a change, to save the battery of a tablet.
 export class ModelView {
     /// Fails when the browser cannot do this. `onLost` is called when it stops working later.
@@ -71,6 +90,7 @@ export class ModelView {
     constructor(canvas, model, bytes, onLost) {
         this.canvas = canvas;
         this.arrivals = model.arrivals;
+        this.legs = model.legs; // Missing when nothing bends
         this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
         this.scene = new Scene();
         this.camera = new PerspectiveCamera(kViewAngle);
@@ -89,12 +109,15 @@ export class ModelView {
         const geometries = model.meshes.map((mesh) => geometryFrom(mesh, bytes));
         this.parts = model.parts.map((part) => {
             const material = new MeshPhongMaterial({ specular: 0x222222, shininess: 20 });
-            const mesh = new Mesh(geometries[part.mesh], material);
-            mesh.scale.setScalar(part.unit);
-            mesh.position.fromArray(part.place);
+            const bent = part.bend && flexibleGeometry(geometries[part.mesh], part, bytes);
+            const mesh = new Mesh(bent?.own ?? geometries[part.mesh], material);
+            const place = new Vector3(...(bent ? [0, 0, 0] : part.place));
+            mesh.scale.setScalar(bent ? 1 : part.unit);
+            mesh.position.copy(place);
+            mesh.frustumCulled = !bent; // The box of the mesh is not worked out again when it bends.
             this.scene.add(mesh);
             const color = new Color().setRGB(...part.color, SRGBColorSpace);
-            return { mesh, color, from: part.from, place: new Vector3(...part.place), side: new Vector3(...part.side) };
+            return { mesh, color, from: part.from, place, side: new Vector3(...part.side), shapes: bent?.shapes };
         });
         this.selected = new Color().setRGB(...kSelected, SRGBColorSpace);
         this.scene.updateMatrixWorld(true);
@@ -154,36 +177,52 @@ export class ModelView {
         this.requestDraw();
     }
 
-    /// Shows the parts that are there in this step. Its new ones are blue and arrive.
+    /// Shows the parts that are there in this step. Its new ones, and those that change their shape, are blue.
     showStep(position) {
         const added = new Set(this.arrivals[position]);
         this.parts.forEach((part, i) => {
             part.mesh.visible = part.from <= position;
-            part.mesh.material.color.copy(added.has(i) ? this.selected : part.color);
+            const isBusy = added.has(i) || part.shapes?.changesIn(position);
+            part.mesh.material.color.copy(isBusy ? this.selected : part.color);
         });
         this.arriving = [...added].map((i) => this.parts[i]);
+        this.position = position;
         this.play();
     }
 
-    /// Shows again how the parts of the step arrive.
+    /// Gives the flexible parts their shapes at this moment of the step, from 0 to 1.
+    bend(progress, parts) {
+        for (const { mesh, shapes } of parts) {
+            const { position, normal } = mesh.geometry.attributes;
+            shapes.show(this.position, progress, position.array, normal.array);
+            position.needsUpdate = normal.needsUpdate = true;
+        }
+    }
+
+    /// Shows again how the parts of the step arrive and change their shapes, one movement after the other.
     play() {
         cancelAnimationFrame(this.moving);
         for (const part of this.parts) {
             part.mesh.position.copy(part.place);
         }
+        this.bend(1, this.parts.filter((part) => part.shapes));
         this.requestDraw();
-        if (this.arriving.length === 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const bending = this.parts.filter((part) => part.shapes?.changesIn(this.position));
+        if ((this.arriving.length === 0 && bending.length === 0) || matchMedia("(prefers-reduced-motion: reduce)").matches) {
             return;
         }
+        const legs = Math.max(1, this.legs?.[this.position] ?? 1);
         const way = kArrivalLength * 2 * this.sphere.radius;
         const start = performance.now();
         const move = (now) => {
-            const ahead = Math.max(0, 1 - Math.max(0, now - start) / kArrivalTime);
+            const progress = Math.min(1, Math.max(0, now - start) / (kLegTime * legs));
+            const ahead = Math.max(0, 1 - progress * legs); // The parts arrive in the first movement.
             for (const part of this.arriving) {
                 part.mesh.position.copy(part.place).addScaledVector(part.side, way * ahead ** 3);
             }
+            this.bend(progress, bending);
             this.requestDraw();
-            if (ahead > 0) {
+            if (progress < 1) {
                 this.moving = requestAnimationFrame(move);
             }
         };

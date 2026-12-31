@@ -9,6 +9,10 @@ qt_add_library(instructor_desktop_ui STATIC
     src/clip_dialog.hpp
     src/drawing_dialog.cpp
     src/drawing_dialog.hpp
+    src/flexible_page.cpp
+    src/flexible_page.hpp
+    src/flexible_page_layout.cpp
+    src/flexible_panel.cpp
     src/gage_table.cpp
     src/gage_table.hpp
     src/main_window.cpp
@@ -56,6 +60,7 @@ target_link_libraries(instructor_desktop_ui
         instructor_compile_options
         instructor::checklists
         instructor::core
+        instructor::flexible
         instructor::motion
         instructor::publish
         instructor::share

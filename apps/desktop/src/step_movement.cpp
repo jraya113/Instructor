@@ -32,6 +32,7 @@ void MainWindow::PlayStep() {
     // The animation reports only changes, so the first time it would not report its start.
     ShowProgress(0.0);
     view_->Redraw();
+    view_->Points().Show({}, 0.0); // They belong to the shape that the author edits.
     arriving_.setDuration(kLegTime * std::max(1, changes_->Legs()));
     arriving_.start();
 }

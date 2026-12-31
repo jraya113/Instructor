@@ -31,7 +31,7 @@ target_compile_definitions(instructor_cad_tests PRIVATE
 )
 
 instructor_add_tests(instructor_viewer_tests
-    SOURCES viewer/model_view_tests.cpp
+    SOURCES viewer/drag_points_tests.cpp viewer/model_view_tests.cpp
     LIBRARIES instructor::viewer
 )
 
@@ -53,7 +53,7 @@ instructor_add_tests(instructor_motion_tests
 )
 
 instructor_add_tests(instructor_flexible_tests
-    SOURCES flexible/flexible_tests.cpp flexible/ready_shapes_tests.cpp
+    SOURCES flexible/flexible_tests.cpp flexible/ready_shapes_tests.cpp flexible/suggestion_tests.cpp
     LIBRARIES instructor::flexible
 )
 
@@ -74,6 +74,9 @@ instructor_add_tests(instructor_share_tests
 
 # Uses the viewer in a real browser, on computers that have Node.js and Chrome or Edge.
 find_program(INSTRUCTOR_NODE node)
+if(INSTRUCTOR_NODE)
+    add_test(NAME browser_bends_parts COMMAND "${INSTRUCTOR_NODE}" --test "${CMAKE_CURRENT_SOURCE_DIR}/browser/bending.test.mjs")
+endif()
 find_program(INSTRUCTOR_CHROME NAMES google-chrome chromium chrome msedge
     PATHS "$ENV{ProgramFiles}/Google/Chrome/Application" "$ENV{ProgramFiles\(x86\)}/Microsoft/Edge/Application")
 if(INSTRUCTOR_NODE AND INSTRUCTOR_CHROME)
@@ -128,7 +131,7 @@ if(WIN32)
     set_tests_properties(recognizer_hears_commands PROPERTIES TIMEOUT 120)
 endif()
 # This one has a main of its own, for the QApplication.
-add_executable(instructor_desktop_tests apps/checklist_dialog_tests.cpp apps/desktop_tests.cpp)
+add_executable(instructor_desktop_tests apps/checklist_dialog_tests.cpp apps/desktop_tests.cpp apps/flexible_page_tests.cpp)
 target_include_directories(instructor_desktop_tests PRIVATE support)
 target_link_libraries(instructor_desktop_tests PRIVATE instructor_desktop_ui instructor::media Qt6::Test GTest::gtest)
 gtest_discover_tests(instructor_desktop_tests

@@ -5,6 +5,7 @@
 
 #include <cstddef>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -14,6 +15,10 @@ namespace instructor::motion {
 /// sense.
 [[nodiscard]] std::map<std::string, flexible::Bendable> BendableParts(const core::Project& project);
 
+/// One shape of a part, ready for the 3D view. `rest` is what BendableParts gives for the part. Nothing when no line
+/// goes through the points of the shape.
+[[nodiscard]] std::optional<flexible::BentShape> BentShapeOf(const core::PartShape& shape, const core::FlexiblePart& part, const flexible::Bendable& rest);
+
 /// How flexible parts change their shapes in one step. New parts arrive first, all together, and then the shapes
 /// change. One progress from 0 to 1 runs all of it, in legs of the same length.
 class ShapeChanges {
@@ -22,6 +27,9 @@ public:
 
     /// How many legs the step has. Each should take as long as an arrival. 0 when nothing moves.
     [[nodiscard]] int Legs() const { return legs_; }
+
+    /// Whether the part has more than one shape during the step. A part that only arrives has one.
+    [[nodiscard]] bool Changes(const std::string& part) const;
 
     /// How far the new parts have arrived, from 0 to 1, for ModelView::SetArrival
     [[nodiscard]] double ArrivalAt(double progress) const;
@@ -34,12 +42,12 @@ private:
         flexible::BentShape shape;
         double held = 0.0;
     };
-    struct Changes {
+    struct PartChanges {
         std::vector<Stage> stages; // At least one
         bool closed = false;
     };
 
-    std::map<std::string, Changes> parts_;
+    std::map<std::string, PartChanges> parts_;
     int legs_ = 0;
     bool hasArrivals_ = false;
 };

@@ -1,6 +1,7 @@
 #include "main_window.hpp"
 
 #include "instructor/cad/open_model.hpp"
+#include "flexible_page.hpp"
 #include "media_list.hpp"
 #include "model_tree.hpp"
 #include "step_editor.hpp"
@@ -63,6 +64,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), voice_(shared::Ma
 
     connect(explosion_, &QSlider::valueChanged, this, [this](int value) {
         view_->View().SetExplosion(static_cast<double>(value) / kSliderSteps);
+        ShowChosenShape(); // Its points are only there when all parts are in their places.
         view_->Redraw();
     });
     connect(tree_, &ModelTree::shownChanged, this, [this](const QString& id, bool shown) {
@@ -83,6 +85,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), voice_(shared::Ma
             action->setEnabled(steps_->CurrentStep().has_value());
         }
         UpdateShownParts();
+        flexible_->ShowPart(flexible_->Part(), steps_->CurrentStep());
     });
     arriving_.setStartValue(0.0);
     arriving_.setEndValue(1.0);
@@ -106,6 +109,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), voice_(shared::Ma
 }
 
 MainWindow::~MainWindow() {
+    flexible_->parentWidget()->disconnect(this); // The panels hide when they go, and that would still be a signal.
     reading_.disconnect(this);
     reading_.waitForFinished();
 }
@@ -142,6 +146,7 @@ void MainWindow::MakePanels() {
     steps_->Media().SetPictureSource([this] { return view_->Picture(); });
     steps->setWidget(steps_);
     addDockWidget(Qt::RightDockWidgetArea, steps);
+    MakeFlexiblePanel(steps);
     resizeDocks({parts, steps}, {280, 440}, Qt::Horizontal);
 }
 
@@ -261,7 +266,8 @@ void MainWindow::Finish(core::Result<core::Project> result) {
 
 void MainWindow::ShowProject(core::Project project, const QString& file) {
     arriving_.stop();
-    steps_->SetProject(nullptr); // It still points into the old one.
+    steps_->SetProject(nullptr); // They still point into the old one.
+    flexible_->SetProject(nullptr);
     project_ = std::move(project);
     file_ = file;
     hidden_.clear();
@@ -271,6 +277,7 @@ void MainWindow::ShowProject(core::Project project, const QString& file) {
     progress_ = 1.0;
     tree_->SetModel(project_.model);
     steps_->SetProject(&project_);
+    flexible_->SetProject(&project_);
     steps_->setEnabled(true);
     explosion_->setValue(0);
     const auto parts = PartsOf(project_.model).size();
@@ -458,11 +465,13 @@ void MainWindow::SelectionChanged() {
     hide_->setEnabled(!ids.empty());
     steps_->SetSelectedParts(ids);
     view_->View().Select(ids);
+    ChooseFlexiblePart();
     view_->Redraw();
 }
 
 void MainWindow::UpdateShownParts() {
     ShowPartsOf(followSteps_->isChecked() ? steps_->CurrentStep() : std::nullopt);
+    ShowChosenShape();
     view_->Redraw();
 }
 

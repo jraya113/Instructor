@@ -38,7 +38,7 @@ add_custom_command(
     COMMAND "${_packer}" "${_from}/viewer.js" --bundle --format=iife --minify --target=es2022 --charset=utf8 --legal-comments=eof
         --log-level=warning "--alias:three=${_three_folder}/build/three.module.js"
         "--alias:three/addons=${_three_folder}/examples/jsm" "--outfile=${INSTRUCTOR_VIEWER_FOLDER}/viewer.js"
-    DEPENDS "${_from}/viewer.js" "${_from}/model_view.js" "${CMAKE_CURRENT_LIST_FILE}"
+    DEPENDS "${_from}/viewer.js" "${_from}/model_view.js" "${_from}/bending.js" "${CMAKE_CURRENT_LIST_FILE}"
     COMMENT "Packing the viewer for browsers"
     VERBATIM
 )

@@ -13,6 +13,9 @@ namespace instructor::flexible {
 /// length at right angles to `across` counts.
 [[nodiscard]] Mesh Refined(Mesh mesh, double longest, const std::optional<core::Vec3>& across = std::nullopt);
 
+/// The longest edge that a triangle may have to follow the bends of this line. Shorter ones only cost time.
+[[nodiscard]] double LongestEdgeFor(const Line& line);
+
 /// A part that can bend: the line through it in the shape that the model has, and for a sheet the direction that stays
 /// straight.
 struct Bendable {
@@ -38,6 +41,12 @@ public:
     [[nodiscard]] Mesh In(const BentShape& shape) const;
 
     [[nodiscard]] const Line& AtRest() const { return rest_; }
+
+    // For programs that move the points themselves, such as the browser viewer
+    /// For each point of the mesh, where it is along the line: 2.5 is halfway from the third point to the fourth.
+    [[nodiscard]] std::vector<double> PlacesAlong() const;
+    /// The height of the lowest side of the part above the line, or 0. This side stays when the part is squeezed.
+    [[nodiscard]] double Floor() const { return floor_; }
 
 private:
     /// Ties a point of the mesh to a piece of the line. It is known from both ends of the piece, and mixed.

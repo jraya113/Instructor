@@ -53,6 +53,11 @@ Mesh Refined(Mesh mesh, double longest, const std::optional<Vec3>& across) {
     return mesh;
 }
 
+double LongestEdgeFor(const Line& line) {
+    constexpr double kPieces = 1.5;
+    return line.points.size() < 2 ? 0.0 : kPieces * LengthOf(line.points) / static_cast<double>(line.points.size() - 1);
+}
+
 BendingMesh::BendingMesh(Mesh mesh, Bendable rest) : mesh_(std::move(mesh)), rest_(std::move(rest.line)) {
     const auto direction = rest.across ? std::optional(Unit(*rest.across)) : std::nullopt;
     ties_.reserve(mesh_.points.size());
@@ -65,6 +70,15 @@ BendingMesh::BendingMesh(Mesh mesh, Bendable rest) : mesh_(std::move(mesh)), res
                          Turned(end, mesh_.normals[i])});
         floor_ = std::min(floor_, ties_.back().fromStart.z);
     }
+}
+
+std::vector<double> BendingMesh::PlacesAlong() const {
+    std::vector<double> places;
+    places.reserve(ties_.size());
+    for (const auto& tie : ties_) {
+        places.push_back(static_cast<double>(tie.piece) + tie.share);
+    }
+    return places;
 }
 
 Mesh BendingMesh::In(const BentShape& shape) const {

@@ -1,5 +1,8 @@
 add_library(instructor_publish STATIC
     include/instructor/publish/publish.hpp
+    src/bends.cpp
+    src/bends.hpp
+    src/bytes.hpp
     src/meshes.cpp
     src/meshes.hpp
     src/publish.cpp
