@@ -98,6 +98,8 @@ Look at the exit code of the script, not at the last line of its output. The fir
 
 `docs/undo.md` describes undo and redo in Author. Report each change of the project once, with `MainWindow::SetEdited(true)` or a signal `edited`, and it can be undone.
 
+`docs/recovery.md` describes the copies of work that is not saved, which Author offers after a crash. It never saves into the file of the author by itself.
+
 `docs/fixtures.md` describes assembly fixtures. Ask `core::AddsPart` whether a step adds a part, because no step adds a fixture.
 
 `docs/step_sight.md` describes parts that one step hides or makes see-through. Whoever draws a step asks `core::SightIn`.

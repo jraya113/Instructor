@@ -67,6 +67,10 @@ To look at a finished instruction first, open **Instructor sample** from the Sta
 
 ### What is new {#whats-new}
 
+New since Trial 10:
+
+- **Work that was not saved:** after a crash or a power cut, Author [offers a copy of it](#recovery).
+
 New since Trial 8:
 
 - **Undo and Redo:** Author can [take back every change](#undo) of the instruction, also a step that was removed by mistake.
@@ -198,6 +202,18 @@ Nobody has tried the connection with Claude itself yet, only with test programs.
 - **"The file has changed":** someone else saved it while you had it open. **Save as...** keeps both versions. **Save over it** removes what the other person changed.
 
 **The title:** write the name of the instruction in **Title of the instruction**, above the steps. Everyone sees it: the operators, the browsers, the PDF and the title of the window. While the field is empty, the instruction has the name of its file.
+
+### After a crash or a power cut {#recovery}
+
+Author keeps a copy of your changes while they are not saved. The copy is at most a few seconds old, or up to two minutes with a very large instruction. If Author ends without asking you, it offers this copy at the next start:
+
+- **Open the copy** brings your work back, with the same file name as before. Press **Ctrl+S** to keep it. Your file stays as it is until then.
+- **Ask me next time** leaves the copy where it is.
+- **Delete the copy** removes it for good.
+
+If someone else changed the file since, the question says so, and Author asks again before it saves over it. The copy is on this computer only, in your own user folder. It goes away when you save, or when you close Author and choose to discard the changes.
+
+You still have to save: nobody else sees your changes before that, and the list for **Undo** is not in the copy.
 
 ### Undo and redo {#undo}
 
@@ -842,6 +858,8 @@ Look for what you see on the screen. If it is not here, search the manual in Aut
 | Everything has the same color | Files from Alibre bring no colors yet. Save the model as STEP |
 | The model is 25.4 times too small | The mesh file is in inches, but does not say so. Export it in millimeters, or as STEP |
 | "This project needs a newer version of Instructor" or a similar message | Install the newest version on every device |
+| Author or the computer stopped before you saved | Start Author again. It [offers a copy](#recovery) of your work |
+| "Changes are not protected against a crash" in the status bar | Save often, and point at the message to see the reason, such as a full disk |
 | **Save** is gray | Nothing is open, or the file is read-only. Use **Save as...** |
 | "The model file ... is not where it was" | The instruction still works. Choose the file with **File > Choose the model file...**, see [when the model changes](#model-file) |
 | **Hide selected parts** is gray | Select a part first |
