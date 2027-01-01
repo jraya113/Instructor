@@ -15,9 +15,9 @@ Found with Spark3D v0.8.0-review.13. Add an entry as soon as a gap is found, and
 | 5 | Put the library of standard parts in a module of its own | Helpful | Any | In v0.8.0-review.14 |
 | 6 | Read texts and dimensions from DXF files | Helpful | 3 | In v0.8.0-review.14 |
 | 7 | Save the shapes of parts that are placed in another version | Needed | 2 | In v0.8.0-review.14 |
-| 8 | Spark Vault lists an instruction with its assembly | Needed | Any | Approved on 31 December 2026, not made yet |
+| 8 | Spark Vault lists an instruction with its assembly | Needed | Any | Built, not released yet |
 | 9 | Give mirrored and repeated parts the name of their part | Helpful | Any | Built, not released yet |
-| 10 | Spark Vault knows the name Spark Builder | Helpful | Any | Sent to the Spark3D project on 1 January 2027, not made yet |
+| 10 | Spark Vault knows the name Spark Builder | Helpful | Any | Written, not tested or released yet |
 
 Spark3D v0.8.0-review.14, made from commit `c3d6edfa`, has 1 to 7. Spark Builder reads its files. Files that Spark3D made itself are among the tests, and some of them were changed and saved with the finished program: parts in several versions, an assembly with cuts, patterns, a mirrored part and unfolded sheet metal, and a presentation with instructions and media. Volumes, boxes and steps are compared with what Spark3D says they should be.
 
@@ -229,6 +229,7 @@ Not needed: the value of a dimension as a number, and the points that it measure
 - **Where:** The part of `services/pdm` that finds the links of a file. The format and the rules for a vault are in `model_link.md`.
 - **Found:** By the question of the owner whether instructions can be stored in the vault and linked to the assembly.
 - **Until then:** Author follows the link by itself as long as both files keep their places, and the user can choose the file again after that.
+- **State:** Built on the branch `claude/spark-vault-instructions` of Spark3D, and not released yet. This comes from the Spark3D project, and was not checked in its code.
 
 ## 9. Names of mirrored and repeated parts in STEP files
 
@@ -248,6 +249,7 @@ Not needed: the value of a dimension as a number, and the points that it measure
 - **Where:** `FileNamesOf` in `ui/vault_app/src/programs.cpp`.
 - **Found:** When Instructor was renamed to Spark Builder.
 - **Way around:** Install Spark Builder with its installer.
+- **State:** Written on the branch `claude/spark-designer` of Spark3D, and not tested or released yet. The vault looks for the new names first, then for the old ones, and shows "Spark Builder". Programs from the ZIP file have to be chosen once by hand in the vault. This comes from the Spark3D project, and was not checked in its code.
 
 ## Not a change, but needed
 
