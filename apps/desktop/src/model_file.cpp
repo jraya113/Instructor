@@ -6,6 +6,7 @@
 #include "instructor/cad/open_model.hpp"
 #include "instructor/core/model_link.hpp"
 #include "media_list.hpp"
+#include "model_watch.hpp"
 #include "step_editor.hpp"
 #include "window_files.hpp"
 
@@ -18,7 +19,6 @@
 #include <QPushButton>
 #include <QSettings>
 #include <QStatusBar>
-#include <QtConcurrentRun>
 
 #include <algorithm>
 #include <filesystem>
@@ -90,7 +90,8 @@ void MainWindow::MakeModelFileActions(QMenu& file) {
     chooseModel_ = file.addAction(tr("C&hoose the model file..."), this, [this] { ChooseModelFile(); });
     chooseModel_->setObjectName(QStringLiteral("chooseModel"));
     chooseModel_->setEnabled(false);
-    connect(&checking_, &QFutureWatcherBase::finished, this, &MainWindow::FinishCheck);
+    connect(modelFile_, &ModelWatch::message, this, [this](const QString& text) { statusBar()->showMessage(text); });
+    connect(modelFile_, &ModelWatch::finished, this, &MainWindow::FinishCheck);
 
     modelChanged_ = new QLabel(tr("The model file has changed"), this);
     modelChanged_->setObjectName(QStringLiteral("modelChanged"));
@@ -99,43 +100,17 @@ void MainWindow::MakeModelFileActions(QMenu& file) {
 }
 
 void MainWindow::ShowModelFile() {
-    const auto& source = project_.model.source;
-    ++modelNumber_;
-    modelFileState_ = source ? core::StateOf(source->file) : std::nullopt;
+    modelFile_->Start();
     modelChanged_->hide();
-    checkModel_->setEnabled(source.has_value());
+    checkModel_->setEnabled(project_.model.source.has_value());
     chooseModel_->setEnabled(true);
 }
 
 void MainWindow::CheckModelFile(bool wasAsked) {
-    const auto& source = project_.model.source;
-    checkWasAsked_ = source && (checkWasAsked_ || wasAsked);
-    if (!source || checking_.isRunning()) { // The end of the running one looks whether it was for this model.
-        return;
-    }
-    modelFileState_ = core::StateOf(source->file);
-    core::Model model;
-    if (modelFileState_) { // Otherwise there is nothing to compare with.
-        auto copy = core::CopyForComparing(project_);
-        if (!copy) {
-            statusBar()->showMessage(tr("There is not enough memory to compare the model."));
-            return;
-        }
-        model = std::move(*copy);
-    }
-    model.source = source;
-    checkedNumber_ = modelNumber_;
-    statusBar()->showMessage(tr("Comparing with %1...").arg(NameOf(source->file)));
-    checking_.setFuture(QtConcurrent::run([before = std::move(model)] { return std::make_shared<cad::ModelCheck>(cad::CheckModel(before)); }));
+    modelFile_->Check(wasAsked);
 }
 
-void MainWindow::FinishCheck() {
-    const auto check = checking_.result();
-    if (checkedNumber_ != modelNumber_) { // Another instruction or another file since
-        CheckModelFile(false);
-        return;
-    }
-    const bool wasAsked = std::exchange(checkWasAsked_, false);
+void MainWindow::FinishCheck(const std::shared_ptr<cad::ModelCheck>& check, bool wasAsked) {
     ShowPartCount(); // In place of the message that the files are compared
     modelChanged_->setVisible(check->state == cad::ModelState::Changed);
     auto& source = *project_.model.source;
@@ -180,7 +155,7 @@ void MainWindow::TellModelChanges(cad::ModelCheck& check) {
     box->setObjectName(kModelFileName);
     box->setTextFormat(Qt::PlainText); // The names in it come from the files.
     QString text = TextOf(project_, check.changes);
-    if (IsFileReadOnly()) {
+    if (file_.IsReadOnly()) {
         text += QStringLiteral("\n\n") + tr("The instruction is read-only. Check it out of the vault first, or save the result under another name.");
     }
     box->setInformativeText(text);
@@ -192,8 +167,8 @@ void MainWindow::TellModelChanges(cad::ModelCheck& check) {
     box->setEscapeButton(later);
     box->setAttribute(Qt::WA_DeleteOnClose);
     // The number says whether the same instruction is still open.
-    connect(box, &QMessageBox::buttonClicked, this, [this, take, number = modelNumber_, now = std::make_shared<core::Model>(std::move(check.now))](const QAbstractButton* pressed) {
-        if (pressed == take && number == modelNumber_) {
+    connect(box, &QMessageBox::buttonClicked, this, [this, take, number = modelFile_->Number(), now = std::make_shared<core::Model>(std::move(check.now))](const QAbstractButton* pressed) {
+        if (pressed == take && number == modelFile_->Number()) {
             TakeOver(std::move(*now));
         }
     });

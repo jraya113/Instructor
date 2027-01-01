@@ -41,6 +41,10 @@ std::vector<const Node*> WithoutFixtures(const Model& model, const std::vector<N
 
 } // namespace
 
+bool AsksForMore(const Note& note) {
+    return note.kind == NoteKind::Check && note.question.has_value();
+}
+
 Step& Project::AddStep(std::size_t position) {
     Step step;
     step.id = "step-" + std::to_string(nextStep++);

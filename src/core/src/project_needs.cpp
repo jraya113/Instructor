@@ -26,8 +26,6 @@ constexpr const char* kPhases = "phases";
 constexpr std::array kKnownNeeds{kStations,   kChecklists, kFlexible, kDrawnCables,  kPlugs,      kConnectors,
                                  kStretching, kNotShown,   kFixtures, kHiddenInStep, kSeeThrough, kPhases, kOtherDocument};
 
-bool AsksForMore(const Note& note) { return note.kind == NoteKind::Check && note.question.has_value(); }
-
 bool Stretches(const Step& step) {
     return std::ranges::any_of(step.shapes, [](const auto& entry) {
         return std::ranges::any_of(entry.second, [](const PartShape& shape) { return shape.stretch != 1.0; });

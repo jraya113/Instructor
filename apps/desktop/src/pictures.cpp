@@ -5,6 +5,7 @@
 #include "instructor/core/fixtures.hpp"
 #include "instructor/core/instruction_name.hpp"
 #include "instructor/core/step_sight.hpp"
+#include "step_display.hpp"
 #include "step_editor.hpp"
 #include "step_sheet.hpp"
 #include "view_widget.hpp"
@@ -19,7 +20,7 @@
 namespace instructor::desktop {
 
 QString MainWindow::NameOfInstruction() const {
-    const auto name = core::NameOf(project_, std::filesystem::path(file_.toStdU16String()));
+    const auto name = core::NameOf(project_, std::filesystem::path(file_.Path().toStdU16String()));
     return name.empty() ? tr("Instruction") : QString::fromStdString(name);
 }
 
@@ -32,25 +33,25 @@ QImage MainWindow::StepPicture() {
 }
 
 std::vector<QImage> MainWindow::ModelIn(const std::vector<std::size_t>& steps, PictureView from, bool andFinished) {
-    arriving_.stop();
+    display_->Finish();
     auto& view = view_->View();
-    progress_ = 1.0;
     const auto camera = view.CameraNow();
     const double explosion = view.Explosion();
-    const auto hidden = hidden_;
+    auto& hiddenByAuthor = display_->HiddenByAuthor();
+    const auto hidden = hiddenByAuthor;
     if (from == PictureView::AsOpened) {
-        hidden_.clear();
+        hiddenByAuthor.clear();
         view.SetExplosion(0.0);
         view.SetPale({});
-        ShowPartsOf(std::nullopt); // All of it decides how far away the camera is.
+        display_->Show(std::nullopt); // All of it decides how far away the camera is.
         view.LookFromFront();
     }
     std::vector<QImage> pictures;
     for (const auto step : steps) {
-        ShowPartsOf(step);
-        ShowShapesBefore();
+        display_->Show(step);
+        display_->ShowShapesBefore();
         auto busy = core::PartsAddedBy(project_.model, project_.steps.at(step));
-        busy.merge(changes_->Moving());
+        busy.merge(display_->Moving());
         view.Select(busy);
         pictures.push_back(view_->Picture());
     }
@@ -59,13 +60,13 @@ std::vector<QImage> MainWindow::ModelIn(const std::vector<std::size_t>& steps, P
     if (andFinished) {
         if (!steps.empty()) { // The last step can hide parts, but the finished product has all of them.
             for (const auto& part : core::SightIn(project_, steps.back()).hidden) {
-                view.SetHidden(part, hidden_.contains(part));
+                view.SetHidden(part, hiddenByAuthor.contains(part));
             }
         }
         view.SetSeeThrough({});
         pictures.push_back(view_->Picture());
     }
-    hidden_ = hidden; // Back to what the user looked at
+    hiddenByAuthor = hidden; // Back to what the user looked at
     view.SetExplosion(explosion);
     view.SetCamera(camera);
     SelectionChanged();

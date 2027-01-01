@@ -57,7 +57,7 @@ graph TD
 | `src/assistant` | Lets AI programs fetch models from CAD programs and draft the steps. See `assistant.md` | `mcp_server.hpp`, `cad_programs.hpp` |
 | `src/voice` | Turns spoken words into commands or dictated text, see `voice.md` | `commands.hpp`, `conversation.hpp` |
 | `apps/shared` | What both apps need from Qt: plays clips from memory, records, converts to WAV, listens for commands, and draws the pages of drawings | `clip_player.hpp`, `audio_recorder.hpp`, `voice_control.hpp`, `drawing_pages.hpp` |
-| `apps/desktop` | Qt Widgets. `MainWindow` owns the project, `StepEditor` changes it | `main_window.hpp` |
+| `apps/desktop` | Qt Widgets. `MainWindow` owns the project, `StepEditor` changes it. See [The window of Author](#the-window-of-author) | `main_window.hpp` |
 | `apps/tablet` | Qt Quick. `Player` knows the step, `ModelItem` draws it, the `.qml` files are the screens | `player.hpp`, `Main.qml` |
 | `tools` | Programs for developers: `instructor_model_info` checks model files, `instructor_make_sample` makes the sample | |
 | `third_party/spark3d` | Copies of Spark3D's modules. `scripts/update_spark3d.ps1` renews them. Never edit them | `README.md` there |
@@ -68,6 +68,7 @@ graph TD
 - **Errors** come back as `core::Result`, with a text for the user. Exceptions do not leave a library.
 - **IDs of parts** connect steps with the model. For models from Spark3D they are Spark3D's body IDs, so steps can go back to Spark3D later. For others they are the path of names.
 - **Which parts a step shows:** a part is hidden until the step that adds it. A part that no step adds is always there, and so is an assembly fixture (see `fixtures.md`). `Project::PartsStillMissing` has this rule for both apps. A step can also hide parts that are there, or make them see-through. `core::SightIn` has that rule, see `step_sight.md`.
+- **Moving through the steps:** `core::Progress` knows which steps are for the place of the operator, what is ticked and done, and what holds a step back. `Player` asks it. Browsers have the same rules in `apps/browser/viewer/progress.js`. A change goes into both, with an example in `tests/files/progress.json`, which both are tested with.
 - **Projects contain the model**, so the tablet needs only one file. See `project_file.md`.
 - **Undo and redo:** `core::History` keeps the project as it was before each change. Whoever changes the project calls `MainWindow::SetEdited(true)` once afterwards, and nothing else. See `undo.md`.
 - **Work that is not saved:** `desktop::Recovery` keeps a copy of it while there are changes, and Author offers it after a crash. See `recovery.md`.
@@ -80,6 +81,20 @@ graph TD
 - **The name of an instruction:** a new one has the name of its model as `Project::title`. `core::NameOf` gives the name of the file until someone sets a title, in the field above the steps in Author or with an AI program. Everything that shows a name asks `NameOf`. Notes of operators are found by the title or the name of the model, see `core::IsNamed`.
 - **Shared files:** `SaveProject` never replaces a read-only file. `StateOf` remembers the time and size of a file, so that Author notices when someone else has changed it.
 - **3D on the tablet:** VTK may be touched only on the thread that draws. `ModelItem::Change` sends each change there. Qt Quick must draw with OpenGL, which `main.cpp` sets before the app starts.
+
+## The window of Author
+
+`MainWindow` has the menus and the panels, and lets them work together. Its functions are in several files, one for each subject, such as `undoing.cpp`, `saving.cpp` and `pictures.cpp`. What can stand alone is a class of its own, so that the window has less to remember:
+
+| Class | What it knows |
+| --- | --- |
+| `StepDisplay` | What the 3D view shows of a step: parts, tools and movement, and which parts the author hid |
+| `SavedFile` | Where the instruction is saved, and whether someone else has changed that file |
+| `FileReader` | Reads a project or a model in the background |
+| `ModelWatch` | Whether the file of the model has changed, see `model_link.md` |
+| `Recovery` | The copy of work that is not saved, see `recovery.md` |
+
+These classes ask and tell nobody. Windows with questions and messages belong to `MainWindow`. Put a new feature into a class like these when it has something to remember.
 
 ## The browser viewer
 

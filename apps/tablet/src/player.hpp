@@ -1,6 +1,7 @@
 #pragma once
 
 #include "clip_player.hpp"
+#include "instructor/core/progress.hpp"
 #include "instructor/core/project.hpp"
 #include "instructor/core/result.hpp"
 
@@ -119,7 +120,7 @@ public:
     [[nodiscard]] QStringList StepTitles() const; // Of all steps
     [[nodiscard]] QStringList PhaseStarts() const; // For each of these, the name of the phase that begins there. Mostly empty
     [[nodiscard]] QString Phase() const;           // That this step is in. Empty without one
-    [[nodiscard]] QList<int> DoneSteps() const;   // Counted from 1. See doneSteps_
+    [[nodiscard]] QList<int> DoneSteps() const;   // Counted from 1. See core::Progress
     [[nodiscard]] QString StepTitle() const;
     [[nodiscard]] QString Text() const;
     [[nodiscard]] QString HiddenParts() const; // Says which parts are in place, but not shown in this step. Often empty
@@ -137,7 +138,7 @@ public:
 
     /// Null without a project. It stays as it is while someone holds it.
     [[nodiscard]] std::shared_ptr<const core::Project> Project() const { return project_; }
-    [[nodiscard]] std::size_t Position() const { return position_; } // From 0
+    [[nodiscard]] std::size_t Position() const { return progress_.Position(); } // From 0
     [[nodiscard]] std::set<std::string> MissingParts() const;
     [[nodiscard]] std::set<std::string> NewParts() const; // All that the step adds, without assemblies
 
@@ -151,20 +152,17 @@ signals:
     void unitChanged(); // The work begins anew, before stepChanged or projectChanged
 
 private:
-    [[nodiscard]] const core::Step* Current() const;
+    [[nodiscard]] const core::Step* Current() const { return progress_.Current(); }
     void GoTo(std::size_t position);
     void SetProblem(const QString& problem);
     [[nodiscard]] QString SourceOf(const std::string& media) const; // For an Image. Empty when there is no such file
 
     std::shared_ptr<const core::Project> project_;
-    std::size_t position_ = 0; // Among all steps of the project
-    std::vector<std::size_t> own_; // The positions of the steps for this place
+    core::Progress progress_; // Has the rules for moving through the steps
     std::string station_;
     std::string place_;
     bool hasPlace_ = false;
     mutable std::map<std::string, int> pages_; // How many each drawing has, because counting them takes time
-    std::map<std::string, std::set<int>> doneChecks_; // By the ID of the step. Only until the project is closed
-    std::set<std::size_t> doneSteps_; // Those that the operator left to go on with all checks ticked, and those of others that they saw finished
     QString name_;                  // Of the instruction
     QString opening_;               // The name of the one that is being read, if it is known before
     std::filesystem::path file_;    // Of the one that was opened last

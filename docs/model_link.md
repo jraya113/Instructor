@@ -55,6 +55,7 @@ Operator and browsers do not use the link.
 | `src/core`, `model_link.hpp` | The path in the project file, the checksum, and whether a file changed in more than that path |
 | `src/core`, `model_changes.hpp` | Compares the parts of two models, and takes over the newer one |
 | `src/cad`, `model_check.hpp` | Reads the model file again, and says what is different |
+| `apps/desktop/src/model_watch.hpp` | Notices that the file has changed, and compares in the background |
 | `apps/desktop/src/model_file.cpp` | The two actions in the menu File, and the window that offers the new model |
 
 `core::Model::source` has the whole path while the project is open. Two shapes are the same when their data is. Otherwise volume, surface and moments of inertia decide, because the same shape can be computed in another way.

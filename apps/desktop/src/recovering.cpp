@@ -45,7 +45,7 @@ void MainWindow::StartRecovery(const QString& folder, int pause) {
     unprotected->setObjectName(QStringLiteral("unprotected"));
     unprotected->hide();
     statusBar()->addPermanentWidget(unprotected);
-    const auto now = [this] { return Recovery::Now{&project_, {NameOfInstruction(), file_, fileMark_, project_.model.source}}; };
+    const auto now = [this] { return Recovery::Now{&project_, {NameOfInstruction(), file_.Path(), file_.Mark(), project_.model.source}}; };
     recovery_ = new Recovery(folder, pause, now, this);
     connect(recovery_, &Recovery::problemChanged, unprotected, [unprotected](const QString& problem) {
         unprotected->setToolTip(tr("Author cannot keep a copy of changes that are not saved. Save often. %1").arg(problem).toHtmlEscaped());
@@ -128,9 +128,7 @@ void MainWindow::OpenCopy(const std::shared_ptr<KeptCopy>& copy, const QString& 
 
 void MainWindow::ShowRecovered(const std::shared_ptr<KeptCopy>& copy) {
     const auto& info = copy->Info();
-    file_ = info.original;
-    fileState_.reset(); // So that the first look at the file compares what is in it.
-    fileMark_ = info.mark;
+    file_.Set(info.original, info.mark);
     project_.model.source = info.source;
     history_.Start(project_);
     history_.MarkNotSaved();

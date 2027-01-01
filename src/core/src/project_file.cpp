@@ -122,9 +122,6 @@ std::vector<Node> NodesFrom(const json& all, const package::Reader& file) {
     return nodes;
 }
 
-/// A question stays with a note while the author tries other kinds, but only a check asks it.
-bool AsksForMore(const Note& note) { return note.kind == NoteKind::Check && note.question.has_value(); }
-
 json ToJson(const Step& step) {
     json fasteners = json::array();
     for (const auto& each : step.fasteners) {

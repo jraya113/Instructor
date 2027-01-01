@@ -4,6 +4,7 @@
 
 #include "instructor/core/fixtures.hpp"
 #include "model_tree.hpp"
+#include "step_display.hpp"
 #include "step_editor.hpp"
 #include "view_widget.hpp"
 
@@ -33,8 +34,7 @@ void MainWindow::ShowFixtureChoice() {
 }
 
 void MainWindow::SetFixtures(const std::set<std::string>& ids, bool areFixtures) {
-    arriving_.stop();
-    progress_ = 1.0;
+    display_->Finish();
     std::size_t steps = 0;
     for (const auto& id : ids) {
         if (areFixtures) {
@@ -45,7 +45,7 @@ void MainWindow::SetFixtures(const std::set<std::string>& ids, bool areFixtures)
     }
     tree_->ShowFixtures(project_.model);
     steps_->ShowAgain(); // Without the parts that are fixtures now
-    toolsOf_.reset();    // They look for screws that the step adds.
+    display_->ForgetTools(); // They look for screws that the step adds.
     auto& view = view_->View();
     view.SetFlexible(motion::BendableParts(project_)); // Connectors in a fixture do not go with their cable.
     view.UpdateExplosion(project_.model);

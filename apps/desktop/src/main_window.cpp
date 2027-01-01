@@ -1,13 +1,15 @@
 #include "main_window.hpp"
 
-#include "instructor/core/model_link.hpp"
 #include "assistant_connection.hpp"
 #include "cable_page.hpp"
 #include "feedback_page.hpp"
+#include "file_reader.hpp"
 #include "flexible_page.hpp"
 #include "media_list.hpp"
 #include "model_tree.hpp"
+#include "model_watch.hpp"
 #include "recovery.hpp"
+#include "step_display.hpp"
 #include "step_editor.hpp"
 #include "view_widget.hpp"
 #include "voice_bar.hpp"
@@ -20,16 +22,12 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMenuBar>
-#include <QMessageBox>
-#include <QPushButton>
 #include <QSettings>
 #include <QSlider>
-#include <QStandardPaths>
 #include <QStatusBar>
 #include <QToolBar>
 #include <QVBoxLayout>
 
-#include <filesystem>
 #include <utility>
 
 namespace instructor::desktop {
@@ -38,19 +36,17 @@ namespace {
 
 constexpr int kSliderSteps = 1000;
 
+} // namespace
+
 QString ProjectEnding() {
     return QString::fromUtf8(core::kProjectEnding.data(), static_cast<qsizetype>(core::kProjectEnding.size()));
 }
 
-std::filesystem::path PathFrom(const QString& path) {
-    return path.toStdU16String();
-}
-
-} // namespace
-
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), voice_(shared::MakeRecognizer(voice::App::Author)) {
     setWindowTitle(tr("Instructor"));
     resize(1500, 900);
+    reader_ = new FileReader(this);
+    modelFile_ = new ModelWatch(project_, this);
     MakePanels();
     MakeActions();
 
@@ -61,17 +57,16 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), voice_(shared::Ma
     });
     connect(tree_, &ModelTree::shownChanged, this, [this](const QString& id, bool shown) {
         if (shown) {
-            hidden_.erase(id.toStdString());
+            display_->HiddenByAuthor().erase(id.toStdString());
         } else {
-            hidden_.insert(id.toStdString());
+            display_->HiddenByAuthor().insert(id.toStdString());
         }
         UpdateShownParts();
     });
     connect(tree_, &QTreeWidget::itemSelectionChanged, this, &MainWindow::SelectionChanged);
     connect(view_, &ViewWidget::partClicked, tree_, &ModelTree::SelectId);
     connect(steps_, &StepEditor::currentStepChanged, this, [this] {
-        arriving_.stop();
-        progress_ = 1.0;
+        display_->Finish();
         play_->setEnabled(steps_->CurrentStep().has_value());
         for (auto* action : {previewAction_, stepPicture_}) {
             action->setEnabled(steps_->CurrentStep().has_value());
@@ -81,12 +76,6 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), voice_(shared::Ma
         }
         UpdateShownParts();
         flexible_->ShowPart(flexible_->Part(), steps_->CurrentStep());
-    });
-    arriving_.setStartValue(0.0);
-    arriving_.setEndValue(1.0);
-    connect(&arriving_, &QVariantAnimation::valueChanged, this, [this](const QVariant& progress) {
-        ShowProgress(progress.toDouble());
-        view_->Redraw();
     });
     connect(steps_, &StepEditor::arrivalChosen, this, &MainWindow::PlayStep);
     connect(steps_, &StepEditor::edited, this, [this] {
@@ -100,7 +89,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), voice_(shared::Ma
             voice_.SetStatus(answer);
         }
     });
-    connect(&reading_, &QFutureWatcherBase::finished, this, [this] { Finish(reading_.result()); });
+    connect(reader_, &FileReader::finished, this, &MainWindow::FinishOpening);
 
     statusBar()->showMessage(tr("Open a model or a project to begin."));
 }
@@ -109,10 +98,8 @@ MainWindow::~MainWindow() {
     delete assistant_; // First, because its threads use the rest.
     cables_->parentWidget()->disconnect(this);
     flexible_->parentWidget()->disconnect(this); // The panels hide when they go, and that would still be a signal.
-    reading_.disconnect(this);
-    reading_.waitForFinished();
-    checking_.disconnect(this);
-    checking_.waitForFinished();
+    delete reader_; // These two wait for their work in the background.
+    delete modelFile_;
 }
 
 void MainWindow::MakePanels() {
@@ -121,6 +108,7 @@ void MainWindow::MakePanels() {
     rows->setContentsMargins(0, 0, 0, 0);
     view_ = new ViewWidget(center);
     rows->addWidget(view_, 1);
+    display_ = new StepDisplay(project_, *view_, this);
 
     auto* bar = new QHBoxLayout();
     bar->setContentsMargins(12, 4, 12, 8);
@@ -259,23 +247,20 @@ void MainWindow::ChooseFile() {
 void MainWindow::ShowProject(core::Project project, const QString& file) {
     Display(std::move(project));
     history_.Start(project_);
-    file_ = file;
-    RememberFile();
+    file_.Set(file);
     ShowFileState();
     SetEdited(false);
 }
 
 void MainWindow::Display(core::Project project) {
-    arriving_.stop();
+    display_->Stop();
     steps_->SetProject(nullptr); // They still point into the old one.
     flexible_->SetProject(nullptr);
     cables_->SetProject(nullptr);
     project_ = std::move(project);
-    hidden_.clear();
-    toolsOf_.reset();
+    display_->Forget();
     view_->View().SetModel(project_.model);
     view_->View().SetFlexible(motion::BendableParts(project_));
-    progress_ = 1.0;
     tree_->SetModel(project_.model);
     steps_->SetProject(&project_);
     flexible_->SetProject(&project_);
@@ -295,132 +280,17 @@ void MainWindow::Display(core::Project project) {
     ShowWarnings();
 }
 
-QString MainWindow::SaveTo(const QString& path) {
-    const auto saved = core::SaveProject(project_, std::filesystem::path(path.toStdU16String()));
-    if (!saved) {
-        return QString::fromStdString(saved.error);
-    }
-    file_ = path;
-    RememberFile();
-    ShowFileState();
-    SetEdited(false);
-    QString message = tr("Saved %1").arg(QFileInfo(path).fileName());
-    if (const auto& source = project_.model.source; source && !core::PathToModel(source->file, PathFrom(path))) {
-        message += tr(". It has no link to %1, because that file is on another drive, or in your home folder while the instruction is not.").arg(QString::fromStdU16String(source->file.filename().u16string()));
-    }
-    statusBar()->showMessage(message);
-    return {};
-}
-
-void MainWindow::RememberFile() {
-    fileState_ = file_.isEmpty() ? std::nullopt : core::StateOf(PathFrom(file_));
-    const auto mark = fileState_ ? core::MarkOf(PathFrom(file_)) : std::nullopt;
-    fileMark_ = mark ? mark->content : std::string();
-}
-
-bool MainWindow::TrySave(const QString& path) {
-    const QString problem = SaveTo(path);
-    if (!problem.isEmpty()) {
-        QMessageBox::warning(this, tr("Not saved"), problem.toHtmlEscaped());
-    }
-    return problem.isEmpty();
-}
-
-bool MainWindow::Save() {
-    ShowFileState();
-    if (file_.isEmpty() || IsFileReadOnly()) {
-        return SaveAs();
-    }
-    if (HasChangedOnDisk()) {
-        QMessageBox box(QMessageBox::Warning, tr("The file has changed"),
-                        tr("Someone else has changed %1 since you opened it. Saving over it removes their changes.").arg(QFileInfo(file_).fileName()),
-                        QMessageBox::Cancel, this);
-        box.setTextFormat(Qt::PlainText);
-        const auto* other = box.addButton(tr("Save as..."), QMessageBox::AcceptRole);
-        const auto* over = box.addButton(tr("Save over it"), QMessageBox::DestructiveRole);
-        box.setDefaultButton(QMessageBox::Cancel);
-        box.exec();
-        if (box.clickedButton() == other) {
-            return SaveAs();
-        }
-        if (box.clickedButton() != over) {
-            return false;
-        }
-    }
-    return TrySave(file_);
-}
-
-bool MainWindow::IsFileReadOnly() const {
-    return !file_.isEmpty() && core::IsReadOnly(PathFrom(file_));
-}
-
-bool MainWindow::HasChangedOnDisk() {
-    const auto now = file_.isEmpty() ? std::nullopt : core::StateOf(PathFrom(file_));
-    if (!now || now == fileState_) { // Saving simply makes a file again that is gone.
-        return false;
-    }
-    const auto mark = core::MarkOf(PathFrom(file_));
-    if (!mark || mark->content != fileMark_) {
-        return true;
-    }
-    // A vault corrected the path to the model, because one of the two files has another name or folder now.
-    fileState_ = now;
-    if (auto& source = project_.model.source; source && mark->source && !core::StateOf(source->file)) {
-        const auto before = *source;
-        source->file = mark->source->file;
-        history_.UpdateSource(before, *source);
-        modelFileState_ = core::StateOf(source->file);
-    }
-    return false;
-}
-
-void MainWindow::ShowFileState() {
-    const bool isReadOnly = IsFileReadOnly();
-    save_->setEnabled(steps_->isEnabled() && !isReadOnly);
-    save_->setToolTip(isReadOnly ? tr("The file is read-only. Use \"Save as\".") : tr("Save"));
-    ShowTitle();
-    const QString title = NameOfInstruction();
-    setWindowTitle(isReadOnly ? tr("%1[*] (read-only) - Instructor").arg(title) : tr("%1[*] - Instructor").arg(title));
-}
-
 void MainWindow::changeEvent(QEvent* event) {
     if (event->type() == QEvent::ActivationChange && isActiveWindow()) {
-        if (!file_.isEmpty()) {
+        if (!file_.Path().isEmpty()) {
             ShowFileState();
             static_cast<void>(HasChangedOnDisk()); // Learns where the model file is now.
         }
-        if (const auto& source = project_.model.source; source && core::StateOf(source->file) != modelFileState_) {
+        if (modelFile_->HasFileChanged()) {
             CheckModelFile(false); // Such as after a change in the CAD program
         }
     }
     QMainWindow::changeEvent(event);
-}
-
-bool MainWindow::SaveAs() {
-    QSettings settings;
-    QString suggested = file_;
-    if (file_.isEmpty()) {
-        suggested = settings.value(kFolderSetting).toString() + QLatin1Char('/') + FileName(NameOfInstruction()) + ProjectEnding();
-    } else if (IsFileReadOnly()) { // Its folder can belong to a vault, which would not know a new file there.
-        suggested = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + QLatin1Char('/') + QFileInfo(file_).fileName();
-    }
-    QString path = QFileDialog::getSaveFileName(this, tr("Save project"), suggested, tr("Projects (%1)").arg(QStringLiteral("*") + ProjectEnding()));
-    if (path.isEmpty()) {
-        return false;
-    }
-    if (!path.endsWith(ProjectEnding(), Qt::CaseInsensitive)) {
-        path += ProjectEnding();
-    }
-    return TrySave(path);
-}
-
-bool MainWindow::MayDiscard() {
-    if (!isWindowModified()) {
-        return true;
-    }
-    const auto answer = QMessageBox::question(this, tr("Save the changes?"), tr("The project has changes that are not saved."),
-                                              QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Save);
-    return answer == QMessageBox::Discard || (answer == QMessageBox::Save && Save());
 }
 
 void MainWindow::closeEvent(QCloseEvent* event) {
@@ -454,10 +324,21 @@ void MainWindow::SelectionChanged() {
 }
 
 void MainWindow::UpdateShownParts() {
-    ShowPartsOf(followSteps_->isChecked() ? steps_->CurrentStep() : std::nullopt);
+    display_->Show(followSteps_->isChecked() ? steps_->CurrentStep() : std::nullopt);
     ShowSightChoice();
     ShowChosenShape();
     view_->Redraw();
+}
+
+void MainWindow::PlayStep() {
+    const auto step = steps_->CurrentStep();
+    if (!step) {
+        return;
+    }
+    if (!followSteps_->isChecked()) {
+        followSteps_->trigger(); // Parts of later steps would be in the way.
+    }
+    display_->Play(*step);
 }
 
 } // namespace instructor::desktop
