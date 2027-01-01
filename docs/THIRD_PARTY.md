@@ -51,6 +51,7 @@ Planned, not used yet: QtKeychain 0.18.0 (BSD-3-Clause), which stores AI keys, f
 - Assimp brings small libraries of its own, such as poly2tri, kubazip, minizip, Clipper, pugixml, RapidJSON, stb and utfcpp. Their license texts come with the app too.
 - Qt PDF comes from the package `qtwebengine`. Only its feature `pdf` is on, so no web browser is built or shipped. PDFium brings libraries of its own. The license file of the package leaves them out, so their texts are in `packaging/licenses/pdfium.txt`. Collect them again from the source of Qt when its version changes.
 - `cmake/ports/ggml` is a copy of Spark3D's small wrapper around the vcpkg port. It turns on the AVX2 instructions of the processor and changes no source code.
+- `cmake/ports-linux/kubazip` is a small wrapper of our own around the vcpkg port, only for Linux. It builds kubazip into Assimp and hides its names there, because libzip, which lib3mf needs, has a function of the same name. It changes no source code.
 - cadmpeg contains many Rust libraries. The list of their licenses has to come with the app. It is `packaging/licenses/cadmpeg_libraries.txt`, copied from Spark3D.
 - H.264 is covered by patents in some countries, which the license of the code does not settle. Read on 31 December 2026, and no legal advice:
   - Cisco pays the patent fees only for the OpenH264 file that Cisco itself hands out, and not for a copy that others build ([questions and answers](https://www.openh264.org/faq.html)). We build it, so they do not cover us.

@@ -42,6 +42,7 @@
       "inherits": "base",
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
       "cacheVariables": {
+        "VCPKG_OVERLAY_PORTS": "${sourceDir}/cmake/ports;${sourceDir}/cmake/ports-linux",
         "VCPKG_TARGET_TRIPLET": "x64-linux-instructor",
         "VCPKG_HOST_TRIPLET": "x64-linux-instructor"
       }
