@@ -16,6 +16,8 @@ Found with Spark3D v0.8.0-review.13. Add an entry as soon as a gap is found, and
 | 6 | Read texts and dimensions from DXF files | Helpful | 3 | In v0.8.0-review.14 |
 | 7 | Save the shapes of parts that are placed in another version | Needed | 2 | In v0.8.0-review.14 |
 | 8 | Spark Vault lists an instruction with its assembly | Needed | Any | Approved on 31 December 2026, not made yet |
+| 9 | Give mirrored and repeated parts the name of their part | Helpful | Any | Built, not released yet |
+| 10 | Spark Vault knows the name Spark Builder | Helpful | Any | Sent to the Spark3D project on 1 January 2027, not made yet |
 
 Spark3D v0.8.0-review.14, made from commit `c3d6edfa`, has 1 to 7. Spark Builder reads its files. Files that Spark3D made itself are among the tests, and some of them were changed and saved with the finished program: parts in several versions, an assembly with cuts, patterns, a mirrored part and unfolded sheet metal, and a presentation with instructions and media. Volumes, boxes and steps are compared with what Spark3D says they should be.
 
@@ -236,6 +238,16 @@ Not needed: the value of a dimension as a number, and the points that it measure
 - **Way around:** Spark Builder looks for the part with the same shape, and takes its name. That fails when two different parts have the same shape. The author can also rename parts.
 - **Found:** By the operator test of 2026-12-31, faults 114 and 135.
 - **State:** Built in Spark3D, and not released yet. A copy of "Coupler:1" is called "Coupler:2", or the next free number, in STEP, 3MF and `shapes.json`. Spark Builder uses these names, and steps keep parts that got a new name. Tested with files that Spark3D exported before and after this change, in `tests/files/copy_names`.
+
+## 10. The name Spark Builder in Spark Vault
+
+- **Now:** Spark Vault looks for the programs `InstructorAuthor` and `InstructorOperator`, and calls them Instructor.
+- **Effect:** An installed Spark Builder is found, because its installer also writes the old names to the registry. The programs from the ZIP file are not found, because their files have the new names. The vault shows a name that users no longer see anywhere else.
+- **Change:** Look for `SparkBuilderAuthor` and `SparkBuilderOperator` first, and then for the old names. Show "Spark Builder". Use the new name in the buttons, the manual and the texts of the installer too.
+- **What stays:** The old names go on working, so that the vault still finds Trial 11 and older. `names.md` lists where else the old name stays, such as `format` in the files.
+- **Where:** `FileNamesOf` in `ui/vault_app/src/programs.cpp`.
+- **Found:** When Instructor was renamed to Spark Builder.
+- **Way around:** Install Spark Builder with its installer.
 
 ## Not a change, but needed
 
