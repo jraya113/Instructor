@@ -18,6 +18,7 @@
 #include <QTimer>
 
 #include <cmath>
+#include <cstdlib>
 
 namespace {
 
@@ -162,6 +163,20 @@ TEST(LookDialog, ASheetHasTheColorsAndTheSize) {
     EXPECT_TRUE(hasRed(large)) << "The title has the main color";
     EXPECT_FALSE(hasRed(usual));
     EXPECT_EQ(large.pixelColor(2, 2), QColor(Qt::white));
+}
+
+TEST(AppLook, ListsLookTheSameWhileTheAuthorWorksInAnother) {
+    const OwnSettings settings;
+    for (const char* scheme : {"", "light", "dark"}) {
+        instructor::desktop::Apply({QString::fromLatin1(scheme), {}, {}, 0});
+        const QPalette palette = QApplication::palette();
+        const auto color = [&palette](QPalette::ColorGroup group, QPalette::ColorRole role) { return palette.color(group, role); };
+        EXPECT_EQ(color(QPalette::Active, QPalette::AlternateBase), color(QPalette::Inactive, QPalette::AlternateBase)) << scheme;
+        const auto chosen = color(QPalette::Inactive, QPalette::Highlight);
+        const auto plain = color(QPalette::Inactive, QPalette::Base);
+        const int differs = std::abs(chosen.red() - plain.red()) + std::abs(chosen.green() - plain.green()) + std::abs(chosen.blue() - plain.blue());
+        EXPECT_GT(differs, 60) << scheme << ": the chosen step must be seen";
+    }
 }
 
 TEST(AppLook, AnEmptyCheckBoxIsNotFilledWithTheMainColor) {

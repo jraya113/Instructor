@@ -59,6 +59,16 @@ QPalette PaletteOf(const core::Colors& colors) {
     return palette;
 }
 
+/// Windows has other colors for the window in front than for the others, also for these two. Headings in a list would change
+/// their color with that. And the chosen step would hardly be seen while the author works in another list.
+void ShowListsTheSameEverywhere(QPalette& palette) {
+    const QColor base = palette.color(QPalette::Active, QPalette::Base);
+    const QColor text = palette.color(QPalette::Active, QPalette::Text);
+    palette.setColor(QPalette::AlternateBase, Between(base, text, 0.08F));
+    palette.setColor(QPalette::Inactive, QPalette::Highlight, Between(base, palette.color(QPalette::Active, QPalette::Highlight), 0.4F));
+    palette.setColor(QPalette::Inactive, QPalette::HighlightedText, text);
+}
+
 /// When Windows is dark, Qt fills check boxes with the main color, ticked or not. Here only the tick makes the difference.
 /// The style hardly draws an edge around them, so their color differs a little from the window.
 void ShowEmptyBoxesEmpty() {
@@ -119,6 +129,7 @@ void Apply(const AppLook& look) {
     } else if (!look.main.empty()) {
         SetMain(palette, core::ColorsOf(colors));
     }
+    ShowListsTheSameEverywhere(palette);
     QApplication::setPalette(palette);
     ShowEmptyBoxesEmpty();
 }
