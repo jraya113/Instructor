@@ -52,6 +52,10 @@ struct Note {
     friend bool operator==(const Note&, const Note&) = default;
 };
 
+/// Whether this is a check that needs an answer, such as a measured value, and not only a tick. A question stays with a note
+/// while the author tries other kinds, but only a check asks it.
+[[nodiscard]] bool AsksForMore(const Note& note);
+
 enum class MediaKind { Picture, Video, Audio, Drawing };
 
 /// A file that belongs to a step. Its bytes are in Project::media.

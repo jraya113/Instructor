@@ -4,6 +4,7 @@ import { isFinished } from "./answers.js";
 import { Feedback } from "./feedback.js";
 import { applyLook } from "./look.js";
 import { ModelView } from "./model_view.js";
+import { asksForMore, Progress } from "./progress.js";
 import { questionElement } from "./question.js";
 
 /* global instruction, instructionModel */
@@ -20,14 +21,11 @@ import { questionElement } from "./question.js";
     const kTurn = 0.05; // For one press of a key, as a share of a half turn, or of the height of the view
     const kZoom = 1.15;
 
-    let position = 0;
+    const progress = new Progress(typeof instruction === "undefined" ? [] : instruction.steps);
     let modelView = null; // Stays null when the browser cannot show 3D. Then there is a picture for each step.
     let isTurning = false; // The arrow keys turn the model and do not change the step.
     let place = null; // Where the operator works: the IDs of the station and the place, and the name. Null for all steps
-    let own = instructionSteps(); // The positions of the steps for that place
-    const doneSteps = new Set(); // The positions of those left with all checks ticked, and those of others that were seen finished
-    const doneChecks = new Map(); // The places of the ticked checks in the notes, by the ID of the step
-    const answers = new Map(); // To the checks that ask for more than a tick, by the ID of the step and the place in its notes
+    const answers = new Map(); // To the checks that ask for more than a tick, by the position of the step and the place in its notes
 
     function make(tag, className, ...inside) {
         const element = document.createElement(tag);
@@ -36,22 +34,12 @@ import { questionElement } from "./question.js";
         return element;
     }
 
-    /// As Project::StepsAt in src/core. Steps for everyone are at each place.
-    function instructionSteps(station = "", at = "") {
-        const all = typeof instruction === "undefined" ? [] : instruction.steps;
-        const isHere = (each) => !station || !each.station || (each.station === station && (!at || !each.place || each.place === at));
-        return [...all.keys()].filter((i) => isHere(all[i]));
-    }
-
-    const step = () => instruction.steps[position];
     const feedback = new Feedback({
-        step,
+        step: () => progress.step ?? instruction.steps[0], // A place without steps can have a problem too.
         place: () => place,
-        newParts: () => (typeof instructionModel === "undefined" ? [] : (instructionModel?.arrivals[position] ?? []).map((i) => instructionModel.parts[i].name)),
+        newParts: () => (typeof instructionModel === "undefined" ? [] : (instructionModel?.arrivals[progress.position] ?? []).map((i) => instructionModel.parts[i].name)),
         modelView: () => modelView,
     });
-    const number = () => own.indexOf(position); // Among the steps for this place, from 0
-    const isLast = () => number() + 1 === own.length;
 
     /// Such as "Station 1, Left side"
     function whereOf(each) {
@@ -63,21 +51,9 @@ import { questionElement } from "./question.js";
     /// The group of steps that the one at this position is in. Undefined without one
     const phaseOf = (i) => instruction.phases?.find((each) => each.id === instruction.steps[i].phase);
 
-    /// The positions of the steps of others that have to be finished before this one
-    function waitsFor() {
-        const all = (step().after ?? []).map((id) => instruction.steps.findIndex((each) => each.id === id));
-        return all.filter((i) => i >= 0 && !doneSteps.has(i));
-    }
-
-    const isHeld = () => openChecks() > 0 || waitsFor().length > 0;
-    const doneIn = (each) => doneChecks.get(each.id) ?? new Set();
-    const asksForMore = (note) => note.kind === "check" && Boolean(note.question);
-    const openChecks = () => step().notes.filter((note, i) => note.kind === "check" && !isDone(note, i)).length;
-    const isDone = (note, i) => (asksForMore(note) ? isFinished(note.question, answerTo(i)) : doneIn(step()).has(i));
-
     /// The answer to the check at this place in the notes of the step. Finishing the unit or closing the page forgets it.
     function answerTo(i) {
-        const key = JSON.stringify([step().id, i]);
+        const key = JSON.stringify([progress.position, i]);
         if (!answers.has(key)) {
             answers.set(key, { value: "", note: "" });
         }
@@ -135,14 +111,13 @@ import { questionElement } from "./question.js";
     }
 
     function waitElement() {
-        const waiting = waitsFor();
-        const names = waiting.map((i) => {
+        const names = progress.waitsFor.map((i) => {
             const where = whereOf(instruction.steps[i]);
             return instruction.steps[i].title + (where ? " (" + where + ")" : "");
         });
         const button = make("button", "main", "It is finished");
         button.addEventListener("click", () => {
-            waiting.forEach((i) => doneSteps.add(i));
+            progress.confirmOthers();
             showStep();
         });
         return make("div", "note caution wait", make("span", "", "Wait until this is finished:\n" + names.join("\n")), button);
@@ -150,15 +125,15 @@ import { questionElement } from "./question.js";
 
     /// The list of the steps, with the current one highlighted
     function showList() {
-        const rows = own.flatMap((i, at) => {
-            const isDone = doneSteps.has(i);
+        const rows = progress.own.flatMap((i, at) => {
+            const isDone = progress.doneSteps.has(i);
             const button = make("button", isDone ? "done" : "", (isDone ? "\u2713" : at + 1) + "  " + instruction.steps[i].title);
-            if (i === position) {
+            if (i === progress.position) {
                 button.setAttribute("aria-current", "step");
             }
             button.addEventListener("click", () => choose(i));
             const phase = phaseOf(i);
-            const isStart = phase && (at === 0 || phase !== phaseOf(own[at - 1]));
+            const isStart = phase && (at === 0 || phase !== phaseOf(progress.own[at - 1]));
             return isStart ? [make("h3", "phase", phase.name), button] : [button];
         });
         get("steps").replaceChildren(...rows);
@@ -167,14 +142,18 @@ import { questionElement } from "./question.js";
 
     /// After a check was done or answered
     function forgetReminder() {
-        if (!isHeld()) {
+        if (!progress.isHeld) {
             panel.querySelector(".reminder")?.remove();
         }
     }
 
     function noteElement(note, place) {
         if (asksForMore(note)) {
-            return questionElement(note, answerTo(place), forgetReminder);
+            const answer = answerTo(place);
+            return questionElement(note, answer, () => {
+                progress.setAnswered(place, isFinished(note.question, answer));
+                forgetReminder();
+            });
         }
         const text = make("span", "", make("span", "kind", kBeforeNote[note.kind] ?? ""), note.text);
         if (note.kind !== "check") {
@@ -185,7 +164,7 @@ import { questionElement } from "./question.js";
         const button = make("button", "note check", box, text);
         button.setAttribute("role", "checkbox");
         const update = () => {
-            const isDone = doneIn(step()).has(place);
+            const isDone = progress.hasDone(place);
             button.setAttribute("aria-checked", isDone);
             box.textContent = isDone ? "\u2713" : "";
             if (isDone) {
@@ -193,11 +172,7 @@ import { questionElement } from "./question.js";
             }
         };
         button.addEventListener("click", () => {
-            const done = doneIn(step());
-            if (!done.delete(place)) {
-                done.add(place);
-            }
-            doneChecks.set(step().id, done);
+            progress.toggle(place);
             update();
             forgetReminder();
         });
@@ -242,14 +217,14 @@ import { questionElement } from "./question.js";
     }
 
     function showStep() {
-        const now = step();
+        const now = progress.step;
         get("title").textContent = now.title;
-        const phase = phaseOf(position);
+        const phase = phaseOf(progress.position);
         const inPhase = make("span", "phase", phase ? phase.name + " \u00b7 " : ""); // A phone has no room for it here.
-        get("number").replaceChildren(inPhase, "Step " + (number() + 1) + " of " + own.length);
-        get("previous").disabled = number() === 0;
+        get("number").replaceChildren(inPhase, "Step " + progress.number + " of " + progress.own.length);
+        get("previous").disabled = progress.number === 1;
         get("next").disabled = false;
-        get("next").textContent = isLast() ? "Finish unit" : "Next";
+        get("next").textContent = progress.isLast ? "Finish unit" : "Next";
         showList();
         get("model").alt = now.view ? "The model in this step" : "";
         if (now.view) {
@@ -257,14 +232,14 @@ import { questionElement } from "./question.js";
         } else {
             get("model").removeAttribute("src");
         }
-        modelView?.showStep(position);
+        modelView?.showStep(progress.position);
         updateView();
 
         const parts = now.notes.map(noteElement);
         if (now.notes.some(asksForMore)) {
             parts.push(make("p", "noRecord", "This page does not keep the answers. Use Operator when they have to be recorded."));
         }
-        if (waitsFor().length > 0) {
+        if (progress.waitsFor.length > 0) {
             parts.unshift(waitElement());
         }
         if (instruction.notShown) { // Parts that the model does not have
@@ -276,7 +251,7 @@ import { questionElement } from "./question.js";
         if (now.hiddenText) { // Otherwise someone could think that these parts are missing.
             parts.push(make("p", "hiddenParts", now.hiddenText));
         }
-        if (own[0] === position && instruction.fixtures) { // They have to be there before the work begins.
+        if (progress.own[0] === progress.position && instruction.fixtures) { // They have to be there before the work begins.
             parts.push(make("h3", "", "Fixtures"), ...instruction.fixtures.map((name) => make("p", "", name)));
         }
         if (now.tools.length > 0) {
@@ -295,7 +270,7 @@ import { questionElement } from "./question.js";
         get("canvas").hidden = !modelView;
         get("modelTools").hidden = !modelView;
         get("model").hidden = Boolean(modelView);
-        get("view").hidden = !modelView && !step().view;
+        get("view").hidden = !modelView && !progress.step?.view;
         get("play").disabled = !modelView?.canPlay;
         document.body.dataset.shows = modelView ? "3d" : "picture"; // For the tests
     }
@@ -312,7 +287,7 @@ import { questionElement } from "./question.js";
                 setTurning(false);
                 updateView();
             });
-            modelView.showStep(position);
+            modelView.showStep(progress.position);
         } catch (e) {
             console.warn("No 3D:", e);
         }
@@ -347,22 +322,19 @@ import { questionElement } from "./question.js";
 
     /// Goes to the step at this position. The operator has to make the checks before going on.
     function choose(wanted) {
-        if (wanted === undefined || wanted === position) {
+        if (wanted === undefined || wanted === progress.position) {
             return;
         }
-        if (wanted > position && isHeld()) {
+        if (wanted > progress.position && progress.isHeld) {
             remind();
             return;
         }
-        if (wanted > position) {
-            doneSteps.add(position);
-        }
-        position = wanted;
+        progress.goTo(wanted);
         showStep();
     }
 
     function remind() {
-        const isWaiting = waitsFor().length > 0;
+        const isWaiting = progress.waitsFor.length > 0;
         panel.querySelector(".reminder")?.remove();
         const missing = isWaiting ? [panel.querySelector(".wait button")] : [...panel.querySelectorAll('[aria-checked="false"], [data-open="true"]')];
         const isAsked = missing.some((each) => each.dataset.open);
@@ -371,19 +343,17 @@ import { questionElement } from "./question.js";
         (missing[0].querySelector(".wrong:not([hidden])") ?? missing[0].querySelector("input, button") ?? missing[0]).focus();
     }
 
-    const next = () => choose(own[number() + 1]);
-    const previous = () => choose(own[number() - 1]);
+    const next = () => choose(progress.own[progress.number]);
+    const previous = () => choose(progress.own[progress.number - 2]);
 
     /// Takes back all ticks and answers, and goes to the first step, as in Operator.
     function finishUnit() {
-        if (isHeld()) {
+        if (progress.isHeld) {
             remind();
             return;
         }
-        doneSteps.clear();
-        doneChecks.clear();
+        progress.startNextUnit();
         answers.clear();
-        position = own[0];
         showStep();
         const message = make("p", "finished", "The unit is finished. The next one begins here.");
         message.setAttribute("role", "status");
@@ -392,7 +362,7 @@ import { questionElement } from "./question.js";
 
     /// The button at the right. Arrow keys and swipes only go to other steps, so that nobody finishes a unit by accident.
     function onNextButton(event) {
-        if (!isLast()) {
+        if (!progress.isLast) {
             next();
         } else if (event.detail <= 1) { // The second click of a double-click was meant for the step before.
             finishUnit();
@@ -411,16 +381,15 @@ import { questionElement } from "./question.js";
 
     function setPlace(wanted) {
         place = wanted;
-        own = instructionSteps(place.station, place.at);
+        progress.choosePlace(place.station, place.at);
         get("place").textContent = place.name;
         get("place").hidden = false;
         get("places").close();
-        if (own.length === 0) {
+        if (progress.own.length === 0) {
             sayInstead("There are no steps for this place.");
             return;
         }
         get("view").hidden = false;
-        position = own.includes(position) ? position : own[0];
         showStep();
     }
 
@@ -466,7 +435,7 @@ import { questionElement } from "./question.js";
 
     function onKey(event) {
         const at = event.target;
-        if (event.ctrlKey || event.altKey || event.metaKey || document.querySelector("dialog[open]") || own.length === 0 || at instanceof HTMLMediaElement || at instanceof HTMLInputElement) {
+        if (event.ctrlKey || event.altKey || event.metaKey || document.querySelector("dialog[open]") || progress.own.length === 0 || at instanceof HTMLMediaElement || at instanceof HTMLInputElement) {
             return;
         }
         const actions = {

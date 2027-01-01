@@ -68,6 +68,7 @@ graph TD
 - **Errors** come back as `core::Result`, with a text for the user. Exceptions do not leave a library.
 - **IDs of parts** connect steps with the model. For models from Spark3D they are Spark3D's body IDs, so steps can go back to Spark3D later. For others they are the path of names.
 - **Which parts a step shows:** a part is hidden until the step that adds it. A part that no step adds is always there, and so is an assembly fixture (see `fixtures.md`). `Project::PartsStillMissing` has this rule for both apps. A step can also hide parts that are there, or make them see-through. `core::SightIn` has that rule, see `step_sight.md`.
+- **Moving through the steps:** `core::Progress` knows which steps are for the place of the operator, what is ticked and done, and what holds a step back. `Player` asks it. Browsers have the same rules in `apps/browser/viewer/progress.js`. A change goes into both, with an example in `tests/files/progress.json`, which both are tested with.
 - **Projects contain the model**, so the tablet needs only one file. See `project_file.md`.
 - **Undo and redo:** `core::History` keeps the project as it was before each change. Whoever changes the project calls `MainWindow::SetEdited(true)` once afterwards, and nothing else. See `undo.md`.
 - **Work that is not saved:** `desktop::Recovery` keeps a copy of it while there are changes, and Author offers it after a crash. See `recovery.md`.

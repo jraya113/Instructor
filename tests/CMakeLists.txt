@@ -10,9 +10,10 @@ function(instructor_add_tests name)
 endfunction()
 
 instructor_add_tests(instructor_core_tests
-    SOURCES core/fasteners_tests.cpp core/fixtures_tests.cpp core/history_tests.cpp core/instruction_name_tests.cpp core/look_tests.cpp core/model_changes_tests.cpp core/model_link_tests.cpp core/model_tests.cpp core/needed_tests.cpp core/phases_tests.cpp core/project_copy_tests.cpp core/project_tests.cpp core/sharp_edges_tests.cpp core/step_sight_tests.cpp core/version_tests.cpp
+    SOURCES core/fasteners_tests.cpp core/fixtures_tests.cpp core/history_tests.cpp core/instruction_name_tests.cpp core/look_tests.cpp core/model_changes_tests.cpp core/model_link_tests.cpp core/model_tests.cpp core/needed_tests.cpp core/phases_tests.cpp core/progress_tests.cpp core/project_copy_tests.cpp core/project_tests.cpp core/sharp_edges_tests.cpp core/step_sight_tests.cpp core/version_tests.cpp
     LIBRARIES instructor::core spark3d::kernel spark3d::package nlohmann_json::nlohmann_json
 )
+target_compile_definitions(instructor_core_tests PRIVATE INSTRUCTOR_PROGRESS="${CMAKE_CURRENT_SOURCE_DIR}/files/progress.json")
 instructor_add_tests(instructor_checklists_tests
     SOURCES checklists/checklists_tests.cpp checklists/records_tests.cpp checklists/shop_tests.cpp
     LIBRARIES instructor::checklists nlohmann_json::nlohmann_json
@@ -91,6 +92,7 @@ find_program(INSTRUCTOR_NODE node)
 if(INSTRUCTOR_NODE)
     add_test(NAME browser_bends_parts COMMAND "${INSTRUCTOR_NODE}" --test "${CMAKE_CURRENT_SOURCE_DIR}/browser/bending.test.mjs")
     add_test(NAME browser_judges_answers COMMAND "${INSTRUCTOR_NODE}" --test "${CMAKE_CURRENT_SOURCE_DIR}/browser/answers.test.mjs")
+    add_test(NAME browser_moves_through_steps COMMAND "${INSTRUCTOR_NODE}" --test "${CMAKE_CURRENT_SOURCE_DIR}/browser/progress.test.mjs")
 endif()
 find_program(INSTRUCTOR_CHROME NAMES google-chrome chromium chrome msedge
     PATHS "$ENV{ProgramFiles}/Google/Chrome/Application" "$ENV{ProgramFiles\(x86\)}/Microsoft/Edge/Application")

@@ -11,6 +11,7 @@ add_library(instructor_core STATIC
     include/instructor/core/fasteners.hpp
     include/instructor/core/fixtures.hpp
     include/instructor/core/needed.hpp
+    include/instructor/core/progress.hpp
     include/instructor/core/project.hpp
     include/instructor/core/project_copy.hpp
     include/instructor/core/project_file.hpp
@@ -36,6 +37,7 @@ add_library(instructor_core STATIC
     src/phase_json.cpp
     src/phase_json.hpp
     src/phases.cpp
+    src/progress.cpp
     src/project.cpp
     src/project_copy.cpp
     src/project_file.cpp
