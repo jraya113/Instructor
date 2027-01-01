@@ -235,7 +235,7 @@ Not needed: the value of a dimension as a number, and the points that it measure
 - **Change:** Give copies the name of their part, with a number or "(mirrored)". Do the same with the `name` of these bodies in `shapes.json`.
 - **Way around:** Instructor looks for the part with the same shape, and takes its name. That fails when two different parts have the same shape. The author can also rename parts.
 - **Found:** By the operator test of 2026-12-31, faults 114 and 135.
-- **State:** Built in Spark3D, and not released yet. A copy of "Coupler:1" is called "Coupler:2", or the next free number, in STEP, 3MF and `shapes.json`. Instructor uses these names, and steps keep parts that got a new name.
+- **State:** Built in Spark3D, and not released yet. A copy of "Coupler:1" is called "Coupler:2", or the next free number, in STEP, 3MF and `shapes.json`. Instructor uses these names, and steps keep parts that got a new name. Tested with files that Spark3D exported before and after this change, in `tests/files/copy_names`.
 
 ## Not a change, but needed
 
