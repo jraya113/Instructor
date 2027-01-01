@@ -8,7 +8,7 @@ Window {
     minimumWidth: 640
     minimumHeight: 480
     visible: true
-    title: preview.active ? qsTr("Preview - Spark Assembler") : qsTr("Spark Assembler")
+    title: preview.active ? qsTr("Preview — Spark Assembler") : qsTr("Spark Assembler")
     color: Theme.page
 
     property bool playing: false // Goes through the steps by itself

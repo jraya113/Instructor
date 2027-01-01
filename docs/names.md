@@ -4,6 +4,8 @@ The program was called Instructor until Trial 11. Since Trial 12 it is **Spark A
 
 Everything that a user reads has the new name: windows, messages, the manual, PDF files, the installer, shortcuts, the programs `SparkAssemblerAuthor` and `SparkAssemblerOperator`, and the extension for Claude.
 
+The names are written as in Spark Designer and Spark Vault: "Lamp stand — Spark Assembler" in the title of a window, "About Spark Assembler Author", and the plain name in the Start menu and in the list of installed programs.
+
 ## Where the old name stays
 
 Changing these would lose something that a user has, so they stay. Nobody sees them in normal use.

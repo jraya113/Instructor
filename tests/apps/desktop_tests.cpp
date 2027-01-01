@@ -262,6 +262,7 @@ TEST(Desktop, ReadOnlyAndChangedFilesAreNoticed) {
     ASSERT_EQ(window.SaveTo(path), QString());
     EXPECT_FALSE(window.HasChangedOnDisk());
     EXPECT_FALSE(window.windowTitle().contains(QStringLiteral("read-only")));
+    EXPECT_TRUE(window.windowTitle().endsWith(QStringLiteral(" — Spark Assembler")));
 
     auto other = TwoParts();
     other.title = "Stand of someone else";
