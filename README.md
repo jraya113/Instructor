@@ -1,5 +1,7 @@
 # Spark Assembler
 
+<img src="packaging/icons/logo.svg" alt="Spark Assembler in gold letters on royal blue, with a spark in the first A" width="420">
+
 Spark Assembler is an application for writing step-by-step assembly work instructions from 3D models, and for following them on the shop floor. It has two editions that share one core:
 
 - **Author**, for the desktop: import a model, put the steps in order, and add tools, instructions, pictures, video and audio.

@@ -17,7 +17,7 @@ Found with Spark3D v0.8.0-review.13. Add an entry as soon as a gap is found, and
 | 7 | Save the shapes of parts that are placed in another version | Needed | 2 | In v0.8.0-review.14 |
 | 8 | Spark Vault lists an instruction with its assembly | Needed | Any | Built, not released yet |
 | 9 | Give mirrored and repeated parts the name of their part | Helpful | Any | Built, not released yet |
-| 10 | Spark Vault knows the name Spark Assembler | Helpful | Any | Partly written, not tested or released yet |
+| 10 | Spark Vault knows the name Spark Assembler | Helpful | Any | Written, not released yet |
 
 Spark3D v0.8.0-review.14, made from commit `c3d6edfa`, has 1 to 7. Spark Assembler reads its files. Files that Spark3D made itself are among the tests, and some of them were changed and saved with the finished program: parts in several versions, an assembly with cuts, patterns, a mirrored part and unfolded sheet metal, and a presentation with instructions and media. Volumes, boxes and steps are compared with what Spark3D says they should be.
 
@@ -249,7 +249,7 @@ Not needed: the value of a dimension as a number, and the points that it measure
 - **Where:** `FileNamesOf` in `ui/vault_app/src/programs.cpp`.
 - **Found:** When Instructor was renamed to Spark Assembler.
 - **Way around:** Install Spark Assembler with its installer.
-- **State:** Written on the branch `claude/spark-designer` of Spark3D, and not tested or released yet. The vault looks for new names first and then for the old ones, but the branch still has to take over the names above. Programs from the ZIP file have to be chosen once by hand in the vault. This comes from the Spark3D project, and was not checked in its code.
+- **State:** Written on the branch `claude/spark-designer` of Spark3D, and not released yet. In its code at `1c6752b4`, the vault looks for `SparkAssemblerAuthor` and `SparkAssemblerOperator` first, and then for the old names. Nobody has tried it with Spark Assembler yet.
 
 ## Not a change, but needed
 

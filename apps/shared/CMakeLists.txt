@@ -109,5 +109,6 @@ qt_add_resources(instructor_program_icon "program_icons"
     FILES
         "${_icons}/author.svg" "${_icons}/author-small.svg"
         "${_icons}/instructor.svg" "${_icons}/instructor-small.svg"
+        "${_icons}/logo.svg"
         "${_icons}/operator.svg" "${_icons}/operator-small.svg"
 )

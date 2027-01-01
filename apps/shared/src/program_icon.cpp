@@ -2,7 +2,6 @@
 
 #include <QImage>
 #include <QPainter>
-#include <QPixmap>
 #include <QSvgRenderer>
 
 namespace instructor::shared {
@@ -24,6 +23,21 @@ QIcon ProgramIcon(const QString& name) {
         icon.addPixmap(QPixmap::fromImage(image));
     }
     return icon;
+}
+
+QPixmap ProgramLogo(int height, qreal scale) {
+    QSvgRenderer logo(QStringLiteral(":/icons/logo.svg"));
+    if (!logo.isValid()) {
+        return {};
+    }
+    const QSizeF size = logo.defaultSize().toSizeF() * (height * scale / logo.defaultSize().height());
+    QPixmap picture(size.toSize());
+    picture.fill(Qt::transparent);
+    QPainter painter(&picture);
+    logo.render(&painter);
+    painter.end();
+    picture.setDevicePixelRatio(scale);
+    return picture;
 }
 
 } // namespace instructor::shared

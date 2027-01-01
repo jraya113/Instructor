@@ -21,9 +21,11 @@ AboutDialog::AboutDialog(const QString& licenses, QWidget* parent) : QDialog(par
     resize(860, 560);
     auto* rows = new QVBoxLayout(this);
     auto* top = new QHBoxLayout();
-    auto* icon = new QLabel(this);
-    icon->setPixmap(shared::ProgramIcon(QStringLiteral("author")).pixmap(QSize(64, 64), devicePixelRatio()));
-    top->addWidget(icon);
+    top->setSpacing(20);
+    auto* logo = new QLabel(this);
+    logo->setObjectName(QStringLiteral("aboutLogo"));
+    logo->setPixmap(shared::ProgramLogo(104, devicePixelRatio()));
+    top->addWidget(logo);
     auto* names = new QVBoxLayout();
     top->addLayout(names, 1);
     rows->addLayout(top);
@@ -32,11 +34,13 @@ AboutDialog::AboutDialog(const QString& licenses, QWidget* parent) : QDialog(par
     large.setPointSizeF(1.6 * large.pointSizeF());
     large.setBold(true);
     name->setFont(large);
+    names->addStretch();
     names->addWidget(name);
     auto* version = new QLabel(shared::VersionText(), this);
     version->setObjectName(QStringLiteral("version"));
     version->setTextInteractionFlags(Qt::TextSelectableByMouse); // For a message about a mistake
     names->addWidget(version);
+    names->addStretch();
     auto* text = new QLabel(tr("Writes work instructions for assembly, made from 3D models.") + QStringLiteral("\n\n") + shared::OpenSourceText(), this);
     text->setTextFormat(Qt::PlainText);
     text->setTextInteractionFlags(Qt::TextSelectableByMouse);

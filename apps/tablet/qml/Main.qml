@@ -208,7 +208,12 @@ Window {
         view: model
     }
 
+    Logo {
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: message.top; bottomMargin: 2 * Theme.gap }
+        visible: !player.hasProject && !preview.active && y > leftButtons.y + leftButtons.height // Not behind the buttons
+    }
     Text {
+        id: message
         anchors { left: parent.left; right: parent.right; margins: 40; verticalCenter: parent.verticalCenter }
         visible: text.length > 0
         horizontalAlignment: Text.AlignHCenter

@@ -77,6 +77,7 @@ Rectangle {
             width: overview.width
             spacing: Theme.gap
             bottomPadding: 2 * Theme.gap
+            Logo { objectName: "aboutLogo" }
             Words {
                 objectName: "aboutVersion"
                 text: view.info.version

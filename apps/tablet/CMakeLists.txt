@@ -39,6 +39,7 @@ qt_add_qml_module(instructor_tablet_ui
         qml/GestureSurface.qml
         qml/HelpPanel.qml
         qml/InstructionPanel.qml
+        qml/Logo.qml
         qml/LookPanel.qml
         qml/Main.qml
         qml/ManualView.qml

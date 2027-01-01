@@ -108,7 +108,7 @@ Look at the exit code of the script, not at the last line of its output. The fir
 
 `docs/edges.md` describes the dark lines around shaded parts. A change of them goes into `src/viewer/src/part_lines.cpp` and `apps/browser/viewer/part_lines.js` in the same commit.
 
-`scripts/make_icons.py` draws the icons in `packaging/icons`: Spark Assembler, Author, Operator and the picture in the installer. Change the script, not the files, and run it with `--all`. They share colors and sparks with the icons of Spark3D and Spark Vault.
+`scripts/make_icons.py` draws the logo and the icons in `packaging/icons`: Spark Assembler, Author, Operator and the picture in the installer. Change the script, not the files, and run it with `--all`. They follow the design of Spark Designer and Spark Vault. See `docs/logo.md`.
 
 `docs/manual.md` describes the user manual that both apps show. A change of a screen changes `apps/shared/manual/manual.md` in the same commit.
 

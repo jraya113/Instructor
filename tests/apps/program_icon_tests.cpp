@@ -35,6 +35,20 @@ TEST(ProgramIcon, IsEmptyForAnotherName) {
     EXPECT_TRUE(ProgramIcon(QStringLiteral("something")).isNull());
 }
 
+TEST(ProgramLogo, IsSharpAtTheScaleOfTheScreen) {
+    const QPixmap logo = instructor::shared::ProgramLogo(104, 2.0);
+    EXPECT_EQ(logo.height(), 208);
+    EXPECT_EQ(logo.deviceIndependentSize().height(), 104);
+    EXPECT_GT(logo.width(), 2 * logo.height()) << "The whole name";
+    int gold = 0;
+    const QImage picture = logo.toImage();
+    for (int x = 0; x < picture.width(); ++x) {
+        const QColor color = picture.pixelColor(x, picture.height() * 2 / 3);
+        gold += color.red() > 200 && color.blue() < 130 ? 1 : 0;
+    }
+    EXPECT_GT(gold, picture.width() / 5) << "The letters";
+}
+
 } // namespace
 
 int main(int argc, char* argv[]) {

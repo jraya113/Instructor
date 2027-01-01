@@ -45,6 +45,9 @@ TEST(AboutView, ShowsTheSoftwareAndALicense) {
     EXPECT_GT(list->property("count").toInt(), 15);
     EXPECT_EQ(view->findChild<QQuickItem*>("aboutIcon")->property("status").toInt(), 1) << "The icon is not ready";
     EXPECT_TRUE(list->isVisible());
+    auto* logo = view->findChild<QQuickItem*>("aboutLogo");
+    ASSERT_NE(logo, nullptr);
+    EXPECT_GT(logo->width(), 2 * logo->height()) << "The logo is not ready";
     QTest::qWait(200); // Until the list has its final place
     EXPECT_TRUE(list->property("atYBeginning").toBool()) << "The version is hidden above the list";
     view->setProperty("license", "zlib");

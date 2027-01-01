@@ -25,6 +25,7 @@ TEST(AboutDialog, ShowsTheSoftwareAndItsLicenses) {
         file.write(QByteArray("License of ") + name);
     }
     const AboutDialog dialog(folder.path(), nullptr);
+    EXPECT_FALSE(dialog.findChild<QLabel*>("aboutLogo")->pixmap().isNull());
     EXPECT_TRUE(dialog.findChild<QLabel*>("version")->text().startsWith("Trial "));
     const auto* software = dialog.findChild<QTreeWidget*>("software");
     ASSERT_NE(software, nullptr);
