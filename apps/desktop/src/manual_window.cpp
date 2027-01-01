@@ -2,6 +2,7 @@
 
 #include "manual_text.hpp"
 
+#include <QAbstractTextDocumentLayout>
 #include <QDesktopServices>
 #include <QLineEdit>
 #include <QSignalBlocker>
@@ -81,6 +82,7 @@ void ManualWindow::FillText() {
         all += QString(topic.level, QLatin1Char('#')) + QLatin1Char(' ') + topic.title + QLatin1Char('\n') + topic.text;
     }
     shared::FillManualText(*text_->document(), all, kWidestPicture, palette().mid().color());
+    text_->moveCursor(QTextCursor::Start); // The window opens where the cursor is, and filling in the text leaves it at the end.
     MarkHeadings();
 }
 
@@ -143,6 +145,8 @@ void ManualWindow::ShowTopic(const QString& id) {
         return;
     }
     topic_ = id;
+    // Qt lays out a long text bit by bit. Asking for the last block finishes that, so the place of the topic is its final one.
+    static_cast<void>(text_->document()->documentLayout()->blockBoundingRect(text_->document()->lastBlock()));
     text_->scrollToAnchor(id);
     const QSignalBlocker quiet(contents_);
     for (QTreeWidgetItemIterator row(contents_); *row; ++row) {

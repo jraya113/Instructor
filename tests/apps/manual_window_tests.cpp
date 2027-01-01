@@ -28,6 +28,17 @@ struct Shown {
     Shown() { window.show(); }
 };
 
+TEST(ManualWindow, OpensAtItsBeginning) {
+    ManualWindow window{Manual::BuiltIn()};
+    window.show();
+    for (int i = 0; i < 5; ++i) {
+        QApplication::processEvents(); // The text gets its place only when the window is shown.
+    }
+    const auto& bar = *window.findChild<QTextBrowser*>("manualText")->verticalScrollBar();
+    EXPECT_GT(bar.maximum(), 0);
+    EXPECT_EQ(bar.value(), 0);
+}
+
 TEST(ManualWindow, GoesToEveryTopic) {
     Shown shown;
     const auto& topics = Manual::BuiltIn().Topics();
