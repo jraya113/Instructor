@@ -2,13 +2,21 @@
 
 This is an early test version of both apps. You can skip the earlier trials.
 
-1. Download the Windows installer `Instructor-trial-10-windows-x64-setup.exe` below and start it. It needs no administrator rights.
+1. Download the Windows installer `Instructor-trial-11-windows-x64-setup.exe` below and start it. It needs no administrator rights.
 2. Windows may show "Windows protected your PC", because the programs are not signed yet. Choose **More info**, then **Run anyway**.
 3. Open the Start menu and type `Instructor`. **Instructor Author** writes instructions, **Instructor Operator** follows them, and **Instructor sample** opens a sample.
 
 A double-click on a `.winst` file opens it in Author. To remove the programs, open **Installed apps** in the Windows settings. Your own files and settings stay.
 
-**Without installing:** download the ZIP file for Windows, `Instructor-trial-10-windows-x64.zip`, instead, right-click it and choose **Extract All**. Start `InstructorAuthor.exe` or `InstructorOperator.exe` in the new folder. Both downloads have the same programs.
+**Without installing:** download the ZIP file for Windows, `Instructor-trial-11-windows-x64.zip`, instead, right-click it and choose **Extract All**. Start `InstructorAuthor.exe` or `InstructorOperator.exe` in the new folder. Both downloads have the same programs.
+
+**New since Trial 10**
+
+- **After a crash or a power cut,** Author offers a copy of the work that you had not saved. The copy is at most a few seconds old, or up to two minutes with a very large instruction. Your own file stays as it is until you save.
+- **Measured values in the browser:** the page asks for the value, shows its limits and judges it as Operator does. Before, one tap passed such a check, without showing the limits. The page does not keep the answers, so use Operator when they have to be recorded.
+- **Finish unit** in the browser takes back all ticks and answers, and the next unit begins with the first step.
+
+Publish your instructions again to have both in their browser pages.
 
 **New since Trial 8**
 
@@ -90,15 +98,15 @@ A double-click on a `.winst` file opens it in Author. To remove the programs, op
 - **Drawings and PDF:** drawings beside the 3D model, and export of the instruction to PDF.
 - **Browser:** the 3D model turns, and **File > Publish for browsers > Share on the network** gives phones, tablets and TVs an address and a QR code.
 
-**Keep a copy of your files.** Trial 10 opens files from the earlier trials. Trial 8 and older cannot open files with phases, with parts that a step hides or makes see-through, or with a model that is not the main one of its Spark3D file. In other files they lose the names that you gave to parts when a newer model is taken over later. Trial 7 and older also lose the link to the assembly when they save. Trial 6 and older cannot open files with fixtures. Trial 3 cannot open files that use drawn cables, plugs, connectors or stretched parts, or that have parts left out, and if it saves a file, its colors and fonts are lost. Trial 2 also cannot open files that use stations, checklists or bending parts.
+**Keep a copy of your files.** Trial 11 opens files from the earlier trials. Trial 8 and older cannot open files with phases, with parts that a step hides or makes see-through, or with a model that is not the main one of its Spark3D file. In other files they lose the names that you gave to parts when a newer model is taken over later. Trial 7 and older also lose the link to the assembly when they save. Trial 6 and older cannot open files with fixtures. Trial 3 cannot open files that use drawn cables, plugs, connectors or stretched parts, or that have parts left out, and if it saves a file, its colors and fonts are lost. Trial 2 also cannot open files that use stations, checklists or bending parts.
 
 **Not in this version:** Inventor assemblies (save them as STEP first), tablets that tell each other which steps are finished, checklists in the browser and in the PDF, an app for Android.
 
 **Not checked yet**
 
 - The AI connection fetched an open assembly from Spark3D v0.8.0-review.14, showed pictures of it and wrote steps. That was with the Linux version of both programs. On Windows it opened an assembly file from Spark3D, showed pictures of it and wrote steps. Taking the open model from a running Spark3D was only tested with a stand-in there. Nobody has tried it with Claude itself yet. The connections to Alibre and Inventor were not tested at all.
-- These were looked at on a real screen of a Windows 11 PC, by the AI that writes this program: the main windows of Author and Operator, edges, undo, phases, hidden and see-through parts, the preview, the choice of a model, the message after **Finish unit**, the user manual, the lists of software and the installer. No person has worked with this version yet.
-- Nobody has looked at these on a real screen yet: renaming a part, the finished PDF, the browser page with edges, the messages about a changed assembly, and the assembly fixtures.
+- These were looked at in Trial 10 on a real screen of a Windows 11 PC, by the AI that writes this program: the main windows of Author and Operator, edges, undo, phases, hidden and see-through parts, the preview, the choice of a model, the message after **Finish unit**, the user manual, the lists of software and the installer. No person has worked with this version yet.
+- Nobody has looked at these on a real screen yet: renaming a part, the finished PDF, the browser page with edges, its measured values, the question about work that was not saved, the messages about a changed assembly, and the assembly fixtures.
 - The link to the assembly was tried with copies of a real Spark3D assembly that a script changed, not yet with Spark Vault or with changes made in Spark3D itself.
 - Nobody has built a real product with these instructions yet. This download is for Windows only.
 - Alibre, Inventor and FBX files: only public samples were tried.

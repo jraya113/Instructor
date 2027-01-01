@@ -10,7 +10,7 @@ It has three parts:
 | [Instructor Operator](#operator) | The person who builds, on a tablet or a computer at the bench | Follow the steps, answer checklists, report problems |
 | [The browser page](#browser) | Anyone with a phone, tablet, computer or TV | Follow the steps without installing anything |
 
-This manual is for Trial 10. See [what is new](#whats-new) in it. Trials are early test versions, so keep a copy of your files.
+This manual is for Trial 11. See [what is new](#whats-new) in it. Trials are early test versions, so keep a copy of your files.
 
 New here? Go through [your first instruction](#first-instruction). If you build with an instruction that someone else wrote, go to [Follow an instruction in Operator](#operator).
 
@@ -70,8 +70,10 @@ To look at a finished instruction first, open **Instructor sample** from the Sta
 New since Trial 10:
 
 - **Work that was not saved:** after a crash or a power cut, Author [offers a copy of it](#recovery).
+- **Measured values in the browser:** the page [asks for the value and shows its limits](#browser), instead of only a check box. Publish an instruction again to have this in its page.
+- **Finish unit in the browser:** after the last step, this button takes back all ticks and answers for the next unit.
 
-New since Trial 8:
+New in Trial 10:
 
 - **Undo and Redo:** Author can [take back every change](#undo) of the instruction, also a step that was removed by mistake.
 - **Title:** give the instruction a [title of its own](#save). Operator, browsers and the PDF show it.
