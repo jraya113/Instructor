@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Builds Instructor on this computer and runs all tests.
+    Builds Spark Assembler on this computer and runs all tests.
 .EXAMPLE
     scripts\build_and_test.ps1
     scripts\build_and_test.ps1 -Preset windows-debug

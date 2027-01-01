@@ -1,13 +1,15 @@
-# Instructor: rules for every contributor, human or AI
+# Spark Assembler: rules for every contributor, human or AI
 
-Instructor is a C++ application for writing step-by-step assembly work instructions (desktop "Author") and for viewing them on the shop floor (tablet "Operator"). It works with models and presentations made in Spark3D.
+Spark Assembler is a C++ application for writing step-by-step assembly work instructions (desktop "Author") and for viewing them on the shop floor (tablet "Operator"). It works with models and presentations made in Spark3D.
+
+Users see the name Spark Assembler everywhere. Until Trial 11 it was Instructor, and that name stays in the code, in this repository, in the folder on the computer, and in files and settings that have to go on working. `docs/names.md` lists where and why. Do not rename those.
 
 ## Hard constraints
 
 1. **Workspace.** All work happens in `C:\Instructor`. Other folders may be read where the work needs it, never changed.
 2. **Spark3D is read-only.** `C:\SPARK3D` and the Spark3D repository and releases may be read and copied from. Never create, edit, move, delete, build or run git commands inside `C:\SPARK3D`. Nothing in this project may refer to a path inside it.
 3. **Installs.** Programs installed on the computer are listed for the owner first. Open-source libraries that vcpkg fetches into the build folder need no extra approval, but must be in `docs/THIRD_PARTY.md`.
-4. **Licensing.** Instructor must stay usable as a closed-source product.
+4. **Licensing.** Spark Assembler must stay usable as a closed-source product.
    - Allowed: MIT, BSD, Apache-2.0, Zlib and similar, and LGPL when linked dynamically.
    - Not allowed: GPL-only code, linked or copied. This includes Gmsh, SolveSpace, CGAL, libdxfrw, LibreDWG, x264 and x265.
    - Copy Spark3D code only from the modules that `docs/spark3d_review.md` lists as cleared. Spark3D as a whole is GPL-3.0, because other modules use GPL libraries.
@@ -42,7 +44,7 @@ The same libraries and versions as Spark3D, pinned by the same vcpkg baseline `2
 | `src/checklists` | Checklists for shifts and quality: judging answers, the gage list, records. See `docs/checklists.md` |
 | `src/feedback` | Notes from operators to the author, and the answers. See `docs/feedback.md` |
 | `src/flexible` | Parts that change their shape: cables, insulation, gaskets. See `docs/flexible_parts.md` |
-| `src/tools` | Our own 3D models of hand tools, and their pictures. Never add models, names or logos of tool makers: Instructor is to be sold. See `docs/tools.md` |
+| `src/tools` | Our own 3D models of hand tools, and their pictures. Never add models, names or logos of tool makers: Spark Assembler is to be sold. See `docs/tools.md` |
 | `src/assistant` | Lets AI programs take models from CAD programs and draft the steps (MCP). See `docs/assistant.md` |
 | `src/viewer` | 3D scene, explode, animation, cameras |
 | `src/sequencing` | Step order: rules first, then optional AI |
@@ -88,7 +90,7 @@ While other work runs on the computer, use `-Jobs 4` on Windows. `-Tests Without
 
 Look at the exit code of the script, not at the last line of its output. The first build takes longer, because vcpkg builds the libraries. The programs are in `build/<preset>/bin`. Start one with `--self-test --picture=file.png samples/shaft_support.winst` to get a picture of its window.
 
-**A package for other computers:** `scripts\pack_windows.ps1 -Name trial-6` makes a ZIP file and checks an unpacked copy. Then `scripts\make_installer.ps1 -Name trial-6 -Test` makes the installer from that ZIP file, and a second one named Instructor Test, which it installs into `build\pack` and uninstalls again. An installed Instructor is not touched. Every trial gets both files. Before the build, set `INSTRUCTOR_RELEASE` in `CMakeLists.txt` to the name of the trial, because the apps show it, and update the texts in `packaging/windows`. Publishing it needs the owner's approval each time.
+**A package for other computers:** `scripts\pack_windows.ps1 -Name trial-6` makes a ZIP file and checks an unpacked copy. Then `scripts\make_installer.ps1 -Name trial-6 -Test` makes the installer from that ZIP file, and a second one named Spark Assembler Test, which it installs into `build\pack` and uninstalls again. An installed Spark Assembler is not touched. Every trial gets both files. Before the build, set `INSTRUCTOR_RELEASE` in `CMakeLists.txt` to the name of the trial, because the apps show it, and update the texts in `packaging/windows`. Publishing it needs the owner's approval each time.
 
 `docs/camera.md` describes taking pictures and videos in Author, with a camera or a phone.
 
@@ -106,7 +108,7 @@ Look at the exit code of the script, not at the last line of its output. The fir
 
 `docs/edges.md` describes the dark lines around shaded parts. A change of them goes into `src/viewer/src/part_lines.cpp` and `apps/browser/viewer/part_lines.js` in the same commit.
 
-`scripts/make_icons.py` draws the icons in `packaging/icons`: Instructor, Author, Operator and the picture in the installer. Change the script, not the files, and run it with `--all`. They share colors and sparks with the icons of Spark3D and Spark Vault.
+`scripts/make_icons.py` draws the icons in `packaging/icons`: Spark Assembler, Author, Operator and the picture in the installer. Change the script, not the files, and run it with `--all`. They share colors and sparks with the icons of Spark3D and Spark Vault.
 
 `docs/manual.md` describes the user manual that both apps show. A change of a screen changes `apps/shared/manual/manual.md` in the same commit.
 
@@ -118,13 +120,13 @@ Look at the exit code of the script, not at the last line of its output. The fir
 
 Phases 1 and 3 are done. Phase 2 is done except for Inventor assemblies, which need a real assembly with its parts to test with. Phase 2b publishes steps, media and the 3D model for browsers and shares them on the network. Open there: the layout for TVs, the light version and tests on real devices. Phase 3b is done: tools beside the instruction, a library of hand tools, and tools on the screw in 3D. Work for several people, parts that bend and checklists are in both apps. See `docs/roadmap.md`.
 
-Trial 11 for Windows is on GitHub, made from commit `c5afe6b`. It adds a copy for recovery in Author, measured values and **Finish unit** in the browser, and reorganized code: the rules for moving through the steps are in `core::Progress` and `progress.js`, which share their examples in `tests/files/progress.json`, and the main window of Author is split into smaller parts. All tests passed on Windows, except those that open windows and those for voice and sound, which were not run. The installer test passed. The complete branch passed its tests on Linux before the merge. Nobody has looked at Trial 11 on a real screen yet. Trial 10 was looked at there: the main windows, the manual and the installer. Nobody has looked at renaming a part, the finished PDF, the browser page with edges, the messages about a changed assembly and the fixtures yet. Trial 9 (commit `4df74ff`) was packed but never published.
+Trial 12 is the first one with the name Spark Assembler. Trial 11 for Windows is on GitHub, made from commit `c5afe6b`. It adds a copy for recovery in Author, measured values and **Finish unit** in the browser, and reorganized code: the rules for moving through the steps are in `core::Progress` and `progress.js`, which share their examples in `tests/files/progress.json`, and the main window of Author is split into smaller parts. All tests passed on Windows, except those that open windows and those for voice and sound, which were not run. The installer test passed. The complete branch passed its tests on Linux before the merge. Nobody has looked at Trial 11 on a real screen yet. Trial 10 was looked at there: the main windows, the manual and the installer. Nobody has looked at renaming a part, the finished PDF, the browser page with edges, the messages about a changed assembly and the fixtures yet. Trial 9 (commit `4df74ff`) was packed but never published.
 
 Trial 8 for Windows is on GitHub, made from commit `bcebb7b`. It adds the preview in Author and the link from an instruction to its assembly. All tests passed on Linux, and on Windows all without windows, except those for voice and sound. The preview still has to be looked at on a real screen. It still has the faults that a test of Trial 6 on a real screen found.
 
 Trial 7 for Windows is on GitHub, made from commit `db6e668`. It adds the user manual and assembly fixtures. All tests without windows passed on Windows and Linux, except those for voice and sound on Windows. The new windows still have to be looked at on a real screen. Trial 6 was made from commit `131ee4c` and has the connection for AI programs. Trial 5 was made from commit `7399abb`. Trial 4 was never published. Trial 5 corrects these faults of Trial 3: videos did not start in Operator, drawings always opened on their first page, dragging a point of a cable also turned the view, the note for the next shift was hidden above its list, the first page of a PDF showed a pale shape, flat faces of mesh files such as STL and 3MF looked round, and check boxes in Author looked ticked on a dark Windows. New in it are cables that are drawn in Author, plugs, parts that stretch, connectors that follow the end of their cable, and the choice of colors and fonts.
 
-Instructor reads the files that Spark3D saves since v0.8.0-review.14: parts in several versions, shapes that an assembly makes itself, unfolded sheet metal, instructions with media, and texts of DXF drawings. This is new in Trial 6. Spark3D v0.8.0-review.14 is the first version that saves them.
+Spark Assembler reads the files that Spark3D saves since v0.8.0-review.14: parts in several versions, shapes that an assembly makes itself, unfolded sheet metal, instructions with media, and texts of DXF drawings. This is new in Trial 6. Spark3D v0.8.0-review.14 is the first version that saves them.
 
 Both apps have an About window with the version, the open source software of `docs/THIRD_PARTY.md` and the license texts of the package. In Author it is in the menu Help, in Operator on the start screen and under Display. This is also new in Trial 6.
 

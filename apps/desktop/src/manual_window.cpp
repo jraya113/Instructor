@@ -34,7 +34,7 @@ QTreeWidgetItem* MakeRow(const shared::ManualTopic& topic) {
 } // namespace
 
 ManualWindow::ManualWindow(const shared::Manual& manual, QWidget* parent) : QWidget(parent, Qt::Window), manual_(manual) {
-    setWindowTitle(tr("Instructor user manual"));
+    setWindowTitle(tr("Spark Assembler user manual"));
     resize(1120, 800);
 
     auto* side = new QWidget(this);

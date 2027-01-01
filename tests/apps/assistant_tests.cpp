@@ -192,7 +192,7 @@ TEST_F(Assistant, ObeysThePerson) {
     open.close();
     EXPECT_EQ(Call("set_title", {{"title", "New"}})["isError"], false);
     connection->Stop();
-    EXPECT_NE(TextOf(Call("get_instruction")).find("open Instructor Author"), std::string::npos);
+    EXPECT_NE(TextOf(Call("get_instruction")).find("open Spark Assembler Author"), std::string::npos);
     EXPECT_EQ(window->Project().title, "New");
 }
 

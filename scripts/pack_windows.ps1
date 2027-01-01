@@ -13,7 +13,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $bin = "$root\build\windows-release\bin"
 $pack = "$root\build\pack"
 $lib = "$pack\libs\x64-windows"
-$folder = "Instructor-$Name-windows-x64"
+$folder = "SparkAssembler-$Name-windows-x64"
 $to = "$pack\$folder"
 $zip = "$to.zip"
 $studio = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
@@ -29,8 +29,8 @@ function Install-Libraries {
 function Copy-Apps {
     if (Test-Path $to) { Remove-Item -Recurse -Force $to } # Only this script makes it.
     New-Item -ItemType Directory "$to\licenses", "$to\plugins", "$to\qml", "$to\samples", "$to\speech" -Force | Out-Null
-    Copy-Item "$bin\InstructorAuthor.exe", "$bin\InstructorOperator.exe", "$bin\cadmpeg.exe" $to
-    Copy-Item "$bin\instructor-connect.exe", "$bin\Instructor.mcpb" $to # For AI programs
+    Copy-Item "$bin\SparkAssemblerAuthor.exe", "$bin\SparkAssemblerOperator.exe", "$bin\cadmpeg.exe" $to
+    Copy-Item "$bin\instructor-connect.exe", "$bin\SparkAssembler.mcpb" $to # For AI programs
     Copy-Item "$bin\speech\*.bin" "$to\speech"
     Copy-Item "$root\samples\shaft_support.*" "$to\samples"
     foreach ($kind in 'iconengines', 'imageformats', 'multimedia', 'networkinformation', 'platforms', 'styles', 'tls') {
@@ -125,10 +125,10 @@ function Test-Connection($app) {
 
 # Starts the apps with nothing but Windows on the search path, as on another computer.
 function Test-Apps($app) {
-    $runs = @('InstructorAuthor', ''), @('InstructorOperator', '')
+    $runs = @('SparkAssemblerAuthor', ''), @('SparkAssemblerOperator', '')
     if ($WithWindows) {
         $sample = "$app\samples\shaft_support.winst"
-        $runs += @('InstructorAuthor', $sample), @('InstructorOperator', $sample)
+        $runs += @('SparkAssemblerAuthor', $sample), @('SparkAssemblerOperator', $sample)
     } else {
         $env:QT_QPA_PLATFORM = 'offscreen'
     }

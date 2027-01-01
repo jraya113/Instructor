@@ -7,7 +7,7 @@ Window {
     width: 720
     height: 320
     visible: true
-    title: qsTr("Instructor Operator")
+    title: qsTr("Spark Assembler Operator")
     color: Theme.page
 
     Text {

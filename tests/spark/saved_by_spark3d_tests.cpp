@@ -225,7 +225,7 @@ TEST(SavedBySpark3d, InstructionsComeWithTheirMedia) {
     auto steps = expected.at("presentation").at("steps");
     ASSERT_EQ(project.value.steps.size(), steps.size());
     for (std::size_t i = 0; i < steps.size(); ++i) {
-        steps[i].erase("exampleOfAnUnknownValue"); // Instructor has no place for it, and does not write presentations.
+        steps[i].erase("exampleOfAnUnknownValue"); // Spark Assembler has no place for it, and does not write presentations.
         for (auto& attachment : steps[i].at("attachments")) {
             attachment.emplace("page", 1); // Spark3D leaves it out.
         }

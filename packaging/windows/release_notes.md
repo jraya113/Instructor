@@ -2,13 +2,19 @@
 
 This is an early test version of both apps. You can skip the earlier trials.
 
-1. Download the Windows installer `Instructor-trial-11-windows-x64-setup.exe` below and start it. It needs no administrator rights.
+1. Download the Windows installer `SparkAssembler-trial-12-windows-x64-setup.exe` below and start it. It needs no administrator rights.
 2. Windows may show "Windows protected your PC", because the programs are not signed yet. Choose **More info**, then **Run anyway**.
-3. Open the Start menu and type `Instructor`. **Instructor Author** writes instructions, **Instructor Operator** follows them, and **Instructor sample** opens a sample.
+3. Open the Start menu and type `Spark Assembler`. **Spark Assembler Author** writes instructions, **Spark Assembler Operator** follows them, and **Spark Assembler sample** opens a sample.
 
 A double-click on a `.winst` file opens it in Author. To remove the programs, open **Installed apps** in the Windows settings. Your own files and settings stay.
 
-**Without installing:** download the ZIP file for Windows, `Instructor-trial-11-windows-x64.zip`, instead, right-click it and choose **Extract All**. Start `InstructorAuthor.exe` or `InstructorOperator.exe` in the new folder. Both downloads have the same programs.
+**Without installing:** download the ZIP file for Windows, `SparkAssembler-trial-12-windows-x64.zip`, instead, right-click it and choose **Extract All**. Start `SparkAssemblerAuthor.exe` or `SparkAssemblerOperator.exe` in the new folder. Both downloads have the same programs.
+
+**New since Trial 11: the program is called Spark Assembler.** Until Trial 11 it was called Instructor.
+
+- Your instructions, settings, records and the AI connection stay. The installer replaces an installed Instructor.
+- If you had pinned a program to the taskbar, pin it again. Windows may ask once more whether it may use the network.
+- Spark Vault finds the program after an installation with the installer. It does not look for the programs from the ZIP file under their new name yet.
 
 **New since Trial 10**
 
@@ -55,9 +61,9 @@ Publish your instructions again to have both in their browser pages.
 
 **New since Trial 5**
 
-- **AI writes the first draft:** an AI program such as Claude takes the model that is open in Spark3D, looks at its parts, and writes the first steps in Author. You check and correct them. To connect it, choose **AI > Connect an AI program** in Author, **Turn on**, and once **Add to the Claude desktop app**. In Spark3D, save the model and turn on **Manage > AI Assistant**. Then ask Claude: "Get the model from Spark3D into Instructor and write the first steps." The AI program sends names of parts and pictures of the model to its maker.
+- **AI writes the first draft:** an AI program such as Claude takes the model that is open in Spark3D, looks at its parts, and writes the first steps in Author. You check and correct them. To connect it, choose **AI > Connect an AI program** in Author, **Turn on**, and once **Add to the Claude desktop app**. In Spark3D, save the model and turn on **Manage > AI Assistant**. Then ask Claude: "Get the model from Spark3D into Spark Assembler and write the first steps." The AI program sends names of parts and pictures of the model to its maker.
 - **AI with other CAD programs:** taking the open model from **Alibre Design** and **Autodesk Inventor** is built in, but nobody has tried it yet. If it does not work, save the model as STEP and tell the AI program where the file is. That also works for all other CAD programs.
-- **Spark3D:** Instructor reads the files that Spark3D saves since v0.8.0-review.14, with parts in several versions, shapes that an assembly makes itself, unfolded sheet metal, and texts of drawings.
+- **Spark3D:** Spark Assembler reads the files that Spark3D saves since v0.8.0-review.14, with parts in several versions, shapes that an assembly makes itself, unfolded sheet metal, and texts of drawings.
 - **About:** the version, all open source software and its licenses, in the menu **Help** of Author and on the start screen of Operator.
 - **Icons** for both programs, the installer and `.winst` files.
 
@@ -98,7 +104,7 @@ Publish your instructions again to have both in their browser pages.
 - **Drawings and PDF:** drawings beside the 3D model, and export of the instruction to PDF.
 - **Browser:** the 3D model turns, and **File > Publish for browsers > Share on the network** gives phones, tablets and TVs an address and a QR code.
 
-**Keep a copy of your files.** Trial 11 opens files from the earlier trials. Trial 8 and older cannot open files with phases, with parts that a step hides or makes see-through, or with a model that is not the main one of its Spark3D file. In other files they lose the names that you gave to parts when a newer model is taken over later. Trial 7 and older also lose the link to the assembly when they save. Trial 6 and older cannot open files with fixtures. Trial 3 cannot open files that use drawn cables, plugs, connectors or stretched parts, or that have parts left out, and if it saves a file, its colors and fonts are lost. Trial 2 also cannot open files that use stations, checklists or bending parts.
+**Keep a copy of your files.** Trial 12 opens files from the earlier trials. Trial 8 and older cannot open files with phases, with parts that a step hides or makes see-through, or with a model that is not the main one of its Spark3D file. In other files they lose the names that you gave to parts when a newer model is taken over later. Trial 7 and older also lose the link to the assembly when they save. Trial 6 and older cannot open files with fixtures. Trial 3 cannot open files that use drawn cables, plugs, connectors or stretched parts, or that have parts left out, and if it saves a file, its colors and fonts are lost. Trial 2 also cannot open files that use stations, checklists or bending parts.
 
 **Not in this version:** Inventor assemblies (save them as STEP first), tablets that tell each other which steps are finished, checklists in the browser and in the PDF, an app for Android.
 

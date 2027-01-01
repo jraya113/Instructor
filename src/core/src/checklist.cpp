@@ -120,7 +120,7 @@ Result<Checklist> ChecklistFromJson(std::string_view text) {
     try {
         return Out::Success(ChecklistFrom(spark3d::package::IsTooDeep(text) ? json() : json::parse(text)));
     } catch (const std::exception&) {
-        return Out::Failure("The checklist is damaged, or it was saved by a newer version of Instructor.");
+        return Out::Failure("The checklist is damaged, or it was saved by a newer version of Spark Assembler.");
     }
 }
 

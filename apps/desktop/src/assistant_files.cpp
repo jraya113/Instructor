@@ -59,7 +59,7 @@ std::string WhyNotToOpen(const QString& path) {
         for (const auto& each : endings) {
             known += ' ' + each;
         }
-        return "Instructor does not read files with this ending. It reads:" + (' ' + known);
+        return "Spark Assembler does not read files with this ending. It reads:" + (' ' + known);
     }
     return file.isFile() ? std::string() : "There is no such file.";
 }

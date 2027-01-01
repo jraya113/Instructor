@@ -18,7 +18,7 @@ Today a step can have checks that the operator ticks before going on. The ticks 
 
 A shop can add its own to any of these moments.
 
-**Standard and custom.** Instructor comes with one standard checklist for each moment. They cannot be changed, so that an update can improve them. "Copy and customize" makes a copy that belongs to the shop. A copy never changes by itself. Until a shop has its own for the start or the end of a shift, Operator uses the standard one. A shop that does not want one saves it without questions.
+**Standard and custom.** Spark Assembler comes with one standard checklist for each moment. They cannot be changed, so that an update can improve them. "Copy and customize" makes a copy that belongs to the shop. A copy never changes by itself. Until a shop has its own for the start or the end of a shift, Operator uses the standard one. A shop that does not want one saves it without questions.
 
 ## Questions
 

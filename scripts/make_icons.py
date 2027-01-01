@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Draws the icons of Instructor, Author and Operator, and the side picture of the Windows installer.
+"""Draws the icons of Spark Assembler, Author and Operator, and the side picture of the Windows installer.
 
 They belong to the family of Spark3D and Spark Vault: gold on royal blue with a dark edge, and a white burst of sparks.
-All three show a clipboard with a clamp. Its content tells them apart: steps for Instructor as a whole, a pencil for
+All three show a clipboard with a clamp. Its content tells them apart: steps for Spark Assembler as a whole, a pencil for
 Author, a check mark for Operator. Icons below 56 pixels have fewer and thicker lines.
 
     python scripts/make_icons.py          writes the SVG files in packaging/icons, and the icon in the browser viewer
@@ -131,7 +131,7 @@ def icon(drawing, small=False):
 
 
 def setup_side():
-    """The picture on the left of the installer: Instructor's clipboard above, those of the two programs below."""
+    """The picture on the left of the installer: Spark Assembler's clipboard above, those of the two programs below."""
     def placed(drawing, x, y, scale):
         return f'<g transform="translate({x} {y}) scale({scale})">{clipboard(False)}{drawing(False)}</g>'
 

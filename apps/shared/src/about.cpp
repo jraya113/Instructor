@@ -40,7 +40,7 @@ QString VersionText() {
 }
 
 QString OpenSourceText() {
-    return Tr("Instructor uses the open source software in this list. Qt, Open CASCADE, FFmpeg and LAME are used under the LGPL, as separate library files "
+    return Tr("Spark Assembler uses the open source software in this list. Qt, Open CASCADE, FFmpeg and LAME are used under the LGPL, as separate library files "
               "that you may replace. The exact versions and build settings are at https://github.com/jraya113/Instructor.");
 }
 

@@ -1,6 +1,6 @@
 # Tools
 
-Instructor has a library of common hand tools, so that an operator sees which tool a step needs. All of it is our own design, because Instructor is meant to be sold: there are no models, pictures, names or logos of tool makers in it. Never add any.
+Spark Assembler has a library of common hand tools, so that an operator sees which tool a step needs. All of it is our own design, because Spark Assembler is meant to be sold: there are no models, pictures, names or logos of tool makers in it. Never add any.
 
 ## Where things are
 

@@ -39,7 +39,7 @@ class Book {
 public:
     Book(QIODevice& to, const PdfPages& pages, SheetLook look) : writer_(&to), pages_(pages), look_(std::move(look)) {
         writer_.setTitle(pages.name);
-        writer_.setCreator(QStringLiteral("Instructor"));
+        writer_.setCreator(QStringLiteral("Spark Assembler"));
         writer_.setResolution(kDotsPerInch);
     }
 

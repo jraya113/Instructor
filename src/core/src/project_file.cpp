@@ -28,6 +28,7 @@ using nlohmann::json;
 using spark3d::kernel::KernelAdapter;
 namespace package = spark3d::package;
 
+// The name of the program when the format was made. It stays, so that older and newer versions read each other's files.
 constexpr const char* kFormat = "Instructor project";
 constexpr std::string_view kMediaFolder = "media/";
 // Whatever is new here is either among the needs in project_needs.cpp, or says why it is not.
@@ -396,10 +397,10 @@ Result<Project> LoadProject(const std::filesystem::path& path) {
         const auto text = file->Read(kProjectEntry);
         const json j = text && !package::IsTooDeep(*text) ? json::parse(*text, nullptr, false) : json();
         if (!j.is_object() || j.value("format", json()) != kFormat) {
-            return Out::Failure(name + " is not an Instructor project, or it is damaged.");
+            return Out::Failure(name + " is not a Spark Assembler project, or it is damaged.");
         }
         if (j.at("version").get<int>() > kProjectVersion || !KnowsAll(j.value("needs", json::array()))) {
-            return Out::Failure("The project " + name + " was saved by a newer version of Instructor.");
+            return Out::Failure("The project " + name + " was saved by a newer version of Spark Assembler.");
         }
         Project project;
         project.title = j.at("title").get<std::string>();

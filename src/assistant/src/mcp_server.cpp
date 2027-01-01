@@ -26,7 +26,7 @@ constexpr int kWrongParams = -32602;
 constexpr int kInternal = -32603;
 
 constexpr auto kInstructions =
-    "Instructor Author writes assembly work instructions from 3D models. These tools work on the instruction that is open in it, and the person "
+    "Spark Assembler Author writes assembly work instructions from 3D models. These tools work on the instruction that is open in it, and the person "
     "sees every change at once. The person is an engineer who corrects your draft, so a complete first draft is more useful than many questions.\n\n"
     "To start an instruction: fetch the model with get_model_from_cad, or open a file with open_model. Then use list_parts and look to understand it, "
     "and find_neighbors to learn what screws and pins hold together. Write the steps with add_steps, and use check_instruction and look with a step "
@@ -44,7 +44,7 @@ constexpr auto kPromptName = "start_instruction";
 constexpr auto kPromptTitle = "Start a work instruction from my CAD model";
 constexpr auto kPrompt =
     "Make the first draft of a work instruction from the model that is open in my CAD program.\n\n"
-    "1. Fetch the model into Instructor. If it does not work, tell me what to do.\n"
+    "1. Fetch the model into Spark Assembler. If it does not work, tell me what to do.\n"
     "2. Look at the parts and at pictures of the whole model, also apart. Find the base part, the subassemblies and the fasteners.\n"
     "3. Tell me in a few lines how you would build it up. Go on without waiting, unless something important is unclear.\n"
     "4. Write all steps with parts, tools and fasteners. Check that every part is in one step, and look at some of the steps.\n"
@@ -98,7 +98,7 @@ json McpServer::Initialize(const json& params) const {
     const auto wanted = params.is_object() ? params.value("protocolVersion", json()) : json();
     const bool isKnown = std::ranges::any_of(kVersions, [&wanted](const char* version) { return wanted == version; });
     return {{"protocolVersion", isKnown ? wanted : json(kVersions.front())},
-            {"serverInfo", {{"name", "instructor"}, {"title", "Instructor"}, {"version", core::Version()}}},
+            {"serverInfo", {{"name", "spark-assembler"}, {"title", "Spark Assembler"}, {"version", core::Version()}}},
             {"capabilities", {{"tools", json::object()}, {"prompts", json::object()}}},
             {"instructions", kInstructions}};
 }

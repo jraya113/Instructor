@@ -1,4 +1,4 @@
-; The Windows installer of Instructor. scripts\make_installer.ps1 passes the definitions and runs NSIS.
+; The Windows installer of Spark Assembler. scripts\make_installer.ps1 passes the definitions and runs NSIS.
 ;
 ; It installs for the person who starts it, so it needs no administrator rights. Microsoft's Visual C++ runtime lies
 ; beside the programs, so nothing is downloaded.
@@ -19,16 +19,21 @@ RequestExecutionLevel user
 !include "WinVer.nsh"
 !include "x64.nsh"
 
-; The test installs a copy under other names, so that it cannot touch an Instructor that someone uses on this computer.
+; Until Trial 11 the programs were called Instructor. Some of those names stay here, where no user reads them, so that an
+; update replaces an installed Instructor and does not stand beside it. docs/names.md lists all of them.
+;
+; The test installs a copy under other names, so that it cannot touch a Spark Assembler that someone uses on this computer.
 !ifdef TEST
-    !define APP "Instructor Test"
+    !define APP "Spark Assembler Test"
+    !define UNINSTALL_NAME "${APP}"
     !define CLASSES "Software\${APP}\Classes"
 !else
-    !define APP "Instructor"
+    !define APP "Spark Assembler"
+    !define UNINSTALL_NAME "Instructor"
     !define CLASSES "Software\Classes"
 !endif
 !define SYSTEMS "Windows 10 (version 1809 or later) and Windows 11, 64-bit"
-!define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP}"
+!define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_NAME}"
 !define FILE_CLASS "Instructor.Instruction"
 
 Name "${APP}"
@@ -51,12 +56,12 @@ VIAddVersionKey "LegalCopyright" ""
 !define MUI_WELCOMEFINISHPAGE_BITMAP "${ICONS}\setup-side.bmp"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Install ${APP} ${VERSION} for Windows"
-!define MUI_WELCOMEPAGE_TEXT "Instructor Author writes assembly work instructions. Instructor Operator shows them where the work is done.$\r$\n$\r$\nFor ${SYSTEMS}, with an Intel or AMD processor.$\r$\n$\r$\nThis is an early test version. An earlier version that was installed with a setup is replaced. Your own files and settings stay.$\r$\n$\r$\nClose both programs before you go on."
+!define MUI_WELCOMEPAGE_TEXT "Spark Assembler Author writes assembly work instructions. Spark Assembler Operator shows them where the work is done.$\r$\n$\r$\nFor ${SYSTEMS}, with an Intel or AMD processor.$\r$\n$\r$\nThis is an early test version. An earlier version that was installed with a setup is replaced, also one that is called Instructor. Your own files and settings stay.$\r$\n$\r$\nClose both programs before you go on."
 !define MUI_COMPONENTSPAGE_NODESC
 !define MUI_FINISHPAGE_NOAUTOCLOSE
-!define MUI_FINISHPAGE_TEXT "Instructor Author, Instructor Operator and a sample are in the Start menu.$\r$\n$\r$\nTo remove them, open Installed apps in the Windows settings."
-!define MUI_FINISHPAGE_RUN "$INSTDIR\InstructorAuthor.exe"
-!define MUI_FINISHPAGE_RUN_TEXT "Start Instructor Author"
+!define MUI_FINISHPAGE_TEXT "Spark Assembler Author, Spark Assembler Operator and a sample are in the Start menu.$\r$\n$\r$\nTo remove them, open Installed apps in the Windows settings."
+!define MUI_FINISHPAGE_RUN "$INSTDIR\SparkAssemblerAuthor.exe"
+!define MUI_FINISHPAGE_RUN_TEXT "Start Spark Assembler Author"
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_COMPONENTS
@@ -86,8 +91,10 @@ VIAddVersionKey "LegalCopyright" ""
     ${Loop}
 !macroend
 !macro WaitUntilClosed FOLDER
-    !insertmacro WaitForProgram "${FOLDER}" "InstructorAuthor.exe" "Instructor Author"
+    !insertmacro WaitForProgram "${FOLDER}" "InstructorAuthor.exe" "Instructor Author" ; Up to Trial 11
     !insertmacro WaitForProgram "${FOLDER}" "InstructorOperator.exe" "Instructor Operator"
+    !insertmacro WaitForProgram "${FOLDER}" "SparkAssemblerAuthor.exe" "Spark Assembler Author"
+    !insertmacro WaitForProgram "${FOLDER}" "SparkAssemblerOperator.exe" "Spark Assembler Operator"
     !insertmacro WaitForProgram "${FOLDER}" "instructor-connect.exe" "The connection for AI programs, such as Claude Code,"
 !macroend
 
@@ -116,7 +123,7 @@ Function CheckFolder
     RMDir "$INSTDIR" ; Only when it is empty.
 FunctionEnd
 
-Section "Instructor" SectionPrograms
+Section "Spark Assembler" SectionPrograms
     SectionIn RO
     SetShellVarContext current
 
@@ -142,17 +149,17 @@ Section "Instructor" SectionPrograms
     ; An update replaces the samples, so changes to them have to be saved in another place.
     SetFileAttributes "$INSTDIR\samples\shaft_support.winst" READONLY
 
-    CreateShortCut "$SMPROGRAMS\${APP} Author.lnk" "$INSTDIR\InstructorAuthor.exe"
-    CreateShortCut "$SMPROGRAMS\${APP} Operator.lnk" "$INSTDIR\InstructorOperator.exe"
-    CreateShortCut "$SMPROGRAMS\${APP} sample.lnk" "$INSTDIR\InstructorAuthor.exe" '"$INSTDIR\samples\shaft_support.winst"' "$INSTDIR\InstructorAuthor.exe" 1
+    CreateShortCut "$SMPROGRAMS\${APP} Author.lnk" "$INSTDIR\SparkAssemblerAuthor.exe"
+    CreateShortCut "$SMPROGRAMS\${APP} Operator.lnk" "$INSTDIR\SparkAssemblerOperator.exe"
+    CreateShortCut "$SMPROGRAMS\${APP} sample.lnk" "$INSTDIR\SparkAssemblerAuthor.exe" '"$INSTDIR\samples\shaft_support.winst"' "$INSTDIR\SparkAssemblerAuthor.exe" 1
 
-    ; Icon 0 of both programs is their own, icon 1 is the one of Instructor as a whole.
+    ; Icon 0 of both programs is their own, icon 1 is the one of Spark Assembler as a whole.
     ; A double-click on an instruction opens it in Author. A right-click offers Operator.
-    WriteRegStr HKCU "${CLASSES}\${FILE_CLASS}" "" "Instructor work instruction"
-    WriteRegStr HKCU "${CLASSES}\${FILE_CLASS}\DefaultIcon" "" "$INSTDIR\InstructorAuthor.exe,1"
-    WriteRegStr HKCU "${CLASSES}\${FILE_CLASS}\shell\open\command" "" '"$INSTDIR\InstructorAuthor.exe" "%1"'
-    WriteRegStr HKCU "${CLASSES}\${FILE_CLASS}\shell\operator" "" "Open in Instructor Operator"
-    WriteRegStr HKCU "${CLASSES}\${FILE_CLASS}\shell\operator\command" "" '"$INSTDIR\InstructorOperator.exe" "%1"'
+    WriteRegStr HKCU "${CLASSES}\${FILE_CLASS}" "" "Spark Assembler work instruction"
+    WriteRegStr HKCU "${CLASSES}\${FILE_CLASS}\DefaultIcon" "" "$INSTDIR\SparkAssemblerAuthor.exe,1"
+    WriteRegStr HKCU "${CLASSES}\${FILE_CLASS}\shell\open\command" "" '"$INSTDIR\SparkAssemblerAuthor.exe" "%1"'
+    WriteRegStr HKCU "${CLASSES}\${FILE_CLASS}\shell\operator" "" "Open in Spark Assembler Operator"
+    WriteRegStr HKCU "${CLASSES}\${FILE_CLASS}\shell\operator\command" "" '"$INSTDIR\SparkAssemblerOperator.exe" "%1"'
     WriteRegStr HKCU "${CLASSES}\.winst" "" "${FILE_CLASS}"
     WriteRegStr HKCU "${CLASSES}\.winst\OpenWithProgids" "${FILE_CLASS}" ""
 
@@ -162,14 +169,23 @@ Section "Instructor" SectionPrograms
         WriteRegStr HKCU "${CLASSES}\Applications\${PROGRAM}\shell\open\command" "" '"$INSTDIR\${PROGRAM}" "%1"'
         WriteRegStr HKCU "${CLASSES}\Applications\${PROGRAM}\SupportedTypes" ".winst" ""
     !macroend
-    !insertmacro AddProgram "InstructorAuthor.exe" "Instructor Author"
-    !insertmacro AddProgram "InstructorOperator.exe" "Instructor Operator"
+    ; A Spark Vault from before the new name, and a user who chose the old program for .winst files for good, get the new
+    ; one. Windows does not offer it a second time.
+    !macro AddOldName OLD PROGRAM NAME
+        WriteRegStr HKCU "${CLASSES}\Applications\${OLD}" "FriendlyAppName" "${NAME}"
+        WriteRegStr HKCU "${CLASSES}\Applications\${OLD}" "NoOpenWith" ""
+        WriteRegStr HKCU "${CLASSES}\Applications\${OLD}\shell\open\command" "" '"$INSTDIR\${PROGRAM}" "%1"'
+    !macroend
+    !insertmacro AddProgram "SparkAssemblerAuthor.exe" "Spark Assembler Author"
+    !insertmacro AddProgram "SparkAssemblerOperator.exe" "Spark Assembler Operator"
+    !insertmacro AddOldName "InstructorAuthor.exe" "SparkAssemblerAuthor.exe" "Spark Assembler Author"
+    !insertmacro AddOldName "InstructorOperator.exe" "SparkAssemblerOperator.exe" "Spark Assembler Operator"
 
     ; "Installed apps" in the Windows settings
     WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "${APP}"
     WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${VERSION}"
-    WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\InstructorAuthor.exe,1"
-    WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "Instructor"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\SparkAssemblerAuthor.exe,1"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "Spark Assembler"
     WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
     WriteRegStr HKCU "${UNINSTALL_KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
     WriteRegStr HKCU "${UNINSTALL_KEY}" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'
@@ -182,8 +198,8 @@ SectionEnd
 Section /o "Shortcuts on the desktop" SectionDesktop
     SetShellVarContext current
     SetOutPath "$INSTDIR"
-    CreateShortCut "$DESKTOP\${APP} Author.lnk" "$INSTDIR\InstructorAuthor.exe"
-    CreateShortCut "$DESKTOP\${APP} Operator.lnk" "$INSTDIR\InstructorOperator.exe"
+    CreateShortCut "$DESKTOP\${APP} Author.lnk" "$INSTDIR\SparkAssemblerAuthor.exe"
+    CreateShortCut "$DESKTOP\${APP} Operator.lnk" "$INSTDIR\SparkAssemblerOperator.exe"
 SectionEnd
 
 Section "Uninstall"
@@ -202,6 +218,8 @@ Section "Uninstall"
     Delete "$DESKTOP\${APP} Author.lnk"
     Delete "$DESKTOP\${APP} Operator.lnk"
 
+    DeleteRegKey HKCU "${CLASSES}\Applications\SparkAssemblerAuthor.exe"
+    DeleteRegKey HKCU "${CLASSES}\Applications\SparkAssemblerOperator.exe"
     DeleteRegKey HKCU "${CLASSES}\Applications\InstructorAuthor.exe"
     DeleteRegKey HKCU "${CLASSES}\Applications\InstructorOperator.exe"
     DeleteRegKey HKCU "${CLASSES}\${FILE_CLASS}"

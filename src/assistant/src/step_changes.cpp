@@ -228,7 +228,7 @@ json StepSchema() {
          {"comes_from", ListOf(ObjectWith({{"part", Property("string", "One of the parts of this step")},
                                            {"side", OneOf(sides, "still: it does not move")}},
                                           {"part", "side"}),
-                               "From where a part moves to its place in the animation. Leave it out when Instructor may choose")},
+                               "From where a part moves to its place in the animation. Leave it out when Spark Assembler may choose")},
          {"hidden", ListOf(Property("string", "An ID from list_parts"), "Parts that are in place, but would cover the work, so this step does not draw them. "
                                                                          "The operator is told so. A step always shows the parts that it adds")},
          {"see_through", ListOf(Property("string", "An ID from list_parts"), "The same, but these stay visible as if made of glass. Good for a housing with "

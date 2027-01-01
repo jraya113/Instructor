@@ -21,6 +21,7 @@ int main(int argc, char* argv[]) {
 
     QApplication app(argc, argv);
     const auto version = instructor::core::Version();
+    // Nobody sees these two. They name the folders and settings of the user, so they stay as they were before the new name.
     QApplication::setOrganizationName(QStringLiteral("Instructor"));
     QApplication::setApplicationName(QStringLiteral("Instructor Author"));
     QApplication::setApplicationVersion(QString::fromUtf8(version.data(), static_cast<qsizetype>(version.size())));
@@ -32,7 +33,7 @@ int main(int argc, char* argv[]) {
     // Queued, because Qt changes its colors after this signal when the system turns dark or light.
     QObject::connect(QApplication::styleHints(), &QStyleHints::colorSchemeChanged, &app, applyLook, Qt::QueuedConnection);
 
-    // InstructorAuthor [--self-test] [--picture=file.png] [--publish=file.html] [--pdf=file.pdf] [model]
+    // SparkAssemblerAuthor [--self-test] [--picture=file.png] [--publish=file.html] [--pdf=file.pdf] [model]
     QStringList arguments = QApplication::arguments().mid(1);
     const bool selfTest = arguments.removeAll(QStringLiteral("--self-test")) > 0;
     const auto take = [&arguments](const QString& name) {
@@ -51,7 +52,7 @@ int main(int argc, char* argv[]) {
     if ((!selfTest || opensFile) && !instructor::shared::CanDraw3D()) {
         qCritical("%s", qUtf8Printable(instructor::shared::No3DText()));
         if (!selfTest) {
-            QMessageBox::critical(nullptr, QApplication::applicationName(), instructor::shared::No3DText());
+            QMessageBox::critical(nullptr, QStringLiteral("Spark Assembler Author"), instructor::shared::No3DText());
         }
         return 1;
     }

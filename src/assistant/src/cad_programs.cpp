@@ -75,7 +75,7 @@ std::string NameOf(CadProgram program) {
 Out ShownInSpark3D(const std::string& answer) {
     const auto reply = json::parse(answer, nullptr, false);
     if (!reply.is_object() || !reply.contains("documents") || !reply["documents"].is_array()) {
-        return Out::Failure("Spark3D gave an answer that Instructor does not understand. Open the saved file with open_model instead.");
+        return Out::Failure("Spark3D gave an answer that Spark Assembler does not understand. Open the saved file with open_model instead.");
     }
     const json* shown = nullptr;
     int models = 0;
@@ -145,7 +145,7 @@ Out FetchFromAny(const std::filesystem::path& folder) {
         return FetchFrom(ready.front(), folder);
     }
     if (ready.empty()) {
-        return Out::Failure("No CAD program has a model that Instructor can get." + reasons);
+        return Out::Failure("No CAD program has a model that Spark Assembler can get." + reasons);
     }
     std::string names;
     for (const auto program : ready) {

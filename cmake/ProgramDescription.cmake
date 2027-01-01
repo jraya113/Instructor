@@ -1,6 +1,6 @@
 # Gives a program its icon and its name in Windows, for Explorer, shortcuts and "Open with".
 #
-# `icon` is a name in packaging/icons. The program also holds the icon of Instructor as a whole, for instruction files.
+# `icon` is a name in packaging/icons. The program also holds the icon of Spark Assembler as a whole, for instruction files.
 function(instructor_describe_program target icon file title)
     if(NOT WIN32)
         return()

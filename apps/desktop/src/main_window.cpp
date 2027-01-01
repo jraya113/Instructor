@@ -43,7 +43,7 @@ QString ProjectEnding() {
 }
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), voice_(shared::MakeRecognizer(voice::App::Author)) {
-    setWindowTitle(tr("Instructor"));
+    setWindowTitle(tr("Spark Assembler"));
     resize(1500, 900);
     reader_ = new FileReader(this);
     modelFile_ = new ModelWatch(project_, this);

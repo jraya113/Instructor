@@ -17,14 +17,15 @@ int main(int argc, char* argv[]) {
     QQuickVTKItem::setGraphicsApi(); // Qt Quick has to draw with OpenGL, like VTK.
     QGuiApplication app(argc, argv);
     const auto version = instructor::core::Version();
+    // Nobody sees these two. They name the folders and settings of the user, so they stay as they were before the new name.
     QGuiApplication::setOrganizationName(QStringLiteral("Instructor"));
     QGuiApplication::setApplicationName(QStringLiteral("Instructor Operator"));
     QGuiApplication::setApplicationVersion(QString::fromUtf8(version.data(), static_cast<qsizetype>(version.size())));
     QGuiApplication::setWindowIcon(instructor::shared::ProgramIcon(QStringLiteral("operator")));
     QQuickStyle::setStyle(QStringLiteral("Basic")); // Looks the same on every system
 
-    // InstructorOperator [--self-test] [--picture=file.png] [--step=2] [--panel=drawing] [project or model]
-    // InstructorOperator --preview=folder, which only Author uses
+    // SparkAssemblerOperator [--self-test] [--picture=file.png] [--step=2] [--panel=drawing] [project or model]
+    // SparkAssemblerOperator --preview=folder, which only Author uses
     QStringList arguments = QGuiApplication::arguments().mid(1);
     const bool selfTest = arguments.removeAll(QStringLiteral("--self-test")) > 0;
     const auto take = [&arguments](const QString& name) {

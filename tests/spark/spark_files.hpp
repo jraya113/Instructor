@@ -67,7 +67,7 @@ inline std::string HashOf(const json& features) { // As FILE_FORMAT.md describes
     return text;
 }
 
-/// A part whose one feature Instructor cannot compute, with its finished body
+/// A part whose one feature Spark Assembler cannot compute, with its finished body
 inline std::vector<package::Entry> PartWithFinishedBody(const std::string& history = {}) {
     const json features = json::array({Feature("ExtrudeSketch", "Extrusion1", "body_1")});
     json document = DocumentWith(features.get<std::vector<json>>());

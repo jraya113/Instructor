@@ -17,7 +17,7 @@
 namespace instructor::desktop {
 
 AboutDialog::AboutDialog(const QString& licenses, QWidget* parent) : QDialog(parent) {
-    setWindowTitle(tr("About Instructor Author"));
+    setWindowTitle(tr("About Spark Assembler Author"));
     resize(860, 560);
     auto* rows = new QVBoxLayout(this);
     auto* top = new QHBoxLayout();
@@ -27,7 +27,7 @@ AboutDialog::AboutDialog(const QString& licenses, QWidget* parent) : QDialog(par
     auto* names = new QVBoxLayout();
     top->addLayout(names, 1);
     rows->addLayout(top);
-    auto* name = new QLabel(QStringLiteral("Instructor Author"), this);
+    auto* name = new QLabel(QStringLiteral("Spark Assembler Author"), this);
     QFont large = name->font();
     large.setPointSizeF(1.6 * large.pointSizeF());
     large.setBold(true);

@@ -83,7 +83,7 @@ void AddInstructions(const Document& presentation, const json& from, core::Step&
     for (const auto& each : from.value("attachments", json::array())) {
         const auto kind = MediaKindFrom(TextIn(each, "kind"));
         if (!kind) {
-            project.model.warnings.push_back("A file of the kind " + TextIn(each, "kind") + " is left out, because Instructor does not know it.");
+            project.model.warnings.push_back("A file of the kind " + TextIn(each, "kind") + " is left out, because Spark Assembler does not know it.");
             continue;
         }
         if (auto media = TakeMedia(presentation, TextIn(each, "media"), project); !media.empty()) {

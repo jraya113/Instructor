@@ -13,7 +13,7 @@ The boxes in the tree and **Hide selected parts** are only for looking around in
 - A step never hides a part that it adds, also not with an assembly around it. It can make it see-through.
 - A part that a later step adds is not there yet, so nothing says that it is hidden.
 - A hidden part still belongs to the product. Operator, browsers, the PDF and the picture of a step name it: "In place, but not shown in this step".
-- It is also still in the way of other parts, when Instructor looks for the side from which these arrive.
+- It is also still in the way of other parts, when Spark Assembler looks for the side from which these arrive.
 - A click goes through a see-through part to what is behind it. When there is nothing, it means the see-through part.
 - The picture of the finished product on the first page of the PDF shows all parts normally.
 - A choice for an assembly is for all in it. A choice for one part of it leaves the others as they were.

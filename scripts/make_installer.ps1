@@ -2,8 +2,8 @@
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\make_installer.ps1 -Name trial-6 -Test
 #
-# -Test makes a second installer with the same files, which calls itself "Instructor Test" and is not compressed. It installs
-# that one into build\pack, starts both apps and uninstalls it again. An Instructor on this computer is not touched.
+# -Test makes a second installer with the same files, which calls itself "Spark Assembler Test" and is not compressed. It installs
+# that one into build\pack, starts both apps and uninstalls it again. A Spark Assembler on this computer is not touched.
 param(
     [Parameter(Mandatory)][ValidatePattern('^trial-\d+$')][string]$Name,
     [switch]$Test
@@ -11,15 +11,15 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $pack = "$root\build\pack"
-$folder = "Instructor-$Name-windows-x64"
+$folder = "SparkAssembler-$Name-windows-x64"
 $setup = "$pack\$folder-setup.exe"
 $testSetup = "$pack\setup for the test.exe"
 $source = "$pack\for the installer\$folder"
 $nsisVersion = '3.13'
 $nsisSha256 = 'ba63dffc4410ee89193e1cb5a41989991bd77c61068da17e3156d136b7b0b3d8'
 $nsis = "$root\build\tools\nsis-$nsisVersion\nsis-$nsisVersion"
-$uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Instructor Test'
-$classes = 'HKCU:\Software\Instructor Test\Classes'
+$uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Spark Assembler Test'
+$classes = 'HKCU:\Software\Spark Assembler Test\Classes'
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
@@ -75,9 +75,9 @@ function Invoke-Program($file, $arguments) {
 
 function Get-Traces {
     $places = [Environment]::GetFolderPath('Programs'), [Environment]::GetFolderPath('Desktop')
-    Get-ChildItem $places -Filter 'Instructor Test*.lnk' | ForEach-Object FullName
+    Get-ChildItem $places -Filter 'Spark Assembler Test*.lnk' | ForEach-Object FullName
     $uninstallKey, "$classes\Instructor.Instruction", "$classes\.winst" | Where-Object { Test-Path $_ }
-    foreach ($app in 'InstructorAuthor', 'InstructorOperator') {
+    foreach ($app in 'SparkAssemblerAuthor', 'SparkAssemblerOperator', 'InstructorAuthor', 'InstructorOperator') { # The last two for Spark Vault
         $key = "$classes\Applications\$app.exe\shell\open\command"
         if (Test-Path $key) { $key }
     }
@@ -98,12 +98,12 @@ function Test-Installer {
             if ((Get-FileHash -LiteralPath $copy).Hash -ne (Get-FileHash -LiteralPath $file.FullName).Hash) { "${round}: $copy differs" }
         }
     }
-    if (@(Get-Traces).Count -ne 8) { "Expected 3 shortcuts and 5 keys, but there are: $((Get-Traces) -join ', ')" }
+    if (@(Get-Traces).Count -ne 10) { "Expected 3 shortcuts and 7 keys, but there are: $((Get-Traces) -join ', ')" }
 
     $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
     $env:QT_QPA_PLATFORM = 'offscreen'
     $env:QT_QUICK_BACKEND = 'software'
-    foreach ($app in 'InstructorAuthor', 'InstructorOperator') {
+    foreach ($app in 'SparkAssemblerAuthor', 'SparkAssemblerOperator') {
         $problem = Invoke-Program "$to\$app.exe" '--self-test'
         if ($problem) { "$app $problem" }
     }

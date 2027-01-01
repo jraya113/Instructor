@@ -17,7 +17,7 @@ void MainWindow::AddHelpMenu() {
     auto* menu = menuBar()->addMenu(tr("&Help"));
     menu->addAction(tr("User &manual"), QKeySequence(Qt::Key_F1), this, [this] { OpenManual(); })->setObjectName(QStringLiteral("manual"));
     menu->addSeparator();
-    menu->addAction(tr("&About Instructor Author..."), this, [this] { AboutDialog(shared::LicenseFolder(), this).exec(); })
+    menu->addAction(tr("&About Spark Assembler Author..."), this, [this] { AboutDialog(shared::LicenseFolder(), this).exec(); })
         ->setObjectName(QStringLiteral("about"));
 }
 

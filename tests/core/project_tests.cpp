@@ -205,6 +205,14 @@ std::string JsonOf(const std::filesystem::path& file) {
     return spark3d::package::Reader::OpenFile(file, nullptr)->Read("project.json").value();
 }
 
+// The program has another name now, but earlier versions and Spark Vault only take files with this one.
+TEST(ProjectFile, KeepsTheOldNameOfTheProgramInTheFormat) {
+    const TestFolder folder;
+    const auto file = folder / "pump.winst";
+    ASSERT_TRUE(SaveProject(SmallProject(), file));
+    EXPECT_NE(JsonOf(file).find("\"Instructor project\""), std::string::npos);
+}
+
 TEST(ProjectFile, HasVersion2OnlyWhenTheWorkIsDivided) {
     const TestFolder folder;
     const auto file = folder / "pump.winst";

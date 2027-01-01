@@ -11,7 +11,7 @@ namespace {
 
 using nlohmann::json;
 
-constexpr auto kNotOpen = "Instructor does not answer. Ask the person to open Instructor Author and to turn the connection on: "
+constexpr auto kNotOpen = "Spark Assembler does not answer. Ask the person to open Spark Assembler Author and to turn the connection on: "
                           "menu AI, Connect an AI program, Turn on. Then try again.";
 constexpr time_t kConnectSeconds = 3;
 constexpr time_t kLongestAnswer = 600; // In seconds. Large models take a while.
@@ -61,7 +61,7 @@ std::string AnswerAlone(const json& request, const json& replies) {
     }
     if (method == "initialize") {
         return Result(id, {{"protocolVersion", version},
-                           {"serverInfo", {{"name", "instructor"}, {"version", "0"}}},
+                           {"serverInfo", {{"name", "spark-assembler"}, {"title", "Spark Assembler"}, {"version", "0"}}},
                            {"capabilities", {{"tools", json::object()}}},
                            {"instructions", kNotOpen}});
     }

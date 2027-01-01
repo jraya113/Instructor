@@ -126,7 +126,7 @@ Panel {
     }
     PanelButton {
         objectName: "aboutButton"
-        text: qsTr("About Instructor")
+        text: qsTr("About Spark Assembler")
         onClicked: panel.aboutWanted()
     }
     PanelButton {
