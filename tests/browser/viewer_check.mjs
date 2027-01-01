@@ -40,7 +40,8 @@ async function useIt() {
         expect(number() === `Step ${i + 1} of 4`, `Way ${i} of going on works`);
     }
     expect(refused > 0, "The sample has a check");
-    expect(get("next").disabled, "The last step has no next one");
+    key("ArrowRight");
+    expect(number() === `Step ${count} of 4` && get("next").textContent === "Finish unit", "Only the button finishes the unit");
     expect(panel.textContent.includes("Oil can"), "The tools are there");
     swipe(200, 400);
     key("PageUp");

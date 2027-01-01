@@ -50,7 +50,7 @@ function useIt() {
         tick();
     }
     buttons()[1].click();
-    expect(number() === "Finish \u00b7 Step 2 of 2" && get("next").disabled, "The list goes to a step");
+    expect(number() === "Finish \u00b7 Step 2 of 2" && get("next").textContent === "Finish unit", "The list goes to a step");
     expect(buttons()[1].getAttribute("aria-current") === "step", "The current step is highlighted");
     expect(buttons()[0].className === "done", "The first step is done");
     const waiting = document.querySelector(".wait");

@@ -4,7 +4,10 @@
 #include "instructor/checklists/standard.hpp"
 
 #include <gtest/gtest.h>
+#include <nlohmann/json.hpp>
 
+#include <fstream>
+#include <map>
 #include <set>
 
 namespace {
@@ -191,6 +194,29 @@ TEST(Answers, HaveToBeInsideTheLimits) {
     EXPECT_EQ(First(least).verdict, Verdict::Good);
     least.SetValue("q1", "1");
     EXPECT_EQ(First(least).why, "Outside the limits: at least 19.8 mm.");
+}
+
+// tests/browser/answers.test.mjs tests the page for browsers with the same examples. It has no gage list.
+TEST(Answers, AreJudgedAsInTheBrowser) {
+    std::ifstream file(INSTRUCTOR_ANSWERS);
+    const auto examples = nlohmann::json::parse(file);
+    ASSERT_FALSE(examples.empty());
+    const std::map<std::string, Verdict> verdicts{{"open", Verdict::Open}, {"good", Verdict::Good}, {"bad", Verdict::Bad}};
+    for (const auto& example : examples) {
+        auto question = example["question"];
+        question["id"] = "q1";
+        const nlohmann::json whole{{"id", "c"}, {"title", ""}, {"when", "step"}, {"questions", {question}}, {"nextQuestion", 2}};
+        const auto checklist = ChecklistFromJson(whole.dump());
+        ASSERT_TRUE(checklist) << example;
+        instructor::checklists::Run run(checklist.value, {}, kToday); // Tests have a Run of their own.
+        run.SetValue("q1", example["value"].get<std::string>());
+        run.SetNote("q1", example["note"].get<std::string>());
+        EXPECT_EQ(First(run), (Judgement{verdicts.at(example["verdict"].get<std::string>()), example["why"].get<std::string>()})) << example;
+        EXPECT_EQ(run.Unfinished().empty(), example["isFinished"].get<bool>()) << example;
+        if (example.contains("limits")) {
+            EXPECT_EQ(LimitsOf(checklist.value.questions.front()), example["limits"].get<std::string>()) << example;
+        }
+    }
 }
 
 TEST(Answers, DoNotCountWithAGageThatIsOverdue) {
