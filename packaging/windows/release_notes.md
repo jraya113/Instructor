@@ -32,6 +32,8 @@ A double-click on a `.winst` file opens it in Author. To remove the programs, op
 - A drawing in Operator took the instruction away.
 - After **Finish unit**, Operator did not say whether a record was saved, and where.
 - A triple click selected only one line of the instruction of a step.
+- The user manual opened at its end instead of its beginning.
+- On a dark Windows, the chosen step could hardly be seen while you worked in another list.
 
 **New since Trial 7**
 
@@ -95,7 +97,8 @@ A double-click on a `.winst` file opens it in Author. To remove the programs, op
 **Not checked yet**
 
 - The AI connection fetched an open assembly from Spark3D v0.8.0-review.14, showed pictures of it and wrote steps. That was with the Linux version of both programs. On Windows it opened an assembly file from Spark3D, showed pictures of it and wrote steps. Taking the open model from a running Spark3D was only tested with a stand-in there. Nobody has tried it with Claude itself yet. The connections to Alibre and Inventor were not tested at all.
-- Nobody has looked at these on a real screen yet: what is new or corrected since Trial 8, the preview and the messages about a changed assembly from Trial 8, and the user manual and the assembly fixtures from Trial 7.
+- These were looked at on a real screen of a Windows 11 PC, by the AI that writes this program: the main windows of Author and Operator, edges, undo, phases, hidden and see-through parts, the preview, the choice of a model, the message after **Finish unit**, the user manual, the lists of software and the installer. No person has worked with this version yet.
+- Nobody has looked at these on a real screen yet: renaming a part, the finished PDF, the browser page with edges, the messages about a changed assembly, and the assembly fixtures.
 - The link to the assembly was tried with copies of a real Spark3D assembly that a script changed, not yet with Spark Vault or with changes made in Spark3D itself.
 - Nobody has built a real product with these instructions yet. This download is for Windows only.
 - Alibre, Inventor and FBX files: only public samples were tried.
