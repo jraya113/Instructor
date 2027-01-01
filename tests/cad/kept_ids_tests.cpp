@@ -2,6 +2,8 @@
 #include "instructor/cad/model_check.hpp"
 
 #include "instructor/cad/open_model.hpp"
+#include "instructor/core/model_changes.hpp"
+#include "instructor/core/project_file.hpp"
 #include "spark3d/io/file_formats.hpp"
 #include "spark3d/io/io_pipeline.hpp"
 #include "test_files.hpp"
@@ -138,5 +140,73 @@ TEST(KeptIds, AnotherPartIsStillAnotherPart) {
     EXPECT_EQ(check.changes.added, Names{"Knob"});
     EXPECT_EQ(check.changes.removed, Names{"Post"});
 }
+
+// Files of Spark3D itself: the same assembly with the names that it gave before, and the ones it gives since v0.8.0-review.15.
+class CopyNames : public testing::TestWithParam<const char*> {
+protected:
+    void SetUp() override { Use("before"); }
+    /// Puts the export of this folder in the place of the model file
+    void Use(const char* when) {
+        const auto sample = std::filesystem::path(INSTRUCTOR_COPY_NAMES) / when / GetParam();
+        std::filesystem::copy_file(sample, folder_ / GetParam(), std::filesystem::copy_options::overwrite_existing);
+    }
+    /// An instruction with a step for each part, saved and opened again
+    core::Project Instruction() {
+        auto project = Open(folder_ / GetParam());
+        EXPECT_EQ(project.model.roots.size(), 11U);
+        EXPECT_TRUE(Rename(project.model, "Mirror1", "Left coupler"));
+        EXPECT_TRUE(Rename(project.model, "Rectangular Pattern1#2", "Middle wall"));
+        project.model.fixtures = {"Mirror2"};
+        for (std::size_t i = 0; i < project.model.roots.size(); ++i) {
+            project.AddStep(i).parts = {project.model.roots[i].id};
+        }
+        EXPECT_TRUE(SaveProject(project, folder_ / "guide.winst"));
+        auto saved = core::LoadProject(folder_ / "guide.winst");
+        EXPECT_TRUE(saved) << saved.error;
+        return saved.value;
+    }
+
+    const TestFolder folder_;
+};
+
+TEST_P(CopyNames, TheNewNamesAloneAreNoChange) {
+    const auto project = Instruction();
+    Use("after");
+    const auto check = cad::CheckModel(project.model);
+    EXPECT_EQ(check.state, ModelState::Same) << check.problem;
+    EXPECT_NE(check.sha256, project.model.source->sha256) << "It is another file";
+}
+
+TEST_P(CopyNames, StepsAndChosenNamesStayWhenTheNewExportIsTakenOver) {
+    auto project = Instruction();
+    std::erase_if(project.model.roots, [](const core::Node& part) { return part.name == "Cover:1"; }); // As if it came later
+    const auto before = project;
+    Use("after");
+    auto check = cad::CheckModel(project.model);
+    ASSERT_EQ(check.state, ModelState::Changed) << check.problem;
+    EXPECT_EQ(check.changes.added, Names{"Cover:1"});
+    EXPECT_TRUE(check.changes.removed.empty() && check.changes.moved.empty() && check.changes.reshaped.empty());
+    TakeOverModel(project, std::move(check.now));
+
+    ASSERT_EQ(project.steps.size(), before.steps.size());
+    for (std::size_t i = 0; i < project.steps.size(); ++i) {
+        EXPECT_EQ(project.steps[i].parts, before.steps[i].parts);
+    }
+    for (const auto& old : before.model.roots) {
+        SCOPED_TRACE(old.id);
+        const auto* part = FindNode(project.model, old.id);
+        ASSERT_TRUE(part);
+        EXPECT_TRUE(core::IsSameInPlace(old.shape, part->shape)) << "Each step has the copy that it had";
+    }
+    EXPECT_EQ(NameOf(project.model, "Mirror1"), "Left coupler");
+    EXPECT_EQ(NameOf(project.model, "Mirror2"), "Spacer:3");
+    EXPECT_EQ(NameOf(project.model, "Rectangular Pattern1"), "Bulkhead:2");
+    EXPECT_EQ(NameOf(project.model, "Rectangular Pattern1#2"), "Middle wall");
+    EXPECT_EQ(NameOf(project.model, "Rectangular Pattern1#3"), "Bulkhead:4");
+    EXPECT_EQ(project.model.fixtures, std::set<std::string>{"Mirror2"});
+}
+
+INSTANTIATE_TEST_SUITE_P(Samples, CopyNames, testing::Values("sample_assembly.step", "sample_assembly.3mf"),
+                         [](const auto& sample) { return std::string(sample.index == 0 ? "Step" : "ThreeMf"); });
 
 } // namespace

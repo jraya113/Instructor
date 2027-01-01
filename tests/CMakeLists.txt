@@ -34,6 +34,7 @@ target_include_directories(instructor_cad_tests PRIVATE spark)
 target_compile_definitions(instructor_cad_tests PRIVATE
     INSTRUCTOR_SAMPLES="${PROJECT_SOURCE_DIR}/samples"
     INSTRUCTOR_TEST_FILES="${CMAKE_CURRENT_SOURCE_DIR}/files/cad"
+    INSTRUCTOR_COPY_NAMES="${CMAKE_CURRENT_SOURCE_DIR}/files/copy_names"
 )
 
 instructor_add_tests(instructor_viewer_tests
