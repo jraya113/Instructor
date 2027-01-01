@@ -6,7 +6,9 @@
 #include "feedback_page.hpp"
 #include "flexible_page.hpp"
 #include "media_list.hpp"
+#include "model_watch.hpp"
 #include "model_tree.hpp"
+#include "step_display.hpp"
 #include "step_editor.hpp"
 #include "view_widget.hpp"
 
@@ -184,7 +186,7 @@ void MainWindow::GoInHistory(bool back) {
     if (change->kind == ChangeKind::Model || change->kind == ChangeKind::ModelLink) {
         ShowModelFile();
         // The author went back to the older model on purpose, so no window asks about it again.
-        modelChanged_->setVisible(back && change->kind == ChangeKind::Model && modelFileState_);
+        modelChanged_->setVisible(back && change->kind == ChangeKind::Model && modelFile_->IsFileThere());
     }
     ShowPartCount();
     ShowFileState(); // It has the title.
@@ -195,8 +197,7 @@ void MainWindow::GoInHistory(bool back) {
 }
 
 void MainWindow::ShowOtherState(const core::Change& change, const core::Model& before) {
-    arriving_.stop();
-    progress_ = 1.0;
+    display_->Finish();
     const auto drawing = cables_->Drawing();
     const int shape = flexible_->ChosenShape();
     if (change.kind == ChangeKind::Model) {
@@ -208,7 +209,7 @@ void MainWindow::ShowOtherState(const core::Change& change, const core::Model& b
     view.SetFlexible(motion::BendableParts(project_));
     view.UpdateExplosion(project_.model);
     tree_->ShowFixtures(project_.model);
-    toolsOf_.reset();
+    display_->ForgetTools();
     ShowStepOrPhase(change);
     cables_->ShowAgain();
     SelectionChanged();
@@ -255,7 +256,7 @@ void MainWindow::ShowOtherModel() {
     view.SetCamera(camera);
     explosion_->setValue(0);
     tree_->SetModel(project_.model);
-    for (const auto& id : std::exchange(hidden_, {})) {
+    for (const auto& id : std::exchange(display_->HiddenByAuthor(), {})) {
         tree_->SetShown(QString::fromStdString(id), false); // This also fills the list again.
     }
 }

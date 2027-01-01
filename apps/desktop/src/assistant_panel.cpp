@@ -7,6 +7,7 @@
 #include "assistant_tools.hpp"
 #include "instructor/assistant/connection_file.hpp"
 #include "media_list.hpp"
+#include "step_display.hpp"
 #include "step_editor.hpp"
 
 #include <QApplication>
@@ -56,7 +57,7 @@ void MainWindow::StartAssistantIfWanted() {
 }
 
 std::string MainWindow::WhyBusy() const {
-    if (reading_.isRunning()) {
+    if (reader_->IsReading()) {
         return "Author is still opening a file. Try again in a moment.";
     }
     const auto* open = QApplication::activeModalWidget();
@@ -67,7 +68,7 @@ std::string MainWindow::WhyBusy() const {
 }
 
 void MainWindow::ShowChangedSteps(std::size_t position) {
-    arriving_.stop();
+    display_->Stop();
     steps_->SetProject(&project_);
     if (position < project_.steps.size()) {
         steps_->GoTo(position);

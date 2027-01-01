@@ -5,6 +5,7 @@
 #include "cable_page.hpp"
 #include "flexible_page.hpp"
 #include "model_tree.hpp"
+#include "step_display.hpp"
 #include "step_editor.hpp"
 #include "step_sheet.hpp"
 #include "view_widget.hpp"
@@ -14,7 +15,6 @@
 #include <QSlider>
 #include <QStatusBar>
 
-#include <map>
 #include <string>
 #include <vector>
 
@@ -83,7 +83,7 @@ void MainWindow::ShowCableList() {
 void MainWindow::ListCables() {
     for (const auto& id : tree_->TopIds()) {
         if (!core::FindNode(project_.model, id.toStdString())) {
-            hidden_.erase(id.toStdString());
+            display_->HiddenByAuthor().erase(id.toStdString());
             view_->View().RemovePart(id.toStdString());
             tree_->RemovePart(id);
         }
@@ -112,17 +112,17 @@ void MainWindow::ShowPartCount() {
 }
 
 void MainWindow::ShowChosenCable() {
-    if (arriving_.state() == QAbstractAnimation::Running) {
+    if (display_->IsPlaying()) {
         return; // As for the shapes of flexible parts
     }
     const std::string& cable = cables_->Cable();
     auto& view = view_->View();
-    ShowProgress(1.0); // All parts are there, also when the movement was stopped on its way.
-    auto shapes = changes_ ? changes_->ShapesAt(1.0) : std::map<std::string, flexible::BentShape>();
+    display_->ShowEnd(); // All parts are there, also when the movement was stopped on its way.
+    auto shapes = display_->ShapesAtEnd();
     shapes.erase(cable); // It has the shape of the model, because the points are for that one.
     view.SetShapes(shapes);
     if (!cable.empty()) {
-        view.SetHidden(cable, hidden_.contains(cable)); // Also when a later step adds it
+        view.SetHidden(cable, display_->HiddenByAuthor().contains(cable)); // Also when a later step adds it
     }
     const bool isInPlace = view.Explosion() == 0.0;
     view_->Points().Show(isInPlace ? cables_->Points() : std::vector<core::Vec3>(), cables_->PointSize(), cables_->ChosenPoint());

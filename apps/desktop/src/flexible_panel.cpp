@@ -4,12 +4,12 @@
 
 #include "flexible_page.hpp"
 #include "model_tree.hpp"
+#include "step_display.hpp"
 #include "step_editor.hpp"
 #include "view_widget.hpp"
 
 #include <QDockWidget>
 
-#include <map>
 #include <string>
 #include <vector>
 
@@ -69,32 +69,23 @@ void MainWindow::ShowChosenShape() {
         ShowChosenCable();
         return;
     }
-    if (arriving_.state() == QAbstractAnimation::Running) {
+    if (display_->IsPlaying()) {
         return; // It would jump. The author sees the shape with the next click on it.
     }
     const auto shape = editsShapes_ ? flexible_->Shown() : std::nullopt;
     std::vector<core::Vec3> points;
     if (shape) {
-        ShowProgress(1.0); // All parts are there, also when the movement was stopped on its way.
-        auto shapes = changes_ ? changes_->ShapesAt(1.0) : std::map<std::string, flexible::BentShape>();
+        display_->ShowEnd(); // All parts are there, also when the movement was stopped on its way.
+        auto shapes = display_->ShapesAtEnd();
         shapes.insert_or_assign(flexible_->Part(), *shape);
         view_->View().SetShapes(shapes);
         if (view_->View().Explosion() == 0.0) {
             points = flexible_->Points();
         }
     } else {
-        ShowProgress(progress_);
+        display_->ShowMovement();
     }
     view_->Points().Show(points, flexible_->PointSize(), flexible_->ChosenPoint());
-}
-
-void MainWindow::ShowShapesBefore() {
-    std::map<std::string, flexible::BentShape> before;
-    if (changes_) {
-        before = changes_->ShapesAt(0.0);
-        std::erase_if(before, [this](const auto& entry) { return !changes_->Changes(entry.first); });
-    }
-    view_->View().SetPale(before);
 }
 
 } // namespace instructor::desktop

@@ -180,7 +180,7 @@ if(WIN32)
     set_tests_properties(recognizer_hears_commands PROPERTIES TIMEOUT 120)
 endif()
 # This one has a main of its own, for the QApplication.
-add_executable(instructor_desktop_tests apps/about_dialog_tests.cpp apps/assistant_tests.cpp apps/browser_notes_tests.cpp apps/cable_page_tests.cpp apps/camera_dialog_tests.cpp apps/checklist_dialog_tests.cpp apps/desktop_tests.cpp apps/feedback_page_tests.cpp apps/flexible_page_tests.cpp apps/look_dialog_tests.cpp apps/manual_window_tests.cpp apps/model_file_tests.cpp apps/names_tests.cpp apps/pdf_tests.cpp apps/phases_tests.cpp apps/recovery_tests.cpp apps/undo_tests.cpp)
+add_executable(instructor_desktop_tests apps/about_dialog_tests.cpp apps/assistant_tests.cpp apps/browser_notes_tests.cpp apps/cable_page_tests.cpp apps/camera_dialog_tests.cpp apps/checklist_dialog_tests.cpp apps/desktop_tests.cpp apps/feedback_page_tests.cpp apps/flexible_page_tests.cpp apps/look_dialog_tests.cpp apps/manual_window_tests.cpp apps/model_file_tests.cpp apps/names_tests.cpp apps/pdf_tests.cpp apps/phases_tests.cpp apps/recovery_tests.cpp apps/saved_file_tests.cpp apps/undo_tests.cpp)
 target_include_directories(instructor_desktop_tests PRIVATE support "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(instructor_desktop_tests PRIVATE instructor_desktop_ui instructor::cad instructor::media spark3d::io spark3d::package httplib::httplib nlohmann_json::nlohmann_json Qt6::Concurrent Qt6::MultimediaWidgets Qt6::Network Qt6::Test GTest::gtest)
 gtest_discover_tests(instructor_desktop_tests

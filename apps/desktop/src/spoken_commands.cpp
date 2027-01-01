@@ -2,6 +2,7 @@
 
 #include "main_window.hpp"
 
+#include "step_display.hpp"
 #include "step_editor.hpp"
 #include "view_widget.hpp"
 #include "voice_bar.hpp"
@@ -81,7 +82,7 @@ bool MainWindow::ObeyInSteps(const voice::Command& command) {
     case Action::GoToStep: steps_->GoTo(static_cast<std::size_t>(command.number) - 1); return true; // From 1
     case Action::PlayStep: PlayStep(); return true;
     case Action::Stop:
-        arriving_.stop();
+        display_->Stop();
         UpdateShownParts();
         return true;
     default: return false;

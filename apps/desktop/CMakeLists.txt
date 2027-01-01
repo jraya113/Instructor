@@ -40,6 +40,8 @@ qt_add_library(instructor_desktop_ui STATIC
     src/feedback_panel.cpp
     src/fixtures_menu.cpp
     src/sight_menu.cpp
+    src/file_reader.cpp
+    src/file_reader.hpp
     src/flexible_page.cpp
     src/flexible_page.hpp
     src/flexible_page_connectors.cpp
@@ -64,6 +66,8 @@ qt_add_library(instructor_desktop_ui STATIC
     src/model_file.cpp
     src/model_tree.cpp
     src/model_tree.hpp
+    src/model_watch.cpp
+    src/model_watch.hpp
     src/networks.cpp
     src/networks.hpp
     src/opening.cpp
@@ -85,19 +89,23 @@ qt_add_library(instructor_desktop_ui STATIC
     src/recovering.cpp
     src/recovery.cpp
     src/recovery.hpp
+    src/saved_file.cpp
+    src/saved_file.hpp
+    src/saving.cpp
     src/share_dialog.cpp
     src/share_dialog.hpp
     src/instruction_text.hpp
     src/instruction_title.cpp
     src/station_dialog.cpp
     src/station_dialog.hpp
+    src/step_display.cpp
+    src/step_display.hpp
     src/step_editor.cpp
     src/step_editor.hpp
     src/step_editor_phases.cpp
     src/step_editor_stations.cpp
     src/step_editor_tables.cpp
     src/spoken_commands.cpp
-    src/step_movement.cpp
     src/step_sheet.cpp
     src/step_sheet.hpp
     src/tool_dialog.cpp

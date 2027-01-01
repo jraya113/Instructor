@@ -5,16 +5,15 @@
 #include "instructor/core/project_file.hpp"
 #include "instructor/core/result.hpp"
 #include "instructor/core/step_sight.hpp"
-#include "instructor/motion/shape_changes.hpp"
 #include "instructor/publish/publish.hpp"
 #include "instructor/voice/commands.hpp"
+#include "file_reader.hpp"
 #include "pdf_dialog.hpp"
+#include "saved_file.hpp"
 #include "voice_control.hpp"
 
-#include <QFutureWatcher>
 #include <QImage>
 #include <QMainWindow>
-#include <QVariantAnimation>
 
 #include <functional>
 #include <map>
@@ -44,9 +43,11 @@ class FeedbackPage;
 class FlexiblePage;
 class ManualWindow;
 class ModelTree;
+class ModelWatch;
 class KeptCopy;
 class Preview;
 class Recovery;
+class StepDisplay;
 class StepEditor;
 class ViewWidget;
 class VoiceBar;
@@ -73,7 +74,7 @@ public:
 
     [[nodiscard]] const core::Project& Project() const { return project_; }
     /// Where the project is saved. Empty for a new one
-    [[nodiscard]] QString File() const { return file_; }
+    [[nodiscard]] QString File() const { return file_.Path(); }
     /// True when someone else has written the file since it was opened or saved here. Another path to the model file does
     /// not count, and is taken over.
     [[nodiscard]] bool HasChangedOnDisk();
@@ -152,20 +153,20 @@ private:
     void MakePanels();
     void MakeActions();
     void ChooseFile();
-    void Finish(core::Result<core::Project> result); // Of the reading. In opening.cpp, like OpenFile and ShowWarnings
+    void FinishOpening(const std::shared_ptr<FileReader::Found>& found); // In opening.cpp, like OpenFile and ShowWarnings
     /// Asks which model of the file is meant, and then calls `use` with its name in the file. In opening.cpp
     void AskWhichModel(const QString& path, const std::vector<core::ModelInFile>& models, std::function<void(const std::string& document)> use);
-    // These are false when the project was not saved.
+    // These are in saving.cpp, and also SaveTo, HasChangedOnDisk and ShowFileState. The first three are false when the
+    // project was not saved.
     bool Save();
     bool SaveAs();
     bool TrySave(const QString& path); // Says what went wrong
     /// Asks what to do with changes that are not saved. False when the user wants to stay.
     bool MayDiscard();
-    void RememberFile(); // As it is on the disk now
     // These are in model_file.cpp, and also CheckModelFile and LinkModelTo.
     void MakeModelFileActions(QMenu& file);
     void ShowModelFile(); // After another project or another link
-    void FinishCheck();
+    void FinishCheck(const std::shared_ptr<cad::ModelCheck>& check, bool wasAsked);
     void TellModelChanges(cad::ModelCheck& check);
     void TakeOver(core::Model now);
     void ChooseModelFile();
@@ -178,9 +179,9 @@ private:
     void Display(core::Project project); // In place of the one before. Its file and the changes to undo stay
     /// Shows whether the file is read-only. That can change at any time, for example when a vault checks it out.
     void ShowFileState();
-    [[nodiscard]] bool IsFileReadOnly() const;
     void SelectionChanged();
     void UpdateShownParts();
+    void PlayStep(); // Shows how the parts of the step come to their places and change their shapes
     void ShowWarnings();
     void EditChecklists(); // Of the instruction
     void EditShop();       // Checklists of a shift, gages and records
@@ -223,13 +224,7 @@ private:
     void AskAboutCopies(std::vector<std::shared_ptr<KeptCopy>> copies, const QString& wanted); // One after the other
     void OpenCopy(const std::shared_ptr<KeptCopy>& copy, const QString& wanted);
     void ShowRecovered(const std::shared_ptr<KeptCopy>& copy); // The project in it is already open.
-    // These are in step_movement.cpp.
-    void ShowPartsOf(std::optional<std::size_t> step); // Without those that come later. All without a step
-    void ShowToolsOf(std::optional<std::size_t> step); // On the screws that they fit
-    void PlayStep(); // Shows how the parts of the step come to their places and change their shapes
-    void ShowProgress(double progress); // From 0, where the step begins, to 1, where it is done
     // These are in flexible_panel.cpp.
-    void ShowShapesBefore(); // Pale, of the parts that change their shape in the step
     void MakeFlexiblePanel(QDockWidget* beside);
     void ChooseFlexiblePart(); // The selected one, in the step that is shown
     void ShowChosenShape();    // The one that the author edits, with its points
@@ -250,6 +245,7 @@ private:
 
     ModelTree* tree_ = nullptr;
     ViewWidget* view_ = nullptr;
+    StepDisplay* display_ = nullptr; // What the view shows of a step
     StepEditor* steps_ = nullptr;
     FlexiblePage* flexible_ = nullptr;
     CablePage* cables_ = nullptr;
@@ -289,29 +285,12 @@ private:
     Preview* preview_ = nullptr;     // The same
     Recovery* recovery_ = nullptr;   // Only after StartRecovery
     shared::VoiceControl voice_;
-    QVariantAnimation arriving_;
-    std::map<std::string, core::Vec3> sides_; // From where the parts of the step arrive
-    std::optional<motion::ShapeChanges> changes_; // Of the flexible parts in the step that the view shows
-    double progress_ = 1.0; // Of the movement in that step
-    std::optional<core::Step> toolsOf_; // The step whose tools the view shows, as it was then
     core::Project project_;
     core::History history_; // Of the project
-    QString file_;    // Of the project
-    std::optional<core::FileState> fileState_; // As this window knows it
-    std::string fileMark_; // Of its content, as core::MarkOf
+    SavedFile file_;        // Of the project
+    FileReader* reader_ = nullptr;
+    ModelWatch* modelFile_ = nullptr;
     QLabel* modelChanged_ = nullptr; // In the status bar
-    QFutureWatcher<std::shared_ptr<cad::ModelCheck>> checking_;
-    int modelNumber_ = 0;   // Goes up with every other model or link
-    int checkedNumber_ = 0; // The one that is being compared
-    bool checkWasAsked_ = false;
-    std::optional<core::FileState> modelFileState_; // Of the model file, when it was last looked at
-    bool openingCopy_ = false; // As in OpenFile
-    QString opening_; // The file that is being read
-    std::shared_ptr<std::vector<core::ModelInFile>> choices_; // The models in it, when the user has to choose one
-    std::optional<core::FileState> openingState_;
-    std::set<std::string> hidden_; // Parts that the user hid
-    QFutureWatcher<core::Result<core::Project>> reading_;
-    std::function<void(const QString&)> tellOpened_; // Who waits for the end of the reading
     AssistantConnection* assistant_ = nullptr;
     AssistantDialog* assistantDialog_ = nullptr;
 };

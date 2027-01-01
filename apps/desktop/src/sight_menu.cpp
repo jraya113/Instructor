@@ -4,6 +4,7 @@
 
 #include "instructor/core/fixtures.hpp"
 #include "model_tree.hpp"
+#include "step_display.hpp"
 #include "step_editor.hpp"
 
 #include <QAction>
@@ -64,8 +65,7 @@ void MainWindow::SetSight(const std::set<std::string>& ids, core::Sight sight) {
     if (!position || ids.empty()) {
         return;
     }
-    arriving_.stop();
-    progress_ = 1.0;
+    display_->Finish();
     auto& step = project_.steps[*position];
     for (const auto& id : ids) {
         core::SetSight(project_.model, step, id, sight);
