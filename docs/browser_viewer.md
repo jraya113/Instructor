@@ -168,6 +168,7 @@ The server is `cpp-httplib` (MIT). Qt's own web server is not possible, because 
 
 - GoogleTest for publishing, the triangle limits and the server: wrong code, addresses outside of the folder, requests from outside of the network, parts of a video.
 - `tests/browser/viewer_check.mjs` uses the viewer in Chrome or Edge, from a disk, in both forms. It runs with the other tests when Node.js and one of these browsers are installed.
+- `tests/browser/answers_check.mjs` answers checks that ask for a value, and `answers.test.mjs` judges the same examples as the tests of `src/checklists`.
 - Planned: Playwright (Apache-2.0) for Firefox and WebKit, the browser of Apple.
 - By hand on real devices: an iPad, an Android tablet and a TV.
 

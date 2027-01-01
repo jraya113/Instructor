@@ -41,6 +41,8 @@ function paint(element, pen) {
         pen.fillStyle = kBehindModel;
         pen.fillRect(box.x, box.y, box.width, box.height);
         paintPicture(element, element.width, element.height, box, pen);
+    } else if (element instanceof HTMLInputElement) {
+        paintTyped(element, style, box, pen);
     }
     for (const child of element.childNodes) {
         if (child instanceof Element) {
@@ -71,6 +73,19 @@ function paintPicture(source, width, height, box, pen) {
         const share = Math.min(box.width / width, box.height / height);
         pen.drawImage(source, box.x + (box.width - width * share) / 2, box.y + (box.height - height * share) / 2, width * share, height * share);
     }
+}
+
+/// What someone typed into a field, which has one line
+function paintTyped(field, style, box, pen) {
+    pen.save();
+    pen.beginPath();
+    pen.rect(box.x, box.y, box.width, box.height);
+    pen.clip();
+    pen.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    pen.fillStyle = style.color;
+    pen.textBaseline = "middle";
+    pen.fillText(field.value, box.x + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft), box.y + box.height / 2);
+    pen.restore();
 }
 
 /// Word by word, where the browser has put them

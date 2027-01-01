@@ -15,8 +15,9 @@ instructor_add_tests(instructor_core_tests
 )
 instructor_add_tests(instructor_checklists_tests
     SOURCES checklists/checklists_tests.cpp checklists/records_tests.cpp checklists/shop_tests.cpp
-    LIBRARIES instructor::checklists
+    LIBRARIES instructor::checklists nlohmann_json::nlohmann_json
 )
+target_compile_definitions(instructor_checklists_tests PRIVATE INSTRUCTOR_ANSWERS="${CMAKE_CURRENT_SOURCE_DIR}/files/answers.json")
 instructor_add_tests(instructor_feedback_tests
     SOURCES feedback/feedback_tests.cpp
     LIBRARIES instructor::feedback
@@ -88,6 +89,7 @@ instructor_add_tests(instructor_share_tests
 find_program(INSTRUCTOR_NODE node)
 if(INSTRUCTOR_NODE)
     add_test(NAME browser_bends_parts COMMAND "${INSTRUCTOR_NODE}" --test "${CMAKE_CURRENT_SOURCE_DIR}/browser/bending.test.mjs")
+    add_test(NAME browser_judges_answers COMMAND "${INSTRUCTOR_NODE}" --test "${CMAKE_CURRENT_SOURCE_DIR}/browser/answers.test.mjs")
 endif()
 find_program(INSTRUCTOR_CHROME NAMES google-chrome chromium chrome msedge
     PATHS "$ENV{ProgramFiles}/Google/Chrome/Application" "$ENV{ProgramFiles\(x86\)}/Microsoft/Edge/Application")
@@ -110,6 +112,9 @@ if(INSTRUCTOR_NODE AND INSTRUCTOR_CHROME)
     set_tests_properties(browser_uses_stations PROPERTIES FIXTURES_REQUIRED Sample ENVIRONMENT "CHROME=${INSTRUCTOR_CHROME}" TIMEOUT 60)
     add_test(NAME browser_hides_parts_in_one_step
         COMMAND "${INSTRUCTOR_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/browser/sight_check.mjs" "${CMAKE_CURRENT_BINARY_DIR}/Sample")
+    add_test(NAME browser_asks_for_values
+        COMMAND "${INSTRUCTOR_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/browser/answers_check.mjs" "${CMAKE_CURRENT_BINARY_DIR}/Sample")
+    set_tests_properties(browser_asks_for_values PROPERTIES FIXTURES_REQUIRED Sample ENVIRONMENT "CHROME=${INSTRUCTOR_CHROME}" TIMEOUT 60)
     set_tests_properties(browser_hides_parts_in_one_step PROPERTIES FIXTURES_REQUIRED Sample ENVIRONMENT "CHROME=${INSTRUCTOR_CHROME}" TIMEOUT 60)
     add_test(NAME browser_draws_edges
         COMMAND "${INSTRUCTOR_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/browser/edges_check.mjs" "${CMAKE_CURRENT_BINARY_DIR}/Sample")

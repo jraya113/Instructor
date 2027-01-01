@@ -1,8 +1,10 @@
 // Shows an instruction that src/publish wrote. cmake/BrowserViewer.cmake makes one ordinary script of this file and what it
 // imports, because browsers do not load modules from a disk. All texts go in as text and never as HTML.
+import { isFinished } from "./answers.js";
 import { Feedback } from "./feedback.js";
 import { applyLook } from "./look.js";
 import { ModelView } from "./model_view.js";
+import { questionElement } from "./question.js";
 
 /* global instruction, instructionModel */
 {
@@ -25,6 +27,7 @@ import { ModelView } from "./model_view.js";
     let own = instructionSteps(); // The positions of the steps for that place
     const doneSteps = new Set(); // The positions of those left with all checks ticked, and those of others that were seen finished
     const doneChecks = new Map(); // The places of the ticked checks in the notes, by the ID of the step
+    const answers = new Map(); // To the checks that ask for more than a tick, by the ID of the step and the place in its notes
 
     function make(tag, className, ...inside) {
         const element = document.createElement(tag);
@@ -67,7 +70,18 @@ import { ModelView } from "./model_view.js";
 
     const isHeld = () => openChecks() > 0 || waitsFor().length > 0;
     const doneIn = (each) => doneChecks.get(each.id) ?? new Set();
-    const openChecks = () => step().notes.filter((note, i) => note.kind === "check" && !doneIn(step()).has(i)).length;
+    const asksForMore = (note) => note.kind === "check" && Boolean(note.question);
+    const openChecks = () => step().notes.filter((note, i) => note.kind === "check" && !isDone(note, i)).length;
+    const isDone = (note, i) => (asksForMore(note) ? isFinished(note.question, answerTo(i)) : doneIn(step()).has(i));
+
+    /// The answer to the check at this place in the notes of the step. The page forgets it when it is closed.
+    function answerTo(i) {
+        const key = JSON.stringify([step().id, i]);
+        if (!answers.has(key)) {
+            answers.set(key, { value: "", note: "" });
+        }
+        return answers.get(key);
+    }
 
     /// Such as "2 x Hex bit, 5 mm"
     function counted(count, texts) {
@@ -150,7 +164,17 @@ import { ModelView } from "./model_view.js";
         get("steps").querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
     }
 
+    /// After a check was done or answered
+    function forgetReminder() {
+        if (!isHeld()) {
+            panel.querySelector(".reminder")?.remove();
+        }
+    }
+
     function noteElement(note, place) {
+        if (asksForMore(note)) {
+            return questionElement(note, answerTo(place), forgetReminder);
+        }
         const text = make("span", "", make("span", "kind", kBeforeNote[note.kind] ?? ""), note.text);
         if (note.kind !== "check") {
             return make("div", "note " + note.kind, text);
@@ -174,9 +198,7 @@ import { ModelView } from "./model_view.js";
             }
             doneChecks.set(step().id, done);
             update();
-            if (!isHeld()) {
-                panel.querySelector(".reminder")?.remove();
-            }
+            forgetReminder();
         });
         update();
         return button;
@@ -237,6 +259,9 @@ import { ModelView } from "./model_view.js";
         updateView();
 
         const parts = now.notes.map(noteElement);
+        if (now.notes.some(asksForMore)) {
+            parts.push(make("p", "noRecord", "This page does not keep the answers. Use Operator when they have to be recorded."));
+        }
         if (waitsFor().length > 0) {
             parts.unshift(waitElement());
         }
@@ -337,10 +362,11 @@ import { ModelView } from "./model_view.js";
     function remind() {
         const isWaiting = waitsFor().length > 0;
         panel.querySelector(".reminder")?.remove();
-        panel.prepend(make("p", "reminder", isWaiting ? "This step has to wait for others." : "Tick the checks before you go on."));
-        const missing = isWaiting ? [panel.querySelector(".wait button")] : [...panel.querySelectorAll('[aria-checked="false"]')];
+        const missing = isWaiting ? [panel.querySelector(".wait button")] : [...panel.querySelectorAll('[aria-checked="false"], [data-open="true"]')];
+        const isAsked = missing.some((each) => each.dataset.open);
+        panel.prepend(make("p", "reminder", isWaiting ? "This step has to wait for others." : isAsked ? "Answer the checks before you go on." : "Tick the checks before you go on."));
         missing.forEach((each) => each.classList.add("missing"));
-        missing[0].focus();
+        (missing[0].querySelector(".wrong:not([hidden])") ?? missing[0].querySelector("input, button") ?? missing[0]).focus();
     }
 
     const next = () => choose(own[number() + 1]);
@@ -413,7 +439,7 @@ import { ModelView } from "./model_view.js";
 
     function onKey(event) {
         const at = event.target;
-        if (event.ctrlKey || event.altKey || event.metaKey || document.querySelector("dialog[open]") || own.length === 0 || at instanceof HTMLMediaElement) {
+        if (event.ctrlKey || event.altKey || event.metaKey || document.querySelector("dialog[open]") || own.length === 0 || at instanceof HTMLMediaElement || at instanceof HTMLInputElement) {
             return;
         }
         const actions = {
@@ -439,8 +465,8 @@ import { ModelView } from "./model_view.js";
     function listenForSwipes() {
         let start = null;
         panel.addEventListener("pointerdown", (event) => {
-            const isOnClip = event.target instanceof HTMLMediaElement; // It has a slider.
-            start = event.pointerType === "mouse" || isOnClip || !event.isPrimary ? null : event;
+            const needsSwipe = event.target instanceof HTMLMediaElement || event.target instanceof HTMLInputElement; // For its slider or its text
+            start = event.pointerType === "mouse" || needsSwipe || !event.isPrimary ? null : event;
         });
         panel.addEventListener("pointercancel", () => (start = null)); // The browser scrolls.
         panel.addEventListener("pointerup", (event) => {

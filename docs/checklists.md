@@ -1,6 +1,6 @@
 # Checklists
 
-Status: `src/checklists` is built, with the types in `src/core/checklist.hpp`. Project files keep checklists and measurements. Operator shows them at their moments, asks for measurements in the steps, and keeps the records. Author edits them, the measurements of a check and the gage list, and shows the records. Open: spoken answers, the browser viewer and PDF.
+Status: `src/checklists` is built, with the types in `src/core/checklist.hpp`. Project files keep checklists and measurements. Operator shows them at their moments, asks for measurements in the steps, and keeps the records. Author edits them, the measurements of a check and the gage list, and shows the records. The browser viewer asks for the measurements in the steps too, without a record. Open: spoken answers, and the checklists in the browser viewer and the PDF.
 
 Today a step can have checks that the operator ticks before going on. The ticks are gone when the project is closed. This design adds checklists for the shift, measurements and gages for quality, and records that stay.
 
@@ -101,7 +101,8 @@ When several people work at different places of a station, each of them sees the
 - **Operator:** large OK and Not OK buttons (64 points), one line for each question, and a count of what is open. "Finish" marks open lines, as Next does today. A note for the next shift is part of the end of shift, and the next start of shift shows it.
 - **Voice:** "check done" answers the next open question with OK. Later: "not OK", and a number for a measurement, which the screen repeats and the operator confirms.
 - **Author:** a window for the checklists of the instruction (`ChecklistDialog`), and one for those of the shop, the gage list and the records (`ShopDialog`). The search in the records finds, for example, all units that a gage has measured.
-- **Browser viewer:** shows the checklists and takes answers, but cannot keep records at first, because sharing is read only. The page has to say so. A checklist that must leave a record needs Operator.
+- **Browser viewer, checks in a step:** `question.js` asks for the value and `answers.js` judges it. It follows `Run::Judge` and `Run::Unfinished`, and `tests/files/answers.json` has examples that both are tested with. A change of the rules goes into both, with an example. The page knows no gage list, and a lead cannot release an answer, because nobody would find out later who did it.
+- **Browser viewer, checklists (open):** shows the checklists and takes answers, but cannot keep records at first, because sharing is read only. The page has to say so. A checklist that must leave a record needs Operator.
 - **PDF export:** prints the checklists with empty boxes, for use on paper.
 
 ## Parts of the program

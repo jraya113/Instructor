@@ -93,6 +93,23 @@ TEST(Publish, TellsWhoDoesWhat) {
     EXPECT_EQ(instruction["steps"][0]["station"], "a");
 }
 
+TEST(Publish, TakesAlongWhatACheckAsksFor) {
+    const TestFolder folder;
+    auto project = TwoSteps();
+    instructor::core::Question question;
+    question.kind = instructor::core::AnswerKind::Measure;
+    question.min = 19.8;
+    question.unit = "mm";
+    project.steps[0].notes[0].question = question;
+    ASSERT_TRUE(PublishFolder(project, {}, Viewer(), folder / "out"));
+    const auto asked = InstructionIn(Read(folder / "out" / "instruction.js"))["steps"][0]["notes"][0]["question"];
+    EXPECT_EQ(asked["kind"], "measure");
+    EXPECT_EQ(asked["min"], 19.8);
+    EXPECT_FALSE(asked.contains("max"));
+    EXPECT_EQ(asked["unit"], "mm");
+    EXPECT_EQ(asked["stop"], true);
+}
+
 TEST(Publish, TakesThePhasesAlong) {
     const TestFolder folder;
     auto project = TwoSteps();
