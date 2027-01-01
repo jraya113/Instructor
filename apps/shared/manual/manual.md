@@ -765,7 +765,8 @@ Scan the code that the author shows, type the address, or open the file that you
 
 - Checks have to be ticked before the next step, as in Operator.
 - Some checks ask for a measured value, a text, or **OK** or **Not OK**. The page shows the limits and judges the answer as Operator does. An answer that is not OK stops the work or needs a note, as the author chose. Only Operator lets a lead release it.
-- The page does not keep these answers, and it does not know the gage list, so look at the calibration label of the gage. Load the page again before the next unit, because the ticks and answers stay until then.
+- The page does not keep these answers, and it does not know the gage list, so look at the calibration label of the gage.
+- After the last step, press **Finish unit**. Its checks have to be done first. The page then forgets all ticks and answers, and the next unit begins with the first step. Arrow keys and swipes do not finish a unit.
 - **Report a problem** is there when the author allows it while sharing. You see the notes that were sent from this browser, and their answers.
 - Checklists for a unit or a shift, and all records, need Operator.
 - If the device cannot show 3D, the page shows a picture of the model in each step.

@@ -264,6 +264,12 @@ main {
     min-width: 0;
     min-height: 64px;
 }
+#panel .finished {
+    padding: var(--gap);
+    color: var(--note-ink);
+    background: var(--good);
+    border-radius: 12px;
+}
 #panel .noRecord {
     color: var(--quiet);
 }

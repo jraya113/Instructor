@@ -51,6 +51,7 @@ import { questionElement } from "./question.js";
         modelView: () => modelView,
     });
     const number = () => own.indexOf(position); // Among the steps for this place, from 0
+    const isLast = () => number() + 1 === own.length;
 
     /// Such as "Station 1, Left side"
     function whereOf(each) {
@@ -74,7 +75,7 @@ import { questionElement } from "./question.js";
     const openChecks = () => step().notes.filter((note, i) => note.kind === "check" && !isDone(note, i)).length;
     const isDone = (note, i) => (asksForMore(note) ? isFinished(note.question, answerTo(i)) : doneIn(step()).has(i));
 
-    /// The answer to the check at this place in the notes of the step. The page forgets it when it is closed.
+    /// The answer to the check at this place in the notes of the step. Finishing the unit or closing the page forgets it.
     function answerTo(i) {
         const key = JSON.stringify([step().id, i]);
         if (!answers.has(key)) {
@@ -247,7 +248,8 @@ import { questionElement } from "./question.js";
         const inPhase = make("span", "phase", phase ? phase.name + " \u00b7 " : ""); // A phone has no room for it here.
         get("number").replaceChildren(inPhase, "Step " + (number() + 1) + " of " + own.length);
         get("previous").disabled = number() === 0;
-        get("next").disabled = number() + 1 === own.length;
+        get("next").disabled = false;
+        get("next").textContent = isLast() ? "Finish unit" : "Next";
         showList();
         get("model").alt = now.view ? "The model in this step" : "";
         if (now.view) {
@@ -371,6 +373,31 @@ import { questionElement } from "./question.js";
 
     const next = () => choose(own[number() + 1]);
     const previous = () => choose(own[number() - 1]);
+
+    /// Takes back all ticks and answers, and goes to the first step, as in Operator.
+    function finishUnit() {
+        if (isHeld()) {
+            remind();
+            return;
+        }
+        doneSteps.clear();
+        doneChecks.clear();
+        answers.clear();
+        position = own[0];
+        showStep();
+        const message = make("p", "finished", "The unit is finished. The next one begins here.");
+        message.setAttribute("role", "status");
+        panel.prepend(message);
+    }
+
+    /// The button at the right. Arrow keys and swipes only go to other steps, so that nobody finishes a unit by accident.
+    function onNextButton(event) {
+        if (!isLast()) {
+            next();
+        } else if (event.detail <= 1) { // The second click of a double-click was meant for the step before.
+            finishUnit();
+        }
+    }
 
     /// All that an operator can choose, when the work is divided between stations
     function allPlaces() {
@@ -517,7 +544,7 @@ import { questionElement } from "./question.js";
             return;
         }
         get("previous").addEventListener("click", previous);
-        get("next").addEventListener("click", next);
+        get("next").addEventListener("click", onNextButton);
         get("close").addEventListener("click", () => enlarged.close());
         get("closer").addEventListener("click", () => enlarged.classList.toggle("near"));
         enlarged.addEventListener("click", (event) => event.target === enlarged && enlarged.close());

@@ -51,6 +51,21 @@ async function useIt() {
     get("previous").click();
     expect(boxes()[0].querySelector(".value").value === "20,1" && boxes()[1].querySelector(".wrong").value === "Torn", "The answers are still there");
     expect(button(boxes()[1], "Not OK").getAttribute("aria-pressed") === "true", "So is the button");
+
+    [2, 3, 4].forEach((step) => {
+        document.querySelectorAll('[aria-checked="false"]').forEach((each) => each.click());
+        next();
+        expect(isAt(step), `The work goes on to step ${step}`);
+    });
+    next();
+    expect(isAt(4) && document.querySelector(".reminder") !== null, "An open check in the last step holds the unit back");
+    document.querySelectorAll('[aria-checked="false"]').forEach((each) => each.click());
+    get("next").dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 2 }));
+    expect(isAt(4), "A double-click does not finish the unit");
+    next();
+    expect(isAt(1) && document.querySelector(".finished") !== null, "The next unit begins with the first step");
+    expect(boxes()[0].querySelector(".value").value === "" && boxes().every((each) => each.dataset.open === "true"), "The answers are gone");
+    expect(get("steps").querySelector(".done") === null, "No step is done yet");
     return wrong;
 }
 
