@@ -95,6 +95,19 @@ qt_add_resources(instructor_about "about"
     FILES "${PROJECT_SOURCE_DIR}/docs/THIRD_PARTY.md"
 )
 
+# The picture while a program starts
+qt_add_library(instructor_startup_screen STATIC
+    src/startup_screen.cpp
+    src/startup_screen.hpp
+)
+target_include_directories(instructor_startup_screen PUBLIC src)
+target_link_libraries(instructor_startup_screen PUBLIC instructor_compile_options Qt6::Gui)
+qt_add_resources(instructor_startup_screen "startup_pictures"
+    PREFIX "/startup"
+    BASE "${CMAKE_CURRENT_SOURCE_DIR}/startup"
+    FILES "${CMAKE_CURRENT_SOURCE_DIR}/startup/author.jpg" "${CMAKE_CURRENT_SOURCE_DIR}/startup/operator.jpg"
+)
+
 # The icon that the windows and the taskbar show
 qt_add_library(instructor_program_icon STATIC
     src/program_icon.cpp

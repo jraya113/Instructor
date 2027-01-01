@@ -171,6 +171,13 @@ gtest_discover_tests(instructor_program_icon_tests
     PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 60
 )
 
+add_executable(instructor_startup_screen_tests apps/startup_screen_tests.cpp)
+target_link_libraries(instructor_startup_screen_tests PRIVATE instructor_startup_screen Qt6::Test Qt6::Widgets GTest::gtest)
+gtest_discover_tests(instructor_startup_screen_tests
+    DISCOVERY_MODE PRE_TEST
+    PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 60
+)
+
 # Windows can speak, so there the real recognizer hears real words. Linux has no voice of its own.
 add_executable(instructor_hear apps/hear.cpp)
 target_link_libraries(instructor_hear PRIVATE instructor_voice_control instructor_sound_and_video)

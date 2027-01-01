@@ -1,8 +1,10 @@
+#include "about.hpp"
 #include "graphics_check.hpp"
 #include "instructor/core/version.hpp"
 #include "player.hpp"
 #include "preview_mode.hpp"
 #include "program_icon.hpp"
+#include "startup_screen.hpp"
 
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
@@ -12,6 +14,8 @@
 #include <QSettings>
 #include <QTimer>
 #include <QUrl>
+
+#include <optional>
 
 int main(int argc, char* argv[]) {
     QQuickVTKItem::setGraphicsApi(); // Qt Quick has to draw with OpenGL, like VTK.
@@ -47,11 +51,20 @@ int main(int argc, char* argv[]) {
         QSettings().clear();
     }
 
+    std::optional<instructor::shared::StartupScreen> startup;
+    if (!selfTest && !instructor::shared::IsPreview()) { // The author has already seen one, and waits for the preview.
+        startup.emplace(QStringLiteral("operator"), QObject::tr("Operator, %1").arg(instructor::shared::VersionText()));
+        startup->Appear();
+    }
+
     QQmlApplicationEngine engine;
     const bool opensFile = !arguments.isEmpty(); // The self-test without a file needs no 3D.
     if ((!selfTest || opensFile) && !instructor::shared::CanDraw3D()) {
         qCritical("%s", qUtf8Printable(instructor::shared::No3DText()));
         if (!selfTest) {
+            if (startup) {
+                startup->Leave();
+            }
             QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
             engine.setInitialProperties({{QStringLiteral("text"), instructor::shared::No3DText()}});
             engine.loadFromModule("Instructor.Tablet", "MessageWindow");
@@ -67,6 +80,9 @@ int main(int argc, char* argv[]) {
     auto* player = window ? window->findChild<instructor::tablet::Player*>() : nullptr;
     if (!player) {
         return 1;
+    }
+    if (startup) {
+        startup->LeaveAfter(*window);
     }
     if (selfTest) { // The program ends once the screen is there, or once the file is.
         if (arguments.isEmpty()) {

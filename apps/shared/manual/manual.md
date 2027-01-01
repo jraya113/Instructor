@@ -27,7 +27,7 @@ Spark Assembler runs on Windows 10 and 11, 64-bit. You need no administrator rig
 1. Download the file that ends in `-setup.exe` from the [releases page](https://github.com/jraya113/Instructor/releases) and open it.
 2. If Windows shows "Windows protected your PC", choose **More info** and then **Run anyway**. This appears because the programs are not signed yet.
 3. Follow the steps.
-4. Open the Start menu and type `Spark Assembler`. **Spark Assembler Author** and **Spark Assembler Operator** are the two programs, and **Spark Assembler sample** opens an example in Author.
+4. Open the Start menu and type `Spark Assembler`. **Spark Assembler Author** and **Spark Assembler Operator** are the two programs, and **Spark Assembler sample** opens an example in Author. While a program starts, it shows a picture with its version for about two seconds. Click or tap anywhere to skip it.
 
 A double-click on a `.winst` file opens it in Author.
 

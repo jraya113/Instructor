@@ -110,6 +110,8 @@ Look at the exit code of the script, not at the last line of its output. The fir
 
 `scripts/make_icons.py` draws the logo and the icons in `packaging/icons`: Spark Assembler, Author, Operator and the picture in the installer. Change the script, not the files, and run it with `--all`. They follow the design of Spark Designer and Spark Vault. See `docs/logo.md`.
 
+`docs/startup_screen.md` describes the picture that both programs show while they start. `scripts/make_startup_pictures.py` draws it. It never appears in tests, in the preview or over a question.
+
 `docs/manual.md` describes the user manual that both apps show. A change of a screen changes `apps/shared/manual/manual.md` in the same commit.
 
 `docs/look.md` says where colors and fonts come from. Screens take them from there and have none of their own.

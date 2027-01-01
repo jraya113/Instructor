@@ -17,6 +17,7 @@ Our symbol is a clipboard: with steps for Spark Assembler as a whole, with a pen
 | Place | What |
 | --- | --- |
 | About window of Author, About screen and start screen of Operator, README | The lettered name, `packaging/icons/logo.svg` |
+| Startup screen | The name and the symbol of the program, in the pictures that `scripts/make_startup_pictures.py` draws. See `docs/startup_screen.md` |
 | Installer | `setup-side.bmp`: the clipboard above the name, and the two programs below |
 | Windows, taskbar, Start menu, `.winst` files, browser page | The icons |
 

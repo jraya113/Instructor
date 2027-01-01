@@ -1,8 +1,10 @@
+#include "about.hpp"
 #include "app_look.hpp"
 #include "graphics_check.hpp"
 #include "instructor/core/version.hpp"
 #include "main_window.hpp"
 #include "program_icon.hpp"
+#include "startup_screen.hpp"
 
 #include <QApplication>
 #include <QMessageBox>
@@ -12,6 +14,9 @@
 #include <QSurfaceFormat>
 #include <QTimer>
 #include <QVTKOpenGLNativeWidget.h>
+#include <QWindow>
+
+#include <optional>
 
 int main(int argc, char* argv[]) {
     // VTK needs this format. Without samples, because some Windows graphics drivers show a black view with them.
@@ -48,6 +53,12 @@ int main(int argc, char* argv[]) {
     const QString page = take(QStringLiteral("--publish="));    // The instruction for browsers
     const QString pdf = take(QStringLiteral("--pdf="));         // The instruction for paper. All three only with --self-test
 
+    std::optional<instructor::shared::StartupScreen> startup;
+    if (!selfTest) {
+        startup.emplace(QStringLiteral("author"), QObject::tr("Author, %1").arg(instructor::shared::VersionText()));
+        startup->Appear();
+    }
+
     const bool opensFile = !arguments.isEmpty(); // The self-test without a file needs no 3D.
     if ((!selfTest || opensFile) && !instructor::shared::CanDraw3D()) {
         qCritical("%s", qUtf8Printable(instructor::shared::No3DText()));
@@ -59,6 +70,9 @@ int main(int argc, char* argv[]) {
 
     instructor::desktop::MainWindow window;
     window.show();
+    if (startup) {
+        startup->LeaveAfter(*window.windowHandle());
+    }
 
     // Used by the tests: the program ends once the window is there, or once the model is.
     if (selfTest) {

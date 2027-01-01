@@ -180,6 +180,6 @@ set_target_properties(instructor_desktop PROPERTIES
     OUTPUT_NAME "SparkAssemblerAuthor"
     WIN32_EXECUTABLE ON
 )
-target_link_libraries(instructor_desktop PRIVATE instructor_desktop_ui instructor_graphics_check instructor_program_icon)
+target_link_libraries(instructor_desktop PRIVATE instructor_desktop_ui instructor_about instructor_graphics_check instructor_program_icon instructor_startup_screen)
 instructor_describe_program(instructor_desktop author "SparkAssemblerAuthor.exe" "Spark Assembler Author")
 add_dependencies(instructor_desktop instructor_claude_extension) # Author opens it from the folder that it is in.

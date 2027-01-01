@@ -31,3 +31,6 @@ desktop.ini
 
 # Output of local builds
 *.log
+
+# Python
+__pycache__/
