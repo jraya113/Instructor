@@ -8,7 +8,7 @@ Window {
     minimumWidth: 640
     minimumHeight: 480
     visible: true
-    title: preview.active ? qsTr("Preview - Instructor") : qsTr("Instructor")
+    title: preview.active ? qsTr("Preview - Spark Builder") : qsTr("Spark Builder")
     color: Theme.page
 
     property bool playing: false // Goes through the steps by itself

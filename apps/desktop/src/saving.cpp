@@ -81,7 +81,7 @@ void MainWindow::ShowFileState() {
     save_->setToolTip(isReadOnly ? tr("The file is read-only. Use \"Save as\".") : tr("Save"));
     ShowTitle();
     const QString title = NameOfInstruction();
-    setWindowTitle(isReadOnly ? tr("%1[*] (read-only) - Instructor").arg(title) : tr("%1[*] - Instructor").arg(title));
+    setWindowTitle(isReadOnly ? tr("%1[*] (read-only) - Spark Builder").arg(title) : tr("%1[*] - Spark Builder").arg(title));
 }
 
 bool MainWindow::SaveAs() {

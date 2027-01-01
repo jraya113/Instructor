@@ -49,7 +49,7 @@ void CheckVersion(const json& text, int newest, const std::string& name) {
         throw ReadError("The file " + name + " is damaged.");
     }
     if (version->get<std::int64_t>() > newest) {
-        throw ReadError("The file " + name + " was saved by a newer version of Spark3D than Instructor can read.");
+        throw ReadError("The file " + name + " was saved by a newer version of Spark3D than Spark Builder can read.");
     }
 }
 

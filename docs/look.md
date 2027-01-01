@@ -25,7 +25,7 @@ What stays the same:
 
 The dialog says when a color is hard to read. It uses the contrast that WCAG 2 defines: at least 4.5 for text, and 3 for buttons.
 
-Instructor brings no fonts. The author can choose any font of their computer. A device that does not have it shows its own one, so common fonts are the safe choice.
+Spark Builder brings no fonts. The author can choose any font of their computer. A device that does not have it shows its own one, so common fonts are the safe choice.
 
 ### In the project file
 

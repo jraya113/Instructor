@@ -25,7 +25,7 @@ namespace instructor::cad {
 /// A new project is linked to the file that its model is from.
 /// Without `document`, a file with several models gives the first one of ModelsIn, with a warning that names the others.
 [[nodiscard]] core::Result<core::Project> OpenProject(const std::filesystem::path& path, const std::optional<std::string>& document = {});
-/// True for the ending of Instructor's own projects.
+/// True for the ending of Spark Builder's own projects.
 [[nodiscard]] bool IsProjectFile(const std::filesystem::path& path);
 
 } // namespace instructor::cad

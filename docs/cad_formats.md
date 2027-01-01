@@ -4,23 +4,23 @@ This page is about files. For taking the open model straight from Spark3D, Alibr
 
 Models come first from Spark3D, Alibre Design and Autodesk Inventor. This page says what can be opened directly and what has to go through STEP. The direct way was tried with the test files of cadmpeg, see `tests/files/cad`. Real models of a machine have not been tried yet.
 
-## What Instructor needs from a model
+## What Spark Builder needs from a model
 
 The exact shapes, the assembly structure, part names, positions and colors. It does not need the design history, sketches or constraints.
 
 ## The reader: cadmpeg
 
-[cadmpeg](https://github.com/cadmpeg/cadmpeg) is an open-source program (Apache-2.0) that reads files of other CAD programs and writes STEP. Spark3D comes with version 0.7.15 and uses it for SolidWorks and Inventor parts. Instructor uses the same version. It starts it as a separate program, turns the file into STEP, and uses its own STEP import (`src/cad/src/native_file.cpp`).
+[cadmpeg](https://github.com/cadmpeg/cadmpeg) is an open-source program (Apache-2.0) that reads files of other CAD programs and writes STEP. Spark3D comes with version 0.7.15 and uses it for SolidWorks and Inventor parts. Spark Builder uses the same version. It starts it as a separate program, turns the file into STEP, and uses its own STEP import (`src/cad/src/native_file.cpp`).
 
 - `cmake/Cadmpeg.cmake` downloads it, checks it, and puts it beside the apps. It has 369 MB, or about 120 MB when packed.
-- It reports success even when the files of parts are missing. So Instructor reads its report, and names the missing parts in Author and to everyone who builds from the instruction (`model.notShown`).
+- It reports success even when the files of parts are missing. So Spark Builder reads its report, and names the missing parts in Author and to everyone who builds from the instruction (`model.notShown`).
 - Parts that are suppressed in Alibre are left out.
 
 It is young. Its makers rate each format from L0 to L9. From L3 on, it reads connected exact shapes.
 
 ## The first three programs
 
-| Program | Files | Opens in Spark3D | Directly in Instructor | Through STEP |
+| Program | Files | Opens in Spark3D | Directly in Spark Builder | Through STEP |
 | --- | --- | --- | --- | --- |
 | Spark3D | `.SPARK` | Yes | Yes, Phase 1 | Not needed |
 | Alibre Design, part | `.AD_PRT` | No | Yes (L4). **Colors are missing** | Works |
@@ -30,8 +30,8 @@ It is young. Its makers rate each format from L0 to L9. From L3 on, it reads con
 
 ## What is lost through STEP
 
-- The design history, sketches and constraints. Instructor does not use them.
-- The link to the original. After a change, the model has to be exported again. Instructor then has to match the parts by name, so that the steps still fit.
+- The design history, sketches and constraints. Spark Builder does not use them.
+- The link to the original. After a change, the model has to be exported again. Spark Builder then has to match the parts by name, so that the steps still fit.
 - Custom properties, such as a part number that is not in the part name. This has to be checked with real files.
 - Colors, if the export leaves them out. Inventor exports them unless **Export Colors** is switched off. In Inventor, use AP214 for assemblies, because its help says that AP242 is not available for them. Alibre has to be tried.
 
@@ -52,7 +52,7 @@ Paid libraries, such as CAD Exchanger and HOOPS Exchange, list all of these form
 ## Plan
 
 1. Phase 1: STEP from every program, with tests for structure, names and colors.
-2. Phase 2: cadmpeg for Alibre parts and assemblies and for Inventor parts. When a file cannot be read, the app says so and asks for STEP. Still to do: try it with real models, and see whether Instructor can put the parts of Inventor assemblies together itself.
+2. Phase 2: cadmpeg for Alibre parts and assemblies and for Inventor parts. When a file cannot be read, the app says so and asks for STEP. Still to do: try it with real models, and see whether Spark Builder can put the parts of Inventor assemblies together itself.
 3. Later: the other programs, in the order in which they are needed.
 
 On Android the app opens projects that already contain the converted model, so it does not need cadmpeg.

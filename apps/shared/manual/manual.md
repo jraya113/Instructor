@@ -1,16 +1,16 @@
-# Instructor user manual {#start}
+# Spark Builder user manual {#start}
 
-Instructor turns a 3D model into work instructions for assembly. You put the steps in order, and say which parts, screws, tools and checks belong to each one. On the shop floor, people follow the steps beside the model, which shows how every part comes to its place.
+Spark Builder turns a 3D model into work instructions for assembly. You put the steps in order, and say which parts, screws, tools and checks belong to each one. On the shop floor, people follow the steps beside the model, which shows how every part comes to its place.
 
 It has three parts:
 
 | Part | Who uses it | What it is for |
 | --- | --- | --- |
-| [Instructor Author](#author) | The person who writes the instructions, on a desktop computer | Open a model, write steps, add tools, pictures, drawings and checklists, publish |
-| [Instructor Operator](#operator) | The person who builds, on a tablet or a computer at the bench | Follow the steps, answer checklists, report problems |
+| [Spark Builder Author](#author) | The person who writes the instructions, on a desktop computer | Open a model, write steps, add tools, pictures, drawings and checklists, publish |
+| [Spark Builder Operator](#operator) | The person who builds, on a tablet or a computer at the bench | Follow the steps, answer checklists, report problems |
 | [The browser page](#browser) | Anyone with a phone, tablet, computer or TV | Follow the steps without installing anything |
 
-This manual is for Trial 11. See [what is new](#whats-new) in it. Trials are early test versions, so keep a copy of your files.
+This manual is for Trial 12. See [what is new](#whats-new) in it. Trials are early test versions, so keep a copy of your files.
 
 New here? Go through [your first instruction](#first-instruction). If you build with an instruction that someone else wrote, go to [Follow an instruction in Operator](#operator).
 
@@ -18,20 +18,20 @@ New here? Go through [your first instruction](#first-instruction). If you build 
 
 ## Getting started {#getting-started}
 
-Install Instructor, write a small instruction, and see it as an operator does. This takes about a quarter of an hour.
+Install Spark Builder, write a small instruction, and see it as an operator does. This takes about a quarter of an hour.
 
 ### Install and start {#install}
 
-Instructor runs on Windows 10 and 11, 64-bit. You need no administrator rights.
+Spark Builder runs on Windows 10 and 11, 64-bit. You need no administrator rights.
 
 1. Download the file that ends in `-setup.exe` from the [releases page](https://github.com/jraya113/Instructor/releases) and open it.
 2. If Windows shows "Windows protected your PC", choose **More info** and then **Run anyway**. This appears because the programs are not signed yet.
 3. Follow the steps.
-4. Open the Start menu and type `Instructor`. **Instructor Author** and **Instructor Operator** are the two programs, and **Instructor sample** opens an example in Author.
+4. Open the Start menu and type `Spark Builder`. **Spark Builder Author** and **Spark Builder Operator** are the two programs, and **Spark Builder sample** opens an example in Author.
 
 A double-click on a `.winst` file opens it in Author.
 
-**Without installing:** download the ZIP file instead. Right-click it and choose **Extract All** first, because the programs do not start from inside the ZIP file. Then open `InstructorAuthor.exe` or `InstructorOperator.exe`. The example is `samples\shaft_support.winst`.
+**Without installing:** download the ZIP file instead. Right-click it and choose **Extract All** first, because the programs do not start from inside the ZIP file. Then open `SparkBuilderAuthor.exe` or `SparkBuilderOperator.exe`. The example is `samples\shaft_support.winst`.
 
 **Remove it:** open **Installed apps** in the Windows settings. Your own files and settings stay.
 
@@ -50,7 +50,7 @@ There is no package for Linux yet, and no app for Android, iPhone or iPad. Phone
 
 This uses a model of your own. Any assembly with a few parts will do, for example a [STEP file](#open-models) from your CAD program.
 
-1. Start **Instructor Author**. Press **Ctrl+O** and choose the model. Its parts are listed at the left, under **Parts**.
+1. Start **Spark Builder Author**. Press **Ctrl+O** and choose the model. Its parts are listed at the left, under **Parts**.
 2. At the right, under **Steps**, click **Add step**. Write a **Title**, such as "Place the base", and say what to do in **Instruction**.
 3. Click the first part in the 3D view, or in the list at the left. Hold **Ctrl** in the list to choose several.
 4. In the step, open the tab **Parts** and click **Add selected parts**.
@@ -59,15 +59,19 @@ This uses a model of your own. Any assembly with a few parts will do, for exampl
 7. Open the tab **Tools**, click **From library...** and choose the tool.
 8. Click **Show the current step** in the bar at the top. The view now hides what later steps add. Go through the list of steps, and press **F5** to see the parts of a step arrive.
 9. Press **Ctrl+S** and save. The file ends in `.winst`.
-10. Press **F6** to [preview it](#preview). This is what the person at the bench sees. To hand it over, open the file in **Instructor Operator** there.
+10. Press **F6** to [preview it](#preview). This is what the person at the bench sees. To hand it over, open the file in **Spark Builder Operator** there.
 
 ![Author with the example. At the left the parts, in the center the 3D view, at the right the list of steps with the title, text and tabs of the current one.](images/author.png)
 
-To look at a finished instruction first, open **Instructor sample** from the Start menu.
+To look at a finished instruction first, open **Spark Builder sample** from the Start menu.
 
 ### What is new {#whats-new}
 
-New since Trial 10:
+New since Trial 11:
+
+- **A new name:** the program is called Spark Builder now. Until Trial 11 it was called Instructor. Your instructions, settings and records stay, and the setup replaces an installed Instructor. If you had pinned a program to the taskbar, pin it again. Windows may ask once more whether it may use the network.
+
+New in Trial 11:
 
 - **Work that was not saved:** after a crash or a power cut, Author [offers a copy of it](#recovery).
 - **Measured values in the browser:** the page [asks for the value and shows its limits](#browser), instead of only a check box. Publish an instruction again to have this in its page.
@@ -99,13 +103,13 @@ New in Trial 7:
 New in Trial 6:
 
 - **AI writes the first draft:** an AI program such as Claude can take the model that is open in your CAD program and [draft the steps](#ai).
-- **About Instructor:** the [version and the open source software](#about) in both programs.
-- **Newer files from Spark3D:** Instructor reads what Spark3D saves since v0.8.0-review.14. That is parts in several versions, shapes that an assembly makes itself, unfolded sheet metal, instructions with media, and the texts of drawings in the DXF format.
+- **About Spark Builder:** the [version and the open source software](#about) in both programs.
+- **Newer files from Spark3D:** Spark Builder reads what Spark3D saves since v0.8.0-review.14. That is parts in several versions, shapes that an assembly makes itself, unfolded sheet metal, instructions with media, and the texts of drawings in the DXF format.
 - **Older files from Spark3D:** bolts and other parts that a pattern repeats were missing. They are shown now, except when the pattern leaves some copies out.
 
 New in Trial 5: [cables that you draw](#cables), [plugs, stretching and connectors](#flexible), [colors and fonts](#look), [notes from operators](#feedback), and [pictures from a camera or a phone](#camera).
 
-**Older versions:** Instructor opens the files of all earlier trials. An earlier trial refuses files with features that it does not know, and says so. Trial 7 and older lose the [link to the model file](#model-file) when they save, and Trial 3 also loses the colors and fonts of an instruction. Trial 8 and older lose the names that you gave to parts when a newer model is taken over later. They cannot open a file with [phases](#phases), with [parts that a step hides or makes see-through](#step-sight), or with a model that is not the main one of its Spark3D file.
+**Older versions:** Spark Builder opens the files of all earlier trials. An earlier trial refuses files with features that it does not know, and says so. Trial 7 and older lose the [link to the model file](#model-file) when they save, and Trial 3 also loses the colors and fonts of an instruction. Trial 8 and older lose the names that you gave to parts when a newer model is taken over later. They cannot open a file with [phases](#phases), with [parts that a step hides or makes see-through](#step-sight), or with a model that is not the main one of its Spark3D file.
 
 ## Write instructions in Author {#author}
 
@@ -163,19 +167,21 @@ Large models take a while. The status bar says when the file is read.
 
 An AI program such as Claude can take the model that is open in your CAD program, look at it in Author, and write the first steps. You check and correct them. It uses the Model Context Protocol (MCP), which many AI programs know.
 
-**Before you use it:** Instructor sends nothing to the internet, but the AI program does. Names of parts, sizes, pictures of the model and the texts of the steps go to the company that makes it. Do not use it with models that may not leave your company.
+**Before you use it:** Spark Builder sends nothing to the internet, but the AI program does. Names of parts, sizes, pictures of the model and the texts of the steps go to the company that makes it. Do not use it with models that may not leave your company.
 
 **Set it up:**
 
 1. In Author, choose **AI > Connect an AI program...** and click **Turn on**. To save this step the next time, tick **Turn it on when Author starts**.
 2. Do this once: click **Add to the Claude desktop app...** and confirm it in Claude. Claude warns that the extension is not from its directory. For Claude Code, click **Copy** and run the command. Other AI programs need only the path at the end of that command.
 
+If you did step 2 in an earlier version, when the program was called Instructor, the connection still works. In the Claude desktop app, click **Add to the Claude desktop app...** again to see the new name there. In Claude Code, leave it as it is, because the command would add a second connection.
+
 ![The window that connects an AI program, with the three steps, the list of what it did, and the button that takes back its last change.](images/ai.png)
 
 **Use it:**
 
 1. Open the model in the CAD program, and save it. Leave Author open.
-2. Ask the AI program, for example: "Get the model from Spark3D into Instructor and write the first steps."
+2. Ask the AI program, for example: "Get the model from Spark3D into Spark Builder and write the first steps."
 3. Watch the steps appear in Author. **What it did** lists each thing. Then go through every step yourself.
 
 | CAD program | What to do | State |
@@ -320,11 +326,11 @@ Operators read the names of the parts, so names such as "Part 17" do not help th
 
 The new name is only in this instruction. The model file stays as it is, and the steps keep the part. The name also stays when you [take over a new version of the model](#model-file). A cable that you drew gets its name in the panel **Cables**.
 
-In STEP files, Spark3D calls a mirrored part "Mirror1", and the copies of a pattern after the pattern. Instructor looks for the part with the same shape and calls them after that, such as "Bracket (mirrored)" or "Screw:2". When no part has this shape, or several different ones do, the name of the file stays.
+In STEP files, Spark3D calls a mirrored part "Mirror1", and the copies of a pattern after the pattern. Spark Builder looks for the part with the same shape and calls them after that, such as "Bracket (mirrored)" or "Screw:2". When no part has this shape, or several different ones do, the name of the file stays.
 
 ### Assembly fixtures {#fixtures}
 
-A fixture holds or guides the parts while you build, but it is no part of the product. If the model has one, mark it. Then Instructor does not take it for a part that a step adds.
+A fixture holds or guides the parts while you build, but it is no part of the product. If the model has one, mark it. Then Spark Builder does not take it for a part that a step adds.
 
 1. Select the part or the assembly in the list **Parts**.
 2. Right-click it and choose **Assembly fixture**, or choose it in the menu **View**.
@@ -661,7 +667,7 @@ The list is the file `gages.csv` in the shop folder, with the columns `id`, `nam
 
 ### Records {#records}
 
-Every finished checklist leaves a record with all answers, measurements, gages and names, the station, the unit and the time. Instructor never changes a record.
+Every finished checklist leaves a record with all answers, measurements, gages and names, the station, the unit and the time. Spark Builder never changes a record.
 
 In the tab **Records**, type a date, unit, gage, station or name to find records. When a gage turns out to be wrong, search for its ID to find every unit that was measured with it. **Export for a spreadsheet...** saves what was found as a CSV file.
 
@@ -862,7 +868,7 @@ Look for what you see on the screen. If it is not here, search the manual in Aut
 | An Alibre assembly is missing parts | Put the files of all parts in the folder of the assembly, or save it as STEP in Alibre |
 | Everything has the same color | Files from Alibre bring no colors yet. Save the model as STEP |
 | The model is 25.4 times too small | The mesh file is in inches, but does not say so. Export it in millimeters, or as STEP |
-| "This project needs a newer version of Instructor" or a similar message | Install the newest version on every device |
+| "This project needs a newer version of Spark Builder" or a similar message | Install the newest version on every device |
 | Author or the computer stopped before you saved | Start Author again. It [offers a copy](#recovery) of your work |
 | "Changes are not protected against a crash" in the status bar | Save often, and point at the message to see the reason, such as a full disk |
 | **Save** is gray | Nothing is open, or the file is read-only. Use **Save as...** |
@@ -884,7 +890,7 @@ Look for what you see on the screen. If it is not here, search the manual in Aut
 
 | What you see | What to do |
 | --- | --- |
-| The AI program does not find Instructor | Open Author, choose **AI > Connect an AI program...** and click **Turn on**. Then start the AI program again |
+| The AI program does not find Spark Builder | Open Author, choose **AI > Connect an AI program...** and click **Turn on**. Then start the AI program again |
 | It cannot get the model from Spark3D | Turn on **Manage > AI Assistant** there, and save the model. If several models are open, click the one that you mean |
 | It cannot reach Alibre or Inventor | A CAD program that was started as administrator cannot be reached. Start it normally, or save the model as STEP |
 | It says that a window is open in Author | Close that window, and ask again |
@@ -901,11 +907,11 @@ If something else goes wrong, write it to the [list of issues](https://github.co
 
 ## Version and licenses {#about}
 
-To see which version you have, choose **Help > About Instructor Author...** in Author. In Operator, tap **About** on the first screen, or **Display** and then **About Instructor** when an instruction is open.
+To see which version you have, choose **Help > About Spark Builder Author...** in Author. In Operator, tap **About** on the first screen, or **Display** and then **About Spark Builder** when an instruction is open.
 
-The window also lists all open source software in Instructor with its version, its license and what it is used for. **License texts** has the full texts.
+The window also lists all open source software in Spark Builder with its version, its license and what it is used for. **License texts** has the full texts.
 
-## What Instructor cannot do yet {#not-yet}
+## What Spark Builder cannot do yet {#not-yet}
 
 - Take a fixture away after a certain step
 - Hide a part in several steps at once. Choose it in each of them

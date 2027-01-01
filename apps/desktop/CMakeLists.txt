@@ -177,9 +177,9 @@ qt_add_resources(instructor_desktop_ui "tool_pictures"
 
 qt_add_executable(instructor_desktop src/main.cpp)
 set_target_properties(instructor_desktop PROPERTIES
-    OUTPUT_NAME "InstructorAuthor"
+    OUTPUT_NAME "SparkBuilderAuthor"
     WIN32_EXECUTABLE ON
 )
 target_link_libraries(instructor_desktop PRIVATE instructor_desktop_ui instructor_graphics_check instructor_program_icon)
-instructor_describe_program(instructor_desktop author "InstructorAuthor.exe" "Instructor Author")
+instructor_describe_program(instructor_desktop author "SparkBuilderAuthor.exe" "Spark Builder Author")
 add_dependencies(instructor_desktop instructor_claude_extension) # Author opens it from the folder that it is in.

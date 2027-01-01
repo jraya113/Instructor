@@ -1,6 +1,6 @@
 # Design of the tablet app
 
-The tablet app takes the tablet mode of Spark3D v0.8.0-review.13 as its model, so that someone who knows one app finds their way in the other. The screens are written new for Instructor. Spark3D's own tablet code depends on its document module, which cannot be copied here (see `spark3d_review.md`).
+The tablet app takes the tablet mode of Spark3D v0.8.0-review.13 as its model, so that someone who knows one app finds their way in the other. The screens are written new for Spark Builder. Spark3D's own tablet code depends on its document module, which cannot be copied here (see `spark3d_review.md`).
 
 ## Taken over from Spark3D
 
@@ -18,7 +18,7 @@ The tablet app takes the tablet mode of Spark3D v0.8.0-review.13 as its model, s
 | Drag or pinch with two fingers | Move and zoom |
 | Swipe left or right with three fingers | Undo or redo, only while editing |
 
-## Different in Instructor
+## Different in Spark Builder
 
 - **Steps come first.** A bar at the bottom shows the title and number of the step, with large Previous and Next buttons.
 - **Swiping between steps** works on that bar and on the instruction panel. On the model, one finger already turns the view.

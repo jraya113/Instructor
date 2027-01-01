@@ -254,7 +254,7 @@ void AddLooking(ToolMaker& make, MainWindow& window) {
              false, withModel([&window, cache](const json& arguments) { return Look(window.Project(), arguments, *cache); }));
     make.Add("check_instruction", "What is still missing or cannot be right: parts in no step or in several, steps without a text, fasteners without a torque.", ObjectWith(json::object()), false,
              withModel([&window](const json&) { return ToolAnswer{true, Dump({{"to_fix", assistant::CheckInstruction(window.Project())}})}; }));
-    make.Add("list_tools", "The hand tools that Instructor has pictures of, with their names and settings for add_steps.",
+    make.Add("list_tools", "The hand tools that Spark Builder has pictures of, with their names and settings for add_steps.",
              ObjectWith({{"search", Property("string", "Only names with this, such as \"wrench\"")}}), false,
              [](const json& arguments) { return ToolAnswer{true, Dump(LibraryTools(arguments.value("search", std::string())))}; });
     make.Add("show_step", "Shows a step to the person in Author and plays its movement.", ObjectWith({{"step", Property("string", "The ID of the step")}}, {"step"}), false,

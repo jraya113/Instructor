@@ -57,7 +57,7 @@ Rectangle {
         id: heading
         anchors { left: icon.visible ? icon.right : parent.left; right: buttons.left; top: parent.top; margins: 2 * Theme.gap }
         width: undefined
-        text: view.license !== "" ? view.license : qsTr("Instructor Operator")
+        text: view.license !== "" ? view.license : qsTr("Spark Builder Operator")
         font.pixelSize: Theme.px(28)
         font.weight: Font.DemiBold
     }

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds Instructor on Linux and runs all tests.
+# Builds Spark Builder on Linux and runs all tests.
 #   scripts/build_and_test.sh [linux-gcc-release|linux-clang-release]
 set -euo pipefail
 

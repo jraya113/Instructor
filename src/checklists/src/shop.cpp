@@ -199,7 +199,7 @@ core::Result<bool> SaveChanges(const Shop& before, const Shop& after, const fs::
         return Out::Failure("Someone else has changed the same list meanwhile, so nothing was saved. Open this window again to see it.");
     }
     if (hasNewGages && now.gages.hasOtherColumns) {
-        return Out::Failure("The gage list has more columns than Instructor knows, and they would be lost. Change gages.csv in a spreadsheet instead.");
+        return Out::Failure("The gage list has more columns than Spark Builder knows, and they would be lost. Change gages.csv in a spreadsheet instead.");
     }
     for (const auto& id : changed) {
         const auto* checklist = FindIn(after, id);

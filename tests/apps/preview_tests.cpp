@@ -86,7 +86,7 @@ TEST_F(PreviewTest, OpensAgainAfterItsWindowWasClosed) {
 
 TEST_F(PreviewTest, SaysThatOperatorIsMissing) {
     Preview preview(folder_.filePath(QStringLiteral("nothing.exe")));
-    EXPECT_TRUE(preview.Show(TwoSteps(), 0).contains(QStringLiteral("Instructor Operator")));
+    EXPECT_TRUE(preview.Show(TwoSteps(), 0).contains(QStringLiteral("Spark Builder Operator")));
     EXPECT_FALSE(preview.IsOpen());
 }
 

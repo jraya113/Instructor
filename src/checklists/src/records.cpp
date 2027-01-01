@@ -20,6 +20,7 @@ namespace {
 using nlohmann::json;
 namespace fs = std::filesystem;
 
+// The name of the program when the format was made. It stays, so that older and newer versions read each other's files.
 constexpr const char* kFormat = "Instructor record";
 constexpr int kVersion = 1;
 constexpr std::string_view kEnding = ".json";
@@ -130,10 +131,10 @@ core::Result<Record> RecordFromJson(std::string_view text) {
     try {
         const json j = spark3d::package::IsTooDeep(text) ? json() : json::parse(text);
         if (j.at("format") != kFormat) {
-            return Out::Failure("This is not a record of Instructor.");
+            return Out::Failure("This is not a record of Spark Builder.");
         }
         if (j.at("version").get<int>() > kVersion) {
-            return Out::Failure("The record was saved by a newer version of Instructor.");
+            return Out::Failure("The record was saved by a newer version of Spark Builder.");
         }
         auto checklist = core::ChecklistFromJson(j.at("checklist").dump());
         const auto finished = MomentFrom(j.at("finished").get<std::string>());

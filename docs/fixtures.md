@@ -1,6 +1,6 @@
 # Assembly fixtures
 
-Products are often built on fixtures, which hold the parts until they are fastened together, or show where they belong. Models can have these fixtures in them. The author marks them, so that Instructor does not take them for parts of the product.
+Products are often built on fixtures, which hold the parts until they are fastened together, or show where they belong. Models can have these fixtures in them. The author marks them, so that Spark Builder does not take them for parts of the product.
 
 ## In Author
 

@@ -1,0 +1,33 @@
+# The name Spark Builder
+
+The program was called Instructor until Trial 11. Since Trial 12 it is **Spark Builder**, with **Spark Builder Author** and **Spark Builder Operator**. Inside the program and its texts, Author and Operator are enough once it is clear which program is meant.
+
+Everything that a user reads has the new name: windows, messages, the manual, PDF files, the installer, shortcuts, the programs `SparkBuilderAuthor` and `SparkBuilderOperator`, and the extension for Claude.
+
+## Where the old name stays
+
+Changing these would lose something that a user has, so they stay. Nobody sees them in normal use.
+
+| Where | Name | Why |
+| --- | --- | --- |
+| `format` in projects, records, notes and answers | `Instructor project`, `Instructor record`, `Instructor note`, `Instructor answer` | Older versions, Spark Vault and Spark3D read these files |
+| Organization and application in Qt (`apps/*/src/main.cpp`) | `Instructor`, `Instructor Author`, `Instructor Operator` | They name the settings, the copies of work that was not saved, and the records that wait on a tablet |
+| Folder of the AI connection | `Instructor\assistant.json` in the local data folder | The Claude desktop app has a copy of `instructor-connect` that looks there |
+| `instructor-connect`, and `name` in the manifest of the extension | `instructor-connect`, `instructor` | Claude Code knows the path of the program. The Claude desktop app replaces an extension only by one with the same name. People read `display_name` |
+| Key of the uninstaller in Windows | `Uninstall\Instructor` | The setup finds the installed version there, and replaces it. Windows shows `DisplayName` |
+| Folder of a version that was installed before | `Programs\Instructor` | An update stays in its folder, so that the path in Claude Code still works. A new installation goes to `Programs\Spark Builder` |
+| File type in Windows | `Instructor.Instruction` | Windows may have stored it as the choice of the user for `.winst` files |
+| Keys `Applications\InstructorAuthor.exe` and `InstructorOperator.exe` | They start the new programs | Spark Vault looks for them. `NoOpenWith` keeps them out of the list "Open with" |
+| Cookie of browser pages | `instructorNotes` | It holds the notes that someone sent |
+
+These have the old name only because a change would bring users nothing: namespaces, folders and targets in the code, variables such as `INSTRUCTOR_RELEASE`, the QML module, file names of icons, the repository on GitHub, and `C:\Instructor`.
+
+On Linux, the windows also have the class `Instructor Author` or `Instructor Operator`, from the name in Qt. The menu entry of a Linux package has to name it in `StartupWMClass`, or the taskbar shows the old name.
+
+The ending `.winst` has nothing to do with the name of the program.
+
+## What a user notices
+
+- A program that was pinned to the taskbar has to be pinned again.
+- Windows can ask once more whether the program may use the network, because the file of the program has a new name.
+- In Claude, the extension shows its old name until it is added again. It works either way.

@@ -1,9 +1,11 @@
-# Instructor
+# Spark Builder
 
-Instructor is an application for writing step-by-step assembly work instructions from 3D models, and for following them on the shop floor. It has two editions that share one core:
+Spark Builder is an application for writing step-by-step assembly work instructions from 3D models, and for following them on the shop floor. It has two editions that share one core:
 
 - **Author**, for the desktop: import a model, put the steps in order, and add tools, instructions, pictures, video and audio.
 - **Operator**, for tablets: large controls, one step at a time, with the 3D model.
+
+Until Trial 11 it was called Instructor. This repository still has that name.
 
 It is made to work together with [Spark3D](https://github.com/jraya113/SPARK3D).
 
@@ -17,13 +19,14 @@ You need Visual Studio 2022 or newer with the C++ tools, and vcpkg at the versio
 powershell -ExecutionPolicy Bypass -File scripts\build_and_test.ps1
 ```
 
-The apps are then `InstructorAuthor.exe` and `InstructorOperator.exe` in `build\windows-release\bin`. Open `samples\shaft_support.winst` in either of them.
+The apps are then `SparkBuilderAuthor.exe` and `SparkBuilderOperator.exe` in `build\windows-release\bin`. Open `samples\shaft_support.winst` in either of them.
 
 ## Read more
 
 - [User manual](apps/shared/manual/manual.md), which both apps also show
 - [How the manual is made](docs/manual.md)
 - [Architecture](docs/architecture.md)
+- [The name, and where the old one stays](docs/names.md)
 - [The project file](docs/project_file.md)
 - [Feedback from operators](docs/feedback.md)
 - [Spoken commands](docs/voice.md)

@@ -14,7 +14,7 @@ Large instructions make the pause longer: ten times as long as the last copy too
 
 ## Where the copies are
 
-In `recovery` in the local data folder of Author, which is `%LOCALAPPDATA%\Instructor\Instructor Author\recovery` on Windows and `~/.local/share/Instructor/Instructor Author/recovery` on Linux. Only the user can read them. Each copy has a folder of its own:
+In `recovery` in the local data folder of Author, which is `%LOCALAPPDATA%\Instructor\Instructor Author\recovery` on Windows and `~/.local/share/Instructor/Instructor Author/recovery` on Linux. These folders keep the old name of the program. Only the user can read them. Each copy has a folder of its own:
 
 | File | What it is |
 | --- | --- |

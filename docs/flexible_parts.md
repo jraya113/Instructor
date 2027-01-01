@@ -22,9 +22,9 @@ All flexible parts work the same way: a **line** runs through the part, and the 
 
 A flat gasket that only gets thinner is a `sheet` that is squeezed.
 
-1. **Find the line.** Instructor walks over the triangles of the part from one end to the other, and then takes the middle of cuts at right angles. This needs no history from the CAD program, so it works for STEP and mesh files too. For a sheet, the author says in which direction it bends. The author can correct the line.
+1. **Find the line.** Spark Builder walks over the triangles of the part from one end to the other, and then takes the middle of cuts at right angles. This needs no history from the CAD program, so it works for STEP and mesh files too. For a sheet, the author says in which direction it bends. The author can correct the line.
 2. **Tie the triangles to the line.** Long triangles are split first, because a flat triangle cannot bend.
-3. **Move the line.** A shape is stored as points. Between two shapes, Instructor mixes the bends and not the places of the points. That is why the length stays, and why a wrapped sheet unrolls instead of shrinking.
+3. **Move the line.** A shape is stored as points. Between two shapes, Spark Builder mixes the bends and not the places of the points. That is why the length stays, and why a wrapped sheet unrolls instead of shrinking.
 
 This shows a movement that the author planned. It does not calculate forces: no gravity, no stiffness, and no check whether the part touches others on its way. If a cable crosses something, the author adds a shape between.
 
@@ -32,7 +32,7 @@ This shows a movement that the author planned. It does not calculate forces: no 
 
 Both values are optional. A project that has one of them is saved as `version` 2, and all others stay at 1. Otherwise an older Author would drop the shapes without a word when it saves.
 
-Checklists and stations use version 2 too. So a file of version 2 has a list `needs` with the names of the features that it uses, such as `["flexible"]`. A program refuses the file when it does not know one of them, and says that the project needs a newer version of Instructor. Author writes the list from what the project uses each time it saves. Without any of these features, the file goes back to version 1 and has no `needs`.
+Checklists and stations use version 2 too. So a file of version 2 has a list `needs` with the names of the features that it uses, such as `["flexible"]`. A program refuses the file when it does not know one of them, and says that the project needs a newer version of Spark Builder. Author writes the list from what the project uses each time it saves. Without any of these features, the file goes back to version 1 and has no `needs`.
 
 `flexible` in `project.json` says which parts can bend, by the ID of the part:
 
@@ -137,9 +137,9 @@ A cable takes stiff parts along, such as its plugs, and turns them with its end.
 - **Cables with branches in one body.** Those with one body for each branch work, each as a part of its own.
 - **Bending in two directions at once**, such as a mat over a ball, or a sheet that is folded crosswise.
 - **Rubber that gets wider**, such as a sleeve or a boot that is pushed over a pipe. Parts stretch along their line, and get thinner.
-- **Plugs without a neck**, and plugs that are not round about one axis. Instructor does not look at the real hole, only at the neck.
+- **Plugs without a neck**, and plugs that are not round about one axis. Spark Builder does not look at the real hole, only at the neck.
 - **Stiff connectors in one body with their cable.** They bend too. They have to be parts of their own, see "Connectors".
-- For such parts, a second model of the part in its other shape can come later. Instructor would then fade from one to the other.
+- For such parts, a second model of the part in its other shape can come later. Spark Builder would then fade from one to the other.
 
 ## Where the code goes
 
@@ -171,7 +171,7 @@ Spark3D needs no new feature for this. An export to a Spark3D presentation can c
 
 ## What was tried
 
-**In C++:** `src/flexible` with its tests bends a round and a flat cable, a sheet around a pipe, and a ring with round corners. All lines are found from the triangles alone. On 31 December 2026 the tests of this library passed on Linux, with GCC and Clang. The test of the 3D view passed on Linux too, with boxes in place of Open CASCADE. So did those of the project file and of the shapes in a step. All of Instructor was built on Windows on the same day, and the tests that open no window passed there. That was before the page for flexible parts and the points to drag were written. Those have only been tried on Linux, apart from the rest of Author.
+**In C++:** `src/flexible` with its tests bends a round and a flat cable, a sheet around a pipe, and a ring with round corners. All lines are found from the triangles alone. On 31 December 2026 the tests of this library passed on Linux, with GCC and Clang. The test of the 3D view passed on Linux too, with boxes in place of Open CASCADE. So did those of the project file and of the shapes in a step. All of Spark Builder was built on Windows on the same day, and the tests that open no window passed there. That was before the page for flexible parts and the points to drag were written. Those have only been tried on Linux, apart from the rest of Author.
 
 **In a browser:** `tools/flexible_demo` shows a cable, insulation and a seal in motion. Its script was the first trial of the maths. Run `node --test flexible.test.mjs` there to test it.
 

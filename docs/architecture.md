@@ -108,7 +108,7 @@ These classes ask and tell nobody. Windows with questions and messages belong to
 | --- | --- |
 | The same libraries and versions as Spark3D | Files and shapes mean the same in both, and the built libraries can be shared |
 | Copies of Spark3D's modules, not links to its folder | This project builds without Spark3D, and a change there breaks nothing here |
-| Only the modules without GPL code | Instructor can stay closed source |
+| Only the modules without GPL code | Spark Builder can stay closed source |
 | Finished shapes are read from `.SPARK` files, and never calculated again. Only standard parts are made from their tables, as Spark3D does it | Calculating the others needs modules that use GPL code |
 | Warnings are errors, and one script builds and tests | The same check for everyone, without rented computers |
 

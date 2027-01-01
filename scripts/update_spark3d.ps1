@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Copies the Spark3D modules that Instructor uses into third_party\spark3d, without changing them.
+    Copies the Spark3D modules that Spark Builder uses into third_party\spark3d, without changing them.
 .DESCRIPTION
     Only modules on the list below may be copied. docs\THIRD_PARTY.md says why the others may not.
     Spark3D itself is only read.

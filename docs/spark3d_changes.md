@@ -1,6 +1,6 @@
 # Changes wanted in Spark3D
 
-What Spark3D should change, so that it works better with Instructor. The owner decides when they are made. Instructor's side changes nothing in Spark3D itself.
+What Spark3D should change, so that it works better with Spark Builder. The owner decides when they are made. Spark Builder's side changes nothing in Spark3D itself.
 
 Found with Spark3D v0.8.0-review.13. Add an entry as soon as a gap is found, and say how it was found. When a change is in a release of Spark3D, write that release under "State".
 
@@ -17,19 +17,19 @@ Found with Spark3D v0.8.0-review.13. Add an entry as soon as a gap is found, and
 | 7 | Save the shapes of parts that are placed in another version | Needed | 2 | In v0.8.0-review.14 |
 | 8 | Spark Vault lists an instruction with its assembly | Needed | Any | Approved on 31 December 2026, not made yet |
 
-Spark3D v0.8.0-review.14, made from commit `c3d6edfa`, has 1 to 7. Instructor reads its files. Files that Spark3D made itself are among the tests, and some of them were changed and saved with the finished program: parts in several versions, an assembly with cuts, patterns, a mirrored part and unfolded sheet metal, and a presentation with instructions and media. Volumes, boxes and steps are compared with what Spark3D says they should be.
+Spark3D v0.8.0-review.14, made from commit `c3d6edfa`, has 1 to 7. Spark Builder reads its files. Files that Spark3D made itself are among the tests, and some of them were changed and saved with the finished program: parts in several versions, an assembly with cuts, patterns, a mirrored part and unfolded sheet metal, and a presentation with instructions and media. Volumes, boxes and steps are compared with what Spark3D says they should be.
 
 ## What Spark3D made of it
 
 Compared with the branch `claude/instructor-changes` on 31 December 2026, by reading its code. The branch is part of the main branch now, and the file format did not change on the way. The points about `ContentIn`, versions of parts, media, joined steps and mirrored texts come from the notes of the Spark3D project, and were not checked in its code yet. Where this differs from the wishes below, this counts. The full description is in its `FILE_FORMAT.md`.
 
-- **1, bodies that are there several times:** Only the first one has a `file`. Others have `copyOf`, with the ID of the first one, and `place`, which says where the copy is. This keeps files with patterns small, and Instructor can place shapes too. A copy never names another copy.
+- **1, bodies that are there several times:** Only the first one has a `file`. Others have `copyOf`, with the ID of the first one, and `place`, which says where the copy is. This keeps files with patterns small, and Spark Builder can place shapes too. A copy never names another copy.
 - **1, checksums:** `package::ContentIn` gives the checksum of a document in a file that is already open, such as a copy in `linked/`.
-- **3, media:** A file in `media` also stays when a text anywhere in the unknown values is exactly its name. So later values of Instructor can name files.
+- **3, media:** A file in `media` also stays when a text anywhere in the unknown values is exactly its name. So later values of Spark Builder can name files.
 - **4, joined steps:** When someone joins two steps, unknown objects with the same name are merged. The first step wins for a member that both have. The `id` of the second step is gone, so other steps can name one that is not there.
 - **5:** The code for rockets left `core/generators`, which now needs only `core/kernel`.
 - **6:** Texts in mirrored blocks can be read too.
-- **7:** Each component with `configuration` is in `bodies`, also when the version is the active one of its file. An assembly that was saved earlier has none of them, so Instructor shows a component with `configuration` that is not in `bodies` only when the file of the part has that version as its active one. Otherwise it says that the part is missing.
+- **7:** Each component with `configuration` is in `bodies`, also when the version is the active one of its file. An assembly that was saved earlier has none of them, so Spark Builder shows a component with `configuration` that is not in `bodies` only when the file of the part has that version as its active one. Otherwise it says that the part is missing.
 
 ## What the Spark3D project says about them
 
@@ -45,7 +45,7 @@ From its notes on 30 December 2026, not from a check of its code. Nothing speaks
 ## 1. Finished shapes in assemblies
 
 - **Now:** Spark3D stores no finished bodies in an assembly, because the files of its parts have them. But patterns, mirrors and cuts that are made in the assembly itself are in no part.
-- **Effect:** Instructor cannot show them. It says so, and asks for a STEP export.
+- **Effect:** Spark Builder cannot show them. It says so, and asks for a STEP export.
 - **Change:** Store the bodies that the features of the assembly make or change, and only those. Leave out an assembly that has no such features.
 - **Where:** `CanKeepBodies`, `StoreBodies` and `ReadBodies` in `core/document/src/stored_bodies.cpp`, and "The finished bodies" in `core/package/FILE_FORMAT.md`.
 
@@ -68,7 +68,7 @@ A program that shows the assembly takes all bodies of the parts, leaves out thos
 ## 2. Unfolded sheet metal and molded parts
 
 - **Now:** Two kinds of parts are saved without finished bodies: sheet metal that was unfolded and not folded back, and parts with a `MoldedPart` feature. `CanKeepBodies` leaves out both. `FILE_FORMAT.md` names only the sheet metal.
-- **Effect:** Instructor cannot show them.
+- **Effect:** Spark Builder cannot show them.
 - **Way around:** Fold the part back before saving, or export STEP.
 - **Change:** Store the finished bodies here too, with `version` 3 and `displayOnly`, as in 1. `bodies` then has all bodies of the part, and `parts` and `removed` are missing. Spark3D can go on building these parts when it opens them, because it needs what is not in the shape, such as the open bends.
 - **Where:** The same as for 1.
@@ -82,9 +82,9 @@ A program that shows the assembly takes all bodies of the parts, leaves out thos
 
 ### The values of a step
 
-All names and types are settled. They are the same as in Instructor's `project_file.md`. If Instructor's code turns out to differ, the code changes and not this list.
+All names and types are settled. They are the same as in Spark Builder's `project_file.md`. If Spark Builder's code turns out to differ, the code changes and not this list.
 
-| Value | Type | Meaning | State in Instructor |
+| Value | Type | Meaning | State in Spark Builder |
 | --- | --- | --- | --- |
 | `title` | Text | As now | Tested |
 | `bodies` | List of texts | As now | Tested |
@@ -166,21 +166,21 @@ An **attachment**:
 - They are in the folder `media` beside `presentation.json`: `media/seal.png` for the main document, and `presentations/Pump/media/seal.png` for the presentation "Pump".
 - A name has only the letters A to Z and a to z, digits, `-`, `_` and `.`, and does not start with a dot. No two in a folder differ only in capital letters.
 - Several attachments and tools can use one file. A file that no attachment, no tool and no unknown value of any view uses is left out when the presentation is saved.
-- The first bytes of a file say what it is, not its ending. Instructor takes PNG and JPEG pictures, MP4, MOV, MKV, WebM, AVI and WMV videos, and WAV, MP3, M4A, AAC, FLAC and OGG sounds.
+- The first bytes of a file say what it is, not its ending. Spark Builder takes PNG and JPEG pictures, MP4, MOV, MKV, WebM, AVI and WMV videos, and WAV, MP3, M4A, AAC, FLAC and OGG sounds.
 - Video clips can have some hundred megabytes. Read them when they are played, not when the presentation is opened.
 - `SavePresentation` now writes only `presentation.json`, and everything else in its folder is gone after a save. It has to write the media files again, in the order of their names.
 - The manifest lists them like every entry. Their `role` can be `media`.
 
 ### The version
 
-`FILE_FORMAT.md` lets the version stay when an older program can leave out a new value. Here it cannot: it would lose warnings and media without a word when it saves. So it is `version` 3 for a presentation in which a step has one of the new values, and 2 for all others. Older versions of Spark3D then refuse only the presentations that they would damage. The Spark3D project has accepted this. Instructor has to accept version 3 first, which is a small change.
+`FILE_FORMAT.md` lets the version stay when an older program can leave out a new value. Here it cannot: it would lose warnings and media without a word when it saves. So it is `version` 3 for a presentation in which a step has one of the new values, and 2 for all others. Older versions of Spark3D then refuse only the presentations that they would damage. The Spark3D project has accepted this. Spark Builder has to accept version 3 first, which is a small change.
 
 A step can also have a value that this Spark3D does not know, such as `shapes` for flexible parts. Then the presentation is saved with `version` 3 too, and the value is kept (see 4). If the version depended only on the values that Spark3D knows, it would go back to 2, and an older Spark3D could open the file and drop the value. This helps only from the version of Spark3D that has 3 and 4 on. Earlier ones, such as v0.8.0-review.13, are kept out by the version number alone. Accepted by the Spark3D project on 30 December 2026, before a check against its code.
 
 ## 4. Unknown values in presentations
 
 - **Now:** Spark3D reads the values it knows, and writes only those when it saves.
-- **Effect:** Anything that Instructor adds is gone after someone saves the presentation in Spark3D. This also holds for values that come after change 3.
+- **Effect:** Anything that Spark Builder adds is gone after someone saves the presentation in Spark3D. This also holds for values that come after change 3.
 - **Change:** Keep unknown values, and write them back. `FILE_FORMAT.md` should ask this of every program.
 - **Where:** `ViewsFrom`, `ToJson`, `LoadPresentation` and `SavePresentation` in `core/document/src/presentation_file.cpp`. `SerializeViews` and `ParseViews` need it too, because the views are in a record while a presentation is open.
 
@@ -196,7 +196,7 @@ The rules:
 ## 5. Library of standard parts
 
 - **Now:** The screws, nuts and bearings are in `core/generators`. One other file of that module, `rocket_shapes`, needs `core/rocketry`, which has code for OpenRocket files.
-- **Effect:** Instructor copies a list of single files, and has a build file of its own for them. The list can go out of date. The copy is from review.13, which added many standard parts.
+- **Effect:** Spark Builder copies a list of single files, and has a build file of its own for them. The list can go out of date. The copy is from review.13, which added many standard parts.
 - **Change:** Move the library to a module such as `core/standard_parts`, which needs only `core/kernel`. Or move `rocket_shapes` out of `core/generators`.
 
 ## 6. Texts and dimensions of DXF files
@@ -208,7 +208,7 @@ Wanted, only for showing the drawing as it looks:
 - A list `texts` in `Sketch2DData`, each with its words, place, height and angle, for TEXT, MTEXT, and the texts inside of the blocks that belong to DIMENSION entities.
 - The lines and arrows inside of those blocks, like the other lines of the drawing.
 
-Not needed: the value of a dimension as a number, and the points that it measures. Instructor shows a dimension and does not calculate with it. Sketches can go on ignoring the texts.
+Not needed: the value of a dimension as a number, and the points that it measures. Spark Builder shows a dimension and does not calculate with it. Sketches can go on ignoring the texts.
 
 ## 7. Parts placed in another version
 
@@ -233,9 +233,9 @@ Not needed: the value of a dimension as a number, and the points that it measure
 - **Now:** The STEP export calls a mirrored part after the feature, such as "Mirror1", and all copies of a pattern after the pattern.
 - **Effect:** Whoever gets the file cannot see which part it is. In an instruction, the operator reads "Mirror3".
 - **Change:** Give copies the name of their part, with a number or "(mirrored)". Do the same with the `name` of these bodies in `shapes.json`.
-- **Way around:** Instructor looks for the part with the same shape, and takes its name. That fails when two different parts have the same shape. The author can also rename parts.
+- **Way around:** Spark Builder looks for the part with the same shape, and takes its name. That fails when two different parts have the same shape. The author can also rename parts.
 - **Found:** By the operator test of 2026-12-31, faults 114 and 135.
-- **State:** Built in Spark3D, and not released yet. A copy of "Coupler:1" is called "Coupler:2", or the next free number, in STEP, 3MF and `shapes.json`. Instructor uses these names, and steps keep parts that got a new name. Tested with files that Spark3D exported before and after this change, in `tests/files/copy_names`.
+- **State:** Built in Spark3D, and not released yet. A copy of "Coupler:1" is called "Coupler:2", or the next free number, in STEP, 3MF and `shapes.json`. Spark Builder uses these names, and steps keep parts that got a new name. Tested with files that Spark3D exported before and after this change, in `tests/files/copy_names`.
 
 ## Not a change, but needed
 

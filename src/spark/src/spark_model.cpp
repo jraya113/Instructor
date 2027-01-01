@@ -342,7 +342,7 @@ private:
         const auto item = generators::ReadLibraryKey(key);
         const auto shape = item ? generators::MakeLibraryPart(*item) : kernel::Result<Shape>::Failure({});
         if (!shape) {
-            throw ReadError("It is a standard part that this version of Instructor does not know. " + shape.error);
+            throw ReadError("It is a standard part that this version of Spark Builder does not know. " + shape.error);
         }
         std::vector<Node> nodes{Node{"body_1", generators::LibraryPartName(*item), shape.value, std::nullopt, {}}};
         read_.emplace(key, nodes);

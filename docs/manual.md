@@ -1,6 +1,6 @@
 # The user manual
 
-The manual is for the people who use Instructor. Author shows it under **Help > User manual** or with F1, Operator with the button **Help** on the start screen and in the bar at the top. Both work without a network, because the manual is built into the programs.
+The manual is for the people who use Spark Builder. Author shows it under **Help > User manual** or with F1, Operator with the button **Help** on the start screen and in the bar at the top. Both work without a network, because the manual is built into the programs.
 
 ## Where it is
 

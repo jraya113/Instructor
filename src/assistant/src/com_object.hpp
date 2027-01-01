@@ -14,7 +14,7 @@
 #include <string>
 #include <utility>
 
-// Talks to programs that let others control them through COM Automation, by the names of their functions. So Instructor
+// Talks to programs that let others control them through COM Automation, by the names of their functions. So Spark Builder
 // needs no file of theirs to be built, and works with several versions of them.
 namespace instructor::assistant {
 

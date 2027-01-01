@@ -1,5 +1,6 @@
 #include "instructor/assistant/bridge.hpp"
 #include "instructor/assistant/cad_programs.hpp"
+#include "instructor/assistant/connection_file.hpp"
 #include "instructor/assistant/listener.hpp"
 #include "instructor/assistant/mcp_server.hpp"
 #include "instructor/assistant/schema.hpp"
@@ -35,6 +36,11 @@ McpServer WithTools() {
                     [](const json& arguments) { return ToolAnswer{true, "Hello " + arguments["name"].get<std::string>(), "abc"}; }});
     server.AddTool({"fail", "Does not work", ObjectWith(json::object()), true, [](const json&) -> ToolAnswer { throw std::runtime_error("no disk"); }});
     return server;
+}
+
+// The Claude desktop app has a copy of instructor-connect from an earlier version, which looks there.
+TEST(Assistant, KeepsTheFolderWithTheOldNameOfTheProgram) {
+    EXPECT_EQ(instructor::assistant::ConnectionFile(), instructor::assistant::UserDataFolder() / "Instructor" / "assistant.json");
 }
 
 TEST(McpServer, TellsWhatItCanDo) {

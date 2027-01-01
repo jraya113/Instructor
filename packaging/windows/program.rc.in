@@ -17,7 +17,7 @@ BEGIN
             VALUE "FileDescription", "@TITLE@"
             VALUE "FileVersion", "@PROJECT_VERSION@"
             VALUE "OriginalFilename", "@FILE@"
-            VALUE "ProductName", "Instructor"
+            VALUE "ProductName", "Spark Builder"
             VALUE "ProductVersion", "@PROJECT_VERSION@"
         END
     END

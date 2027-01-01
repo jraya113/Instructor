@@ -41,7 +41,7 @@ QString Command() {
 #else
     const QString program = Beside(QStringLiteral("instructor-connect"));
 #endif
-    return QStringLiteral("claude mcp add --scope user instructor -- \"%1\"").arg(program);
+    return QStringLiteral("claude mcp add --scope user spark-builder -- \"%1\"").arg(program);
 }
 
 QLabel* Text(const QString& text, QWidget* parent) {
@@ -88,7 +88,7 @@ AssistantDialog::AssistantDialog(AssistantConnection& connection, QWidget* paren
     firstRows->addWidget(lookOnly_);
     rows->addWidget(first);
 
-    auto* second = new QGroupBox(tr("2. Add Instructor to the AI program, once"), this);
+    auto* second = new QGroupBox(tr("2. Add Spark Builder to the AI program, once"), this);
     auto* secondRows = new QVBoxLayout(second);
     auto* add = new QPushButton(tr("Add to the Claude desktop app..."), second);
     add->setObjectName(QStringLiteral("addToClaude"));
@@ -105,7 +105,7 @@ AssistantDialog::AssistantDialog(AssistantConnection& connection, QWidget* paren
     rows->addWidget(second);
 
     auto* third = new QGroupBox(tr("3. Ask it, for example"), this);
-    auto* example = Text(tr("\"Get the model from Spark3D into Instructor and write the first steps.\""), third);
+    auto* example = Text(tr("\"Get the model from Spark3D into Spark Builder and write the first steps.\""), third);
     example->setTextInteractionFlags(Qt::TextSelectableByMouse);
     (new QVBoxLayout(third))->addWidget(example);
     rows->addWidget(third);
@@ -148,7 +148,7 @@ void AssistantDialog::Toggle() {
 }
 
 void AssistantDialog::AddToClaude() {
-    const QString extension = Beside(QStringLiteral("Instructor.mcpb"));
+    const QString extension = Beside(QStringLiteral("SparkBuilder.mcpb"));
     if (QFileInfo::exists(extension) && QDesktopServices::openUrl(QUrl::fromLocalFile(extension))) {
         return;
     }

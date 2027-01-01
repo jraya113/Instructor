@@ -1,4 +1,4 @@
-INSTRUCTOR, TRIAL 11 FOR WINDOWS
+SPARK BUILDER, TRIAL 12 FOR WINDOWS
 
 For Windows 10 (version 1809 or later) and Windows 11, 64-bit, with an Intel
 or AMD processor. It does not run on Linux.
@@ -6,28 +6,39 @@ or AMD processor. It does not run on Linux.
 This is an early test version.
 
 HOW TO START AFTER INSTALLING
-Open the Start menu and type "Instructor". Instructor Author writes
-instructions, and Instructor Operator follows them on a tablet. "Instructor
-sample" opens the sample. To remove the programs, open "Installed apps" in
-the Windows settings. Your own files and settings stay.
+Open the Start menu and type "Spark Builder". Spark Builder Author writes
+instructions, and Spark Builder Operator follows them on a tablet. "Spark
+Builder sample" opens the sample. To remove the programs, open "Installed
+apps" in the Windows settings. Your own files and settings stay.
 
 HOW TO START FROM THE ZIP FILE
 1. Unpack the whole ZIP file first (right-click it, "Extract All").
    The programs do not start from inside the ZIP file.
-2. Open InstructorAuthor.exe to write instructions, or
-   InstructorOperator.exe to follow them on a tablet.
+2. Open SparkBuilderAuthor.exe to write instructions, or
+   SparkBuilderOperator.exe to follow them on a tablet.
 3. Open the sample: samples\shaft_support.winst
 
 Windows may say "Windows protected your PC", because the programs are not
 signed yet. Choose "More info", then "Run anyway".
 
-PLEASE KEEP A COPY of your .winst files. Trial 11 opens files from the earlier
+PLEASE KEEP A COPY of your .winst files. Trial 12 opens files from the earlier
 trials. Trial 8 and older cannot open files with phases, or with parts that a
 step hides. Trial 7 loses the link to the assembly when it saves a file. Trial 6
 and older cannot open files with fixtures. Trial 3 cannot open files that use
 drawn cables, plugs, connectors or stretched parts. If it saves a file, your
 colors and fonts are lost. Trial 2 also cannot open files with stations,
 checklists or parts that bend.
+
+NEW SINCE TRIAL 11
+- The program is called Spark Builder now. Until Trial 11 it was called
+  Instructor. Your files and settings stay, and the installer replaces an
+  installed Instructor. Pin the programs to the taskbar again if you had them
+  there.
+
+NEW SINCE TRIAL 10
+- After a crash, Author offers a copy of the work that was not saved.
+- The page in a browser asks for measured values and shows their limits.
+- "Finish unit" in the browser takes back all ticks for the next unit.
 
 NEW SINCE TRIAL 8
 - Undo and Redo in Author, for every change of the instruction: Ctrl+Z and
@@ -69,11 +80,11 @@ NEW SINCE TRIAL 5
   write the first draft of the steps, which you check and correct. In Author,
   choose AI > Connect an AI program, "Turn on", and once "Add to the Claude
   desktop app". In Spark3D, save the model and turn on Manage > AI Assistant.
-  Then ask Claude: "Get the model from Spark3D into Instructor and write the
-  first steps." Names of parts and pictures of the model go to its maker.
+  Then ask Claude: "Get the model from Spark3D into Spark Builder and write
+  the first steps." Names of parts and pictures of the model go to its maker.
   Alibre and Inventor are built in too, but nobody has tried them yet. For
   them and all others, a STEP file works.
-- Instructor reads the files that Spark3D saves since v0.8.0-review.14, with
+- Spark Builder reads the files that Spark3D saves since v0.8.0-review.14, with
   parts in several versions and shapes that an assembly makes itself.
 - "About" shows the version, all open source software and its licenses. It is
   in the menu "Help" of Author and on the start screen of Operator.

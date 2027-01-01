@@ -86,7 +86,7 @@ target_compile_options(instructor_tablet_ui PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/w
 
 qt_add_executable(instructor_tablet src/main.cpp)
 set_target_properties(instructor_tablet PROPERTIES
-    OUTPUT_NAME "InstructorOperator"
+    OUTPUT_NAME "SparkBuilderOperator"
     WIN32_EXECUTABLE ON
 )
 target_link_libraries(instructor_tablet
@@ -97,4 +97,4 @@ target_link_libraries(instructor_tablet
         instructor_program_icon
         Qt6::QuickControls2
 )
-instructor_describe_program(instructor_tablet operator "InstructorOperator.exe" "Instructor Operator")
+instructor_describe_program(instructor_tablet operator "SparkBuilderOperator.exe" "Spark Builder Operator")

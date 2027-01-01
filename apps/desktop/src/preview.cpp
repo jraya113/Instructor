@@ -22,9 +22,9 @@ constexpr int kPatience = 3000; // Milliseconds, for Operator to end by itself
 
 QString Preview::OperatorBesideAuthor() {
 #ifdef Q_OS_WIN
-    const auto name = QStringLiteral("InstructorOperator.exe");
+    const auto name = QStringLiteral("SparkBuilderOperator.exe");
 #else
-    const auto name = QStringLiteral("InstructorOperator");
+    const auto name = QStringLiteral("SparkBuilderOperator");
 #endif
     return QDir(QCoreApplication::applicationDirPath()).filePath(name);
 }
@@ -40,13 +40,13 @@ Preview::Preview(QString program, QObject* parent)
     operator_.setProcessChannelMode(QProcess::ForwardedChannels);
     connect(&operator_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError problem) {
         if (problem == QProcess::FailedToStart) {
-            emit failed(tr("Instructor Operator, which shows the preview, does not start: %1").arg(operator_.errorString()));
+            emit failed(tr("Spark Builder Operator, which shows the preview, does not start: %1").arg(operator_.errorString()));
         }
     });
     connect(&operator_, &QProcess::finished, this, [this](int, QProcess::ExitStatus status) {
         delete link_; // The next one brings its own.
         if (status == QProcess::CrashExit) {
-            emit failed(tr("The preview has ended because of an error in Instructor Operator. You can open it again."));
+            emit failed(tr("The preview has ended because of an error in Spark Builder Operator. You can open it again."));
         }
         emit closed();
     });
@@ -65,7 +65,7 @@ Preview::~Preview() {
 
 QString Preview::Show(const core::Project& project, std::size_t step, const QString& name) {
     if (!QFileInfo::exists(program_)) {
-        return tr("The preview needs Instructor Operator, which is not in the folder of Author. Install Instructor again.");
+        return tr("The preview needs Spark Builder Operator, which is not in the folder of Author. Install Spark Builder again.");
     }
     if (!folder_.isValid()) {
         return tr("There is no place for the file of the preview: %1").arg(folder_.errorString());

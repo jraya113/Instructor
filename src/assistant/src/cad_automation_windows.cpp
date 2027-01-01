@@ -106,13 +106,13 @@ OpenModel FromAlibre(const ComValue& alibre, const std::filesystem::path& folder
             return model;
         }
     }
-    // Instructor also reads the files of Alibre.
+    // Spark Builder also reads the files of Alibre.
     const auto saved = session.Get(L"FilePath").Text();
     model.file = std::filesystem::path(std::u8string(saved.begin(), saved.end()));
     if (!IsWritten(model.file)) {
         throw ComError("it wrote no STEP file, and the model is not saved", E_FAIL);
     }
-    model.remark = "Alibre wrote no STEP file, so Instructor reads the saved file " + Utf8(model.file) + ". Changes that are not saved are missing.";
+    model.remark = "Alibre wrote no STEP file, so Spark Builder reads the saved file " + Utf8(model.file) + ". Changes that are not saved are missing.";
     return model;
 }
 

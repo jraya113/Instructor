@@ -67,8 +67,8 @@ Shows instructions in a web browser on many kinds of devices, see `browser_viewe
 The owner asked for this after trying Trial 2.
 
 - **Tools beside the instruction** in Operator, without switching. **Done**
-- **Built-in tools:** 3D models of common hand tools, all designed by us, because Instructor is to be sold later. See `tools.md`. **Done** for 10 kinds in metric and inch sizes, with pictures that Author adds to a step. Open: pliers, and the tips that `tools.md` lists to check.
-- **Own tools:** a user can add a model (STEP) or photo of a tool once, for all instructions. It stays with that user and is never part of Instructor.
+- **Built-in tools:** 3D models of common hand tools, all designed by us, because Spark Builder is to be sold later. See `tools.md`. **Done** for 10 kinds in metric and inch sizes, with pictures that Author adds to a step. Open: pliers, and the tips that `tools.md` lists to check.
+- **Own tools:** a user can add a model (STEP) or photo of a tool once, for all instructions. It stays with that user and is never part of Spark Builder.
 - **How parts move:** a part comes from a side where nothing is in its way, and the author can choose another side. **Done.** Open: ways with an angle or more than one move.
 - **In 3D:** a step shows its keys, bits, wrenches and sockets on the screw or nut. **Done** in Author and Operator, for parts whose hexagon has the size of the tool. Open: other kinds of recesses, a ratchet on its socket, and the browser viewer.
 - **Assembly fixtures:** the author marks parts and assemblies that hold the product. They stay in one piece and are in no step. See `fixtures.md`. **Built**, to be tried with a real model. Open: taking a fixture away after a step.
@@ -97,7 +97,7 @@ The owner asked for this after trying Trial 2.
 ## Phase 8: installers and tablet polish
 
 - Linux packages, tests on real tablets. Each download says in its name, in its label on GitHub and in its description which systems it is for, and so does the installer. For Linux this names each system that the package was tested on, such as `linux-mint` or `fedora`. Which packages are made is decided then. None goes out before the question about H.264 in `THIRD_PARTY.md` is decided. The Windows installer is done: `packaging/windows/setup.nsi`, made and tested by `scripts/make_installer.ps1`.
-- So that Spark Vault finds the app: on Windows the installer writes (done) `HKCU\Software\Classes\Applications\InstructorAuthor.exe\shell\open\command`, like Spark3D's setup does for its own program. On Linux `InstructorAuthor` is on the `PATH`.
+- So that Spark Vault finds the app: on Windows the installer writes (done) `HKCU\Software\Classes\Applications\SparkBuilderAuthor.exe\shell\open\command`, like Spark3D's setup does for its own program. On Linux `SparkBuilderAuthor` is on the `PATH`. Versions of Spark Vault from before the new name look for `InstructorAuthor`, so the installer also writes that key, see `names.md`. A Linux package needs a link with that name.
 
 ## Phase 9: Android
 

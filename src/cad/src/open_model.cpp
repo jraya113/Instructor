@@ -215,7 +215,7 @@ core::Result<core::Model> OpenModel(const std::filesystem::path& path, const std
     }
     const io::FileFormat* format = io::FormatOf(path);
     if (!format) {
-        return Out::Failure("Instructor cannot open this kind of file yet: " + Utf8(path.filename()));
+        return Out::Failure("Spark Builder cannot open this kind of file yet: " + Utf8(path.filename()));
     }
     if (format->isMesh) {
         return ReadMeshes(path, *format);

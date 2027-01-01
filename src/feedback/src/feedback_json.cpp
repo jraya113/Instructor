@@ -15,6 +15,7 @@ namespace {
 
 using nlohmann::json;
 
+// The name of the program when the format was made. It stays, so that older and newer versions read each other's files.
 constexpr const char* kNoteFormat = "Instructor note";
 constexpr const char* kAnswerFormat = "Instructor answer";
 constexpr int kVersion = 1;
@@ -68,10 +69,10 @@ core::Result<Entry> Read(std::string_view text, const char* format, const std::s
     try {
         const json j = spark3d::package::IsTooDeep(text) ? json() : json::parse(text);
         if (j.at("format") != format) {
-            return Out::Failure(what + " is not from Instructor.");
+            return Out::Failure(what + " is not from Spark Builder.");
         }
         if (j.at("version").get<int>() > kVersion) {
-            return Out::Failure(what + " was saved by a newer version of Instructor.");
+            return Out::Failure(what + " was saved by a newer version of Spark Builder.");
         }
         Entry entry;
         entry.id = SafeIdIn(j, "id");

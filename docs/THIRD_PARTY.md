@@ -1,6 +1,6 @@
 # Third-party software
 
-Every library, tool and model that Instructor uses or plans to use. Update this file in the same commit that adds one. Both apps show the two tables of what is used in their About window. So the first four columns are for the user, and a library that is only planned is not in the tables.
+Every library, tool and model that Spark Builder uses or plans to use. Update this file in the same commit that adds one. Both apps show the two tables of what is used in their About window. So the first four columns are for the user, and a library that is only planned is not in the tables.
 
 Versions come from the vcpkg baseline `2b79905aad2ce7189465c685f90636347f3ba767`, the one that Spark3D pins.
 

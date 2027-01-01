@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.28)
 
+# In the code, the project keeps the name that it had until Trial 11. Users see Spark Builder. See docs/names.md.
 project(
     Instructor
     VERSION 0.1.0
@@ -8,7 +9,7 @@ project(
 )
 
 # The name that the apps show. The next package has the same one.
-set(INSTRUCTOR_RELEASE "Trial 11")
+set(INSTRUCTOR_RELEASE "Trial 12")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

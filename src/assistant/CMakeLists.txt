@@ -59,7 +59,7 @@ if(WIN32)
 endif()
 set(_extension "${CMAKE_CURRENT_BINARY_DIR}/extension")
 configure_file(program/manifest.json.in "${_extension}/manifest.json" @ONLY)
-set(_packed "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/Instructor.mcpb")
+set(_packed "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/SparkBuilder.mcpb")
 add_custom_command(OUTPUT "${_packed}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${_extension}/server" "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"
     COMMAND "${CMAKE_COMMAND}" -E copy "$<TARGET_FILE:instructor_connect>" "${_extension}/server/${INSTRUCTOR_CONNECT_NAME}"

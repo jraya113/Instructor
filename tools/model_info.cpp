@@ -1,4 +1,4 @@
-// Says what Instructor finds in model files. A folder stands for all model files in it.
+// Says what Spark Builder finds in model files. A folder stands for all model files in it.
 //
 //     instructor_model_info <file or folder>...
 

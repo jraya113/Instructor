@@ -50,6 +50,7 @@ std::filesystem::path UserDataFolder() {
 
 std::filesystem::path ConnectionFile() {
     const auto file = PathIn("INSTRUCTOR_CONNECTION_FILE");
+    // The folder keeps its old name, because an instructor-connect that Claude copied earlier looks there.
     return file ? *file : UserDataFolder() / "Instructor" / "assistant.json";
 }
 
