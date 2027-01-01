@@ -7,6 +7,7 @@
 #include "flexible_page.hpp"
 #include "media_list.hpp"
 #include "model_tree.hpp"
+#include "recovery.hpp"
 #include "step_editor.hpp"
 #include "view_widget.hpp"
 #include "voice_bar.hpp"
@@ -424,6 +425,9 @@ bool MainWindow::MayDiscard() {
 
 void MainWindow::closeEvent(QCloseEvent* event) {
     event->setAccepted(MayDiscard());
+    if (event->isAccepted() && recovery_) {
+        recovery_->Forget(); // The changes are saved, or the author does not want them.
+    }
 }
 
 void MainWindow::SetEdited(bool edited) {
@@ -432,6 +436,7 @@ void MainWindow::SetEdited(bool edited) {
         history_.MarkSaved();
     }
     setWindowModified(edited);
+    KeepRecovery();
     ShowUndoChoices();
 }
 

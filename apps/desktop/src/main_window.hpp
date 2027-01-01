@@ -44,7 +44,9 @@ class FeedbackPage;
 class FlexiblePage;
 class ManualWindow;
 class ModelTree;
+class KeptCopy;
 class Preview;
+class Recovery;
 class StepEditor;
 class ViewWidget;
 class VoiceBar;
@@ -110,6 +112,13 @@ public:
     [[nodiscard]] core::Result<publish::Published> PublishTo(const QString& path, bool asOneFile);
     /// Shows the user manual in a window of its own, at this topic or where it was.
     void OpenManual(const QString& topic = {});
+
+    // For work that was not saved. These are in recovering.cpp, and docs/recovery.md describes them.
+    /// Keeps a copy of changes that are not saved in this folder from now on. `pause` is how long a change waits for it, in
+    /// milliseconds.
+    void StartRecovery(const QString& folder, int pause = 10000);
+    /// Asks about copies that a crash left there. Then opens the file `wanted`, if there is one and no copy was opened.
+    void OfferRecovery(const QString& wanted = {});
 
     /// Undoes the last change in the field that has the focus, when it has changes of its own, or else in the instruction.
     void Undo();
@@ -209,6 +218,11 @@ private:
     // These are in preview_menu.cpp.
     void MakePreviewAction();
     void ShowPreview(); // The current step, as operators will see it
+    // These are in recovering.cpp.
+    void KeepRecovery(); // After each change, and after saving
+    void AskAboutCopies(std::vector<std::shared_ptr<KeptCopy>> copies, const QString& wanted); // One after the other
+    void OpenCopy(const std::shared_ptr<KeptCopy>& copy, const QString& wanted);
+    void ShowRecovered(const std::shared_ptr<KeptCopy>& copy); // The project in it is already open.
     // These are in step_movement.cpp.
     void ShowPartsOf(std::optional<std::size_t> step); // Without those that come later. All without a step
     void ShowToolsOf(std::optional<std::size_t> step); // On the screws that they fit
@@ -273,6 +287,7 @@ private:
     VoiceBar* voiceBar_ = nullptr;
     ManualWindow* manual_ = nullptr; // Only after it was opened once
     Preview* preview_ = nullptr;     // The same
+    Recovery* recovery_ = nullptr;   // Only after StartRecovery
     shared::VoiceControl voice_;
     QVariantAnimation arriving_;
     std::map<std::string, core::Vec3> sides_; // From where the parts of the step arrive

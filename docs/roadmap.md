@@ -43,6 +43,7 @@ Done means that all tests pass on Windows and Linux.
   - An instruction names the assembly that it was made from, and Author says when that has changed. **Built**, and tried with copies of a real Spark3D assembly on Windows. To be tried with a real vault. The vault's side is a change of Spark Vault. See `model_link.md`.
   - On Linux, saving does not replace a read-only file either.
   - Author notices when the file on the disk has changed since it was opened, and asks before it saves over it.
+  - After a crash or a power cut, Author offers a copy of the work that was not saved. **Built**, to be tried on a real screen. See `recovery.md`.
 
 ## Phase 2b: browser viewer
 

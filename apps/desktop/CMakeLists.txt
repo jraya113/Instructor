@@ -82,6 +82,9 @@ qt_add_library(instructor_desktop_ui STATIC
     src/question_dialog.hpp
     src/records_page.cpp
     src/records_page.hpp
+    src/recovering.cpp
+    src/recovery.cpp
+    src/recovery.hpp
     src/share_dialog.cpp
     src/share_dialog.hpp
     src/instruction_text.hpp

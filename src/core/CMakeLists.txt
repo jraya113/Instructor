@@ -12,6 +12,7 @@ add_library(instructor_core STATIC
     include/instructor/core/fixtures.hpp
     include/instructor/core/needed.hpp
     include/instructor/core/project.hpp
+    include/instructor/core/project_copy.hpp
     include/instructor/core/project_file.hpp
     include/instructor/core/result.hpp
     include/instructor/core/sharp_edges.hpp
@@ -36,6 +37,7 @@ add_library(instructor_core STATIC
     src/phase_json.hpp
     src/phases.cpp
     src/project.cpp
+    src/project_copy.cpp
     src/project_file.cpp
     src/project_needs.cpp
     src/project_needs.hpp

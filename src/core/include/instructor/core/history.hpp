@@ -81,6 +81,8 @@ public:
     [[nodiscard]] bool HasChangeOfAssistant() const;
 
     void MarkSaved(); // The project is in its file as it is now.
+    /// No state is the one in the file, such as after unsaved work was opened again.
+    void MarkNotSaved() { saved_.reset(); }
     [[nodiscard]] bool IsSaved() const { return saved_ == now_; }
 
     /// Also changes the link to the model file in the states from before. For what the program found out about it, which is

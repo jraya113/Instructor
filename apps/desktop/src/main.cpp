@@ -6,6 +6,7 @@
 
 #include <QApplication>
 #include <QMessageBox>
+#include <QStandardPaths>
 #include <QStyleFactory>
 #include <QStyleHints>
 #include <QSurfaceFormat>
@@ -80,9 +81,11 @@ int main(int argc, char* argv[]) {
                 box.exec();
             }
         });
+        window.StartRecovery(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + QStringLiteral("/recovery"));
         window.StartAssistantIfWanted();
+        window.OfferRecovery(arguments.value(0)); // Opens the file afterwards.
     }
-    if (!arguments.isEmpty()) {
+    if (selfTest && !arguments.isEmpty()) {
         window.OpenFile(arguments.first());
     }
     return QApplication::exec();

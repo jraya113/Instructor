@@ -189,6 +189,7 @@ void MainWindow::GoInHistory(bool back) {
     ShowPartCount();
     ShowFileState(); // It has the title.
     setWindowModified(!history_.IsSaved());
+    KeepRecovery();
     ShowUndoChoices();
     statusBar()->showMessage((back ? tr("Undone: %1") : tr("Redone: %1")).arg(NameOf(*change)));
 }

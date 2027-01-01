@@ -70,6 +70,7 @@ graph TD
 - **Which parts a step shows:** a part is hidden until the step that adds it. A part that no step adds is always there, and so is an assembly fixture (see `fixtures.md`). `Project::PartsStillMissing` has this rule for both apps. A step can also hide parts that are there, or make them see-through. `core::SightIn` has that rule, see `step_sight.md`.
 - **Projects contain the model**, so the tablet needs only one file. See `project_file.md`.
 - **Undo and redo:** `core::History` keeps the project as it was before each change. Whoever changes the project calls `MainWindow::SetEdited(true)` once afterwards, and nothing else. See `undo.md`.
+- **Work that is not saved:** `desktop::Recovery` keeps a copy of it while there are changes, and Author offers it after a crash. See `recovery.md`.
 - **The model file changes later:** a project has its own copy of the model, and a link to the file. Author compares the two and offers the newer model. See `model_link.md`.
 - **FBX files:** `src/cad` reads them with Assimp. All other mesh files go through the copied Spark3D code.
 - **Files of other CAD programs:** `src/cad` starts the program cadmpeg, which turns them into STEP. It is only looked for beside the app.
