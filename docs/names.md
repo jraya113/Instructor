@@ -31,3 +31,17 @@ The ending `.winst` has nothing to do with the name of the program.
 - A program that was pinned to the taskbar has to be pinned again.
 - Windows can ask once more whether the program may use the network, because the file of the program has a new name.
 - In Claude, the extension shows its old name until it is added again. It works either way.
+
+## Spark3D becomes Spark Designer
+
+Spark3D gets the name Spark Designer in a later version. Nothing in the code has to change for it, and both names work. This was checked by reading its branch `claude/spark-designer` at `c19d890f`:
+
+- The only place where Spark Builder looks for Spark3D by name is `src/assistant/src/cad_programs.cpp`. It reads `SPARK3D\assistant.json` in the local data folder to find the running program. Spark Designer writes the same file, listens on the same usual port, and has the same tool `list_documents`. If that folder ever changes, look in the new one first and then in the old one.
+- No other code looks for the program, its folder or its key in Windows.
+- Its files keep their endings and their formats, `SPARK3D document` and `SPARK3D presentation`.
+
+Our texts still say Spark3D, because people have that version. When Spark Designer is released, change them in:
+
+- the windows and messages of both apps, and `NameOf` in `cad_programs.cpp`,
+- the descriptions for AI programs in `assistant_files.cpp`, `mcp_server.cpp` and `program/manifest.json.in`. The value `spark3d` of `program` in the tool stays, and its description has to name Spark Designer, so that an AI program knows what is meant,
+- the user manual with its picture `ai.png`, the texts in `packaging/windows`, and the docs.
