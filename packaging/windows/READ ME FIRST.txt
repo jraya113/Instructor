@@ -1,7 +1,8 @@
 SPARK ASSEMBLER 2027.1.1 FOR WINDOWS
 
 For Windows 10 (version 1809 or later) and Windows 11, 64-bit, with an Intel
-or AMD processor. It does not run on Linux.
+or AMD processor. It does not run on Linux. At least 4 cores, 8 GB of memory
+and graphics with OpenGL 3.2 are advised. The user manual has more about it.
 
 This is an early test version.
 

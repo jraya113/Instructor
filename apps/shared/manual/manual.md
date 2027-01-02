@@ -37,14 +37,47 @@ A double-click on a `.winst` file opens it in Author.
 
 There is no package for Linux yet, and no app for Android, iPhone or iPad. Phones and tablets with these systems use [the browser page](#browser).
 
-### What the computer needs {#computer}
+### System requirements {#computer}
+
+The table is for both programs, on a desktop computer or a tablet with Windows. [How sure these figures are](#computer-tests) says what was measured and what is an estimate.
+
+| | Minimum | Recommended |
+| --- | --- | --- |
+| System | Windows 10, version 1809, 64-bit | Windows 11, 64-bit |
+| Processor | Intel or AMD with 4 cores | 8 cores |
+| Memory | 8 GB | 16 GB. For Author, 32 GB when a CAD program is open beside it, or with more than about 5,000 parts |
+| Graphics | OpenGL 3.2. The graphics inside the processor are enough | For Author with more than about 1,000 parts, a separate graphics card with 4 GB |
+| Storage | 5 GB free | An SSD with 20 GB free, for instructions with many videos |
+| Screen | 1280 x 800 | 1920 x 1080 for Author |
+
+Some features need more:
 
 | For | You need |
 | --- | --- |
-| Both programs | Windows 10 or 11, 64-bit, and graphics with OpenGL 3.2. Nearly all computers have that. Without it, the programs say that they cannot show 3D models |
 | [Spoken commands](#voice) | A microphone, and a processor with AVX2. Nearly all have that since 2013 |
-| [The browser page](#browser) | A current browser. A device without WebGL 2 shows pictures of the model instead of 3D |
+| [The browser page](#browser) | A phone, tablet, computer or TV with a current browser. A device without WebGL 2 shows pictures of the model instead of 3D |
 | Sharing with other devices | A network in the shop, such as Wi-Fi. No internet is needed |
+| [A camera](#camera) | A camera on the computer, or a phone in the same network |
+
+Without OpenGL 3.2, the programs say that they cannot show 3D models. Linux, Macs and Windows computers with an ARM processor are not supported yet.
+
+### How sure these figures are {#computer-tests}
+
+**Measured:** the installed programs take about 860 MB, and the installer is a download of 325 MB. That is Trial 11 for Windows. The most memory that each program used, and about how long it took until the model was there:
+
+| Model | Author | Operator, all parts on the screen |
+| --- | --- | --- |
+| 100 parts | 0.5 GB, 3 seconds | 0.4 GB, 2 seconds |
+| 1,000 parts | 1.5 GB, 21 seconds | 0.8 GB, 20 seconds |
+| 5,000 parts | 5.5 GB, 1 minute 43 seconds | 2.6 GB, 1 minute 36 seconds |
+
+- These are instructions in `.winst` files. Author needed up to 1.8 GB and 33 seconds to open the model with 1,000 parts from a STEP file.
+- Spoken commands take about 0.4 GB more while they are in use.
+- The tests ran on Linux, with 4 cores of 2.3 GHz and without a graphics card, so the processor drew the picture too. The models were made for the test: half plates with holes, half screws. Real parts with many small faces need more.
+
+**Needed by the programs:** 64-bit Windows and OpenGL 3.2. Without AVX2, everything works except speech.
+
+**Estimated:** the numbers of cores, the memory of the computer, the graphics card, the free storage and the screen. Windows itself and other open programs need memory too, so the table has more than the programs alone use. Nobody has tried the minimum computer yet, and nothing was measured on Windows except the sizes of the files.
 
 ### Write your first instruction {#first-instruction}
 
@@ -71,6 +104,7 @@ New in 2027.1.1:
 
 - **A new name:** the program is called Spark Assembler now. Until Trial 11 it was called Instructor. Your instructions, settings and records stay, and the setup replaces an installed Instructor. If you had pinned a program to the taskbar, pin it again. Windows may ask once more whether it may use the network.
 - **New version numbers:** they have the year, the month and the build in that month. So 2027.1.1 is the first build of January 2027. It comes after Trial 11.
+- **System requirements:** the manual has the [minimum and the recommended computer](#computer).
 
 New in Trial 11:
 

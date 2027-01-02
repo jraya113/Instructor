@@ -25,7 +25,7 @@ The apps are then `SparkAssemblerAuthor.exe` and `SparkAssemblerOperator.exe` in
 
 ## Read more
 
-- [User manual](apps/shared/manual/manual.md), which both apps also show
+- [User manual](apps/shared/manual/manual.md), which both apps also show. It has the system requirements
 - [How the manual is made](docs/manual.md)
 - [Architecture](docs/architecture.md)
 - [The name, and where the old one stays](docs/names.md)
