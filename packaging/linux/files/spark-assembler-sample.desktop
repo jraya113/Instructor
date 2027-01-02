@@ -6,4 +6,3 @@ Exec=/opt/spark-assembler/SparkAssemblerAuthor /opt/spark-assembler/samples/shaf
 Icon=spark-assembler
 Terminal=false
 Categories=Graphics;3DGraphics;Engineering;
-StartupWMClass=Instructor Author

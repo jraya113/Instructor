@@ -65,6 +65,8 @@ check "Author stays open after a normal start, with the name that the menu expec
 check "Operator stays open after a normal start, with the name that the menu expects" normal_start SparkAssemblerOperator "Instructor Operator" operator_screen.png
 
 check "the entries of the menu are correct" desktop-file-validate /usr/share/applications/spark-assembler-*.desktop
+# The panel shows the icon of the entry that has the name of the window. With two such entries it can show the wrong icon.
+check "each name of a window belongs to one entry" test -z "$(cat /usr/share/applications/spark-assembler-*.desktop | grep '^StartupWMClass=' | sort | uniq -d)"
 kind=application/x-spark-assembler-instruction
 check "the system knows .winst files" test "$(as_worker "xdg-mime query filetype $sample")" = "$kind"
 check "a double-click opens them in Author" test "$(as_worker "xdg-mime query default $kind")" = spark-assembler-author.desktop
