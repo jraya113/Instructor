@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Spark Assembler sample
+Comment=Open an example instruction in Author
+Exec=/opt/spark-assembler/SparkAssemblerAuthor /opt/spark-assembler/samples/shaft_support.winst
+Icon=spark-assembler
+Terminal=false
+Categories=Graphics;3DGraphics;Engineering;
+StartupWMClass=Instructor Author

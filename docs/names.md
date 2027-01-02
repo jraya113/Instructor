@@ -24,7 +24,7 @@ Changing these would lose something that a user has, so they stay. Nobody sees t
 
 These have the old name only because a change would bring users nothing: namespaces, folders and targets in the code, variables such as `INSTRUCTOR_VERSION`, the QML module, file names of icons, the repository on GitHub, and `C:\Instructor`.
 
-On Linux, the windows also have the class `Instructor Author` or `Instructor Operator`, from the name in Qt. The menu entry of a Linux package has to name it in `StartupWMClass`, or the taskbar shows the old name.
+On Linux, the windows also have the class `Instructor Author` or `Instructor Operator`, from the name in Qt. The menu entries of the package for Linux Mint name it in `StartupWMClass`, or the taskbar would show the old name. The package also has the commands `InstructorAuthor` and `InstructorOperator`, for versions of Spark Vault from before the new name.
 
 The ending `.winst` has nothing to do with the name of the program.
 

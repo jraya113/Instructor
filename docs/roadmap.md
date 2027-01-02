@@ -96,8 +96,8 @@ The owner asked for this after trying Trial 2.
 
 ## Phase 8: installers and tablet polish
 
-- Linux packages, tests on real tablets. Each download says in its name, in its label on GitHub and in its description which systems it is for, and so does the installer. For Linux this names each system that the package was tested on, such as `linux-mint` or `fedora`. Which packages are made is decided then. None goes out before the question about H.264 in `THIRD_PARTY.md` is decided. The Windows installer is done: `packaging/windows/setup.nsi`, made and tested by `scripts/make_installer.ps1`.
-- So that Spark Vault finds the app: on Windows the installer writes (done) `HKCU\Software\Classes\Applications\SparkAssemblerAuthor.exe\shell\open\command`, like Spark3D's setup does for its own program. On Linux `SparkAssemblerAuthor` is on the `PATH`. Versions of Spark Vault from before the new name look for `InstructorAuthor`, so the installer also writes that key, see `names.md`. A Linux package needs a link with that name.
+- Packages for other kinds of Linux, tests on real tablets. The package for Linux Mint is done, see `linux_package.md`. Each download says in its name, in its label on GitHub and in its description which systems it is for, and so does the installer. For Linux this names each system that the package was tested on, such as `linux-mint` or `fedora`. Which packages are made is decided then. None may bring an encoder for H.264, see `THIRD_PARTY.md`. The Windows installer is done: `packaging/windows/setup.nsi`, made and tested by `scripts/make_installer.ps1`.
+- So that Spark Vault finds the app: on Windows the installer writes (done) `HKCU\Software\Classes\Applications\SparkAssemblerAuthor.exe\shell\open\command`, like Spark3D's setup does for its own program. On Linux `SparkAssemblerAuthor` is on the `PATH` (done). Versions of Spark Vault from before the new name look for `InstructorAuthor`, so the installer also writes that key, see `names.md`. The package for Linux Mint has a link with that name.
 
 ## Phase 9: Android
 

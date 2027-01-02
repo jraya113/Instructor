@@ -50,6 +50,9 @@ set_target_properties(instructor_connect PROPERTIES
 )
 target_include_directories(instructor_connect PRIVATE include)
 target_link_libraries(instructor_connect PRIVATE instructor_compile_options httplib::httplib nlohmann_json::nlohmann_json)
+if(NOT WIN32)
+    target_link_options(instructor_connect PRIVATE -static-libstdc++ -static-libgcc)
+endif()
 
 # An extension for the Claude desktop app is a ZIP file with a manifest.
 set(INSTRUCTOR_CONNECT_NAME "instructor-connect${CMAKE_EXECUTABLE_SUFFIX}")

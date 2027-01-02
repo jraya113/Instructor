@@ -38,7 +38,7 @@ public:
 
 signals:
     void pictureTaken(const QImage& picture);
-    /// An MP4 file, which is gone when the window closes
+    /// An MP4 file, or WebM on Linux. It is gone when the window closes
     void videoTaken(const QString& path);
 
 private:

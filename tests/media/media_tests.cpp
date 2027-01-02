@@ -75,6 +75,16 @@ TEST(FFmpeg, IsUnderTheLgpl) {
     EXPECT_TRUE(std::string_view(avcodec_license()).starts_with("LGPL")) << avcodec_license();
 }
 
+#ifdef __linux__
+// H.264 has patents, and its encoders would have to come with the app. See docs/THIRD_PARTY.md. The camera in Author uses VP8.
+TEST(FFmpeg, HasNoEncoderForH264) {
+    EXPECT_EQ(avcodec_find_encoder(AV_CODEC_ID_H264), nullptr);
+    EXPECT_EQ(avcodec_find_encoder(AV_CODEC_ID_HEVC), nullptr);
+    EXPECT_NE(avcodec_find_encoder(AV_CODEC_ID_VP8), nullptr);
+    EXPECT_NE(avcodec_find_encoder(AV_CODEC_ID_OPUS), nullptr);
+}
+#endif
+
 // Cameras, phones and screen recorders write these.
 TEST(FFmpeg, ReadsTheCommonFormats) {
     for (const auto id : {AV_CODEC_ID_H264, AV_CODEC_ID_HEVC, AV_CODEC_ID_MPEG4, AV_CODEC_ID_VP8, AV_CODEC_ID_VP9, AV_CODEC_ID_WMV3, AV_CODEC_ID_VC1,

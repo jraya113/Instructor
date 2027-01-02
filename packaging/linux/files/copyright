@@ -1,0 +1,18 @@
+Spark Assembler, https://github.com/jraya113/Instructor
+
+No license has been chosen for Spark Assembler itself yet.
+
+It uses open source software. The folder /opt/spark-assembler/licenses has the
+license of each library, with its version and where it came from. Qt, Open
+CASCADE, FFmpeg and LAME are used under the LGPL, as separate library files in
+/opt/spark-assembler/lib that you may replace. Their source code:
+
+  Qt            https://download.qt.io/official_releases/qt/
+  Open CASCADE  https://github.com/Open-Cascade-SAS/OCCT
+  FFmpeg        https://github.com/FFmpeg/FFmpeg, tag n9.1, with
+                one change, packaging/linux/ffmpeg_realtime.patch
+  LAME          https://lame.sourceforge.io
+
+The exact versions and build settings are in the folder packaging/linux of
+https://github.com/jraya113/Instructor. The source code and build steps of the
+ready-made libraries are at https://github.com/conda-forge.

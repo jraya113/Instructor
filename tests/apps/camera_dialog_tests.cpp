@@ -110,8 +110,13 @@ TEST(CameraDialog, ClosingFinishesTheVideo) {
     ASSERT_FALSE(video.empty()) << dialog.findChild<QLabel*>("state")->text().toStdString();
     const auto type = instructor::media::TypeOf(video);
     ASSERT_TRUE(type);
+#ifdef Q_OS_WIN
     EXPECT_EQ(type->ending, ".mp4");
     EXPECT_NE(video.find("avc1"), std::string::npos) << "H.264, which browsers play";
+#else
+    EXPECT_EQ(type->ending, ".webm"); // The Linux package has no encoder for H.264.
+    EXPECT_NE(video.find("V_VP8"), std::string::npos);
+#endif
     EXPECT_FALSE(instructor::media::IsHevc(video));
 }
 

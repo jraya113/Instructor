@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-spark-assembler-instruction">
+    <comment>Spark Assembler work instruction</comment>
+    <icon name="spark-assembler"/>
+    <glob pattern="*.winst"/>
+  </mime-type>
+</mime-info>

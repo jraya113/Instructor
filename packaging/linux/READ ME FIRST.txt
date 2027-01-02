@@ -1,0 +1,27 @@
+SPARK ASSEMBLER @VERSION@ FOR LINUX MINT
+
+For Linux Mint @SYSTEMS@, 64-bit, with an Intel or AMD processor. It is not for
+Windows. At least 4 cores, 8 GB of memory and graphics with OpenGL 3.2 are
+advised. The user manual has more about it.
+
+This is an early test version. Please keep a copy of your .winst files.
+
+HOW TO START
+Open the menu and type "Spark Assembler". Spark Assembler Author writes
+instructions, and Spark Assembler Operator follows them on a tablet.
+"Spark Assembler sample" opens the sample.
+
+HOW TO REMOVE IT
+Right-click a program in the menu and choose "Uninstall", or run
+  sudo apt remove spark-assembler
+Your own files and settings stay.
+
+DIFFERENT FROM WINDOWS
+- Videos that you record with the camera in Author are WebM files, not MP4.
+  Author, Operator and current browsers play them.
+- Author cannot take the open model from Alibre or Inventor, because those
+  programs only run on Windows. Save the model as STEP there.
+
+LICENSES
+The folder /opt/spark-assembler/licenses has the licenses of all libraries.
+/usr/share/doc/spark-assembler/copyright says where their source code is.

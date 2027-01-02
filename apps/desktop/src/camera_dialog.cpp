@@ -11,6 +11,7 @@
 #include <QLabel>
 #include <QMediaDevices>
 #include <QMediaFormat>
+#include <QMimeType>
 #include <QPushButton>
 #include <QUrl>
 #include <QVBoxLayout>
@@ -51,10 +52,18 @@ int FirstChoice(const QList<QCameraDevice>& cameras) {
     return chosen == cameras.end() ? 0 : static_cast<int>(chosen - cameras.begin());
 }
 
-QMediaFormat Mp4() {
+/// Current browsers play both kinds. Windows brings an encoder for H.264, which older ones play too. On Linux we would have
+/// to bring one, and H.264 has patents (see docs/THIRD_PARTY.md). WebM with VP8 is free of fees.
+QMediaFormat VideoFormat() {
+#ifdef Q_OS_WIN
     QMediaFormat format(QMediaFormat::MPEG4);
-    format.setVideoCodec(QMediaFormat::VideoCodec::H264); // Browsers play this nearly everywhere.
+    format.setVideoCodec(QMediaFormat::VideoCodec::H264);
     format.setAudioCodec(QMediaFormat::AudioCodec::AAC);
+#else
+    QMediaFormat format(QMediaFormat::WebM);
+    format.setVideoCodec(QMediaFormat::VideoCodec::VP8);
+    format.setAudioCodec(QMediaFormat::AudioCodec::Opus);
+#endif
     return format;
 }
 
@@ -93,7 +102,7 @@ CameraDialog::CameraDialog(const QList<QCameraDevice>& cameras, QWidget* parent)
     all->addWidget(state_);
     all->addLayout(row);
 
-    recorder_.setMediaFormat(Mp4());
+    recorder_.setMediaFormat(VideoFormat());
     recorder_.setEncodingMode(QMediaRecorder::AverageBitRateEncoding);
     recorder_.setVideoBitRate(kBitsPerSecond);
     session_.setVideoOutput(view_);
@@ -186,7 +195,7 @@ void CameraDialog::StartVideo() {
     }
     session_.setAudioInput(microphone_.get());
     hasFailed_ = false;
-    recorder_.setOutputLocation(QUrl::fromLocalFile(folder_.filePath(QStringLiteral("video-%1.mp4").arg(++videos_))));
+    recorder_.setOutputLocation(QUrl::fromLocalFile(folder_.filePath(QStringLiteral("video-%1.%2").arg(++videos_).arg(VideoFormat().mimeType().preferredSuffix()))));
     Say(isSilent ? tr("Recording without sound, because no microphone was found.") : tr("Recording. A video can take up to 10 minutes."));
     recorder_.record();
 }

@@ -38,11 +38,12 @@
       ]
     },
     {
-      "$comment": "Videos of the camera. Windows has an encoder of its own.",
+      "$comment": "Videos of the camera, as WebM. Windows has an encoder for MP4 of its own.",
       "name": "ffmpeg",
       "default-features": false,
       "features": [
-        "openh264"
+        "opus",
+        "vpx"
       ],
       "platform": "linux"
     },

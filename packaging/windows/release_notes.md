@@ -1,6 +1,16 @@
-**For Windows 10 (version 1809 or later) and Windows 11, 64-bit, with an Intel or AMD processor.** Both downloads below, the installer and the ZIP file, are for these systems only. There is no version for Linux yet, so not for Linux Mint or Fedora either. The tests ran on Windows 11.
+**For Windows and for Linux Mint,** 64-bit, with an Intel or AMD processor.
+
+| Your computer | Download |
+| --- | --- |
+| Windows 10 (version 1809 or later) or Windows 11 | `SparkAssembler-2027.1.1-windows-x64-setup.exe`, the installer |
+| The same, without installing | `SparkAssembler-2027.1.1-windows-x64.zip` |
+| Linux Mint 21.3, 22 or 27 | `SparkAssembler-2027.1.1-linux-mint-x64.deb` |
+
+There is no version for Fedora yet. The tests ran on Windows 11, and on the base systems of Linux Mint 21.3, 22.3 and 27 with a virtual screen.
 
 This is an early test version of both apps. You can skip the earlier versions.
+
+**On Windows**
 
 1. Download the Windows installer `SparkAssembler-2027.1.1-windows-x64-setup.exe` below and start it. It needs no administrator rights.
 2. Windows may show "Windows protected your PC", because the programs are not signed yet. Choose **More info**, then **Run anyway**.
@@ -8,7 +18,16 @@ This is an early test version of both apps. You can skip the earlier versions.
 
 A double-click on a `.winst` file opens it in Author. To remove the programs, open **Installed apps** in the Windows settings. Your own files and settings stay.
 
+**If Instructor is installed,** the setup replaces it and suggests the same folder, so Spark Assembler may be in a folder that is still called `Instructor`. That does no harm. You can choose another folder during the setup.
+
 **Without installing:** download the ZIP file for Windows, `SparkAssembler-2027.1.1-windows-x64.zip`, instead, right-click it and choose **Extract All**. Start `SparkAssemblerAuthor.exe` or `SparkAssemblerOperator.exe` in the new folder. Both downloads have the same programs.
+
+**On Linux Mint**
+
+1. Download `SparkAssembler-2027.1.1-linux-mint-x64.deb` below, double-click it and choose **Install Package**. Or run `sudo apt install ./SparkAssembler-2027.1.1-linux-mint-x64.deb` in the folder of the file. It asks for the password of an administrator.
+2. Open the menu and type `Spark Assembler`. Both programs and the sample are there.
+
+To remove it, right-click a program in the menu and choose **Uninstall**. Your own files and settings stay. Videos that you record with the camera in Author are WebM files there, not MP4. Taking the open model from Alibre or Inventor only works on Windows.
 
 **New since Trial 11: the program is called Spark Assembler.** Until Trial 11 it was called Instructor.
 
@@ -117,7 +136,9 @@ Publish your instructions again to have both in their browser pages.
 - Nobody has looked at these on a real screen yet: renaming a part, the finished PDF, the browser page with edges, its measured values, the question about work that was not saved, the messages about a changed assembly, and the assembly fixtures.
 - Since then, Author's window and the rules for moving through the steps in Operator and in browsers were reorganized inside. They should look and work as before. Automatic tests passed, but nobody has looked at them on a real screen yet.
 - The link to the assembly was tried with copies of a real Spark3D assembly that a script changed, not yet with Spark Vault or with changes made in Spark3D itself.
-- Nobody has built a real product with these instructions yet. This download is for Windows only.
+- Nobody has built a real product with these instructions yet.
+- Replacing an installed Instructor with this setup has not been tried on Windows. The automatic test there installs and updates a copy under another name.
+- Linux Mint: nobody has tried the package on a real computer yet, with its desktop, graphics card, microphone or camera.
 - Alibre, Inventor and FBX files: only public samples were tried.
 - Voice commands: nobody has tried them with a real microphone yet.
 - Pictures and videos from a camera or a phone: only tested with made-up pictures, not with a real camera or phone.
@@ -127,3 +148,5 @@ The licenses of all libraries are in the folder `licenses`.
 SHA-256 of the installer: `HASH`
 
 SHA-256 of the ZIP file: `HASH`
+
+SHA-256 of the package for Linux Mint: `HASH`

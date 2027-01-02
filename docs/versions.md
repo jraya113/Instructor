@@ -13,7 +13,7 @@ The number is only in `project(... VERSION ...)` in `CMakeLists.txt`. From there
 - the About windows and the startup screens
 - the properties of the programs in Windows
 - the connection for AI programs, and its extension for Claude
-- the installer, and the names of both downloads, such as `SparkAssembler-2027.1.1-windows-x64-setup.exe`. `scripts/version.ps1` reads it for them, and refuses programs that were built with another one
+- the installer, and the names of both downloads, such as `SparkAssembler-2027.1.1-windows-x64-setup.exe`. `scripts/version.ps1` reads it for them, and refuses programs that were built with another one. `scripts/pack_linux.sh` does the same for `SparkAssembler-2027.1.1-linux-mint-x64.deb`
 
 These texts name it too, so change them with it: `manual.md` ("This manual is for"), `READ ME FIRST.txt` and `release_notes.md`.
 

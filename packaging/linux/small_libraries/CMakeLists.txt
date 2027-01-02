@@ -1,0 +1,35 @@
+# Two small libraries that conda-forge does not have. get_libraries.sh builds them.
+cmake_minimum_required(VERSION 3.28)
+project(InstructorSmallLibraries LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_AUTOMOC ON)
+find_package(Qt6 REQUIRED COMPONENTS Gui OpenGL OpenGLWidgets Qml Quick)
+find_package(VTK CONFIG REQUIRED COMPONENTS GUISupportQt RenderingOpenGL2)
+
+add_library(qrcodegencpp STATIC "${SOURCES}/qr/cpp/qrcodegen.cpp")
+install(TARGETS qrcodegencpp DESTINATION lib)
+install(FILES "${SOURCES}/qr/cpp/qrcodegen.hpp" DESTINATION include)
+
+# The 3D view of VTK for Qt Quick, from the sources of the same VTK version
+set(_gui "${SOURCES}/vtk/GUISupport")
+set(_classes QQuickVTKInteractorAdapter QQuickVTKItem QQuickVTKPinchEvent)
+list(TRANSFORM _classes PREPEND "${_gui}/QtQuick/")
+list(TRANSFORM _classes APPEND ".cxx" OUTPUT_VARIABLE _code)
+list(TRANSFORM _classes APPEND ".h" OUTPUT_VARIABLE _headers)
+set(_export "${CMAKE_CURRENT_BINARY_DIR}/export/vtkGUISupportQtQuickModule.h")
+file(WRITE "${_export}" "#pragma once\n#include \"vtkABINamespace.h\"\n#define VTKGUISUPPORTQTQUICK_EXPORT\n#define VTKGUISUPPORTQTQUICK_NO_EXPORT\n")
+# The shared library of VTK keeps QVTKInteractorInternal to itself, so it is built once more from the part of its file that has it.
+file(READ "${_gui}/Qt/QVTKInteractor.cxx" _text)
+string(FIND "${_text}" "/*! allocation method for Qt/VTK interactor" _end)
+string(SUBSTRING "${_text}" 0 ${_end} _text)
+set(_internal "${CMAKE_CURRENT_BINARY_DIR}/internal")
+file(WRITE "${_internal}/QVTKInteractorInternal.cxx" "${_text}\nVTK_ABI_NAMESPACE_END\n")
+file(READ "${_gui}/Qt/QVTKInteractorInternal.h" _text)
+file(WRITE "${_internal}/QVTKInteractorInternal.h" "#include \"vtkABINamespace.h\"\n${_text}")
+
+add_library(vtkGUISupportQtQuick STATIC ${_code} ${_headers} "${_internal}/QVTKInteractorInternal.cxx" "${_internal}/QVTKInteractorInternal.h")
+target_include_directories(vtkGUISupportQtQuick PRIVATE "${_gui}/QtQuick" "${_internal}" "${CMAKE_CURRENT_BINARY_DIR}/export")
+target_compile_definitions(vtkGUISupportQtQuick PRIVATE QT_NO_KEYWORDS)
+target_link_libraries(vtkGUISupportQtQuick PRIVATE Qt6::Gui Qt6::OpenGL Qt6::OpenGLWidgets Qt6::Qml Qt6::Quick VTK::GUISupportQt VTK::RenderingOpenGL2)
+install(TARGETS vtkGUISupportQtQuick DESTINATION lib)
+install(FILES ${_headers} "${_export}" DESTINATION include/vtk-qtquick)

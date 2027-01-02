@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Spark Assembler Author
+GenericName=Assembly work instructions
+Comment=Write assembly work instructions from a 3D model
+Exec=/opt/spark-assembler/SparkAssemblerAuthor %f
+Icon=spark-assembler-author
+Terminal=false
+Categories=Graphics;3DGraphics;Engineering;
+Keywords=assembly;instructions;CAD;STEP;manufacturing;
+MimeType=application/x-spark-assembler-instruction;
+StartupWMClass=Instructor Author

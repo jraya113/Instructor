@@ -12,7 +12,7 @@ The author can take pictures and videos for a step without copying files. Both w
 `CameraDialog` in `apps/desktop` shows what the camera sees. It begins with the camera at the back of a tablet. It stays open, so several pictures and videos can be taken for the same step.
 
 - Pictures become JPEG files. They have the size of the camera's video, up to 1920 x 1080.
-- Videos are MP4 with H.264 and AAC, which browsers play nearly everywhere. One can take up to 10 minutes. Closing the window finishes it first.
+- On Windows, videos are MP4 with H.264 and AAC, which browsers play nearly everywhere. On Linux they are WebM with VP8 and Opus, because we ship no encoder for H.264 (see `THIRD_PARTY.md`). Current browsers play them, iPhones and iPads since iOS 17.4. One can take up to 10 minutes. Closing the window finishes it first.
 - The camera is on only while the window is open, and the microphone only while a video with sound is recorded.
 
 ## Phone

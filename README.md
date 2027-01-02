@@ -11,7 +11,7 @@ Until Trial 11 it was called Instructor. This repository still has that name.
 
 It is made to work together with [Spark3D](https://github.com/jraya113/SPARK3D).
 
-The first version runs: the desktop app opens models and edits steps, and the tablet app goes through them. `scripts\pack_windows.ps1` puts both apps into a ZIP file that runs on other computers, and `scripts\make_installer.ps1` makes an installer from it.
+The first version runs: the desktop app opens models and edits steps, and the tablet app goes through them. `scripts\pack_windows.ps1` puts both apps into a ZIP file that runs on other computers, and `scripts\make_installer.ps1` makes an installer from it. `scripts/pack_linux.sh` makes a package for [Linux Mint](docs/linux_package.md).
 
 ## Build it
 
@@ -30,6 +30,7 @@ The apps are then `SparkAssemblerAuthor.exe` and `SparkAssemblerOperator.exe` in
 - [Architecture](docs/architecture.md)
 - [The name, and where the old one stays](docs/names.md)
 - [Version numbers](docs/versions.md)
+- [The package for Linux Mint](docs/linux_package.md)
 - [The project file](docs/project_file.md)
 - [Feedback from operators](docs/feedback.md)
 - [Spoken commands](docs/voice.md)

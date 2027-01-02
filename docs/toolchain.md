@@ -52,6 +52,6 @@ Ubuntu 22.04 can wait until the first release.
 | Spark3D v0.8.0-review.13 | Tests of files in both directions. Review.12 is installed and cannot open files of review.13 | 1, step 8 |
 | Whisper model `small.en`, 190 MB | Voice commands | 3 |
 | NSIS 3.13, `winget install NSIS.NSIS` | Windows installer | 8 |
-| `appimagetool` | Linux AppImage | 8 |
+| Docker, in Linux | Testing the package for Linux Mint, see [its page](linux_package.md). Making it needs nothing | 8 |
 
 Spark3D review.13 can be used from its ZIP file, without replacing the installed version.

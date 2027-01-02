@@ -22,7 +22,9 @@ Install Spark Assembler, write a small instruction, and see it as an operator do
 
 ### Install and start {#install}
 
-Spark Assembler runs on Windows 10 and 11, 64-bit. You need no administrator rights.
+Spark Assembler runs on Windows 10 and 11, and on [Linux Mint](#install-linux). Both need 64-bit.
+
+**On Windows,** you need no administrator rights.
 
 1. Download the file that ends in `-setup.exe` from the [releases page](https://github.com/jraya113/Instructor/releases) and open it.
 2. If Windows shows "Windows protected your PC", choose **More info** and then **Run anyway**. This appears because the programs are not signed yet.
@@ -35,15 +37,29 @@ A double-click on a `.winst` file opens it in Author.
 
 **Remove it:** open **Installed apps** in the Windows settings. Your own files and settings stay.
 
-There is no package for Linux yet, and no app for Android, iPhone or iPad. Phones and tablets with these systems use [the browser page](#browser).
+There is no app for Android, iPhone or iPad. Phones and tablets with these systems use [the browser page](#browser).
+
+### Install on Linux Mint {#install-linux}
+
+You need the password of an administrator.
+
+1. Download the file that ends in `-linux-mint-x64.deb` from the [releases page](https://github.com/jraya113/Instructor/releases).
+2. Double-click it, and choose **Install Package**. Or open a terminal in the folder of the file and run `sudo apt install ./SparkAssembler-*-linux-mint-x64.deb`.
+3. Open the menu and type `Spark Assembler`. You find both programs and the sample there, as on Windows.
+
+A double-click on a `.winst` file opens it in Author. To get a newer version, install its file in the same way.
+
+**Remove it:** right-click a program in the menu and choose **Uninstall**, or run `sudo apt remove spark-assembler`. Your own files and settings stay.
+
+**What is different from Windows:** [videos from the camera](#camera) are WebM files instead of MP4. Author cannot take the open model from Alibre or Inventor, because these programs only run on Windows. Save the model as STEP there.
 
 ### System requirements {#computer}
 
-The table is for both programs, on a desktop computer or a tablet with Windows. [How sure these figures are](#computer-tests) says what was measured and what is an estimate.
+The table is for both programs, on a desktop computer or a tablet with Windows or Linux Mint. [How sure these figures are](#computer-tests) says what was measured and what is an estimate.
 
 | | Minimum | Recommended |
 | --- | --- | --- |
-| System | Windows 10, version 1809, 64-bit | Windows 11, 64-bit |
+| System | Windows 10, version 1809, 64-bit, or Linux Mint 21.3, 64-bit | Windows 11, 64-bit, or Linux Mint 22 or newer, 64-bit |
 | Processor | Intel or AMD with 4 cores | 8 cores |
 | Memory | 8 GB | 16 GB. For Author, 32 GB when a CAD program is open beside it, or with more than about 5,000 parts |
 | Graphics | OpenGL 3.2. The graphics inside the processor are enough | For Author with more than about 1,000 parts, a separate graphics card with 4 GB |
@@ -59,11 +75,11 @@ Some features need more:
 | Sharing with other devices | A network in the shop, such as Wi-Fi. No internet is needed |
 | [A camera](#camera) | A camera on the computer, or a phone in the same network |
 
-Without OpenGL 3.2, the programs say that they cannot show 3D models. Linux, Macs and Windows computers with an ARM processor are not supported yet.
+Without OpenGL 3.2, the programs say that they cannot show 3D models. Macs and computers with an ARM processor are not supported yet. Other kinds of Linux have not been tried.
 
 ### How sure these figures are {#computer-tests}
 
-**Measured:** the installed programs take about 860 MB, and the installer is a download of 325 MB. That is Trial 11 for Windows. The most memory that each program used, and about how long it took until the model was there:
+**Measured:** the installed programs take about 860 MB, and the installer is a download of 325 MB. That is Trial 11 for Windows. On Linux Mint they take about 1,090 MB, and the download has 390 MB. The most memory that each program used, and about how long it took until the model was there:
 
 | Model | Author | Operator, all parts on the screen |
 | --- | --- | --- |
@@ -75,9 +91,9 @@ Without OpenGL 3.2, the programs say that they cannot show 3D models. Linux, Mac
 - Spoken commands take about 0.4 GB more while they are in use.
 - The tests ran on Linux, with 4 cores of 2.3 GHz and without a graphics card, so the processor drew the picture too. The models were made for the test: half plates with holes, half screws. Real parts with many small faces need more.
 
-**Needed by the programs:** 64-bit Windows and OpenGL 3.2. Without AVX2, everything works except speech.
+**Needed by the programs:** 64-bit Windows or Linux, and OpenGL 3.2. Without AVX2, everything works except speech.
 
-**Estimated:** the numbers of cores, the memory of the computer, the graphics card, the free storage and the screen. Windows itself and other open programs need memory too, so the table has more than the programs alone use. Nobody has tried the minimum computer yet, and nothing was measured on Windows except the sizes of the files.
+**Estimated:** the numbers of cores, the memory of the computer, the graphics card, the free storage and the screen. The system itself and other open programs need memory too, so the table has more than the programs alone use. Nobody has tried the minimum computer yet, and nothing was measured on Windows except the sizes of the files.
 
 ### Write your first instruction {#first-instruction}
 
@@ -104,6 +120,7 @@ New in 2027.1.1:
 
 - **A new name:** the program is called Spark Assembler now. Until Trial 11 it was called Instructor. Your instructions, settings and records stay, and the setup replaces an installed Instructor. If you had pinned a program to the taskbar, pin it again. Windows may ask once more whether it may use the network.
 - **New version numbers:** they have the year, the month and the build in that month. So 2027.1.1 is the first build of January 2027. It comes after Trial 11.
+- **Linux Mint:** there is a [package for Linux Mint](#install-linux) now, with both programs.
 - **System requirements:** the manual has the [minimum and the recommended computer](#computer).
 
 New in Trial 11:
@@ -444,11 +461,11 @@ Use the tab **Media** of the step.
 Double-click a caption to change it.
 
 - **Sizes:** a picture can have 50 MB, a drawing 100 MB, a video or sound 500 MB.
-- **Videos:** MP4 with H.264 plays nearly everywhere. MKV, AVI and WMV play in Author and Operator, but not in most browsers. Author names such clips when you publish.
+- **Videos:** MP4 with H.264 plays nearly everywhere. WebM plays in current browsers, on iPhones and iPads since iOS 17.4. MKV, AVI and WMV play in Author and Operator, but not in most browsers. Author names such clips when you publish.
 
 ### Take pictures with a camera or a phone {#camera}
 
-**With a camera of this computer:** click **Camera...**. The window shows what the camera sees. Click **Take picture** or **Record video** as often as you like, and everything goes to the current step. A video can take up to 10 minutes. Turn off **Videos with sound** to record without the microphone. The camera is on only while the window is open.
+**With a camera of this computer:** click **Camera...**. The window shows what the camera sees. Click **Take picture** or **Record video** as often as you like, and everything goes to the current step. A video can take up to 10 minutes. It becomes an MP4 file on Windows, and a WebM file on Linux. Turn off **Videos with sound** to record without the microphone. The camera is on only while the window is open.
 
 **With a phone:** nothing has to be installed on it.
 
@@ -934,9 +951,9 @@ Look for what you see on the screen. If it is not here, search the manual in Aut
 
 | What you see | What to do |
 | --- | --- |
-| Nothing is heard | Allow the microphone for desktop apps in the Windows settings, under **Privacy & security** |
+| Nothing is heard | On Windows, allow the microphone for desktop apps in the settings, under **Privacy & security**. On Linux Mint, choose it in the sound settings, under **Input** |
 | A command is not understood | Say only the command, and pause before and after it. "What can I say" shows examples |
-| No camera was found, or it cannot be used | Close other programs that use the camera, and allow it in the Windows settings |
+| No camera was found, or it cannot be used | Close other programs that use the camera, and allow it in the Windows settings. On Linux, it has to show up in other programs too |
 
 If something else goes wrong, write it to the [list of issues](https://github.com/jraya113/Instructor/issues). Everyone can read that page, so leave out names and drawings of your company.
 
