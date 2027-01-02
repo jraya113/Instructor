@@ -69,7 +69,9 @@ TEST(StartupScreen, WritesTheVersionBelowTheName) {
         ASSERT_FALSE(none.isNull());
         const double scale = none.width() / 820.0;
         const QRect place = QRectF(30 * scale, 300 * scale, 275 * scale, 36 * scale).toRect();
-        for (const char* text : {"Author, version 2027.12.10", "Author, version 2027.12.10 with a very long name that somebody thought of"}) {
+        // The second one has to shrink. Without a screen, Qt on Windows draws every letter as a wide box, so a longer text would
+        // get too small to see there.
+        for (const char* text : {"Author, version 2027.12.10", "Author, version 2027.12.10 with a long name"}) {
             const QImage with = Shown(program, QLatin1String(text));
             const int inside = Differences(none, with, place);
             EXPECT_GT(inside, 30) << text;
