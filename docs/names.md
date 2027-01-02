@@ -1,6 +1,6 @@
 # The name Spark Assembler
 
-The program was called Instructor until Trial 11. Since Trial 12 it is **Spark Assembler**, with **Spark Assembler Author** and **Spark Assembler Operator**. Inside the program and its texts, Author and Operator are enough once it is clear which program is meant.
+The program was called Instructor until Trial 11. Since version 2027.1.1 it is **Spark Assembler**, with **Spark Assembler Author** and **Spark Assembler Operator**. Inside the program and its texts, Author and Operator are enough once it is clear which program is meant.
 
 Everything that a user reads has the new name: windows, messages, the manual, PDF files, the installer, shortcuts, the programs `SparkAssemblerAuthor` and `SparkAssemblerOperator`, and the extension for Claude.
 
@@ -22,7 +22,7 @@ Changing these would lose something that a user has, so they stay. Nobody sees t
 | Keys `Applications\InstructorAuthor.exe` and `InstructorOperator.exe` | They start the new programs | Spark Vault looks for them. `NoOpenWith` keeps them out of the list "Open with" |
 | Cookie of browser pages | `instructorNotes` | It holds the notes that someone sent |
 
-These have the old name only because a change would bring users nothing: namespaces, folders and targets in the code, variables such as `INSTRUCTOR_RELEASE`, the QML module, file names of icons, the repository on GitHub, and `C:\Instructor`.
+These have the old name only because a change would bring users nothing: namespaces, folders and targets in the code, variables such as `INSTRUCTOR_VERSION`, the QML module, file names of icons, the repository on GitHub, and `C:\Instructor`.
 
 On Linux, the windows also have the class `Instructor Author` or `Instructor Operator`, from the name in Qt. The menu entry of a Linux package has to name it in `StartupWMClass`, or the taskbar shows the old name.
 

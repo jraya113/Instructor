@@ -1,17 +1,16 @@
 # Makes the Windows installer from the ZIP file of pack_windows.ps1, so that both hold the same programs. It publishes nothing.
 #
-#   powershell -ExecutionPolicy Bypass -File scripts\make_installer.ps1 -Name trial-6 -Test
+#   powershell -ExecutionPolicy Bypass -File scripts\make_installer.ps1 -Test
 #
 # -Test makes a second installer with the same files, which calls itself "Spark Assembler Test" and is not compressed. It installs
 # that one into build\pack, starts both apps and uninstalls it again. A Spark Assembler on this computer is not touched.
-param(
-    [Parameter(Mandatory)][ValidatePattern('^trial-\d+$')][string]$Name,
-    [switch]$Test
-)
+param([switch]$Test)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $pack = "$root\build\pack"
-$folder = "SparkAssembler-$Name-windows-x64"
+. "$PSScriptRoot\version.ps1"
+$version = Get-ProgramVersion $root
+$folder = "SparkAssembler-$version-windows-x64"
 $setup = "$pack\$folder-setup.exe"
 $testSetup = "$pack\setup for the test.exe"
 $source = "$pack\for the installer\$folder"
@@ -38,6 +37,7 @@ function Expand-Package {
     $parent = Split-Path $source
     if (Test-Path $parent) { Remove-Item -Recurse -Force $parent } # Only this script makes it.
     [IO.Compression.ZipFile]::ExtractToDirectory("$pack\$folder.zip", $parent)
+    Confirm-ProgramVersion $version "$source\SparkAssemblerAuthor.exe", "$source\SparkAssemblerOperator.exe"
     Copy-Item "$nsis\COPYING" "$source\licenses\nsis.txt"
     # The one in an older ZIP file may not know the installer.
     $text = [IO.File]::ReadAllText("$root\packaging\windows\READ ME FIRST.txt").Replace("`r`n", "`n").Replace("`n", "`r`n")
@@ -58,9 +58,8 @@ function Write-UninstallList($file) {
 function New-Installer($output, [string[]]$more = @()) {
     $list = "$pack\uninstall-list.nsh"
     Write-UninstallList $list
-    $number = $Name.Split('-')[1]
     $size = [int]((Get-ChildItem $source -Recurse -File | Measure-Object Length -Sum).Sum / 1KB)
-    & "$nsis\makensis.exe" -V2 -WX -INPUTCHARSET UTF8 "-DVERSION=Trial $number" "-DFILE_VERSION=0.0.$number.0" "-DSIZE_KB=$size" `
+    & "$nsis\makensis.exe" -V2 -WX -INPUTCHARSET UTF8 "-DVERSION=$version" "-DFILE_VERSION=$version.0" "-DSIZE_KB=$size" `
         "-DSOURCE=$source" "-DUNINSTALL_LIST=$list" "-DOUTPUT=$output" "-DICONS=$root\packaging\icons" @more `
         "$root\packaging\windows\setup.nsi"
     if ($LASTEXITCODE) { throw 'NSIS could not make the installer' }
@@ -99,6 +98,9 @@ function Test-Installer {
         }
     }
     if (@(Get-Traces).Count -ne 10) { "Expected 3 shortcuts and 7 keys, but there are: $((Get-Traces) -join ', ')" }
+
+    $shown = (Get-ItemProperty $uninstallKey).DisplayVersion
+    if ($shown -ne $version) { "Windows shows the version '$shown'" }
 
     $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
     $env:QT_QPA_PLATFORM = 'offscreen'

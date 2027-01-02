@@ -2,10 +2,11 @@
 
 #include <gtest/gtest.h>
 
-#include <algorithm>
+#include <regex>
+#include <string>
 
-TEST(Version, HasThreeNumbers) {
-    const auto version = instructor::core::Version();
-    EXPECT_EQ(std::count(version.begin(), version.end(), '.'), 2);
-    EXPECT_TRUE(std::all_of(version.begin(), version.end(), [](char c) { return c == '.' || (c >= '0' && c <= '9'); }));
+// docs/versions.md. All Spark apps count like this.
+TEST(Version, IsYearMonthAndBuild) {
+    const std::string version(instructor::core::Version());
+    EXPECT_TRUE(std::regex_match(version, std::regex(R"(20\d\d\.([1-9]|1[0-2])\.[1-9]\d*)"))) << version;
 }

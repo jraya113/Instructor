@@ -87,7 +87,6 @@ qt_add_library(instructor_about STATIC
     src/about.hpp
 )
 target_include_directories(instructor_about PUBLIC src)
-target_compile_definitions(instructor_about PRIVATE INSTRUCTOR_RELEASE="${INSTRUCTOR_RELEASE}")
 target_link_libraries(instructor_about PUBLIC instructor_compile_options Qt6::Core PRIVATE instructor::core)
 qt_add_resources(instructor_about "about"
     PREFIX "/about"

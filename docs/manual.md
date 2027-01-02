@@ -23,8 +23,8 @@ The manual is for the people who use Spark Assembler. Author shows it under **He
 
 The tests in `tests/apps/manual_tests.cpp` find missing IDs, links that lead nowhere, missing pictures and pictures that nobody uses.
 
-## With every change and every trial
+## With every change and every version
 
 1. A change of a screen changes the manual in the same commit.
-2. For a trial, set the name of the trial at the start of the manual, and bring "What is new" up to date.
+2. For a new version, set its number at the start of the manual, and bring "What is new" up to date.
 3. Take new pictures of the screens that changed.

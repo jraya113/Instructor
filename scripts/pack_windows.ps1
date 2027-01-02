@@ -1,11 +1,10 @@
 # Puts both apps with everything they need into one ZIP file, and checks a copy of it. It publishes nothing.
 #
-#   powershell -ExecutionPolicy Bypass -File scripts\pack_windows.ps1 -Name trial-5
+#   powershell -ExecutionPolicy Bypass -File scripts\pack_windows.ps1
 #
 # Build and test first with build_and_test.ps1, from a clean checkout. The libraries come from a folder of their own,
 # build\pack\libs, because those that were built by hand can contain the names of private folders.
 param(
-    [Parameter(Mandatory)][string]$Name,
     [switch]$WithWindows # Also opens the sample in both apps. That needs a screen.
 )
 $ErrorActionPreference = 'Stop'
@@ -13,7 +12,9 @@ $root = Split-Path -Parent $PSScriptRoot
 $bin = "$root\build\windows-release\bin"
 $pack = "$root\build\pack"
 $lib = "$pack\libs\x64-windows"
-$folder = "SparkAssembler-$Name-windows-x64"
+. "$PSScriptRoot\version.ps1"
+$version = Get-ProgramVersion $root
+$folder = "SparkAssembler-$version-windows-x64"
 $to = "$pack\$folder"
 $zip = "$to.zip"
 $studio = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
@@ -149,10 +150,7 @@ function Test-Apps($app) {
     }
 }
 
-$release = 'Trial ' + ($Name -replace '^trial-')
-if (-not (Select-String -Path "$root\CMakeLists.txt" -SimpleMatch "INSTRUCTOR_RELEASE `"$release`"")) {
-    throw "The apps do not show the name $release. Change INSTRUCTOR_RELEASE in CMakeLists.txt, and build and test again."
-}
+Confirm-ProgramVersion $version "$bin\SparkAssemblerAuthor.exe", "$bin\SparkAssemblerOperator.exe"
 $commit = git -C $root rev-parse HEAD # Now, because Test-Apps takes git off the search path.
 $changes = git -C $root status --porcelain
 if ($changes) { Write-Warning 'There are changes that are not committed. Do not publish this package.' }

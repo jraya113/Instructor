@@ -1,3 +1,4 @@
+#include "about.hpp"
 #include "about_dialog.hpp"
 #include "main_window.hpp"
 
@@ -26,7 +27,7 @@ TEST(AboutDialog, ShowsTheSoftwareAndItsLicenses) {
     }
     const AboutDialog dialog(folder.path(), nullptr);
     EXPECT_FALSE(dialog.findChild<QLabel*>("aboutLogo")->pixmap().isNull());
-    EXPECT_TRUE(dialog.findChild<QLabel*>("version")->text().startsWith("Trial "));
+    EXPECT_EQ(dialog.findChild<QLabel*>("version")->text(), "Version " + instructor::shared::VersionText());
     const auto* software = dialog.findChild<QTreeWidget*>("software");
     ASSERT_NE(software, nullptr);
     const auto found = software->findItems("Open CASCADE", Qt::MatchStartsWith);

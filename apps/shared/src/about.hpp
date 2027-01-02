@@ -8,7 +8,7 @@
 // What both apps say about themselves
 namespace instructor::shared {
 
-/// "Trial 6 (0.1.0)"
+/// "2027.1.1"
 [[nodiscard]] QString VersionText();
 
 /// What the open source software is for the user, in a few sentences

@@ -36,7 +36,7 @@ AboutDialog::AboutDialog(const QString& licenses, QWidget* parent) : QDialog(par
     name->setFont(large);
     names->addStretch();
     names->addWidget(name);
-    auto* version = new QLabel(shared::VersionText(), this);
+    auto* version = new QLabel(tr("Version %1").arg(shared::VersionText()), this);
     version->setObjectName(QStringLiteral("version"));
     version->setTextInteractionFlags(Qt::TextSelectableByMouse); // For a message about a mistake
     names->addWidget(version);

@@ -10,7 +10,7 @@ It has three parts:
 | [Spark Assembler Operator](#operator) | The person who builds, on a tablet or a computer at the bench | Follow the steps, answer checklists, report problems |
 | [The browser page](#browser) | Anyone with a phone, tablet, computer or TV | Follow the steps without installing anything |
 
-This manual is for Trial 12. See [what is new](#whats-new) in it. Trials are early test versions, so keep a copy of your files.
+This manual is for version 2027.1.1. See [what is new](#whats-new) in it. It is an early test version, so keep a copy of your files.
 
 New here? Go through [your first instruction](#first-instruction). If you build with an instruction that someone else wrote, go to [Follow an instruction in Operator](#operator).
 
@@ -67,9 +67,10 @@ To look at a finished instruction first, open **Spark Assembler sample** from th
 
 ### What is new {#whats-new}
 
-New since Trial 11:
+New in 2027.1.1:
 
 - **A new name:** the program is called Spark Assembler now. Until Trial 11 it was called Instructor. Your instructions, settings and records stay, and the setup replaces an installed Instructor. If you had pinned a program to the taskbar, pin it again. Windows may ask once more whether it may use the network.
+- **New version numbers:** they have the year, the month and the build in that month. So 2027.1.1 is the first build of January 2027. It comes after Trial 11.
 
 New in Trial 11:
 
@@ -109,7 +110,7 @@ New in Trial 6:
 
 New in Trial 5: [cables that you draw](#cables), [plugs, stretching and connectors](#flexible), [colors and fonts](#look), [notes from operators](#feedback), and [pictures from a camera or a phone](#camera).
 
-**Older versions:** Spark Assembler opens the files of all earlier trials. An earlier trial refuses files with features that it does not know, and says so. Trial 7 and older lose the [link to the model file](#model-file) when they save, and Trial 3 also loses the colors and fonts of an instruction. Trial 8 and older lose the names that you gave to parts when a newer model is taken over later. They cannot open a file with [phases](#phases), with [parts that a step hides or makes see-through](#step-sight), or with a model that is not the main one of its Spark3D file.
+**Older versions:** Spark Assembler opens the files of all earlier versions. An earlier version refuses files with features that it does not know, and says so. Trial 7 and older lose the [link to the model file](#model-file) when they save, and Trial 3 also loses the colors and fonts of an instruction. Trial 8 and older lose the names that you gave to parts when a newer model is taken over later. They cannot open a file with [phases](#phases), with [parts that a step hides or makes see-through](#step-sight), or with a model that is not the main one of its Spark3D file.
 
 ## Write instructions in Author {#author}
 

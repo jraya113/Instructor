@@ -80,7 +80,7 @@ Rectangle {
             Logo { objectName: "aboutLogo" }
             Words {
                 objectName: "aboutVersion"
-                text: view.info.version
+                text: qsTr("Version %1").arg(view.info.version)
             }
             Words { text: view.info.text }
         }

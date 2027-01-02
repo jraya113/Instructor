@@ -53,7 +53,7 @@ int main(int argc, char* argv[]) {
 
     std::optional<instructor::shared::StartupScreen> startup;
     if (!selfTest && !instructor::shared::IsPreview()) { // The author has already seen one, and waits for the preview.
-        startup.emplace(QStringLiteral("operator"), QObject::tr("Operator, %1").arg(instructor::shared::VersionText()));
+        startup.emplace(QStringLiteral("operator"), QObject::tr("Operator, version %1").arg(instructor::shared::VersionText()));
         startup->Appear();
     }
 

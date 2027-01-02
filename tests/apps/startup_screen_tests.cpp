@@ -22,7 +22,7 @@ const QString kAuthor = QStringLiteral("author");
 
 /// A startup screen in front of the window of a program
 struct Started {
-    explicit Started(std::chrono::milliseconds shortest = 60s) : screen(kAuthor, QStringLiteral("Trial"), shortest) {
+    explicit Started(std::chrono::milliseconds shortest = 60s) : screen(kAuthor, QStringLiteral("Version"), shortest) {
         screen.Appear();
         window.show();
         screen.LeaveAfter(*window.windowHandle());
@@ -69,7 +69,7 @@ TEST(StartupScreen, WritesTheVersionBelowTheName) {
         ASSERT_FALSE(none.isNull());
         const double scale = none.width() / 820.0;
         const QRect place = QRectF(30 * scale, 300 * scale, 275 * scale, 36 * scale).toRect();
-        for (const char* text : {"Author, Trial 12 (0.1.0)", "Author, a very long name of a trial that somebody thought of (0.1.0)"}) {
+        for (const char* text : {"Author, version 2027.12.10", "Author, version 2027.12.10 with a very long name that somebody thought of"}) {
             const QImage with = Shown(program, QLatin1String(text));
             const int inside = Differences(none, with, place);
             EXPECT_GT(inside, 30) << text;

@@ -36,7 +36,7 @@ QStringList CellsOf(const QString& line) {
 
 QString VersionText() {
     const auto version = core::Version();
-    return QStringLiteral("%1 (%2)").arg(QStringLiteral(INSTRUCTOR_RELEASE), QString::fromUtf8(version.data(), static_cast<qsizetype>(version.size())));
+    return QString::fromUtf8(version.data(), static_cast<qsizetype>(version.size()));
 }
 
 QString OpenSourceText() {

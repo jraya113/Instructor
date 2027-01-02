@@ -29,6 +29,7 @@ The apps are then `SparkAssemblerAuthor.exe` and `SparkAssemblerOperator.exe` in
 - [How the manual is made](docs/manual.md)
 - [Architecture](docs/architecture.md)
 - [The name, and where the old one stays](docs/names.md)
+- [Version numbers](docs/versions.md)
 - [The project file](docs/project_file.md)
 - [Feedback from operators](docs/feedback.md)
 - [Spoken commands](docs/voice.md)

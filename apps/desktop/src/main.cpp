@@ -55,7 +55,7 @@ int main(int argc, char* argv[]) {
 
     std::optional<instructor::shared::StartupScreen> startup;
     if (!selfTest) {
-        startup.emplace(QStringLiteral("author"), QObject::tr("Author, %1").arg(instructor::shared::VersionText()));
+        startup.emplace(QStringLiteral("author"), QObject::tr("Author, version %1").arg(instructor::shared::VersionText()));
         startup->Appear();
     }
 

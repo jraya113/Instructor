@@ -1,16 +1,18 @@
 **For Windows 10 (version 1809 or later) and Windows 11, 64-bit, with an Intel or AMD processor.** Both downloads below, the installer and the ZIP file, are for these systems only. There is no version for Linux yet, so not for Linux Mint or Fedora either. The tests ran on Windows 11.
 
-This is an early test version of both apps. You can skip the earlier trials.
+This is an early test version of both apps. You can skip the earlier versions.
 
-1. Download the Windows installer `SparkAssembler-trial-12-windows-x64-setup.exe` below and start it. It needs no administrator rights.
+1. Download the Windows installer `SparkAssembler-2027.1.1-windows-x64-setup.exe` below and start it. It needs no administrator rights.
 2. Windows may show "Windows protected your PC", because the programs are not signed yet. Choose **More info**, then **Run anyway**.
 3. Open the Start menu and type `Spark Assembler`. **Spark Assembler Author** writes instructions, **Spark Assembler Operator** follows them, and **Spark Assembler sample** opens a sample.
 
 A double-click on a `.winst` file opens it in Author. To remove the programs, open **Installed apps** in the Windows settings. Your own files and settings stay.
 
-**Without installing:** download the ZIP file for Windows, `SparkAssembler-trial-12-windows-x64.zip`, instead, right-click it and choose **Extract All**. Start `SparkAssemblerAuthor.exe` or `SparkAssemblerOperator.exe` in the new folder. Both downloads have the same programs.
+**Without installing:** download the ZIP file for Windows, `SparkAssembler-2027.1.1-windows-x64.zip`, instead, right-click it and choose **Extract All**. Start `SparkAssemblerAuthor.exe` or `SparkAssemblerOperator.exe` in the new folder. Both downloads have the same programs.
 
 **New since Trial 11: the program is called Spark Assembler.** Until Trial 11 it was called Instructor.
+
+**New version numbers:** they have the year, the month and the build in that month. So 2027.1.1 is the first build of January 2027. It comes after Trial 11.
 
 - Your instructions, settings, records and the AI connection stay. The installer replaces an installed Instructor.
 - If you had pinned a program to the taskbar, pin it again. Windows may ask once more whether it may use the network.
@@ -104,7 +106,7 @@ Publish your instructions again to have both in their browser pages.
 - **Drawings and PDF:** drawings beside the 3D model, and export of the instruction to PDF.
 - **Browser:** the 3D model turns, and **File > Publish for browsers > Share on the network** gives phones, tablets and TVs an address and a QR code.
 
-**Keep a copy of your files.** Trial 12 opens files from the earlier trials. Trial 8 and older cannot open files with phases, with parts that a step hides or makes see-through, or with a model that is not the main one of its Spark3D file. In other files they lose the names that you gave to parts when a newer model is taken over later. Trial 7 and older also lose the link to the assembly when they save. Trial 6 and older cannot open files with fixtures. Trial 3 cannot open files that use drawn cables, plugs, connectors or stretched parts, or that have parts left out, and if it saves a file, its colors and fonts are lost. Trial 2 also cannot open files that use stations, checklists or bending parts.
+**Keep a copy of your files.** Version 2027.1.1 opens files from all earlier versions. Trial 8 and older cannot open files with phases, with parts that a step hides or makes see-through, or with a model that is not the main one of its Spark3D file. In other files they lose the names that you gave to parts when a newer model is taken over later. Trial 7 and older also lose the link to the assembly when they save. Trial 6 and older cannot open files with fixtures. Trial 3 cannot open files that use drawn cables, plugs, connectors or stretched parts, or that have parts left out, and if it saves a file, its colors and fonts are lost. Trial 2 also cannot open files that use stations, checklists or bending parts.
 
 **Not in this version:** Inventor assemblies (save them as STEP first), tablets that tell each other which steps are finished, checklists in the browser and in the PDF, an app for Android.
 

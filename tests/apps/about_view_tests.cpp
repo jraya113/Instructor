@@ -45,6 +45,7 @@ TEST(AboutView, ShowsTheSoftwareAndALicense) {
     EXPECT_GT(list->property("count").toInt(), 15);
     EXPECT_EQ(view->findChild<QQuickItem*>("aboutIcon")->property("status").toInt(), 1) << "The icon is not ready";
     EXPECT_TRUE(list->isVisible());
+    EXPECT_EQ(view->findChild<QQuickItem*>("aboutVersion")->property("text").toString(), "Version " + instructor::tablet::AboutInfo::Version());
     auto* logo = view->findChild<QQuickItem*>("aboutLogo");
     ASSERT_NE(logo, nullptr);
     EXPECT_GT(logo->width(), 2 * logo->height()) << "The logo is not ready";
